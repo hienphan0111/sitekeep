@@ -10,6 +10,7 @@ export const REPORT_VALUE_LABELS_TR: Record<string, Record<string, string>> = {
   priority: { ...ISSUE_PRIORITY_LABELS_TR },
   derivativeStatus: { none: "Yok", pending: "Bekliyor", processing: "İşleniyor", ready: "Hazır", failed: "Hatalı" },
   folderState: { ...FOLDER_STATE_LABELS_TR },
+  markupStatus: { draft: "Taslak", published: "Yayınlandı" },
 };
 
 export const REPORT_FILTER_OPS = [
@@ -146,6 +147,8 @@ export interface ReportFieldDto {
   description?: string;
   /** Known values (code → Turkish label). */
   values?: Record<string, string>;
+  /** What an empty value reads as in charts and tables, in the reader's language ("Unassigned"); absent: the general "Not set". */
+  blank?: string;
 }
 
 export interface ReportDatasetDto {
@@ -202,6 +205,17 @@ export function reportValueLabels(datasets: ReportDatasetDto[], names?: Iterable
   for (const d of datasets) {
     if (want && !want.has(d.name)) continue;
     for (const f of d.fields) if (f.values) out[f.name] = { ...(out[f.name] ?? {}), ...f.values };
+  }
+  return out;
+}
+
+/** Field → what an empty value reads as ("Unassigned"), of the fields that say so (merged per field name, for the frame). */
+export function reportBlankLabels(datasets: ReportDatasetDto[], names?: Iterable<string>): Record<string, string> {
+  const want = names ? new Set(names) : null;
+  const out: Record<string, string> = {};
+  for (const d of datasets) {
+    if (want && !want.has(d.name)) continue;
+    for (const f of d.fields) if (f.blank) out[f.name] = f.blank;
   }
   return out;
 }

@@ -44,6 +44,7 @@ import type { Storage } from "../../core/platform/storage.js";
 import { audit, auditEmail } from "../../core/platform/audit.js";
 import { toCsv } from "../../docintel/export.js";
 import { DEFAULT_LANGUAGE, tFor } from "../../i18n/index.js";
+import { feedbackExportSections } from "../../feedback/service.js";
 
 export const PERSONAL_EXPORT_JOB = "personal_data_export";
 const DAY = 24 * 60 * 60 * 1000;
@@ -323,6 +324,9 @@ export async function collectPersonalData(db: Db, subjectId: string): Promise<Re
     .where(eq(fileVersions.uploadedBy, subjectId))
     .orderBy(asc(fileVersions.uploadedAt));
 
+  // In-app feedback (docs/features/FEEDBACK.md): their items, the thread as they see it, messages they wrote, images.
+  Object.assign(out, await feedbackExportSections(db, subjectId));
+
   for (const k of Object.keys(out)) out[k] = normalise(out[k]!);
   return out;
 }
@@ -339,7 +343,7 @@ export async function runPersonalExportJob(db: Db, storage: Storage, job: typeof
   const sections: Record<string, number> = {};
   for (const [name, rows] of Object.entries(data)) {
     // storageKey is internal: listed rows go without it.
-    const shown = name === "files" ? rows.map(({ storageKey: _k, ...r }) => r) : rows;
+    const shown = name === "files" || name === "feedback_attachments" ? rows.map(({ storageKey: _k, ...r }) => r) : rows;
     sections[name] = shown.length;
     zip.addBuffer(Buffer.from(JSON.stringify(shown, null, 2), "utf8"), `json/${name}.json`);
     zip.addBuffer(Buffer.from(rowsToCsv(shown), "utf8"), `csv/${name}.csv`);
@@ -359,6 +363,21 @@ export async function runPersonalExportJob(db: Db, storage: Storage, job: typeof
         }
       });
       filesIncluded++;
+      bytes += size;
+    }
+  // Feedback images go with the files (they are few and small); counted against the same limits.
+  if (p.includeFiles)
+    for (const a of data.feedback_attachments ?? []) {
+      const size = Number(a.size ?? 0);
+      if (filesIncluded >= EXPORT_FILE_LIMIT.count || bytes + size > EXPORT_FILE_LIMIT.bytes) break;
+      const key = String(a.storageKey);
+      zip.addReadStreamLazy(`feedback/${safeName(String(a.ref))}-${safeName(String(a.name))}`, (cb) => {
+        try {
+          cb(null, storage.get(key));
+        } catch (e) {
+          cb(e as Error, undefined as unknown as Readable);
+        }
+      });
       bytes += size;
     }
   const readme = t("privacy:export.readme", {

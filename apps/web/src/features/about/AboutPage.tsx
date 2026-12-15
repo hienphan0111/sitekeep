@@ -10,6 +10,7 @@ import { TRADEMARK_POLICY_URL } from "@sitekeep/shared";
 import { edition, editionName } from "../../app/brand";
 import { aboutApi, type AppInfoDto } from "../../shared/api/api-about";
 import { LoadingIndicator } from "../../shared/ui/LoadingIndicator";
+import { versionLine } from "./version";
 import { BrandMark } from "../../shared/ui/BrandMark";
 
 const AGPL_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
@@ -36,6 +37,14 @@ export function AboutPage({ signedIn }: { signedIn: boolean }) {
   }, []);
 
   const enterprise = edition() === "Enterprise";
+  const line = info ? versionLine(info) : null;
+  const versionText = !line
+    ? null
+    : line.kind === "build"
+      ? line.label
+      : line.commit
+        ? t("developmentCommit", { commit: line.commit })
+        : t("developmentBuild");
   return (
     <Frame signedIn={signedIn}>
       <h1 className="about-title">
@@ -46,7 +55,7 @@ export function AboutPage({ signedIn }: { signedIn: boolean }) {
           <dt>{t("fields.product")}</dt>
           <dd>{info?.edition ?? editionName()}</dd>
           <dt>{t("fields.version")}</dt>
-          <dd data-testid="about-version">{info ? (info.version ?? t("developmentBuild")) : failed ? "—" : <LoadingIndicator compact />}</dd>
+          <dd data-testid="about-version">{versionText ?? (failed ? "—" : <LoadingIndicator compact />)}</dd>
           <dt>{t("fields.licence")}</dt>
           <dd>
             <a href={AGPL_URL} target="_blank" rel="noreferrer">

@@ -162,7 +162,9 @@
   "notifications": {
     "watching": "You are watching issue #{{number}}: {{title}}",
     "status": "Issue #{{number}} changed status: {{title}}",
-    "commented": "New comment on issue #{{number}}: {{title}}"
+    "commented": "New comment on issue #{{number}}: {{title}}",
+    "assigned": "Issue #{{number}} was assigned to you: {{title}}",
+    "assignedMany": "{{count}} issues were assigned to you"
   },
   "viewerSaved": {
     "editRole": "Only the owner or a project administrator can change or delete it.",

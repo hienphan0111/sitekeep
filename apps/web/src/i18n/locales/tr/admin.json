@@ -653,7 +653,8 @@
       "intro": "Günlük bir iş bu sürelerden eski olanları siler ve silinen sayıları denetim kaydına ve imha kaydına yazar.",
       "fields": {
         "trash": "Çöp kutusu: kalıcı olarak sil",
-        "auditLog": "Denetim kaydı: sakla"
+        "auditLog": "Denetim kaydı: sakla",
+        "feedback": "Kapatılmış geri bildirimler: sil"
       },
       "off": "Hiçbir zaman (kapalı)",
       "unlimited": "Süresiz",
@@ -673,7 +674,10 @@
       },
       "disposalTitle": "İmha kaydı",
       "disposalHelp": "Günlük işin sildikleri: kategori, sayı ve silinen kayıtların zaman aralığı (kayıtların kendisi değil). KVKK periyodik imha tutanağına dayanak olur.",
-      "disposalCsv": "CSV İndir"
+      "disposalCsv": "CSV İndir",
+      "months_one": "{{count}} ay sonra",
+      "months_other": "{{count}} ay sonra",
+      "feedbackHelp": "Tamamlandı ya da Kapatıldı durumundaki geri bildirimler, son değişikliklerinden bu süre sonra görselleriyle birlikte silinir. Varsayılan 24 ay."
     },
     "notice": {
       "title": "Aydınlatma Metni",
@@ -1075,8 +1079,8 @@
     "description": "Hesabı olmayan kişiler bir projeye e-postayla davet edilebilir (Proje Ayarları → Üyeler ve kurulum sihirbazı). Sistem yöneticileri her zaman davet edebilir. Varsayılan kapalı: proje yöneticileri yalnız hesabı olan kişileri ekleyebilir.",
     "projectAdmins": "Proje Yöneticileri Hesabı Olmayan Kişileri Davet Edebilir",
     "pickerScope": {
-      "title": "Üye eklerken seçilebilecek kişiler",
-      "help": "Proje yöneticileri Proje Ayarları → Üyeler → Üye Ekle listesinde kimleri görebilir. Diğer herkes tam e-posta adresiyle eklenir. Sistem yöneticileri her zaman herkesi görür.",
+      "title": "Üye eklerken seçilebilecek kişiler ve firmalar",
+      "help": "Proje yöneticileri Proje Ayarları → Üyeler → Üye Ekle listesinde kimleri görebilir. Diğer herkes tam e-posta adresiyle eklenir. Aynı kapsam Proje Ayarları → Üyeler → Bu Projedeki Firmalar için de geçerlidir: kendi firmaları ve projenin zaten kullandığı firmalar; ikinci seçenekle yönettikleri projelerin firmaları da; sonuncuyla tüm firmalar. Sistem yöneticileri her zaman herkesi görür.",
       "options": {
         "company": "Yalnızca kendi firmalarındaki kişiler (önerilen)",
         "projects": "Kendi firmaları ve yönettikleri projelerin üyeleri",
@@ -1310,6 +1314,72 @@
       "trustProviderMfa": "Açık: sağlayıcı çok adımlı giriş bildirirse (amr) SiteKeep kendi iki adımlı doğrulama kodunu sormaz. Kapalı: iki adımlı doğrulama, şifreyle girişteki gibi uygulanır."
     }
   },
+  "saml": {
+    "title": "SAML 2.0 ile Giriş",
+    "description": "Kurumunuzun SAML kimlik sağlayıcısı ile giriş (Entra ID, Okta, Google Workspace, ADFS …). SiteKeep isteği yönlendirmeyle gönderir, imzalı onayı (assertion) bekler; yalnız SiteKeep'in başlattığı girişleri kabul eder. Değişiklikler denetim kaydına yazılır.",
+    "deleteTitle": "SAML Sağlayıcısını Sil",
+    "deleteConfirm": "{{name}} silinsin mi? Giriş düğmesi ve bu sağlayıcıya bağlı alan adı kuralları kalkar; hesaplar kalır.",
+    "metadataRead": "Meta veri okundu: varlık kimliği, giriş adresi ve {{count}} sertifika dolduruldu.",
+    "actions": {
+      "add": "SAML Sağlayıcısı Ekle",
+      "metadata": "SP Meta Verisi",
+      "readMetadata": "Meta Veriden Doldur"
+    },
+    "columns": {
+      "provider": "Sağlayıcı",
+      "entityId": "Varlık Kimliği (Entity ID)",
+      "domains": "Alan Adları"
+    },
+    "dialog": {
+      "newTitle": "Yeni SAML Kimlik Sağlayıcısı"
+    },
+    "sections": {
+      "idp": "Kimlik Sağlayıcısı",
+      "attributes": "Öznitelikler"
+    },
+    "fields": {
+      "name": "Görünen Ad",
+      "acsUrl": "Onay Alma Adresi (ACS, sağlayıcıya kaydedin)",
+      "spEntityId": "SiteKeep Varlık Kimliği ve Meta Veri Adresi",
+      "metadata": "Sağlayıcının Meta Veri XML'i (isteğe bağlı)",
+      "idpEntityId": "Sağlayıcının Varlık Kimliği (Issuer)",
+      "idpSsoUrl": "Sağlayıcının Giriş Adresi (SSO URL)",
+      "idpCertificates": "İmzalama Sertifikaları (PEM)",
+      "buttonLabel": "Düğme Metni",
+      "emailAttribute": "E-posta Özniteliği",
+      "nameAttribute": "Ad Özniteliği",
+      "groupsAttribute": "Grup Özniteliği"
+    },
+    "help": {
+      "id": "Küçük harf, rakam ve tire; ACS ve meta veri adresinde kullanılır ve sonra değiştirilemez.",
+      "spUrls": "Kaydettikten sonra sağlayıcıya girilecek ACS adresi ve SiteKeep varlık kimliği burada görünür; meta veri dosyası da indirilebilir.",
+      "metadata": "Entra ID'de “Federation Metadata XML”, Okta'da “Identity Provider metadata”. SiteKeep bir adrese bağlanmaz; yalnız yapıştırılan metni okur.",
+      "idpCertificates": "Sertifika yenilenirken eskisi ve yenisi birlikte girilebilir (en çok 5).",
+      "allowedDomains": "Zorunlu. Virgülle ayırın; alt alan adları da uyar. SAML'de “e-posta doğrulandı” bilgisi olmadığı için sağlayıcıya yalnız bu alan adları için güvenilir.",
+      "emailAttribute": "Boş bırakılırsa NameID kullanılır. Entra ID için varsayılan değer uygundur; Okta ve Google'da eşlediğiniz öznitelik adını yazın (ör. email).",
+      "twoFactor": "Sistem yöneticisinin iki adımlı doğrulama kuralları SAML girişinden sonra da uygulanır."
+    },
+    "publicUrlWarning": "CDE_PUBLIC_URL ayarlı değil; bu yüzden aşağıdaki SAML adresleri (Assertion Consumer Service adresi ve varlık kimliği) bu sayfanın açıldığı adresten alınıyor. Kullanıcılar SiteKeep'e başka bir adresle ulaşıyorsa ya da bir vekil sunucu Host başlığını değiştiriyorsa girişler başarısız olur veya kimlik sağlayıcısı yanlış adrese yönlendirilir. CDE_PUBLIC_URL'yi herkese açık HTTPS adresine ayarlayın ve o zaman gösterilen adresleri kaydedin.",
+    "certificate": {
+      "expires": "Sertifika {{date}} tarihine kadar geçerli",
+      "expired": "Sertifikanın süresi {{date}} tarihinde doldu: sağlayıcının yeni sertifikası eklenene kadar girişler başarısız olur",
+      "unreadable": "Bir sertifika okunamıyor"
+    }
+  },
+  "ssoDomains": {
+    "title": "Tek Oturum Açma Alan Adları",
+    "description": "Bir e-posta alan adını kurumun sağlayıcısına bağlayın. Giriş sayfası bu adresleri o sağlayıcıya yönlendirir. “Zorunlu” işaretliyse bu adresler şifre, Google, başka bir sağlayıcı ya da şifreyle davet kabulüyle giremez.",
+    "noProviders": "Önce yukarıdan bir OpenID Connect ya da SAML sağlayıcısı ekleyin.",
+    "empty": "Henüz kural yok.",
+    "add": "Alan Adı Ekle",
+    "requiredShort": "Zorunlu",
+    "help": "Alt alan adları da uyar; en özel kural geçerlidir. Sağlayıcının izinli alan adları bu alan adını kapsamalıdır. Sistem yöneticileri, sağlayıcıya ulaşılamadığı durumlar için şifreyle girmeye devam eder (acil durum girişi). Değişiklikler denetim kaydına yazılır.",
+    "columns": {
+      "domain": "Alan Adı",
+      "provider": "Sağlayıcı",
+      "required": "SSO Zorunlu"
+    }
+  },
   "updates": {
     "title": "Yeni Sürümler",
     "running": "Çalışan sürüm",
@@ -1327,7 +1397,7 @@
     "privacy": "SiteKeep günde bir kez GitHub'a son sürüm numarasını sorar. Kurulumunuz hakkında hiçbir şey gönderilmez. Yönetim → Gizlilik Merkezi bu bağlantıyı listeler ve durdurabilir.",
     "check": "Güncellemeleri denetle",
     "upToDate": "SiteKeep güncel.",
-    "devBuild": "Bu bir geliştirme sürümü, güncelleme önerilmez.",
+    "devBuild": "Bu derleme bir sürüm değil, güncelleme önerilmez.",
     "nothingFound": "Hiçbir sürüm bulunamadı.",
     "prompt": {
       "title": "Yeni sürümler otomatik denetlensin mi?",
@@ -1477,22 +1547,79 @@
   },
   "feedback": {
     "title": "Geri Bildirimler",
-    "description": "Kullanıcıların \"Geri bildirim gönder\" ile ilettikleri; en yenisi üstte. Ekran görüntüleri yalnız bu sunucuda saklanır.",
-    "empty": "Henüz geri bildirim yok. Kullanıcılar hesap menüsünden ya da Yardım panelinden gönderebilir.",
-    "screenshot": "Ekran Görüntüsü",
+    "description": "Kullanıcıların sağ kenardaki «Geri bildirim» düğmesiyle gönderdikleri sorun bildirimleri ve öneriler. Satıra tıklayınca ayrıntı açılır. Gönderen bu kayıtları görmez; buradaki durum ve not yalnız ekip içindir.",
+    "empty": "Henüz geri bildirim yok. Kullanıcılar sağ kenardaki «Geri bildirim» düğmesinden, hesap menüsünden ya da Yardım panelinden gönderebilir.",
+    "noMatch": "Bu filtrelere uyan geri bildirim yok.",
+    "truncated": "İlk 1000 kayıt gösteriliyor; filtreleri daraltın ya da dışa aktarın.",
+    "all": "Tümü",
+    "screenshot": "Ekran görüntüsü",
     "delete": "Sil",
+    "deleteTitle": "{{ref}} silinsin mi?",
+    "deleteText": "Geri bildirim ve resimleri kalıcı olarak silinir.",
+    "close": "Kapat",
+    "save": "Kaydet",
+    "openLink": "Aç",
+    "github": "GitHub kaydı bağlantısı",
+    "unknownUser": "Silinmiş kullanıcı",
     "columns": {
+      "ref": "No.",
+      "feedback": "Geri bildirim",
       "date": "Tarih",
       "user": "Gönderen",
-      "page": "Sayfa",
-      "message": "Mesaj",
+      "project": "Proje",
       "status": "Durum"
+    },
+    "filters": {
+      "search": "Ara: no., başlık, metin, gönderen…",
+      "kind": "Tür",
+      "category": "Kategori",
+      "project": "Proje",
+      "company": "Firma",
+      "from": "Başlangıç tarihi",
+      "to": "Bitiş tarihi",
+      "allKinds": "Tüm türler",
+      "allCategories": "Tüm kategoriler",
+      "allProjects": "Tüm projeler",
+      "allCompanies": "Tüm firmalar",
+      "clear": "Filtreleri temizle"
+    },
+    "counts": {
+      "images_one": "{{count}} resim",
+      "images_other": "{{count}} resim"
+    },
+    "kind": {
+      "problem": "Sorun",
+      "idea": "Öneri"
+    },
+    "category": {
+      "bug": "Hata",
+      "idea": "Öneri",
+      "question": "Soru",
+      "ux": "Kullanım / tasarım",
+      "other": "Diğer"
     },
     "status": {
       "new": "Yeni",
-      "read": "Okundu",
-      "done": "Tamamlandı"
-    }
+      "reviewing": "İnceleniyor",
+      "planned": "Planlandı",
+      "done": "Tamamlandı",
+      "closed": "Kapatıldı / yapılmayacak"
+    },
+    "context": {
+      "title": "Bağlam (sayfa, sürüm, tarayıcı)",
+      "page": "Sayfa",
+      "project": "Proje",
+      "version": "Sürüm",
+      "browser": "Tarayıcı",
+      "language": "Dil",
+      "screen": "Ekran · pencere"
+    },
+    "githubPlaceholder": "https://github.com/…/issues/123",
+    "excel": "Excel",
+    "note": "İç not",
+    "notePlaceholder": "Ekip için not: yeniden üretildi mi, ne yapılacak…",
+    "noteHint": "Yalnız sistem yöneticileri görür.",
+    "saveNote": "Notu kaydet"
   },
   "usage": {
     "title": "Kullanım Ölçümü",

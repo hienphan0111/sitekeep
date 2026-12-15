@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   MENU_ALWAYS,
-  MENU_INTEGRATIONS,
   MENU_OTHERS,
   type MenuLevel,
   type ProjectMenuSettings,
@@ -115,12 +114,10 @@ export function MenuAccessSettings() {
             {entries.map((item) => {
               const name = t(`shell:${item.labelKey}` as never) as string;
               const always = MENU_ALWAYS.includes(item.to);
-              const integration = MENU_INTEGRATIONS.includes(item.to);
               return (
                 <tr key={item.to} data-testid={`menu-entry-${item.to}`}>
                   <th scope="row" style={{ fontWeight: 500 }}>
                     {name}
-                    {integration && <div className="muted small">{t("menuAccess.integrationHint")}</div>}
                   </th>
                   <td>
                     <input
@@ -130,19 +127,8 @@ export function MenuAccessSettings() {
                       disabled={always || busy}
                       onChange={(e) => toggle("hidden", item.to, !e.target.checked)}
                     />
-                    {integration && (
-                      <label className="row small" style={{ gap: 4, marginTop: 4 }}>
-                        <input
-                          type="checkbox"
-                          checked={menu.shown.includes(item.to)}
-                          disabled={busy || menu.hidden.includes(item.to)}
-                          onChange={(e) => toggle("shown", item.to, e.target.checked)}
-                        />
-                        {t("menuAccess.alwaysShow")}
-                      </label>
-                    )}
                   </td>
-                  {always || integration || item.adminOnly ? (
+                  {always || item.adminOnly ? (
                     <td colSpan={columns.length} className="muted small">
                       {always ? t("menuAccess.alwaysOn") : t("menuAccess.adminsOnly")}
                     </td>

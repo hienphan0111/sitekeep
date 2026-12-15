@@ -35,7 +35,8 @@
     "inChangesKinds": "In changes ({{kinds}})",
     "noneFound": "{{prefix}}no {{what}} matching the conditions was found{{cond}}.",
     "found": "{{prefix}}{{n}} {{what}} found{{cond}}.",
-    "distribution": "Distribution: {{top}}."
+    "distribution": "Distribution: {{top}}.",
+    "fromGeometry": "{{n}} elements have no {{field}} property, so their values were computed from the model geometry."
   },
   "diff": {
     "noStorey": "No storey",

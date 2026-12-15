@@ -23,6 +23,7 @@ import {
   workEvents,
   workLinks,
   workReceipts,
+  workRevisions,
   workflowActions,
   workflowInstances,
   works,
@@ -248,8 +249,21 @@ export async function reviewsPart(db: Db, projectId: string, inExport: Set<strin
 
 /** transmittals.json: works of the transmittal category the viewer sees, with links, events and receipts. */
 export async function transmittalsPart(db: Db, v: ExportViewer, inExport: Set<string>, pathOf: Map<string, string>, people: PersonBook) {
+  return (await workRecords(db, v, inExport, pathOf, people, (category) => category === "transmittal")).map(({ category: _c, parentWorkId: _p, data: _d, updatedAt: _u, revisions: _r, workflow: _w, ...w }) => w);
+}
+
+/**
+ * works.json: every other work the viewer sees (RFI, submittals and their packages, meetings and their
+ * actions, correspondence, generic works), with links, events, receipts, revisions and the approval steps.
+ */
+export async function worksPart(db: Db, v: ExportViewer, inExport: Set<string>, pathOf: Map<string, string>, people: PersonBook) {
+  return workRecords(db, v, inExport, pathOf, people, (category) => category !== "transmittal");
+}
+
+/** Works of the chosen categories the viewer sees (as in Works: company visibility and participants). */
+async function workRecords(db: Db, v: ExportViewer, inExport: Set<string>, pathOf: Map<string, string>, people: PersonBook, pick: (category: string) => boolean) {
   const a = v.access;
-  const types = (await projectTypes(db, a.project.id)).filter((t) => t.category === "transmittal");
+  const types = (await projectTypes(db, a.project.id)).filter((t) => pick(t.category));
   if (!types.length) return [];
   let rows = await db
     .select()
@@ -266,10 +280,20 @@ export async function transmittalsPart(db: Db, v: ExportViewer, inExport: Set<st
   const links: (typeof workLinks.$inferSelect)[] = [];
   const events: (typeof workEvents.$inferSelect)[] = [];
   const receipts: (typeof workReceipts.$inferSelect)[] = [];
+  const revisions: (typeof workRevisions.$inferSelect)[] = [];
   for (const part of chunks(ids)) {
     links.push(...(await db.select().from(workLinks).where(inArray(workLinks.workId, part))));
     events.push(...(await db.select().from(workEvents).where(inArray(workEvents.workId, part)).orderBy(asc(workEvents.at))));
     receipts.push(...(await db.select().from(workReceipts).where(inArray(workReceipts.workId, part))));
+    revisions.push(...(await db.select().from(workRevisions).where(inArray(workRevisions.workId, part)).orderBy(asc(workRevisions.rev))));
+  }
+  // The approval steps of the works and of their revisions (who answered what, when).
+  const instanceIds = [...new Set([...rows.map((w) => w.workflowInstanceId), ...revisions.map((r) => r.workflowInstanceId)].filter((x): x is string => !!x))];
+  const instances: (typeof workflowInstances.$inferSelect)[] = [];
+  const actions: (typeof workflowActions.$inferSelect)[] = [];
+  for (const part of chunks(instanceIds)) {
+    instances.push(...(await db.select().from(workflowInstances).where(inArray(workflowInstances.id, part))));
+    actions.push(...(await db.select().from(workflowActions).where(inArray(workflowActions.instanceId, part)).orderBy(asc(workflowActions.at))));
   }
   const companyIds = [...new Set(rows.flatMap((w) => [w.fromCompanyId, w.ownerCompanyId, ...w.toCompanyIds, ...w.ccCompanyIds]).concat(receipts.map((r) => r.companyId)).filter((x): x is string => !!x))];
   const companyRows = companyIds.length ? await db.select().from(companies).where(inArray(companies.id, companyIds)) : [];
@@ -277,16 +301,44 @@ export async function transmittalsPart(db: Db, v: ExportViewer, inExport: Set<st
     const c = id ? companyRows.find((x) => x.id === id) : undefined;
     return c ? { id: c.id, name: c.name, code: c.code } : id ? { id, name: null, code: null } : null;
   };
-  await people.load([...rows.flatMap((w) => [w.createdBy, w.assigneeUserId]), ...events.map((e) => e.userId), ...receipts.map((r) => r.receivedBy)]);
+  await people.load([
+    ...rows.flatMap((w) => [w.createdBy, w.assigneeUserId]),
+    ...events.map((e) => e.userId),
+    ...receipts.map((r) => r.receivedBy),
+    ...revisions.map((r) => r.submittedBy),
+    ...actions.map((x) => x.userId),
+    ...instances.map((i) => i.startedBy),
+  ]);
+  const workflowOf = (instanceId: string | null) => {
+    const inst = instanceId ? instances.find((i) => i.id === instanceId) : undefined;
+    if (!inst) return null;
+    return {
+      name: inst.template.name,
+      status: inst.status,
+      stepIndex: inst.stepIndex,
+      steps: inst.template.steps,
+      startedBy: people.get(inst.startedBy),
+      createdAt: inst.createdAt.toISOString(),
+      completedAt: inst.completedAt?.toISOString() ?? null,
+      actions: actions
+        .filter((x) => x.instanceId === inst.id)
+        .map((x) => ({ step: x.stepIndex + 1, kind: x.kind, by: people.get(x.userId), outcome: x.outcome, comment: x.comment, details: x.details, at: x.at.toISOString() })),
+    };
+  };
+  // A visible export names a file version only when that version is in it.
+  const versionShown = (id: string) => v.scope === "full" || inExport.has(id);
   return rows.map((w) => {
     const type = types.find((t) => t.id === w.typeId)!;
     return {
       id: w.id,
+      category: type.category,
       type: { key: type.key, name: type.name },
       number: w.number,
       title: w.title,
       status: w.status,
       fields: w.fields,
+      data: w.data,
+      parentWorkId: w.parentWorkId,
       from: company(w.fromCompanyId),
       to: w.toCompanyIds.map(company),
       cc: w.ccCompanyIds.map(company),
@@ -296,14 +348,32 @@ export async function transmittalsPart(db: Db, v: ExportViewer, inExport: Set<st
       delivery: w.delivery,
       createdBy: people.get(w.createdBy),
       createdAt: w.createdAt.toISOString(),
+      updatedAt: w.updatedAt.toISOString(),
       sentAt: w.sentAt?.toISOString() ?? null,
       closedAt: w.closedAt?.toISOString() ?? null,
-      // A visible export names a file version only when that version is in it.
       links: links
-        .filter((l) => l.workId === w.id && (l.kind !== "file_version" || v.scope === "full" || inExport.has(l.targetId)))
+        .filter((l) => l.workId === w.id && (l.kind !== "file_version" || versionShown(l.targetId)))
         .map((l) => ({ kind: l.kind, targetId: l.targetId, role: l.role, meta: l.meta, path: l.kind === "file_version" ? (pathOf.get(l.targetId) ?? null) : null })),
       events: events.filter((e) => e.workId === w.id).map((e) => ({ kind: e.kind, by: people.get(e.userId), message: e.message, details: e.details, at: e.at.toISOString() })),
       receipts: receipts.filter((r) => r.workId === w.id).map((r) => ({ company: company(r.companyId), by: people.get(r.receivedBy), at: r.receivedAt.toISOString() })),
+      workflow: workflowOf(w.workflowInstanceId),
+      revisions: revisions
+        .filter((r) => r.workId === w.id)
+        .map((r) => ({
+          rev: r.rev,
+          status: r.status,
+          fields: r.fields,
+          attachments: r.attachments.filter((x) => versionShown(x.versionId)).map((x) => ({ ...x, path: pathOf.get(x.versionId) ?? null })),
+          comment: r.comment,
+          submittedBy: people.get(r.submittedBy),
+          submittedAt: r.submittedAt.toISOString(),
+          outcome: r.outcome,
+          outcomeCode: r.outcomeCode,
+          outcomeLabel: r.outcomeLabel,
+          response: r.response,
+          decidedAt: r.decidedAt?.toISOString() ?? null,
+          workflow: workflowOf(r.workflowInstanceId),
+        })),
     };
   });
 }

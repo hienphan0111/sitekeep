@@ -6,7 +6,6 @@ import {
   WORK_DUE_SOON_DAYS,
   WORK_STATUS,
   canSeeWork,
-  emptyLetter,
   foldTr,
   workPeople,
   validateWorkFields,
@@ -16,12 +15,15 @@ import { projectAccess, userNames } from "../../core/security/access.js";
 import { audit } from "../../core/platform/audit.js";
 import { HttpError, badRequest, conflict, notFound } from "../../core/platform/http.js";
 import { msg, requestLanguage, tFor } from "../../i18n/index.js";
-import { isAssigneeDelegate, localizedWorkType } from "@sitekeep/shared";
+import { isAssigneeDelegate, letterLanguageFor, localizedWorkType } from "@sitekeep/shared";
+
+/** Letter parts sent at the top level of POST /works instead of inside `letter`. */
+const MISPLACED_LETTER_KEYS = ["body", "body2", "content", "text", "language", "secondaryLanguage", "recipient", "signer", "translations"] as const;
 import { projectMembers, works } from "../../db/schema.js";
 import { requireWorkModule } from "../../projects/modules.js";
 import { notify } from "../../workflow/service.js";
 import { notifyDelegates, userNameMap, workAssigneeDelegates } from "../../workflow/delegation.js";
-import { isLetterType, isOutgoingLetter, letterOf, letterPatchSchema, mergeLetter } from "../letter.js";
+import { isLetterType, isOutgoingLetter, letterOf, letterPatchSchema, newLetter } from "../letter.js";
 import {
   addDaysIso,
   addEvent,
@@ -252,6 +254,13 @@ export function registerWorkItemRoutes(r: WorksRouteContext) {
     const type = types.find((t) => t.id === body.typeId || (!body.typeId && t.key === body.typeKey));
     if (!type) throw notFound(msg("works:entities.workType"));
     requireWorkModule(a, type.category);
+    // Letter text and languages go in `letter`; the schema would drop them silently at the top level
+    // (an API letter came out empty and in the default language).
+    if (isLetterType(type)) {
+      const raw = (req.body ?? {}) as Record<string, unknown>;
+      const misplaced = MISPLACED_LETTER_KEYS.filter((k) => k in raw);
+      if (misplaced.length) throw badRequest(msg("works:errors.letterKeysMisplaced", { keys: misplaced.join(", ") }));
+    }
     const viewer = viewerOf(a);
     const { letter, sourceUploadId, coReviewerIds, watcherIds, ...rest } = body;
     const peopleData = await peopleDataOf(db, a.project.id, type, coReviewerIds, watcherIds);
@@ -261,7 +270,8 @@ export function registerWorkItemRoutes(r: WorksRouteContext) {
     const work = await createWork(db, a, a.project, type, { userId: a.user.id, companyId: viewer.companyId }, {
       ...rest,
       ...(peopleData ? { data: peopleData } : {}),
-      letter: letter ? mergeLetter(emptyLetter(), letter) : null,
+      // Without a language the letter is in the writer's language (never silently Turkish).
+      letter: letter ? newLetter(letter, letterLanguageFor(requestLanguage(req))) : null,
       lang: requestLanguage(req),
     });
     if (staged) await attachSourceFile(worksCtx, a.project, work, type, a.user.id, staged.obj, staged.name);

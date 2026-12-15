@@ -10,6 +10,7 @@ import type { ProjectMenuSettings } from "./menu-access.js";
 import type { ParamChangeSettings } from "../coordination/param-change.js";
 import type { ReportModule } from "../reports/reports.js";
 import type { WorkCategory } from "../works/work-catalog.js";
+import type { ProjectLetterhead } from "../works/letterhead.js";
 import type { TemplateIssueCategory, TemplateIssueField } from "../platform/template-v2.js";
 import type { ProjectSetupDetails } from "../platform/project-setup.js";
 import { type ProjectModule, type ProjectModuleState } from "./module-state.js";
@@ -67,12 +68,16 @@ export interface ProjectSettings {
   menu?: ProjectMenuSettings;
   /** Documents switches set by project administrators (Proje Ayarları → Dokümanlar). */
   documents?: ProjectDocumentSettings;
+  /** Letterhead of the project's official letters (Proje Ayarları → İş Tipleri, works/letterhead.ts). */
+  letterhead?: Partial<ProjectLetterhead>;
 }
 
 /** Documents switches of a project; a missing value keeps the default. */
 export interface ProjectDocumentSettings {
   /** Attributes without a definition may be added to files (default true). */
   freeAttributes?: boolean;
+  /** Document list columns shown in order for members who chose none (#357). */
+  columns?: string[];
 }
 
 /** Free-form attributes are allowed unless the project administrator turned them off. */

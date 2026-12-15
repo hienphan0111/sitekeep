@@ -385,6 +385,8 @@ describe("Forms and locations", () => {
     const issue = (await semih.get(`/projects/${pid}/issues/${r.body.issueId}`)).body;
     expect(issue).toMatchObject({ type: "Form", priority: "high" });
     expect(issue.description).toContain("Cevap: Hayır");
+    // Stored as key + parameters, rendered for the reader (no raw markers).
+    expect(issue.description).not.toMatch(/[\u2063\u2064]/);
     const detail = (await murat.get(`/projects/${pid}/forms/${formA.id}`)).body;
     expect(detail.issueLinks).toEqual([expect.objectContaining({ itemId: "kalip", issueId: r.body.issueId, issueNumber: issue.number })]);
     const links = (await murat.get(`/projects/${pid}/location-links?kind=issue&targetId=${r.body.issueId}`)).body;

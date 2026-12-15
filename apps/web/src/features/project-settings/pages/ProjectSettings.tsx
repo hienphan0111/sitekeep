@@ -23,6 +23,7 @@ import { invitationsApi } from "../../../shared/api/api-invitations";
 import { WorkflowTemplates } from "./WorkflowTemplates";
 import { AutoReviewRules } from "./AutoReviewRules";
 import { WorkTypesSettings } from "./WorkTypes";
+import { LetterheadSettings } from "./LetterheadSettings";
 import { IssueFieldsSettings } from "./IssueFieldsSettings";
 
 import { AttributeSettings } from "./ProjectSettingsDocs";
@@ -125,7 +126,12 @@ export function ProjectSettingsPage() {
         </div>
       )}
       {tab === "otomatik-inceleme" && <AutoReviewRules />}
-      {tab === "is-tipleri" && <WorkTypesSettings />}
+      {tab === "is-tipleri" && (
+        <div className="stack">
+          <WorkTypesSettings />
+          <LetterheadSettings />
+        </div>
+      )}
       {tab === "sorun-alanlari" && <IssueFieldsSettings />}
       {tab === "oznitelikler" && <AttributeSettings />}
       {tab === "cde" && <CdeSettings />}

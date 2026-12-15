@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FastifyInstance } from "fastify";
-import { sourceCodeUrl } from "@sitekeep/shared";
+import { buildLabel, sourceCodeUrl } from "@sitekeep/shared";
 import { HttpError } from "../core/platform/http.js";
 import { msg } from "../i18n/index.js";
 
@@ -25,6 +25,26 @@ export function appVersion(env: string | undefined = process.env.SITEKEEP_VERSIO
 export function sourceCommit(env: string | undefined = process.env.SITEKEEP_SOURCE_COMMIT): string | null {
   const v = env?.trim();
   return v && /^[0-9a-f]{7,40}$/i.test(v) ? v.slice(0, 7).toLowerCase() : null;
+}
+
+/** Day the image was built (SITEKEEP_BUILD_DATE, Dockerfile BUILD_DATE), YYYY-MM-DD; null when unknown. */
+export function buildDate(env: string | undefined = process.env.SITEKEEP_BUILD_DATE): string | null {
+  const v = env?.trim();
+  return v && /^\d{4}-\d{2}-\d{2}/.test(v) && !Number.isNaN(Date.parse(v.slice(0, 10))) ? v.slice(0, 10) : null;
+}
+
+/**
+ * The build's name everywhere it is shown (@sitekeep/shared buildLabel): "1.0.1" for a release,
+ * "1.0.1+9a4c553 (2026-12-09)" for a build of main (deploy/deploy.sh passes the git describe as SITEKEEP_VERSION),
+ * null for a build without a version (npm run dev).
+ */
+export function versionLabel(env: NodeJS.ProcessEnv = process.env): string | null {
+  return buildLabel({ version: appVersion(env.SITEKEEP_VERSION), commit: sourceCommit(env.SITEKEEP_SOURCE_COMMIT), date: buildDate(env.SITEKEEP_BUILD_DATE) });
+}
+
+/** Build details of GET /api/v1/app-info: `version` as built (kept for older clients) and the label to show. */
+export function buildInfo(env: NodeJS.ProcessEnv = process.env): { version: string | null; label: string | null; commit: string | null; buildDate: string | null; sourceUrl: string } {
+  return { ...sourceInfo(env.SITEKEEP_VERSION), label: versionLabel(env), commit: sourceCommit(env.SITEKEEP_SOURCE_COMMIT), buildDate: buildDate(env.SITEKEEP_BUILD_DATE) };
 }
 
 /** Version and source link of GET /api/v1/app-info. */

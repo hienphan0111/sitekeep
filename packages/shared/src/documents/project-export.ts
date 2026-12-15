@@ -30,6 +30,47 @@ export interface ProjectExportCounts {
   auditRows: number;
   /** Versions missing from the storage or not matching their stored SHA-256. */
   problems: number;
+  /** Works other than transmittals (RFI, submittals, meetings, correspondence, generic, actions); absent in older exports. */
+  works?: number;
+  /** Modules whose part is in the package (`modules/<id>/`); absent in older exports. */
+  modules?: number;
+  /** Modules whose part could not be collected (manifest `modules[].status` = `failed`); absent in older exports. */
+  moduleFailures?: number;
+}
+
+/** What one module adds to an export, as the preview shows it (`estimate.modules`). */
+export interface ProjectExportModuleEstimate {
+  /** Module id ("field", "planning" …). */
+  id: string;
+  /** Records the module would write (forms, programme versions, dashboards …); null when it cannot tell. */
+  items: number | null;
+  /** Bytes of the stored files (photos, attachments) the module would copy into the package. */
+  bytes: number;
+  /** Per kind ("forms", "templates" …). */
+  counts: Record<string, number>;
+  /** The estimate failed (the export itself may still work; the reason is in `error`). */
+  error?: string | null;
+}
+
+/** One module's part of a package (manifest.json `modules`). */
+export interface ProjectExportModuleEntry {
+  id: string;
+  /** The module's own format, e.g. `sitekeep.field-export/1`: versioned like `schema`. */
+  schema: string;
+  /** Version of the module package that wrote it, when it says. */
+  version: string | null;
+  /** The folder of its entries: `modules/<id>/`. */
+  folder: string;
+  /** `failed`: nothing of the module is in the package but `modules/<id>/EXPORT-FAILED.txt`; see `error`. */
+  status: "ok" | "failed";
+  error: string | null;
+  /** Its entries (paths from the package root) and their total size. */
+  entries: number;
+  bytes: number;
+  /** Per kind, as the module counts them ("forms", "versions" …). */
+  counts: Record<string, number>;
+  /** The module's index file (from the package root), when it writes one. */
+  index: string | null;
 }
 
 export interface ProjectExportDto {
@@ -57,8 +98,8 @@ export interface ProjectExportStateDto {
   scope: ProjectExportScope;
   exports: ProjectExportDto[];
   limits: { maxBytes: number | null; retentionDays: number };
-  /** What a new export of the caller would hold (files, versions, bytes). */
-  estimate: { files: number; versions: number; bytes: number };
+  /** What a new export of the caller would hold (files, versions, bytes; `bytes` includes the modules' files). */
+  estimate: { files: number; versions: number; bytes: number; modules?: ProjectExportModuleEstimate[] };
 }
 
 /** The restore report: what came in, and what could not be matched in this installation. */
@@ -129,7 +170,11 @@ export interface ProjectExportManifest {
     issues: string[];
     auditCsv: string;
     auditJson: string;
+    /** Works other than transmittals; absent in older exports. */
+    works?: string;
   };
+  /** The installed modules' parts (`modules/<id>/`); absent in older exports and without modules. */
+  modules?: ProjectExportModuleEntry[];
   /** Every other entry of the ZIP (all but manifest.json and SHA256SUMS) with its size and SHA-256. */
   checksums: { path: string; size: number; sha256: string }[];
 }

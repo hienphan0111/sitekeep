@@ -116,13 +116,22 @@ describe("product tour", () => {
     expect(plain.steps[plain.index]!.id).toBe("nav-coordination");
   });
 
-  it("picks a ready model, preferring the folder structure up to five levels deep", () => {
-    const m = (id: string, folderPath: string, derivativeStatus = "ready") => ({ id, folderPath, derivativeStatus, noPreview: null, isLatest: true });
-    expect(pickTourModel([m("a", "Proje Dosyaları / 00-Genel", "pending")])).toBeNull();
+  it("picks a ready model, preferring the folder structure up to five levels below the root", () => {
+    // Real folder paths start with the project's root folder ("Proje Dosyaları"), which is not counted.
+    const R = "Proje Dosyaları";
+    const m = (id: string, folderPath: string, derivativeStatus = "ready", fileName = `${id}.ifc`) => ({ id, folderPath: `${R} / ${folderPath}`, fileName, derivativeStatus, noPreview: null, isLatest: true });
+    expect(pickTourModel([m("a", "00-Genel", "pending")])).toBeNull();
     expect(pickTourModel([m("a", "A / B"), m("b", "A / B / C / D / E"), m("c", "A / B / C")])!.id).toBe("b");
     expect(pickTourModel([m("a", "A / B / C / D / E / F / G"), m("b", "A / B")])!.id).toBe("b");
     expect(pickTourModel([m("a", "A / B / C / D / E / F / G"), m("b", "A / B / C / D / E / F")])!.id).toBe("b");
     expect(pickTourModel([{ ...m("a", "A / B / C"), noPreview: "too_large" }, m("b", "A")])!.id).toBe("b");
+    // DEMOTR: the S16 architectural model (5 below the root), not the shallower lines-only model sorted first.
+    const station = "01-TASARIM ÇALIŞMALARI / 02-Onaya Sunulan (Shared for Approval) / 002-İstasyonlar";
+    const demotr = [m("hvlt", `${station} / Hat ve Sistemler`, "ready", "HVLT.ifc"), m("s16", `${station} / S16 / 01-Mimari`, "ready", "S16-MIM.ifc"), m("s16s", `${station} / S16 / 02-Statik`)];
+    expect(pickTourModel(demotr)!.id).toBe("s16");
+    // An architectural model wins over a deeper one of another discipline; the depth limit still holds.
+    expect(pickTourModel([m("a", "A / B / C / D / E"), m("b", "A / B", "ready", "Building-ARC.ifc")])!.id).toBe("b");
+    expect(pickTourModel([m("a", "A / B"), m("b", "A / B / C / D / E / Mimari")])!.id).toBe("a");
   });
 
   it("persists completion", () => {

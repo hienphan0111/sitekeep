@@ -109,7 +109,7 @@ describe("update check", () => {
     expect(first.body).toEqual({
       enabled: false,
       promptDismissed: false,
-      current: { version: "1.0.1", development: false, commit: null },
+      current: { version: "1.0.1", development: false, commit: null, label: "1.0.1" },
       latest: null,
       updateAvailable: false,
       lastCheckAt: null,

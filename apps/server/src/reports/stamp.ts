@@ -16,8 +16,8 @@ import { dayKey } from "./engine.js";
 
 /** Table groups with their own counter (see the trigger list in the migration). */
 export const STAMP_SCOPES = [
-  "files", // files, file_versions, folders, folder_grants
-  "issues",
+  "files", // files, file_versions, folders, folder_grants, file_markups
+  "issues", // issues, issue_links
   "activity", // audit_log
   "members", // project_members
   "works", // works, work_types, work_revisions, work_receipts

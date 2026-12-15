@@ -25,6 +25,19 @@ Copy the fragments worker to the host's public directory:
 node node_modules/@sitekeephq/bim-viewer/scripts/copy-assets.mjs public
 ```
 
+## Upgrading to 0.13.0
+
+Use `@thatopen/components` 3.6.1 with `@thatopen/components-front` and
+`@thatopen/fragments` 3.6.2. The tested converter uses web-ifc 0.0.78 and
+the renderer uses Three.js 0.186.1. Deploy the matching worker with the
+viewer and invalidate any cached copy of `fragments-worker.mjs`.
+
+Upgrade readers before switching IFC conversion to Fragments 3.6.2. The
+browser tests cover a cached 3.4.8 wall and newly converted fixtures.
+For unreadable older fragments, regenerate from the original IFC.
+The default renderer remains WebGL. No WebGPU or scan format change is
+required for this upgrade.
+
 ## React
 
 ```tsx
@@ -41,6 +54,12 @@ export function ModelViewer() {
   );
 }
 ```
+
+`engine.load(id, url, onProgress)` reports the overall percent and the stage
+(`downloading` by bytes, `reading`, `drawing`, `ready`). The promise resolves once
+the model is in the scene; `ready` follows when every visible piece is drawn. The
+download percent needs the size: `Content-Length`, or `X-Decoded-Length` when the
+server compresses the response.
 
 `extensions` add host-specific behavior without adding application dependencies
 to the shared package:
@@ -87,6 +106,38 @@ const viewerTools = useViewerTools(engine, {
 />;
 ```
 
+### Approximate geometry
+
+From 0.11.0 a host can mark the elements a converter drew only approximately (SiteKeep: Revit models converted to
+IFC, where some elements are their bounding box or a beam with a rectangle for its section):
+
+```ts
+engine.setApproximate(modelId, { [globalId]: "box", [otherId]: "beam_section" }); // null clears the model
+```
+
+Reason codes with their own text: `box`, `beam_box`, `beam_section`, `wall_extent` (others read as "not read
+exactly"; `approxReasonLabel(code)`). The visibility panel then shows "Yaklaşık geometri: Göster / Vurgula / Gizle"
+(`tools.setApproxMode("show" | "highlight" | "hide")`, `state.approxMode`, `state.approxCount`): "Vurgula" colours
+them translucent sand (`APPROX_COLOR`) with a legend over the canvas, "Gizle" hides them ("Tümünü Göster" keeps
+them hidden). A selected marked element has `selected.approximate`, and `PropertiesPanel` shows
+"Geometri: yaklaşık (kayıt kutusu)". Marks set before a model is loaded apply once it is.
+
+### Rendering and pausing
+
+From 0.12.0 the viewer draws a frame only when something changed: the camera, the canvas size, the
+clipping planes, anything in the scene (moved, shown, hidden, new geometry or material), a Fragments
+update, input on the canvas, or a tool calling `renderer.update()` itself (`src/core/render-on-demand.ts`).
+Before, every animation frame drew the whole scene, and the measurement tools' vertex pickers drew it
+again on every mouse move even with no measurement tool on; a converted Revit model of 11 M triangles then
+kept the GPU busy all the time and orbiting ran at about 20 fps (now about 57 on the same machine).
+`ViewerEngine.create(container, { renderOnDemand: false })` draws every frame as before;
+`engine.requestRender()` asks for frames after a change the viewer cannot see (a shader uniform).
+
+A host that keeps the viewer mounted but hidden (another tab in front) pauses it:
+`engine.setPaused(true)` stops the frame loop (no rendering, no camera updates, no shortcuts) and keeps
+the model, camera and selection; `engine.setPaused(false)` draws again at once. `engine.triangleCount()`
+gives the triangles of the loaded models, e.g. to decide whether a hidden viewer is worth keeping.
+
 ### Language
 
 The tool rail, panels, hints, shortcut help, view cube, phone menu, properties panel, load errors and
@@ -103,9 +154,20 @@ values; use `shortcutHelp()` and `measureKindLabel()` for the current language.
 
 ### Zoom
 
-The wheel and pinch zoom towards the point under the cursor and passes through the orbit point
-instead of stalling near it. `ViewerEngine.create(container, { zoomToCursor: false })` keeps the
-camera-controls defaults. The far clipping plane grows with the loaded models and the camera's
+From 0.10.0 the navigator (`engine.nav`, `src/core/camera-nav.ts`) takes over the wheel and the
+pinch: one mouse notch moves 15 % of the distance to the model point under the cursor (any
+distance, any orbit target), a fast macOS flick counts as one notch, trackpad scrolling is
+continuous, a trackpad pinch (ctrl + wheel) and a two-finger pinch on touch screens follow the
+fingers, and the camera never reaches or passes the point. The steps are smoothed. Orbiting turns
+around the selected elements' box centre while something is selected (`engine.orbitPivot()`),
+otherwise around the point under the pointer; a small marker shows the pivot while turning. The
+camera never jumps when the pivot changes. `F` frames the selection when there is one
+(`engine.focusSelection()`), else fits the model; a double-click on a non-floor element frames it.
+`engine.fit()` frames every corner of the models' box from the current view direction, so long
+line models fill the screen. The zoom sensitivity (0.25–2) is in the help panel
+(`engine.setZoomSensitivity`), stored per browser. Walking starts at a speed that grows with the
+model size (human pace in a building, up to 6 m/s along a kilometres-long model).
+`ViewerEngine.create(container, { zoomToCursor: false })` keeps the camera-controls defaults. The far clipping plane grows with the loaded models and the camera's
 distance (from 0.6.1), so long models such as a 12 km line stay visible after Fit. From 0.6.2 the near
 plane follows the camera distance too (clamped 0.001 to 1 m, far/near at most 1e6, perspective and
 orthographic), so small models (a 0.4 m part) are no longer cut in half after Fit or a close zoom.

@@ -16,6 +16,7 @@ import { effectiveDefinitions, freeAttributeErrors } from "./attributes.js";
 import { addVersion, afterVersionAdded, newVersionBlocker, type FileRow } from "../../files/new-version.js";
 import { queueAutoReviews } from "../../workflow/auto-review.js";
 import { isModelFile, noPreviewReason } from "../../files/model-formats.js";
+import { modelDelivery } from "../../files/model-delivery.js";
 import { queueFailedConversions, queueVersionConversion } from "../../files/model-backfill.js";
 import { checkDocumentCode, checkMove, checkUpload } from "../../cde/guards.js";
 import { documentCodeWarning, registerNewFileCode } from "../../cde/document-code.js";
@@ -309,8 +310,9 @@ export async function fileRoutes(api: FastifyInstance, deps: AppDeps) {
   });
 
   /**
-   * "Convert again" (project administrators): converts a version of a file a module converts (.rvt) once more with
-   * the converter installed now; a ready model stays open until the new one replaces it.
+   * "Convert again" (project administrators): converts a model version (.ifc, or a file a module converts such as
+   * .rvt) once more with the converter installed now; a ready model stays open until the new one replaces it. Model
+   * Görüntüleyici offers it on a failed model's row.
    */
   api.post<{ Params: { pid: string; vid: string } }>("/projects/:pid/versions/:vid/convert-again", async (req) => {
     const { a, file, version } = await loadVersion(db, req.params.pid, req.params.vid, req.user!);
@@ -354,8 +356,9 @@ export async function fileRoutes(api: FastifyInstance, deps: AppDeps) {
     requireClassAllows(tree, a, file, "restrictOutbound");
     await recordView(db, { projectId: a.project.id, userId: a.user.id, fileId: file.id, versionId: version.id, kind: "model", client: clientInfo(req) });
     await logClassAccess(db, tree, a, file, "model", { version: version.version });
+    let size: number;
     try {
-      await storage.size(version.derivativeKey);
+      size = await storage.size(version.derivativeKey);
     } catch (error) {
       reply.header("Cache-Control", "no-store");
       if ((error as NodeJS.ErrnoException).code === "ENOENT") throw notFound(msg("documents:entities.modelDerivative"));
@@ -365,13 +368,19 @@ export async function fileRoutes(api: FastifyInstance, deps: AppDeps) {
     // served meanwhile. A failure to queue must not keep the model from opening.
     await ensureGeometryUpgrade(db, jobs, version).catch((err: unknown) => req.log.warn({ err }, "geometry upgrade not queued"));
     // The derivative of a version can be rebuilt, so the browser revalidates (cheap 304) instead
-    // of keeping an immutable copy.
-    const etag = `"${version.derivativeKey.replace(/[^\w.-]/g, "_")}"`;
+    // of keeping an immutable copy. Each encoding is its own representation (own ETag, Vary).
+    const delivery = modelDelivery(version.ifcSummary?.viewerFile, size, req.headers["accept-encoding"]);
+    const etag = `"${version.derivativeKey.replace(/[^\w.-]/g, "_")}${delivery.encoding === "identity" ? "" : `-${delivery.encoding}`}"`;
     reply.header("Cache-Control", "private, no-cache");
+    reply.header("Vary", "Accept-Encoding");
     reply.header("ETag", etag);
     if (req.headers["if-none-match"] === etag) return reply.code(304).send();
     reply.header("Content-Type", "application/octet-stream");
-    return reply.send(storage.get(version.derivativeKey));
+    // The viewer shows the download in percent: the decoded size, also when the body is compressed.
+    reply.header("X-Decoded-Length", String(delivery.decodedSize));
+    if (delivery.contentLength !== null) reply.header("Content-Length", String(delivery.contentLength));
+    if (delivery.encoding !== "identity") reply.header("Content-Encoding", delivery.encoding);
+    return reply.send(delivery.body(storage.get(version.derivativeKey)));
   });
 
   /**

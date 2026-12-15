@@ -162,7 +162,9 @@
   "notifications": {
     "watching": "#{{number}} numaralı sorunu izliyorsunuz: {{title}}",
     "status": "#{{number}} numaralı sorunun durumu değişti: {{title}}",
-    "commented": "#{{number}} numaralı soruna yeni yorum: {{title}}"
+    "commented": "#{{number}} numaralı soruna yeni yorum: {{title}}",
+    "assigned": "#{{number}} numaralı sorun size atandı: {{title}}",
+    "assignedMany": "Size {{count}} sorun atandı"
   },
   "viewerSaved": {
     "editRole": "Yalnızca sahibi ya da proje yöneticisi değiştirebilir veya silebilir.",

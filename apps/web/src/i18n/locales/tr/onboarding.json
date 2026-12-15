@@ -50,7 +50,7 @@
       },
       "viewerModels": {
         "title": "Modeller",
-        "body": "Listeden bir veya birkaç modeli işaretleyin; birlikte açılırlar. Telefonda listeyi Modeller düğmesi açar."
+        "body": "Listeden bir veya birkaç modeli işaretleyin; birlikte açılırlar. Arama, durum filtreleri ve klasör kutuları uzun listede işinizi kolaylaştırır. Telefonda listeyi Modeller düğmesi açar."
       },
       "viewerHud": {
         "title": "Sahne Araçları",
@@ -169,9 +169,13 @@
       "list": "Dosyalar ve sürümleri. Satıra tıklayınca ayrıntı panelde açılır; sağ tık menüsü sık işlemleri sunar."
     },
     "viewer": {
+      "motor": {
+        "title": "Görüntüleme Motoru",
+        "body": "IFC (OpenBIM) SiteKeep'in kendi görüntüleyicisi: IFC ve dönüştürülen Revit modelleri. Autodesk sekmesi kopyası ACC'de olan bir dosyayı Autodesk'in görüntüleyicisinde gösterir: dosyayı Dokümanlar'dan «Autodesk'te aç» ile açın. Son seçtiğiniz sekme hatırlanır."
+      },
       "models": {
         "title": "Modeller",
-        "body": "Görüntülemek istediğiniz modelleri işaretleyin; birden fazlası birlikte açılır."
+        "body": "Görüntülemek istediğiniz modelleri işaretleyin; birden fazlası birlikte açılır. Üstteki arama ve filtrelerle listeyi daraltın, klasör kutusuyla bir klasörün hepsini açın."
       },
       "hud": {
         "title": "Araç çubuğu",
@@ -219,7 +223,18 @@
       "body": "Projenin iş programı: Gantt, S-eğrisi ve 5D. Görüntüleyicideki Takvim (4D) bu programı kullanır.",
       "actionTitle": "İçe Aktar",
       "create": "MS Project, Primavera P6, Excel veya CSV iş programını içe aktarın ya da sıfırdan hazırlayın.",
-      "list": "Faaliyetler, tarihleri ve ilerlemeleri; bir faaliyete tıklayınca ayrıntısı açılır."
+      "list": "Faaliyetler, tarihleri ve ilerlemeleri; bir faaliyete tıklayınca ayrıntısı açılır.",
+      "picker": {
+        "body": "İş programını ve versiyonunu buradan seçin. Aynı programın her içe aktarımı yeni bir versiyondur; temel plan işaretlidir."
+      },
+      "modes": {
+        "title": "Gantt, Zaman–Mesafe ve KPI",
+        "body": "Gantt şeması, doğrusal projelerde zaman–mesafe diyagramı ve aylık raporlu KPI panosu arasında geçiş yapın."
+      },
+      "more": {
+        "title": "Diğer Araçlar",
+        "body": "Versiyon karşılaştırma, özet, maliyet (5D), çeviriler, kontroller, kodlar, ödemeler, yeni versiyon ve temel plan bu menüde."
+      }
     },
     "contracts": {
       "title": "Sözleşme ve Hakediş",
@@ -249,9 +264,21 @@
     },
     "bridges": {
       "title": "Köprüler",
-      "body": "Bir klasörü ya da sorunları salt okunur olarak başka bir projeye açın.",
+      "body": "Bir klasörü, sorunu, panoyu ya da onaylı form kayıtlarını salt okunur olarak başka bir projeye açın.",
       "create": "Yeni köprü buradan kurulur: hedef projeyi ve paylaşılacak içeriği seçin.",
-      "list": "Kurulu köprüler ve durumları; paylaşımlar denetim kaydına yazılır."
+      "list": "Kurulu köprüler ve durumları; paylaşımlar denetim kaydına yazılır.",
+      "incoming": {
+        "title": "Bu Projeye Açılanlar",
+        "body": "Başka projelerin bu projeye salt okunur açtıkları: klasörler, sorunlar, panolar ve onaylı form kayıtları. Birini açınca dosyaları, sorun ve yorumları, canlı panoyu ya da kayıtları görünür."
+      },
+      "outgoing": {
+        "title": "Bu Projeden Açılanlar",
+        "body": "Bu projenin başka projelere açtıkları. Köprüyü kaldırınca paylaşım hemen durur; geçmiş denetim kaydında kalır."
+      },
+      "form": {
+        "title": "Yeni Köprü",
+        "body": "Hedef projeyi ve paylaşılacak öğeyi seçin: klasör, sorun, pano ya da bir form şablonunun onaylı kayıtları."
+      }
     },
     "spec": {
       "title": "Şartname Analizi",
@@ -283,7 +310,23 @@
       "body": "Sunucu, kuyruk, depolama ve gece yedeğinin durumu (sistem yöneticileri için).",
       "actionTitle": "İşlemler",
       "create": "Takılan işleri yeniden başlatın ya da durumu yenileyin.",
-      "list": "Hizmetler ve işler durumlarıyla; sorunlu olanlar işaretlenir."
+      "list": "Hizmetler ve işler durumlarıyla; sorunlu olanlar işaretlenir.",
+      "health": {
+        "title": "Sağlık",
+        "body": "Uygulama, veritabanı, depolama ve arka plan hizmetleri: yeşil sorunsuz, diğerlerine bakılmalı."
+      },
+      "queue": {
+        "title": "İş Kuyruğu",
+        "body": "Önizlemeler, model dönüştürme, çakışma testleri ve diğer arka plan işleri; başarısız işler aşağıdan yeniden çalıştırılır."
+      },
+      "backup": {
+        "title": "Otomatik Yedek",
+        "body": "Gece yedeğinin en son ne zaman alındığı, kopyaların nerede olduğu ve başarılı olup olmadığı."
+      },
+      "errors": {
+        "title": "Son Hatalar",
+        "body": "Sunucunun son hataları; hızlı teşhis ya da desteğe göndermek için."
+      }
     },
     "formaSync": {
       "title": "Forma Eşitleme",
@@ -383,7 +426,8 @@
         "body": "IFC ve Revit modellerini tarayıcıda açın; birden çok model birlikte gösterilir.",
         "tip1": "Bir elemana tıklayınca özellikleri açılır.",
         "tip2": "Görünümden sorun açabilir, ölçü alabilir, kesit koyabilirsiniz.",
-        "tip3": "Kaydedilen görünümler sorunlara ve işaretlemelere bağlanır."
+        "tip3": "Kaydedilen görünümler sorunlara ve işaretlemelere bağlanır.",
+        "tip4": "Autodesk Görüntüleyici modülü açıksa Dokümanlar'daki «Autodesk'te aç», kopyası ACC'de olan bir dosyayı üstteki Autodesk sekmesinde açar."
       },
       "coordination": {
         "title": "Koordinasyon",
@@ -416,7 +460,7 @@
       },
       "bridges": {
         "title": "Projeler Arası Paylaşım",
-        "body": "Bir klasörü ya da sorunu salt okunur olarak başka bir projeye açın.",
+        "body": "Bir klasörü, sorunu, panoyu ya da onaylı form kayıtlarını salt okunur olarak başka bir projeye açın.",
         "tip1": "Paylaşımlar varsayılan olarak kapalıdır ve denetim kaydına yazılır."
       },
       "deleted": {
@@ -465,6 +509,7 @@
         "text": "Bir kaydın nerede olduğu: Açık, Devam Ediyor, İncelemede, Kapalı. Dosyalarda Çalışma, Paylaşılan, Yayınlanan, Arşivlenen."
       }
     },
-    "feedback": "Geri bildirim gönder"
+    "feedback": "Geri bildirim gönder",
+    "feedbackHint": "Bir şey çalışmıyor ya da bir fikriniz mi var? Sağ kenardaki «Geri bildirim» düğmesinden (telefonda hesap menüsünden) ya da B tuşuyla yazın; isterseniz ekran görüntüsü ekleyin."
   }
 }

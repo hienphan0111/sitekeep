@@ -39,6 +39,30 @@ describe("job priority", () => {
     await jobs.drain();
     expect(ran).toEqual(["upload-1", "upload-2", "reconvert-1", "reconvert-2", "reconvert-3"]);
   });
+
+  it("runs a clash test before queued previews, an upload's previews before a bulk import's", async () => {
+    const jobs = new JobQueue(handle.db, new LocalStorage(path.join(dataDir, "storage")));
+    const ran: string[] = [];
+    const probe = async (job: { kind: string; payload: Record<string, unknown> }) => {
+      ran.push(`${job.kind}:${String(job.payload.name)}`);
+    };
+    jobs.register("version_preview", probe);
+    jobs.register("clash_test", probe);
+    // A bulk import queued its previews first, then a person uploaded a drawing and ran a clash test.
+    await jobs.enqueue("version_preview", { name: "import-1", background: true });
+    await jobs.enqueue("version_preview", { name: "import-2", background: true });
+    await jobs.enqueue("version_preview", { name: "upload" });
+    await jobs.enqueue("version_preview", { name: "import-3", background: true });
+    await jobs.enqueue("clash_test", { name: "run" });
+    await jobs.drain();
+    expect(ran).toEqual([
+      "clash_test:run",
+      "version_preview:upload",
+      "version_preview:import-1",
+      "version_preview:import-2",
+      "version_preview:import-3",
+    ]);
+  });
 });
 
 describe("request language", () => {

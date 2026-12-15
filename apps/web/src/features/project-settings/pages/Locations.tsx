@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { LOCATION_TYPES, formatChainage, type LocationDto } from "@sitekeep/shared";
+import { formatChainage, locationTypeSuggestions, type LocationDto } from "@sitekeep/shared";
 import { api, type LocationInput } from "../../../shared/api/api";
 import { useAsk } from "../../../shared/ui/Ask";
 import { Dialog } from "../../../shared/ui/Dialog";
@@ -224,7 +224,7 @@ function LocationForm({
     kmStart: typeof initial.kmStart === "number" ? formatChainage(initial.kmStart) : (initial.kmStart ?? ""),
     kmEnd: typeof initial.kmEnd === "number" ? formatChainage(initial.kmEnd) : (initial.kmEnd ?? ""),
   });
-  const { t } = useTranslation(["projectSettings", "common"]);
+  const { t, i18n } = useTranslation(["projectSettings", "common"]);
   const [error, setError] = useState<string | null>(null);
   const set = (p: Partial<LocationInput>) => setV((x) => ({ ...x, ...p }));
   return (
@@ -256,7 +256,7 @@ function LocationForm({
           <label>{t("locations.form.fields.type")}</label>
           <input disabled={disabled} list="location-types" value={v.type ?? ""} onChange={(e) => set({ type: e.target.value })} />
           <datalist id="location-types">
-            {LOCATION_TYPES.map((lt) => (
+            {locationTypeSuggestions(i18n.language).map((lt) => (
               <option key={lt} value={lt} />
             ))}
           </datalist>

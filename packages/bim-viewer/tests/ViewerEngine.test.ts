@@ -108,6 +108,55 @@ describe("ViewerEngine federation and queries", () => {
     expect(engine.loadedIds).toEqual([]);
   });
 
+  it("reports download, reading, drawing and ready with an overall percent", async () => {
+    const { engine } = makeEngineStub([]);
+    const body = new ReadableStream<Uint8Array>({
+      start(c) {
+        c.enqueue(new Uint8Array(50));
+        c.enqueue(new Uint8Array(50));
+        c.close();
+      },
+    });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status: 200, headers: { "Content-Length": "100" } })));
+    const seen: [number, string, number | undefined][] = [];
+    let ready!: () => void;
+    const drawn = new Promise<void>((resolve) => (ready = resolve));
+    await engine.load("m1", "/models/a.frag", (pct, p) => {
+      seen.push([pct, p.stage, p.loaded]);
+      if (p.stage === "ready") ready();
+    });
+    expect(seen.at(-1)?.[1]).toBe("drawing");
+    await drawn;
+    expect(seen[0]).toEqual([0, "downloading", 0]);
+    expect(seen).toContainEqual([30, "downloading", 50]);
+    expect(seen).toContainEqual([60, "downloading", 100]);
+    expect(seen.map((s) => s[1])).toEqual(expect.arrayContaining(["reading", "drawing"]));
+    expect(seen.at(-1)).toEqual([100, "ready", undefined]);
+    const pcts = seen.map((s) => s[0]);
+    expect([...pcts].sort((a, b) => a - b)).toEqual(pcts);
+  });
+
+  it("uses the decoded size of a compressed model and loads a model only once when asked twice", async () => {
+    const { engine } = makeEngineStub([]);
+    const fetchMock = vi.fn(
+      async () => new Response(new Uint8Array(40), { status: 200, headers: { "Content-Encoding": "br", "Content-Length": "10", "X-Decoded-Length": "40" } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const seen: { loaded?: number; total?: number | null }[] = [];
+    await Promise.all([engine.load("m1", "/a.frag", (_pct, p) => seen.push(p)), engine.load("m1", "/a.frag")]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(engine.loadedIds).toEqual(["m1"]);
+    expect(seen.some((p) => p.loaded === 40 && p.total === 40)).toBe(true);
+  });
+
+  it("keeps the percent at zero while downloading a model of unknown size", async () => {
+    const { engine } = makeEngineStub([]);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array(8), { status: 200, headers: { "Content-Encoding": "gzip", "Content-Length": "4" } })));
+    const seen: [number, string, number | null | undefined][] = [];
+    await engine.load("m1", "/a.frag", (pct, p) => seen.push([pct, p.stage, p.total]));
+    expect(seen.filter((s) => s[1] === "downloading").every((s) => s[0] === 0 && s[2] === null)).toBe(true);
+  });
+
   it("keeps the ground grid under the lowest model so it does not cut the ±0.00 slab", async () => {
     const slab = fakeModel({ id: "slab", box: new THREE.Box3(new THREE.Vector3(-5, -0.3, -5), new THREE.Vector3(5, 0.2, 5)) });
     const { engine, grid } = makeEngineStub([slab]);
@@ -277,5 +326,50 @@ describe("ViewerEngine model tree and search support", () => {
     await engine.clearItems();
     expect(highlighter.selection["vt-filter"]).toBeUndefined();
     expect(await engine.showItems([], { mode: "isolate" })).toBe(0);
+  });
+});
+
+describe("ViewerEngine pause and size", () => {
+  it("stops the frame loop while paused and restarts it once on resume", () => {
+    const { engine } = makeEngineStub([]);
+    let ticks = 0;
+    const frames: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (fn: () => void) => frames.push(fn));
+    // Like OBC.Components.update: runs while enabled and reschedules itself through `this.update`.
+    const components = {
+      enabled: true,
+      update: () => {
+        if (!components.enabled) return;
+        ticks++;
+        requestAnimationFrame(components.update);
+      },
+    };
+    Object.assign(engine, { components });
+    const runFrame = () => frames.shift()?.();
+    components.update();
+    engine.setPaused(true);
+    expect(engine.paused).toBe(true);
+    runFrame();
+    expect(frames).toHaveLength(0);
+    const paused = ticks;
+    engine.setPaused(false);
+    expect(frames).toHaveLength(1);
+    runFrame();
+    expect(ticks).toBe(paused + 1);
+    expect(frames).toHaveLength(1);
+    // Paused and resumed before the loop noticed: the loop goes on, the kick does nothing; still one loop.
+    engine.setPaused(true);
+    engine.setPaused(false);
+    expect(frames).toHaveLength(2);
+    runFrame();
+    runFrame();
+    expect(frames).toHaveLength(1);
+  });
+
+  it("counts the drawn triangles of the loaded models", () => {
+    const model = fakeModel({ id: "arch" });
+    model.object.add(new THREE.Mesh(new THREE.BoxGeometry()));
+    const { engine } = makeEngineStub([model]);
+    expect(engine.triangleCount()).toBe(12);
   });
 });

@@ -173,7 +173,11 @@ Suitability and revision chips beside the version in the documents list, under t
 drawer and per version in the version history; a **Codes** block in the file drawer with the editor
 (the rules are checked while typing: an error when the project enforces them, else a warning); code
 inputs in the upload dialog (WIP: S0 and the proposed revision filled in; the same error or warning,
-and the server's warnings on the result); **Project Settings → CDE → Revision and Suitability Codes**: scheme,
+and the server's warnings on the result; **Apply** on a title-block suggestion also fills the codes
+it carries: the detected revision with its minor part, e.g. `P01.03` from "REV P01.03" rather than
+the proposed `P01.01`, and a suggested suitability, each only when it fits the folder's state
+(`suggestedCodes` in `packages/shared/src/documents/cde-codes.ts`; with several files each accepted
+file is sent with its own codes); **Project Settings → CDE → Revision and Suitability Codes**: scheme,
 **Apply to Existing Files** (enabled for the saved scheme), the codes each state allows, the values the
 migration could not convert. The ISO 19650 template no longer
 defines the free attributes "Revizyon" and "Uygunluk Kodu"; projects created earlier keep them.

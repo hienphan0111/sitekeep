@@ -75,6 +75,16 @@ describe("localizedWorkType", () => {
     // Idempotent: a translated type stays as it is.
     expect(localizedWorkType(en, "en")).toBe(en);
   });
+
+  it("shows built-in texts stored in English in Turkish to a Turkish reader (live QA #315)", () => {
+    const english = localizedWorkType(stored("rfi"), "en");
+    const tr = localizedWorkType(english, "tr");
+    expect(tr.name).toBe("Bilgi Talebi");
+    expect(tr.statuses.find((s) => s.key === "acik")!.label).toBe(stored("rfi").statuses.find((s) => s.key === "acik")!.label);
+    expect(tr.fields.find((f) => f.key === "model_elemanlari")!.label).toBe(stored("rfi").fields.find((f) => f.key === "model_elemanlari")!.label);
+    // An admin's own English text is not a built-in one: it stays.
+    expect(localizedWorkType({ ...english, name: "Site Question" }, "tr").name).toBe("Site Question");
+  });
 });
 
 describe("numbering presets", () => {

@@ -18,6 +18,7 @@ import type doccompare from "./locales/en/doccompare.json";
 import type docintel from "./locales/en/docintel.json";
 import type documents from "./locales/en/documents.json";
 import type errors from "./locales/en/errors.json";
+import type feedback from "./locales/en/feedback.json";
 import type files from "./locales/en/files.json";
 import type forms from "./locales/en/forms.json";
 import type integrations from "./locales/en/integrations.json";
@@ -72,6 +73,7 @@ export interface CoreServerResources {
   docintel: typeof docintel;
   documents: typeof documents;
   errors: typeof errors;
+  feedback: typeof feedback;
   files: typeof files;
   forms: typeof forms;
   integrations: typeof integrations;

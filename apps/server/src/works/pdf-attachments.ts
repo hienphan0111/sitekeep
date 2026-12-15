@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
-import { TRANSMITTAL_PURPOSE_LABELS_TR, type WorkEventKind } from "@sitekeep/shared";
+import { TRANSMITTAL_PURPOSE_LABELS_TR, letterheadLogoBytes, normalizeLetterhead, type ProjectSettings, type WorkEventKind } from "@sitekeep/shared";
 import { FolderTree } from "../core/security/access.js";
 import { audit } from "../core/platform/audit.js";
 import { badRequest } from "../core/platform/http.js";
@@ -8,7 +8,7 @@ import { versionComment } from "../modules/documents/mapper.js";
 import type { StoredObject } from "../core/platform/storage.js";
 import type { Db } from "../db/index.js";
 import { fileVersions, files, folders, projects, users, workLinks } from "../db/schema.js";
-import { letterPdf } from "./letter-pdf.js";
+import { letterPdf, type LetterheadImage, type LetterheadInput } from "./letter-pdf.js";
 import { isOutgoingLetter, letterDay, letterOf, letterReferences, pdfFileName } from "./letter.js";
 import { revisionOf } from "./links.js";
 import { transmittalCoverPdf } from "./pdf.js";
@@ -215,6 +215,17 @@ export async function attachSourceFile(
   return out;
 }
 
+/** The project's letterhead ready for the PDF, or null when it is off (Proje Ayarları → İş Tipleri). */
+export function projectLetterhead(settings: ProjectSettings | null | undefined): LetterheadInput | null {
+  const lh = normalizeLetterhead(settings?.letterhead);
+  if (!lh.enabled) return null;
+  const image = (dataUrl: string | null): LetterheadImage | null => {
+    const d = dataUrl ? letterheadLogoBytes(dataUrl) : null;
+    return d ? { type: d.type, bytes: new Uint8Array(Buffer.from(d.base64, "base64")) } : null;
+  };
+  return { logoLeft: image(lh.logoLeft), logoRight: image(lh.logoRight), title: lh.title, footerLines: lh.footerLines };
+}
+
 export async function buildLetterPdf(
   db: Db,
   project: typeof projects.$inferSelect,
@@ -240,6 +251,7 @@ export async function buildLetterPdf(
     projectRef: str("proje_kodu"),
     docNo: str("belge_no") ?? str("sayi"),
     references: await letterReferences(db, work.id),
+    letterhead: projectLetterhead(project.settings),
   });
 }
 

@@ -166,6 +166,9 @@
   "mail": {
     "subject": "[{{code}}] {{title}}",
     "project": "Proje: {{code}}",
+    "projectNamed": "Proje: {{code}} · {{name}}",
+    "assignedBy": "Atayan: {{name}}",
+    "sentBy": "Gönderen: {{name}}",
     "due": "Termin: {{date}}",
     "open": "SiteKeep'te aç: {{url}}",
     "footer": "Bu e-postayı SiteKeep bildirim ayarlarınız nedeniyle alıyorsunuz. Hesap > E-posta bildirimleri bölümünden türe göre kapatabilirsiniz."

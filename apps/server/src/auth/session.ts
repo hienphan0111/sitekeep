@@ -35,15 +35,17 @@ export async function afterFirstFactor(
   deps: SessionDeps & Pick<ResolvedDeps, "secretKey">,
   user: { id: string; isAdmin: boolean },
   reply: FastifyReply,
-  first: { provider: "password" | "google" | "oidc"; idp?: string; invitation?: boolean },
+  first: { provider: "password" | "google" | "oidc" | "saml"; idp?: string; invitation?: boolean; breakGlass?: boolean },
   opts: { providerMfa?: boolean } = {},
 ): Promise<{ twoFactor: "verify" | "enrol" } | null> {
   // An OpenID Connect provider the administrator trusts asserted a multi-factor sign-in (amr): no second step here.
-  if (opts.providerMfa) {
+  if (opts.providerMfa && !first.breakGlass) {
     await createSession(deps, user.id, reply);
     return null;
   }
   const tf = await twoFactorOf(deps.db, user.id);
+  // Break-glass (an administrator's password in a domain that requires single sign-on): always the code.
+  if (first.breakGlass && !tf?.enabledAt) throw new Error("break-glass sign-in without two-factor");
   const mode = tf?.enabledAt
     ? "verify"
     : (await twoFactorRequiredBy(deps.db, await deps.signInSecurity.settings(), user))

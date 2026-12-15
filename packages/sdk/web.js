@@ -55,6 +55,7 @@ export const {
   markEditorClosed,
   mcpUrl,
   modeLabel,
+  modelViewerPath,
   money,
   namesFrom,
   officeApi,

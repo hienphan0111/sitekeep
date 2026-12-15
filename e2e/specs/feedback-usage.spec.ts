@@ -1,27 +1,8 @@
 /**
- * "Geri bildirim gönder" and the usage count (#207 §11): a message with a screenshot reaches Yönetim →
- * Geri Bildirim; page views are counted only after Gizlilik Merkezi → Kullanım Ölçümü is turned on.
+ * The usage count (#207 §11): page views are counted only after Gizlilik Merkezi → Kullanım Ölçümü is
+ * turned on, and shown under Yönetim → Geri Bildirim. In-app feedback: feedback.spec.ts.
  */
 import { expect, runState, test } from "../support/fixtures";
-
-test("feedback with a screenshot reaches the administrators", async ({ page }) => {
-  const { project } = await runState();
-  await page.goto(`/projects/${project.id}/issues`);
-  await page.locator(".topbar-account").click();
-  await page.getByTestId("feedback-open").click();
-  const dialog = page.getByRole("dialog", { name: "Geri Bildirim Gönder" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByTestId("feedback-preview").or(dialog.getByText(/ekran görüntüsü alınamadı/))).toBeVisible();
-  const text = `Filtre kayboluyor ${Date.now().toString(36)}`;
-  await dialog.getByLabel("Ne oldu ya da ne bekliyordunuz?").fill(text);
-  await dialog.getByRole("button", { name: "Gönder" }).click();
-  await expect(page.locator(".toast").filter({ hasText: "geri bildiriminiz yöneticilere iletildi" })).toBeVisible();
-
-  await page.goto("/administration?tab=feedback");
-  const row = page.getByTestId("feedback-list").getByRole("row").filter({ hasText: text });
-  await expect(row).toBeVisible();
-  await expect(row).toContainText("projects/:id/issues");
-});
 
 test("usage is counted only when turned on, as page patterns", async ({ page }) => {
   const { project } = await runState();

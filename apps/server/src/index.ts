@@ -54,6 +54,7 @@ import { trustProxyFromEnv } from "./app/trust-proxy.js";
  *   REPORT_TZ          time zone of report date buckets (default Europe/Istanbul)
  *   CDE_SMTP_URL       optional SMTP server for official letters and invitations, e.g. smtp://user:pass@mail.local:587
  *   CDE_SMTP_FROM      sender address for those e-mails; when both are set they win over Administration → E-mail
+ *   CDE_SMTP_HELO      name in the SMTP greeting (default: host of CDE_PUBLIC_URL, else the sender domain)
  *                      (locked on the screen); without them the screen's settings apply, else letters are e-mailed by hand (.eml)
  *                      and invitation links are handed to the inviter
  *   CDE_SOFFICE_PATH   LibreOffice soffice, last-resort office → PDF converter (default: install paths, then PATH)

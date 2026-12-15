@@ -75,6 +75,21 @@ export interface ViewerEngineOptions {
   showVendorLogo?: boolean;
   /** Zoom towards the cursor and through the orbit point (default true; see ViewerEngine.configureZoom). */
   zoomToCursor?: boolean;
+  /** Draw a frame only when something changed (default true); false draws every animation frame. */
+  renderOnDemand?: boolean;
+}
+
+/** Stage of ViewerEngine.load: downloading the file, reading it, drawing it, done. */
+export type LoadStage = "downloading" | "reading" | "drawing" | "ready";
+
+/** Progress of ViewerEngine.load. */
+export interface LoadProgress {
+  stage: LoadStage;
+  /** Overall, 0–100. */
+  percent: number;
+  /** Bytes downloaded so far and the file size (null when the server does not say), while downloading. */
+  loaded?: number;
+  total?: number | null;
 }
 
 export interface ViewerRuntimeOptions extends ViewerEngineOptions {

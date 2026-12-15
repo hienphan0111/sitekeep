@@ -16,7 +16,7 @@
 import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, like, lte, max, or, sql, type SQL } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { AUDIT_LOG_RETENTION, AUDIT_PERSONAL_RETENTION, TRASH_PURGE_DAYS, privacyStatement, type DisposalCategory, type OutboundLogRowDto, type PrivacyConnectionDto, type PrivacySummaryDto } from "@sitekeep/shared";
+import { AUDIT_LOG_RETENTION, AUDIT_PERSONAL_RETENTION, FEEDBACK_RETENTION_MONTHS, TRASH_PURGE_DAYS, privacyStatement, type DisposalCategory, type OutboundLogRowDto, type PrivacyConnectionDto, type PrivacySummaryDto } from "@sitekeep/shared";
 import type { ResolvedDeps } from "../app/deps.js";
 import { bridgesEnabled, setBridgesEnabled } from "../bridges/routes.js";
 import { odataEnabled, setOdataEnabled } from "../odata/routes.js";
@@ -98,6 +98,7 @@ export async function privacyRoutes(api: FastifyInstance, deps: ResolvedDeps) {
         logRetentionDays: state.settings.logRetentionDays,
         auditPersonalRetentionMonths: state.settings.auditPersonalRetentionMonths,
         trashPurgeDays: state.settings.trashPurgeDays,
+        feedbackRetentionMonths: state.settings.feedbackRetentionMonths,
         auditLogRetentionYears: state.settings.auditLogRetentionYears,
         lanHosts: state.settings.lanHosts,
         redactLocal: state.settings.redactLocal,
@@ -127,6 +128,12 @@ export async function privacyRoutes(api: FastifyInstance, deps: ResolvedDeps) {
           .number()
           .int()
           .refine((d) => (TRASH_PURGE_DAYS as readonly number[]).includes(d))
+          .nullable()
+          .optional(),
+        feedbackRetentionMonths: z
+          .number()
+          .int()
+          .refine((m) => (FEEDBACK_RETENTION_MONTHS as readonly number[]).includes(m))
           .nullable()
           .optional(),
         auditLogRetentionYears: z.number().int().min(AUDIT_LOG_RETENTION.min).max(AUDIT_LOG_RETENTION.max).nullable().optional(),

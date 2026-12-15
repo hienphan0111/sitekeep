@@ -5,6 +5,10 @@
  * body and signature. Bilingual letters print side by side ("columns", with a divider) or one
  * after another ("stacked", with a rule). body2 starts on a new page. Text is word-wrapped and
  * flows over as many pages as needed; every page gets a numbered footer.
+ *
+ * With a project letterhead (works/letterhead.ts) every page carries it: the logos left and right
+ * with the title between them at the top, the footer lines above the page number at the bottom.
+ * It takes the place of the sender / project header of the first page.
  */
 import {
   LETTER_LABELS,
@@ -22,7 +26,7 @@ import {
   type LetterReference,
   type LetterRun,
 } from "@sitekeep/shared";
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { pdfFonts } from "./pdf.js";
 
 export interface LetterPdfInput {
@@ -41,7 +45,28 @@ export interface LetterPdfInput {
   docNo: string | null;
   /** "İlgi" letters, oldest first. */
   references: LetterReference[];
+  /** The project's letterhead, when it is on. */
+  letterhead?: LetterheadInput | null;
 }
+
+/** A letterhead ready to print: logos as image bytes. */
+export interface LetterheadInput {
+  logoLeft: LetterheadImage | null;
+  logoRight: LetterheadImage | null;
+  title: string;
+  footerLines: string[];
+}
+
+export interface LetterheadImage {
+  type: "png" | "jpeg";
+  bytes: Uint8Array;
+}
+
+/** Height of the letterhead logos (points). */
+const LOGO_H = 42;
+/** A logo is at most this wide (points); wider ones are scaled down. */
+const LOGO_MAX_W = 150;
+const FOOTER_LINE = 10;
 
 const W = 595.28;
 const H = 841.89;
@@ -231,8 +256,39 @@ export async function letterPdf(p: LetterPdfInput): Promise<Uint8Array> {
   const fullW = W - 2 * M;
   const colW = columns ? (fullW - GUTTER) / 2 : fullW;
 
+  // ---- Letterhead: space reserved at the top and bottom of every page --------------------------
+  const lh = p.letterhead ?? null;
+  const embed = async (img: LetterheadImage | null): Promise<PDFImage | null> => {
+    if (!img) return null;
+    try {
+      return img.type === "png" ? await doc.embedPng(img.bytes) : await doc.embedJpg(img.bytes);
+    } catch {
+      return null;
+    }
+  };
+  const logos = lh ? { left: await embed(lh.logoLeft), right: await embed(lh.logoRight) } : { left: null, right: null };
+  const logoSize = (img: PDFImage | null) => {
+    if (!img) return { w: 0, h: 0 };
+    let h = LOGO_H;
+    let w = (img.width / img.height) * h;
+    if (w > LOGO_MAX_W) {
+      w = LOGO_MAX_W;
+      h = (img.height / img.width) * w;
+    }
+    return { w, h };
+  };
+  const leftLogo = logoSize(logos.left);
+  const rightLogo = logoSize(logos.right);
+  const titleLines = lh?.title.trim() ? wrap(f, [{ text: lh.title.trim(), bold: true }], fullW, 11) : [];
+  const logoRowH = Math.max(leftLogo.h, rightLogo.h);
+  const titleH = titleLines.length * 14;
+  const headH = lh ? logoRowH + (logoRowH && titleH ? 8 : 0) + titleH + 16 : 0;
+  const footerLines = lh?.footerLines.filter((l) => l.trim()) ?? [];
+  const top = TOP - headH;
+  const bottom = BOTTOM + footerLines.length * FOOTER_LINE;
+
   let page: PDFPage = doc.addPage([W, H]);
-  let y = TOP;
+  let y = top;
 
   const drawSegs = (segs: Seg[], x: number, yy: number, size: number, color = INK) => {
     let cx = x;
@@ -243,17 +299,19 @@ export async function letterPdf(p: LetterPdfInput): Promise<Uint8Array> {
     }
   };
 
-  // ---- Header: sender and project ------------------------------------------------------------
-  for (const segs of wrap(f, [{ text: p.company, bold: true }], fullW, 14)) {
-    drawSegs(segs, M, y - 14, 14);
-    y -= 18;
+  // ---- Header: sender and project (the letterhead replaces it) -------------------------------------
+  if (!lh) {
+    for (const segs of wrap(f, [{ text: p.company, bold: true }], fullW, 14)) {
+      drawSegs(segs, M, y - 14, 14);
+      y -= 18;
+    }
+    for (const segs of wrap(f, [{ text: `${p.projectCode} · ${p.projectName}`, bold: false }], fullW, 9)) {
+      drawSegs(segs, M, y - 9, 9, MUTED);
+      y -= 12;
+    }
+    y -= 4;
+    page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.8, color: RULE });
   }
-  for (const segs of wrap(f, [{ text: `${p.projectCode} · ${p.projectName}`, bold: false }], fullW, 9)) {
-    drawSegs(segs, M, y - 9, 9, MUTED);
-    y -= 12;
-  }
-  y -= 4;
-  page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.8, color: RULE });
   y -= 18;
 
   // ---- Sayı / Tarih / Konu (left), Proje / Belge No (right) ----------------------------------
@@ -299,7 +357,7 @@ export async function letterPdf(p: LetterPdfInput): Promise<Uint8Array> {
   // ---- Flowing body ------------------------------------------------------------------------------
   const newPage = () => {
     page = doc.addPage([W, H]);
-    y = TOP;
+    y = top;
   };
 
   const drawLine = (l: Line, x: number, w: number, yy: number) => {
@@ -328,7 +386,7 @@ export async function letterPdf(p: LetterPdfInput): Promise<Uint8Array> {
         let cy = startY;
         while (pos[ci]! < lines.length) {
           const l = lines[pos[ci]!]!;
-          if (cy - l.height < BOTTOM) break;
+          if (cy - l.height < bottom) break;
           drawLine(l, xs[ci]!, cols.length > 1 ? colW : fullW, cy);
           cy -= l.height;
           pos[ci]!++;
@@ -373,6 +431,30 @@ export async function letterPdf(p: LetterPdfInput): Promise<Uint8Array> {
   // ---- Footer ------------------------------------------------------------------------------------
   const pages = doc.getPages();
   pages.forEach((pg, i) => {
+    if (lh) {
+      // Letterhead: logos and title at the top, footer lines above the page number.
+      // Logos side by side on the first row (vertically centred), the title centred below them.
+      if (logos.left) pg.drawImage(logos.left, { x: M, y: TOP - leftLogo.h - (logoRowH - leftLogo.h) / 2, width: leftLogo.w, height: leftLogo.h });
+      if (logos.right)
+        pg.drawImage(logos.right, { x: W - M - rightLogo.w, y: TOP - rightLogo.h - (logoRowH - rightLogo.h) / 2, width: rightLogo.w, height: rightLogo.h });
+      let ty = TOP - logoRowH - (logoRowH ? 8 : 0);
+      for (const segs of titleLines) {
+        let cx = M + (fullW - lineWidth(f, segs, 11)) / 2;
+        for (const s of segs) {
+          pg.drawText(s.text, { x: cx, y: ty - 11, size: 11, font: s.bold ? f.bold : f.regular, color: INK });
+          cx += (s.bold ? f.bold : f.regular).widthOfTextAtSize(s.text, 11);
+        }
+        ty -= 14;
+      }
+      pg.drawLine({ start: { x: M, y: TOP - headH + 6 }, end: { x: W - M, y: TOP - headH + 6 }, thickness: 0.8, color: RULE });
+      footerLines.forEach((line, li) => {
+        const t = f.clean(line);
+        const size = 7.5;
+        const lw = f.regular.widthOfTextAtSize(t, size);
+        const scale = lw > fullW ? fullW / lw : 1;
+        pg.drawText(t, { x: M + (fullW - lw * scale) / 2, y: M + 6 + (footerLines.length - 1 - li) * FOOTER_LINE, size: size * scale, font: f.regular, color: MUTED });
+      });
+    }
     const text = f.clean(`${p.number} · ${i + 1}/${pages.length}`);
     const w = f.regular.widthOfTextAtSize(text, 8);
     pg.drawLine({ start: { x: M, y: M }, end: { x: W - M, y: M }, thickness: 0.5, color: RULE });

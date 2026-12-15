@@ -316,14 +316,17 @@ describe("patchWorkType (SDK): work type settings from a template", () => {
   });
 });
 
-describe("anonymised demo template (Bina, veri merkezi tipi)", () => {
+describe("anonymised demo template (Veri Merkezi)", () => {
   it("carries invented company codes only", () => {
     const text = JSON.stringify(raw("bina-veri-merkezi"));
     expect(text).not.toMatch(/\b(PAS|CNS|HLL|ZRT|ZAVM)\b/);
     expect(text).not.toMatch(/Poyraz|Çınar|Hilal|Zirve/);
     const t = builtInTemplates("tr").get("bina-veri-merkezi")!;
     expect(t.slots.map((s) => s.code)).toEqual(["KYA", "ATL", "MRT", "VDT"]);
-    expect(builtInTemplates("en").get("bina-veri-merkezi")!.name).toBe("Building (data-centre type)");
+    expect(builtInTemplates("en").get("bina-veri-merkezi")!.name).toBe("Data Centre");
+    expect(builtInTemplates("tr").get("bina-veri-merkezi")!.name).toBe("Veri Merkezi");
+    expect(builtInTemplates("tr").get("metro-ibb")!.name).toBe("Raylı Sistem");
+    expect(builtInTemplates("en").get("metro-ibb")!.name).toBe("Rail System");
   });
 });
 

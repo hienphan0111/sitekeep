@@ -178,11 +178,13 @@ export interface Challenge {
   userId: string;
   mode: "verify" | "enrol";
   /** First factor, for the audit row of the sign-in. */
-  provider: "password" | "google" | "oidc";
-  /** OpenID Connect: the provider id ("entra"). */
+  provider: "password" | "google" | "oidc" | "saml";
+  /** OpenID Connect or SAML: the provider id ("entra"). */
   idp?: string;
   /** The first factor was an invitation being accepted. */
   invitation?: boolean;
+  /** A system administrator's password in a domain that requires single sign-on (auth.sso_break_glass). */
+  breakGlass?: boolean;
   /** Expiry, ms since the epoch. */
   exp: number;
 }

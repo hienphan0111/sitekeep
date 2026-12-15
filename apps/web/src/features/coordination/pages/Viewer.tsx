@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { type IssueDto, type IssuePriority, type ModelSetDto, type VersionCompareDto } from "@sitekeep/shared";
-import { ViewerEngine, setViewerLanguage, type SelectedItem } from "@sitekeephq/bim-viewer";
+import { ViewerEngine, setViewerLanguage, type LoadProgress, type SelectedItem } from "@sitekeephq/bim-viewer";
 import { PropertiesPanel, ViewerToolsHud, useViewerTools } from "@sitekeephq/bim-viewer/react";
 import { isToolMoreKey, toolMoreItems } from "@sitekeephq/bim-viewer/tools";
 import "@sitekeephq/bim-viewer/tools.css";
-import { ApiError, api, formatDate, type ModelVersion } from "../../../shared/api/api";
+import { ApiError, api, type ModelVersion } from "../../../shared/api/api";
 import { viewerAboutText } from "../../../shared/lib/about";
 import { BrandMark } from "../../../shared/ui/BrandMark";
 import { CompareDialog, ComparePanel } from "../../documents/components/ComparePanel";
@@ -28,7 +28,13 @@ import { viewerSavedApi } from "../viewer-saved/api";
 import { SplitDrawing } from "../components/SplitDrawing";
 import { ClashList } from "../components/ClashList";
 import { ElementMeasures } from "../components/ElementMeasures";
+import { useApproximateGeometry } from "../components/useApproximateGeometry";
 import { COMPARE_COLORS } from "@sitekeephq/bim-viewer";
+import { ModelListPanel, type ModelLoadError } from "../components/ModelListPanel";
+import { disciplineFields, isInProgress, missingVersions, readPanelMemory, readVersions, rememberPanel, writeVersions } from "../model-list";
+import { FROM_PARAM } from "../model-motor";
+import { listenDocsChanges } from "../../../shared/lib/docs-channel";
+import { documentsApi } from "../../documents/api";
 
 const PIN_COLORS: Record<string, string> = {
   open: "#d92d20",
@@ -37,7 +43,17 @@ const PIN_COLORS: Record<string, string> = {
   closed: "#12b76a",
 };
 
-export function ViewerPage() {
+export interface ViewerPageProps {
+  /**
+   * Kept mounted behind the other tab of Model Görüntüleyici (ModelViewer.tsx): the viewer is paused (no frames, no
+   * shortcuts) and shows at once, as it was, when its tab is in front again.
+   */
+  hidden?: boolean;
+  /** The viewer engine once it is created (null when it goes), for the tabs' keep-or-let-go decision. */
+  onEngine?(engine: ViewerEngine | null): void;
+}
+
+export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
   const { t, i18n } = useTranslation(["coordination", "common", "modelMarkup"]);
   // Tool rail, panels, hints, view cube and measurement numbers in the interface language (#158).
   setViewerLanguage(i18n.language);
@@ -54,9 +70,32 @@ export function ViewerPage() {
   const planningFourD = webCapability("planning.fourD");
   const [fourD, setFourD] = useState(!!planningFourD && params.get("takvim") === "1");
   const container = useRef<HTMLDivElement>(null);
+  // The tool bar wraps to more rows on narrower screens: the tree / search / views panel starts below it.
+  const hud = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = hud.current;
+    const wrap = el?.parentElement;
+    if (!el || !wrap || typeof ResizeObserver === "undefined") return;
+    const sync = () => wrap.style.setProperty("--viewer-hud-bottom", `${el.offsetTop + el.offsetHeight}px`);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const liveEngine = useRef<ViewerEngine | null>(null);
   const [engine, setEngine] = useState<ViewerEngine | null>(null);
+  // Behind the other tab: no frames, no GPU work, no shortcuts (bim-viewer 0.12.0).
+  useEffect(() => engine?.setPaused(hidden), [engine, hidden]);
+  const onEngineRef = useRef(onEngine);
+  onEngineRef.current = onEngine;
+  useEffect(() => {
+    onEngineRef.current?.(engine);
+    return () => onEngineRef.current?.(null);
+  }, [engine]);
   const [loaded, setLoaded] = useState<string[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  // Models being downloaded / read / drawn, by version id (bottom-left status, in percent).
+  const [loading, setLoading] = useState<Record<string, LoadProgress>>({});
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<SelectedItem | null>(null);
   const [creating, setCreating] = useState<{ pin: IssueDto["pin"]; title?: string; description?: string } | null>(null);
@@ -65,7 +104,28 @@ export function ViewerPage() {
   const [askVersion, setAskVersion] = useState<string | null>(null);
   useEffect(() => publishModelAskVisibility(askOpen), [askOpen]);
   useEffect(() => () => publishModelAskVisibility(false), []);
-  const { data: models } = useLoad(() => api.models(project.id), [project.id]);
+  // Every model version of the project (`?all=1`): the list shows the latest ones, comparisons and links use the rest,
+  // and an open id missing from it is a model that is gone (deleted, moved away).
+  const { data: allVersions, reload: reloadVersions } = useLoad(() => api.modelVersions(project.id), [project.id]);
+  const models = useMemo(() => allVersions?.filter((m) => m.isLatest) ?? null, [allVersions]);
+  const reloadRef = useRef(reloadVersions);
+  reloadRef.current = reloadVersions;
+  const reloadModels = useCallback(() => reloadRef.current(), []);
+  // The naming standards' discipline / role field (ISO 19650 "Role"): the discipline filter, when files use one.
+  const { data: standards } = useLoad(() => api.namingStandards(project.id).catch(() => []), [project.id]);
+  const disciplines = useMemo(() => disciplineFields((standards ?? []).map((s) => s.definition)), [standards]);
+  // Models that could not be shown, by version id: a row badge and "Tekrar dene" instead of one raw message.
+  const [loadErrors, setLoadErrors] = useState<Record<string, ModelLoadError>>({});
+  const failedIds = useRef(new Set<string>());
+  const [retryTick, setRetryTick] = useState(0);
+  const [goneCount, setGoneCount] = useState(0);
+  // Opened from Dokümanlar (?from=<folder>): "← <klasör>" leads back there.
+  const fromFolder = params.get(FROM_PARAM);
+  const { data: backFolder } = useLoad(
+    () => (fromFolder ? documentsApi.folder(project.id, fromFolder).catch(() => null) : Promise.resolve(null)),
+    [project.id, fromFolder],
+  );
+  const leftPanel = useRef<HTMLElement>(null);
   const { data: issues, reload: reloadIssues } = useLoad(() => api.issues(project.id), [project.id]);
   // Version comparison ("Karşılaştır"): ?cmp=<old>,<new>, &ghost=1 also loads the old version.
   const [cmpFrom, cmpTo] = (params.get("cmp") ?? "").split(",");
@@ -75,7 +135,6 @@ export function ViewerPage() {
   const [cmpResult, setCmpResult] = useState<VersionCompareDto | null>(null);
   const [cmpStatus, setCmpStatus] = useState<string | null>(null);
   const [comparePick, setComparePick] = useState<ModelVersion[] | null>(null);
-  const { data: allVersions } = useLoad(() => api.modelVersions(project.id), [project.id]);
   // Model coordination: ?set=<model set>[&view=<saved view>] and ?clash=<clash id>&ct=<clash test>.
   const setParam = params.get("set");
   const viewParam = params.get("view");
@@ -130,6 +189,8 @@ export function ViewerPage() {
     markups.setPending(null);
     closeCoordination(["markup"]);
   }
+  // Elements a converter drew approximately (Revit): "Yaklaşık geometri" in the visibility panel, the reason in the properties.
+  useApproximateGeometry(project.id, engine, loaded);
   // Navigation modes, sections, measurements, visibility, view cube (components/viewer-tools).
   const viewerTools = useViewerTools(engine, {
     loaded,
@@ -147,41 +208,131 @@ export function ViewerPage() {
       (e) => {
         if (disposed) return e.dispose();
         instance = e;
+        liveEngine.current = e;
         e.onSelect = setSelected;
+        // Browser tests (navigator.webdriver) read the camera and the orbit pivot.
+        if (navigator.webdriver) (window as unknown as { __skViewer?: ViewerEngine }).__skViewer = e;
         setEngine(e);
       },
       (err: Error) => setError(t("viewer.errors.init", { error: err.message })),
     );
     return () => {
       disposed = true;
+      liveEngine.current = null;
       instance?.dispose();
     };
   }, []);
 
   // Keep loaded models in sync with ?v=
   useEffect(() => {
-    if (!engine) return;
+    if (!engine || liveEngine.current !== engine) return;
     void (async () => {
-      for (const id of engine.loadedIds) if (!requested.includes(id)) await engine.unload(id);
+      // Navigation can dispose the Fragments manager during any awaited operation.
+      for (const id of engine.loadedIds) {
+        if (requested.includes(id)) continue;
+        await engine.unload(id);
+        if (liveEngine.current !== engine) return;
+      }
       let first = engine.loadedIds.length === 0;
       for (const id of requested) {
-        if (engine.loadedIds.includes(id)) continue;
+        if (engine.loadedIds.includes(id) || failedIds.current.has(id)) continue;
         setBusy(t("viewer.status.loadingModel"));
         try {
-          await engine.load(id, api.modelUrl(project.id, id));
-          if (coordMode) await engine.align(id);
+          await engine.load(id, api.modelUrl(project.id, id), (_pct, p) =>
+            setLoading((cur) => {
+              if (p.stage !== "ready") return { ...cur, [id]: p };
+              const { [id]: _done, ...rest } = cur;
+              return rest;
+            }),
+          );
+          if (liveEngine.current !== engine) return;
+          if (coordMode) {
+            await engine.align(id);
+            if (liveEngine.current !== engine) return;
+          }
           if (first) {
             await engine.fit();
+            if (liveEngine.current !== engine) return;
             first = false;
           }
         } catch (e) {
-          setError((e as Error).message);
+          if (liveEngine.current !== engine) return;
+          setLoading(({ [id]: _failed, ...rest }) => rest);
+          const detail = (e as Error).message;
+          const kind = /\b(404|410)\b/.test(detail) ? "missing" : "failed";
+          failedIds.current.add(id);
+          setLoadErrors((cur) => ({ ...cur, [id]: { kind, detail } }));
+          // Gone from the server: the list reloads and drops it from the address.
+          if (kind === "missing") reloadModels();
         }
       }
       setBusy(null);
       setLoaded([...engine.loadedIds]);
     })();
-  }, [engine, requested, project.id, coordMode]);
+  }, [engine, requested, project.id, coordMode, retryTick, reloadModels]);
+
+  /** "Tekrar dene": forget the error and load the model again (anyone who can view it). */
+  const retryModel = useCallback((id: string) => {
+    failedIds.current.delete(id);
+    setLoadErrors(({ [id]: _gone, ...rest }) => rest);
+    setRetryTick((n) => n + 1);
+  }, []);
+
+  // A model no longer open has no error to show.
+  useEffect(() => {
+    for (const id of [...failedIds.current]) if (!requested.includes(id)) failedIds.current.delete(id);
+    setLoadErrors((cur) => {
+      const keep = Object.entries(cur).filter(([id]) => requested.includes(id));
+      return keep.length === Object.keys(cur).length ? cur : Object.fromEntries(keep);
+    });
+  }, [requested]);
+
+  // The list stays current: reloaded when the tab gets the focus back, when Dokümanlar changes in another tab
+  // (shared/lib/docs-channel.ts), and every few seconds while a model is waiting for or in conversion.
+  useEffect(() => {
+    const onFocus = () => reloadModels();
+    const onVisible = () => document.visibilityState === "visible" && reloadModels();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    const stop = listenDocsChanges(project.id, () => reloadModels());
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+      stop();
+    };
+  }, [project.id, reloadModels]);
+  useEffect(() => {
+    if (!models?.some((m) => isInProgress(m.derivativeStatus))) return;
+    // A hidden tab asks less often.
+    const timer = setTimeout(reloadModels, document.visibilityState === "hidden" ? 30_000 : 8_000);
+    return () => clearTimeout(timer);
+  }, [models, reloadModels]);
+
+  // Models that are gone (deleted, moved where this person cannot see them) leave the address.
+  useEffect(() => {
+    const gone = missingVersions(requested, allVersions);
+    if (!gone.length) return;
+    setGoneCount(gone.length);
+    setParams((p) => writeVersions(p, readVersions(p).filter((id) => !gone.includes(id))), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allVersions]);
+
+  // The panel's scroll position is kept for this tab (closed folders: ModelListPanel), restored once the list is there.
+  const restoredScroll = useRef(false);
+  useEffect(() => {
+    const el = leftPanel.current;
+    if (!el || !models || restoredScroll.current) return;
+    restoredScroll.current = true;
+    const { scroll } = readPanelMemory(project.id);
+    if (scroll) requestAnimationFrame(() => (el.scrollTop = scroll));
+  }, [models, project.id]);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout>>();
+  const onPanelScroll = () => {
+    const el = leftPanel.current;
+    if (!el || !restoredScroll.current) return;
+    clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(() => rememberPanel(project.id, { ...readPanelMemory(project.id), scroll: Math.round(el.scrollTop) }), 150);
+  };
 
   // Model set: load it, then open its models (minus the ones the selected view switches off).
   useEffect(() => {
@@ -435,15 +586,6 @@ export function ViewerPage() {
     });
   }
 
-  function toggleModel(id: string, on: boolean) {
-    const next = on ? [...requested, id] : requested.filter((x) => x !== id);
-    setParams((p) => {
-      if (next.length) p.set("v", next.join(","));
-      else p.delete("v");
-      return p;
-    });
-  }
-
   async function newIssue(withPin: boolean) {
     if (!engine) return;
     let pin: IssueDto["pin"] = null;
@@ -485,25 +627,30 @@ export function ViewerPage() {
   useEffect(() => {
     if (!toolPanel) return;
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Esc on the other tab leaves this one's panels as they are.
+      if (e.key !== "Escape" || e.defaultPrevented || engine?.paused) return;
       const el = e.target as HTMLElement | null;
       if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && (el as HTMLInputElement).type !== "checkbox") return;
       setToolPanel(null);
     };
     window.addEventListener("keydown", onEsc);
     return () => window.removeEventListener("keydown", onEsc);
-  }, [toolPanel, setToolPanel]);
+  }, [toolPanel, setToolPanel, engine]);
 
   const rightOpen = !!(selected || comparing || clash || showAsk || markupsOpen || (clashListOpen && viewerClash && ctParam));
-
-  const byFolder = groupBy(models ?? [], (m) => m.folderPath);
 
   const versionsByFile = groupBy(allVersions ?? [], (m) => m.fileId);
 
   return (
     <div className={`viewer model-viewer${rightOpen ? "" : " no-right"}${showAsk || comparing || markupsOpen || selected ? " right-on-phone" : ""}${selected && !showAsk && !comparing && !markupsOpen && !clash && !clashListOpen ? " props-on-phone" : ""}${splitParam ? " split-on" : ""}`}>
       {modelsOpen && <div className="viewer-sheet-backdrop" onClick={() => setModelsOpen(false)} />}
-      <aside className={`panel left${modelsOpen ? " sheet-open" : ""}`} aria-label={t("viewer.models")} data-tour="viewer-models">
+      <aside
+        ref={leftPanel}
+        onScroll={onPanelScroll}
+        className={`panel left${modelsOpen ? " sheet-open" : ""}`}
+        aria-label={t("viewer.models")}
+        data-tour="viewer-models"
+      >
         <div className="viewer-sheet-head">
           <strong>{t("viewer.models")}</strong>
           <span className="muted small">{requested.length ? t("viewer.selectedCount", { n: requested.length }) : t("viewer.selectHint")}</span>
@@ -531,22 +678,22 @@ export function ViewerPage() {
             }}
           />
         )}
+        {fromFolder && backFolder && (
+          <Link className="viewer-back small" to={`/projects/${project.id}/files/${fromFolder}`} title={t("viewer.list.backHint")} data-testid="viewer-back">
+            {t("viewer.list.back", { folder: backFolder.name })}
+          </Link>
+        )}
         <h3 className="viewer-models-title">{t("viewer.models")}</h3>
-        {models?.length === 0 && <p className="muted small">{t("viewer.noModels")}</p>}
-        {Object.entries(byFolder).map(([folder, list]) => (
-          <div key={folder} style={{ marginBottom: 10 }}>
-            <div className="muted small" style={{ marginBottom: 2 }}>{folder}</div>
-            {list.map((m) => (
-              <ModelRow
-                key={m.id}
-                model={m}
-                checked={requested.includes(m.id)}
-                onToggle={(on) => toggleModel(m.id, on)}
-                onCompare={(versionsByFile[m.fileId]?.length ?? 0) > 1 ? () => setComparePick(versionsByFile[m.fileId]!) : undefined}
-              />
-            ))}
-          </div>
-        ))}
+        <ModelListPanel
+          projectId={project.id}
+          models={models}
+          loadErrors={loadErrors}
+          disciplines={disciplines}
+          isProjectAdmin={!!project.isProjectAdmin}
+          onRetry={retryModel}
+          onListChanged={reloadModels}
+          compareFor={(m) => ((versionsByFile[m.fileId]?.length ?? 0) > 1 ? () => setComparePick(versionsByFile[m.fileId]!) : undefined)}
+        />
         <h3 style={{ marginTop: 16 }}>{t("viewer.issues")}</h3>
         {issues
           ?.filter((i) => i.viewpoint)
@@ -575,7 +722,7 @@ export function ViewerPage() {
       <div className="canvas-wrap">
         <div ref={container} className="viewer-container" />
         <MarkupLayer mm={markups} visible={markupsOpen} />
-        <div className="viewer-hud" data-tour="viewer-hud" data-loaded={loaded.length ? "" : undefined}>
+        <div ref={hud} className="viewer-hud" data-tour="viewer-hud" data-loaded={loaded.length ? "" : undefined}>
           <button className="viewer-models-btn primary" data-tour="viewer-models" onClick={() => setModelsOpen(true)} aria-haspopup="dialog">
             {requested.length ? t("viewer.actions.modelsCount", { n: requested.length }) : t("viewer.actions.models")}
           </button>
@@ -638,11 +785,49 @@ export function ViewerPage() {
             />
           </div>
         </div>
-        {(busy || error) && (
-          <div className="viewer-status" style={error ? { color: "var(--danger)" } : undefined}>
-            {error ?? busy}
+        {(busy || error || Object.keys(loading).length > 0 || Object.keys(loadErrors).length > 0 || goneCount > 0) && (
+          <div className="viewer-status" role="status" aria-live="polite">
             {error && (
-              <button className="ghost small" onClick={() => setError(null)}>✕</button>
+              <div className="viewer-load-error" style={{ color: "var(--danger)" }}>
+                <span>{error}</span>
+                <button className="ghost small" onClick={() => setError(null)}>✕</button>
+              </div>
+            )}
+            {!Object.keys(loading).length && busy}
+            {Object.entries(loading).map(([id, p]) => (
+              <ModelLoadProgress key={id} name={models?.find((m) => m.id === id)?.fileName ?? null} progress={p} />
+            ))}
+            {Object.entries(loadErrors).map(([id, e]) => {
+              const name = models?.find((m) => m.id === id)?.fileName ?? allVersions?.find((m) => m.id === id)?.fileName ?? null;
+              return (
+                <div key={id} className="viewer-load-error" title={e.detail} data-testid="viewer-load-error">
+                  <span>
+                    <strong>{e.kind === "missing" ? t("viewer.list.loadMissing") : t("viewer.list.loadFailedTitle")}</strong>
+                    {name && <span className="viewer-load-name"> · {name}</span>}
+                  </span>
+                  {e.kind === "failed" && (
+                    <button className="small" onClick={() => retryModel(id)}>
+                      {t("viewer.list.retry")}
+                    </button>
+                  )}
+                  <button
+                    className="ghost small"
+                    aria-label={t("viewer.list.closeModel")}
+                    title={t("viewer.list.closeModel")}
+                    onClick={() => setParams((p) => writeVersions(p, readVersions(p).filter((x) => x !== id)))}
+                  >
+                    ✕
+                  </button>
+                </div>
+              );
+            })}
+            {goneCount > 0 && (
+              <div className="viewer-load-error">
+                <span>{t("viewer.list.gone", { count: goneCount })}</span>
+                <button className="ghost small" aria-label={t("common:actions.close")} onClick={() => setGoneCount(0)}>
+                  ✕
+                </button>
+              </div>
             )}
           </div>
         )}
@@ -756,7 +941,7 @@ export function ViewerPage() {
               onFocus={(guid, kind) => void engine?.focusGuid(guid, kind === "removed" ? [cmpFrom!] : [cmpTo!])}
             />
           )}
-          {selected && <PropertiesPanel selected={selected} classLabel={viewerClassLabel} onClose={() => void engine?.highlighter.clear("select")} />}
+          {selected && <PropertiesPanel selected={selected} classLabel={viewerClassLabel} onClose={() => void engine?.highlighter.clear("select")} onFocus={() => void engine?.focusSelection()} />}
           {selected && <ElementMeasures versionId={selected.modelId} guid={selected.globalId} />}
         </aside>
       )}
@@ -794,45 +979,6 @@ export function ViewerPage() {
         />
       )}
     </div>
-  );
-}
-
-function ModelRow({
-  model,
-  checked,
-  onToggle,
-  onCompare,
-}: {
-  model: ModelVersion;
-  checked: boolean;
-  onToggle(on: boolean): void;
-  onCompare?: () => void;
-}) {
-  const { t } = useTranslation(["coordination", "common", "documents"]);
-  return (
-    <label className="model-item" style={{ margin: 0, color: "inherit", fontSize: 13 }}>
-      <input type="checkbox" aria-label={`${model.fileName} V${model.version}`} checked={checked} onChange={(e) => onToggle(e.target.checked)} disabled={model.derivativeStatus !== "ready"} />
-      <div>
-        <div style={{ wordBreak: "break-all" }}>{model.fileName}</div>
-        <div className="muted small">
-          V{model.version} · {formatDate(model.uploadedAt)}
-          {model.derivativeStatus !== "ready" && <span className="badge warn" style={{ marginLeft: 4 }}>{model.derivativeStatus === "failed" ? t("documents:derivative.status.failed") : t("documents:derivative.status.processing")}</span>}
-        </div>
-      </div>
-      {onCompare && (
-        <button
-          className="ghost small"
-          style={{ marginLeft: "auto" }}
-          title={t("viewer.compareHint")}
-          onClick={(e) => {
-            e.preventDefault();
-            onCompare();
-          }}
-        >
-          ⇄
-        </button>
-      )}
-    </label>
   );
 }
 
@@ -1001,4 +1147,32 @@ function viewerClassLabel(category: string): string {
   const hit = labelEntries("ifcClass").find(([k]) => k.toLowerCase() === cls.toLowerCase());
   const text = hit ? hit[1] : cls.replace(/^Ifc/i, "");
   return text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
+}
+
+const MB = 1024 * 1024;
+
+/** One model's loading line in the viewer status: name, stage, MB downloaded and the percent, with a bar. */
+function ModelLoadProgress({ name, progress }: { name: string | null; progress: LoadProgress }) {
+  const { t } = useTranslation("coordination");
+  const mb = (n: number) => (n / MB).toFixed(n < 10 * MB ? 1 : 0);
+  const bytes =
+    progress.stage === "downloading" && progress.loaded
+      ? progress.total
+        ? t("viewer.status.loadBytes", { loaded: mb(progress.loaded), total: mb(progress.total) })
+        : t("viewer.status.loadBytesUnknown", { loaded: mb(progress.loaded) })
+      : null;
+  return (
+    <div className="viewer-load" data-testid="viewer-load-progress" data-stage={progress.stage}>
+      <div className="viewer-load-text">
+        {name && <span className="viewer-load-name">{name}</span>}
+        <span>
+          {t(`viewer.status.loadStage.${progress.stage === "ready" ? "drawing" : progress.stage}`)}
+          {bytes ? ` · ${bytes}` : ""} · <strong>{progress.percent}%</strong>
+        </span>
+      </div>
+      <div className="viewer-load-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}>
+        <span style={{ width: `${progress.percent}%` }} />
+      </div>
+    </div>
+  );
 }

@@ -56,6 +56,16 @@ Inbound connections (the server does not connect out; the client connects to the
 
 Browser side: pages are served with a strict content security policy (CSP). The browser loads no scripts, fonts or images from other sites. The only exception is the address of the configured office editor.
 
+## Several customers on one server
+
+Projects are the unit of separation ([COMPANIES.md](COMPANIES.md)). Inside a project nobody sees
+another customer's people or companies: project pickers list only the project's companies; the
+Add Member and add-company pickers of a project administrator follow
+**Administration → Users → People and companies to pick when adding members** (by default their
+own company and the people / companies the project already has), also when the administrator works
+on other customers' projects; adding a company by name never answers "already exists". System
+administrators keep the full lists in Administration.
+
 ## Outbound connection log
 
 Every external call on the server goes through a single helper (`apps/server/src/privacy/outbound.ts`). A test fails if a new `fetch(` call is written outside this helper.
@@ -320,7 +330,8 @@ OAuth paths (`/oauth2/*`, consent page) do not get COOP, for clients that use po
   ([encryption at rest](../onprem/docker-compose.md#encryption-at-rest)).
 - Retention policies by project, folder and record type (the installation-wide periods exist:
   [retention](DATA_SUBJECT_RIGHTS.md#retention)).
-- Enterprise single sign-on (SSO). Two-factor authentication is done: [sign-in security](SIGN_IN_SECURITY.md).
+- Enterprise single sign-on and two-factor authentication are done: [SAML and single sign-on domains](SSO.md),
+  [OpenID Connect](OIDC_SIGN_IN.md), [two-factor authentication](SIGN_IN_SECURITY.md).
 - Full project export is done: one ZIP in open formats (files with every version, BCF 3.0 issues, JSON and
   CSV records, checksums) that another SiteKeep installation restores and another CDE can read
   ([full project export and restore](PROJECT_EXPORT.md)).

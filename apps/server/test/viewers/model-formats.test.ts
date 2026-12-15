@@ -34,13 +34,21 @@ let folderId: string;
 
 /** Stand-in for a module's converter: ".rvt" → the wall fixture; files named "*bozuk*" fail. */
 const calls: { input: string; output: string }[] = [];
+const outageSeen = new Set<string>();
 const fakeRevit: ModelFormat = {
   extensions: ["rvt"],
   label: "Revit",
   async toIfc(input, output) {
     calls.push({ input, output });
-    if (readFileSync(input, "utf8").includes("bozuk")) throw new Error("Revit dosyası okunamadı.");
+    const text = readFileSync(input, "utf8");
+    if (text.includes("bozuk")) throw new Error("Revit dosyası okunamadı.");
+    // The first read of "kesinti" fails as Google Cloud Storage did while the VM's network was down (#322).
+    if (text.includes("kesinti") && !outageSeen.has(input)) {
+      outageSeen.add(input);
+      throw new Error("Could not refresh access token: request to http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token failed, reason: connect ENETUNREACH 169.254.169.254:80");
+    }
     copyFileSync(WALL, output);
+    if (text.includes("olcum")) return { format: "rvt", tool: "test-converter 1.0", sourceVersion: "2024", durationMs: 1234, peakMemoryMb: 321 };
     return { format: "rvt", tool: "test-converter 1.0", sourceVersion: "2024", approximated: 2, hidden: 1, support: "partial" };
   },
 };
@@ -150,6 +158,43 @@ describe("model formats", () => {
     const v = await latestOf("RVT-BOZUK.rvt");
     expect(v.derivativeStatus).toBe("failed");
     expect(v.derivativeError).toContain("Revit dosyası okunamadı.");
+  });
+
+  it("records how long a conversion took, where, and the converter's peak memory (#322)", async () => {
+    await upload("RVT-OLCUM.rvt", Buffer.from("olcum"));
+    await jobs.drain();
+    const v = await latestOf("RVT-OLCUM.rvt");
+    expect(v.derivativeStatus, v.derivativeError ?? "").toBe("ready");
+    expect(v.ifcSummary?.source).toMatchObject({ durationMs: 1234, peakMemoryMb: 321 });
+    const c = v.ifcSummary?.conversion;
+    expect(c).toMatchObject({ attempts: 1, peakMemoryMb: 321 });
+    expect(c!.convertMs).toBeGreaterThanOrEqual(0);
+    expect(c!.viewerMs).toBeGreaterThanOrEqual(0);
+    expect(c!.totalMs).toBeGreaterThanOrEqual(c!.convertMs! + c!.viewerMs);
+    expect(c!.queuedMs).toBeGreaterThanOrEqual(0);
+    expect(Number.isNaN(Date.parse(c!.at))).toBe(false);
+    // Through the API, for the file drawer.
+    const body = JSON.parse((await call("GET", `/projects/${pid}/files/${v.fileId}`)).body);
+    expect(body.latest.ifcSummary.conversion.attempts).toBe(1);
+  });
+
+  it("queues a conversion whose file could not be read again, shown as queued with a note, and converts it then (#322)", async () => {
+    await upload("RVT-KESINTI.rvt", Buffer.from("kesinti"));
+    await jobs.drain();
+    let v = await latestOf("RVT-KESINTI.rvt");
+    // Not failed: back in the queue for an automatic retry after the backoff.
+    expect(v.derivativeStatus).toBe("pending");
+    expect(v.derivativeError).toMatch(/tried again automatically|yeniden denenecek/);
+    const [job] = await handle.db.select().from(jobRows).where(sql`${jobRows.payload}->>'versionId' = ${v.id} and ${jobRows.kind} = 'ifc_to_frag'`);
+    expect(job).toMatchObject({ status: "queued", attempts: 1 });
+    expect(job!.runAfter!.getTime()).toBeGreaterThan(Date.now());
+    // The backoff is over: the retry converts it.
+    await handle.db.update(jobRows).set({ runAfter: new Date(Date.now() - 1000) }).where(eq(jobRows.id, job!.id));
+    await jobs.drain();
+    v = await latestOf("RVT-KESINTI.rvt");
+    expect(v.derivativeStatus, v.derivativeError ?? "").toBe("ready");
+    expect(v.derivativeError).toBeNull();
+    expect(v.ifcSummary?.conversion?.attempts).toBe(2);
   });
 
   it("keeps other files as plain files: no derivative, no job", async () => {

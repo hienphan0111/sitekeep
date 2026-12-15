@@ -90,6 +90,8 @@ export interface NewNotification {
   due?: Date | string | null;
   /** Who caused the event: gets no e-mail (the in-app row is for the callers to filter). */
   actorId?: string | null;
+  /** false: in-app only, no e-mail and no notification channel (e.g. a record an outside system notifies about). SDK 0.30.0. */
+  mail?: boolean;
 }
 
 /** In-app notification rows; assignment, reminder and outcome kinds are e-mailed as well (notification-mail.ts). */
@@ -108,7 +110,7 @@ export async function notify(db: Db, userIds: readonly string[], n: NewNotificat
       link: n.link ?? null,
     })),
   );
-  dispatchNotificationMail(unique, n);
+  if (n.mail !== false) dispatchNotificationMail(unique, n);
 }
 
 // ---- Folder gate (ISO 19650 state transition) -----------------------------------------------

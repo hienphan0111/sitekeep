@@ -9,9 +9,10 @@ import { LanguageSwitcher } from "../../../app/layout/LanguageSwitcher";
 import { securityApi } from "../../../shared/api/api-security";
 import { TwoFactorSignInStep } from "../components/TwoFactor";
 import { PrivacyNoticePanel, noticeBlocks, noticeVersion, usePrivacyNotice } from "../components/PrivacyNotice";
-import type { OidcButtonDto } from "@sitekeep/shared";
+import { ssoApi } from "../../../shared/api/api-sso";
+import type { OidcButtonDto, SsoRouteDto } from "@sitekeep/shared";
 
-/** Sign-in page messages for the `authError` codes of the Google and OpenID Connect callbacks. */
+/** Sign-in page messages for the `authError` codes of the Google, OpenID Connect and SAML callbacks. */
 const AUTH_ERRORS: Record<string, string> = {
   account_not_allowed: "login.errors.accountNotAllowed",
   google_cancelled: "login.errors.googleCancelled",
@@ -25,6 +26,16 @@ const AUTH_ERRORS: Record<string, string> = {
   oidc_email_not_verified: "login.errors.oidcEmailNotVerified",
   oidc_domain_not_allowed: "login.errors.oidcDomainNotAllowed",
   oidc_account_not_allowed: "login.errors.oidcAccountNotAllowed",
+  saml_disabled: "login.errors.samlDisabled",
+  saml_failed: "login.errors.samlFailed",
+  saml_invalid_state: "login.errors.samlFailed",
+  saml_no_email: "login.errors.samlNoEmail",
+  saml_domain_not_allowed: "login.errors.samlDomainNotAllowed",
+  saml_account_not_allowed: "login.errors.samlAccountNotAllowed",
+  saml_no_name_id: "login.errors.samlNoNameId",
+  saml_identity_mismatch: "login.errors.samlIdentityMismatch",
+  saml_rate_limited: "login.errors.samlRateLimited",
+  sso_required: "login.errors.ssoRequired",
   privacy_notice_required: "privacyNotice.required",
 };
 
@@ -38,6 +49,12 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [googleEnabled, setGoogleEnabled] = useState(false);
   const [oidcProviders, setOidcProviders] = useState<OidcButtonDto[]>([]);
+  const [samlProviders, setSamlProviders] = useState<OidcButtonDto[]>([]);
+  /** The organisation's single sign-on for the typed address (e-mail domain rules, docs/features/SSO.md). */
+  const [route, setRoute] = useState<SsoRouteDto | null>(null);
+  /** A system administrator of an SSO-required domain signs in with the password (break-glass). */
+  const [adminPassword, setAdminPassword] = useState(false);
+  const ssoOnly = !!route?.required && !adminPassword;
   /** Second step (two-factor) after the password, Google or an invitation. */
   const [step, setStep] = useState<"password" | "verify" | "enrol">("password");
   const notice = usePrivacyNotice();
@@ -57,6 +74,7 @@ export function LoginPage() {
       (methods) => {
         setGoogleEnabled(methods.google);
         setOidcProviders(methods.oidc ?? []);
+        setSamlProviders(methods.saml ?? []);
       },
       () => undefined,
     );
@@ -80,6 +98,30 @@ export function LoginPage() {
       window.history.replaceState({}, "", "/login");
     }
   }, []);
+
+  // Ask where the address belongs once typing pauses (only its domain matters to the server).
+  useEffect(() => {
+    const typed = email.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(typed)) {
+      setRoute(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      ssoApi.route(typed).then(
+        (r) => {
+          if (cancelled) return;
+          setRoute(r.provider ? r : null);
+          setAdminPassword(false);
+        },
+        () => !cancelled && setRoute(null),
+      );
+    }, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [email]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -157,7 +199,7 @@ export function LoginPage() {
           ) : (
           <>
           <PrivacyNoticePanel notice={notice} accepted={noticeRead} onAccepted={setNoticeRead} disabled={busy} />
-          {(googleEnabled || oidcProviders.length > 0) && (
+          {(googleEnabled || oidcProviders.length > 0 || samlProviders.length > 0) && (
             <>
               <div className="login-providers">
                 {googleEnabled && (
@@ -171,6 +213,18 @@ export function LoginPage() {
                     key={p.id}
                     className="login-google login-oidc"
                     href={`/api/v1/auth/oidc/${encodeURIComponent(p.id)}/start${noticeQuery}`}
+                    aria-disabled={blocked || undefined}
+                    onClick={guardNotice}
+                  >
+                    <OidcIcon color={p.color} />
+                    {p.label}
+                  </a>
+                ))}
+                {samlProviders.map((p) => (
+                  <a
+                    key={`saml-${p.id}`}
+                    className="login-google login-oidc"
+                    href={`/api/v1/auth/saml/${encodeURIComponent(p.id)}/start${noticeQuery}`}
                     aria-disabled={blocked || undefined}
                     onClick={guardNotice}
                   >
@@ -198,6 +252,26 @@ export function LoginPage() {
               required
               autoFocus
             />
+            {route && (
+              <div className="login-sso" data-testid="login-sso" role="status">
+                <p className="small" style={{ margin: "4px 0 8px" }}>
+                  {route.required ? t("login.sso.required") : t("login.sso.offer")}
+                </p>
+                {route.url && (
+                  <a className="login-google login-oidc" href={`${route.url}${noticeQuery}`} aria-disabled={blocked || undefined} onClick={guardNotice}>
+                    <OidcIcon color={route.color ?? "#2563eb"} />
+                    {route.label}
+                  </a>
+                )}
+                {route.required && !adminPassword && (
+                  <button type="button" className="link-button small" style={{ marginTop: 8 }} onClick={() => setAdminPassword(true)}>
+                    {t("login.sso.adminPassword")}
+                  </button>
+                )}
+              </div>
+            )}
+            {!ssoOnly && (
+            <>
             <label htmlFor="password">{t("common:fields.password")}</label>
             <div className="login-password">
               <input
@@ -219,14 +293,18 @@ export function LoginPage() {
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </button>
             </div>
+            </>
+            )}
             {error && (
               <div className="login-error" role="alert">
                 {error}
               </div>
             )}
-            <button className="primary login-submit" disabled={busy || blocked}>
-              {busy ? <><span className="login-spinner" /> {t("login.signingIn")}</> : t("login.actions.signIn")}
-            </button>
+            {!ssoOnly && (
+              <button className="primary login-submit" disabled={busy || blocked}>
+                {busy ? <><span className="login-spinner" /> {t("login.signingIn")}</> : t("login.actions.signIn")}
+              </button>
+            )}
           </form>
           </>
           )}

@@ -18,6 +18,7 @@ import {
 } from "@sitekeep/shared";
 import { useLabel } from "../../../i18n";
 import { Icon } from "../../../shared/ui/Icon";
+import { useAsk } from "../../../shared/ui/Ask";
 import { documentsApi } from "../api";
 import { useSecurityClasses } from "../components/SecurityClass";
 import { FolderMultiPicker } from "./FolderMultiPicker";
@@ -89,6 +90,7 @@ export function SearchPanel({
   onTab(tab: "search" | "saved"): void;
 }) {
   const { t } = useTranslation(["documents", "common", "cde"]);
+  const { confirm } = useAsk();
   const label = useLabel();
   const [params, setParams] = useState<DocSearchParams>(outer);
   const sent = useRef<DocSearchParams>(outer);
@@ -201,7 +203,13 @@ export function SearchPanel({
   }
 
   async function remove(s: SavedSearchDto) {
-    if (!window.confirm(t("searchPanel.saved.confirmDelete", { name: s.name }))) return;
+    const ok = await confirm({
+      title: t("searchPanel.saved.delete", { name: s.name }),
+      message: t("searchPanel.saved.confirmDelete", { name: s.name }),
+      confirmLabel: t("common:actions.delete"),
+      danger: true,
+    });
+    if (!ok) return;
     setSavedError(null);
     try {
       await documentsApi.deleteSavedSearch(projectId, s.id);

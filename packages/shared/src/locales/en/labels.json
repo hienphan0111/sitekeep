@@ -135,6 +135,7 @@
     "IfcCableCarrierSegment": "Cable Tray",
     "IfcValve": "Valve",
     "IfcPump": "Pump",
+    "IfcTransportElement": "Transport Element",
     "IfcSpace": "Space",
     "IfcOpeningElement": "Opening"
   },
@@ -349,6 +350,10 @@
       "shared": "Shared",
       "published": "Published",
       "archived": "Archived"
+    },
+    "markupStatus": {
+      "draft": "Draft",
+      "published": "Published"
     }
   },
   "reviewParty": {

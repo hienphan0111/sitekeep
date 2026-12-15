@@ -13,6 +13,7 @@ import type {
   ModelVocabDto,
   AuditEntryDto,
   MemberCandidatesDto,
+  CompanyCandidatesDto,
   AdminStatusDto,
   FailedJobGroupDto,
   FailedJobPageDto,
@@ -435,7 +436,7 @@ export const api = {
   /** `privacyNoticeVersion`: the privacy notice version the person ticked "I have read it" for. */
   login: (email: string, password: string, privacyNoticeVersion?: number) =>
     post<UserDto | TwoFactorChallengeDto>("/auth/login", { email, password, ...(privacyNoticeVersion && { privacyNoticeVersion }) }),
-  authMethods: () => get<{ password: boolean; google: boolean; oidc?: OidcButtonDto[] }>("/auth/methods"),
+  authMethods: () => get<{ password: boolean; google: boolean; oidc?: OidcButtonDto[]; saml?: OidcButtonDto[] }>("/auth/methods"),
   logout: () => post("/auth/logout"),
   me: () => get<UserDto | null>("/auth/me"),
   changePassword: (currentPassword: string, newPassword: string) =>
@@ -451,6 +452,11 @@ export const api = {
   /** The companies on a project: what every picker inside the project offers (docs/features/COMPANIES.md). */
   projectCompanies: (projectId: string) => get<CompanyDto[]>(`/projects/${projectId}/companies`),
   addProjectCompany: (projectId: string, companyId: string) => post<CompanyDto[]>(`/projects/${projectId}/companies`, { companyId }),
+  /** A company by name: a new one is created onto the project; an existing name is put on it. */
+  addProjectCompanyByName: (projectId: string, name: string, code?: string) =>
+    post<CompanyDto[]>(`/projects/${projectId}/companies`, { name, ...(code?.trim() ? { code: code.trim() } : {}) }),
+  /** Companies a project administrator may put on the project (scope: Administration → Users). */
+  companyCandidates: (projectId: string) => get<CompanyCandidatesDto>(`/projects/${projectId}/company-candidates`),
   removeProjectCompany: (projectId: string, companyId: string) => del(`/projects/${projectId}/companies/${companyId}`),
   createCompany: (name: string, code?: string | null, projectId?: string) =>
     post<CompanyDto>("/companies", { name, ...(code ? { code } : {}), ...(projectId ? { projectId } : {}) }),

@@ -66,6 +66,7 @@ test("English by default, switches to Turkish from the top bar and remembers it"
   // (Pages load on demand since #206, so the project and the shell's status may still be in flight too.)
   allowApiFailure(401, new RegExp(`^/api/v1/projects/${project.id}(/|$)`));
   allowApiFailure(401, "/api/v1/admin/privacy/status");
+  allowApiFailure(401, "/api/v1/me/documents-view");
   await page.locator("button.topbar-account").click();
   await page.getByRole("menuitem", { name: "Sign Out" }).click();
   await expect(page.getByRole("heading", { name: "Sign In to Your Account" })).toBeVisible();

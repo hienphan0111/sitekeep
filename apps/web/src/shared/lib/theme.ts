@@ -1,6 +1,7 @@
 /**
- * Light / dark theme (#207 §9). The choice ("system", "light", "dark") is kept in this browser; "system"
- * follows the operating system and changes with it. The page reads `<html data-theme="light|dark">`
+ * Light / dark theme (#207 §9). The choice ("system", "light", "dark") is kept in this browser; without one the
+ * theme is light (a dark operating system no longer turns SiteKeep dark by itself). "system" follows the operating
+ * system and changes with it. The page reads `<html data-theme="light|dark">`
  * (theme-dark.css); a dark theme is also a contrast check of the tokens (test/app/contrast.test.ts).
  */
 export const THEME_CHOICES = ["system", "light", "dark"] as const;
@@ -8,13 +9,15 @@ export type ThemeChoice = (typeof THEME_CHOICES)[number];
 
 const KEY = "cde.theme";
 export const THEME_CHANGED = "sitekeep:theme";
+/** Without a choice in this browser. */
+export const DEFAULT_THEME: ThemeChoice = "light";
 
 export function themeChoice(): ThemeChoice {
   try {
     const v = localStorage.getItem(KEY);
-    return (THEME_CHOICES as readonly string[]).includes(v ?? "") ? (v as ThemeChoice) : "system";
+    return (THEME_CHOICES as readonly string[]).includes(v ?? "") ? (v as ThemeChoice) : DEFAULT_THEME;
   } catch {
-    return "system";
+    return DEFAULT_THEME;
   }
 }
 
@@ -30,7 +33,7 @@ export function applyTheme() {
 
 export function setThemeChoice(choice: ThemeChoice) {
   try {
-    if (choice === "system") localStorage.removeItem(KEY);
+    if (choice === DEFAULT_THEME) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, choice);
   } catch {
     // Storage blocked: the choice lasts until the page is left.

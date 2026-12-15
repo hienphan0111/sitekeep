@@ -5,6 +5,7 @@ import {
   LETTER_REV,
   allowedSuitability,
   codeProfile,
+  suggestedCodes,
   defaultSuitability,
   initialRevision,
   isKnownRevision,
@@ -212,5 +213,43 @@ describe("ISO19650-2 5.1.7(b) / letter revisions: Forma / ACC profile", () => {
     expect(validateCodes(own, "shared", { suitabilityCode: "S2", revisionCode: "C" }).ok).toBe(true);
     expect(validateCodes(own, "wip", { suitabilityCode: "S2" }).errors[0]!.kind).toBe("suitabilityState");
     expect(validateCodes(own, "wip", { suitabilityCode: "X", revisionCode: "A" }).ok).toBe(true);
+  });
+});
+
+describe("codes carried by a title-block suggestion (upload Apply)", () => {
+  const ISO = codeProfile({ codeScheme: "iso_uk_na" });
+  const info = (revision: string | null, extra: { field?: [string, string]; attr?: [string, string] } = {}) => ({
+    revision: { value: revision },
+    suggestion: {
+      fields: extra.field ? [{ field: extra.field[0], value: extra.field[1] }] : [],
+      attributes: extra.attr ? [{ name: extra.attr[0], value: extra.attr[1] }] : [],
+    },
+  });
+
+  it("takes the detected revision instead of the prefilled one (P01.03, not P01.01)", () => {
+    expect(suggestedCodes(info("P01.03"), ISO, "wip")).toEqual({ revisionCode: "P01.03" });
+    expect(suggestedCodes(info(null, { attr: ["Revision", "P01.02"] }), ISO, "wip")).toEqual({ revisionCode: "P01.02" });
+    expect(suggestedCodes(info(null, { attr: ["REVİZYON", "P01.02"] }), ISO, "wip")).toEqual({ revisionCode: "P01.02" });
+  });
+
+  it("takes a suggested suitability that fits the folder state", () => {
+    expect(suggestedCodes(info("P01", { field: ["Suitability", "S2"] }), ISO, "shared")).toEqual({ revisionCode: "P01", suitabilityCode: "S2" });
+    expect(suggestedCodes(info(null, { attr: ["Uygunluk", "S2"] }), ISO, "shared")).toEqual({ suitabilityCode: "S2" });
+    // S2 is not a work-in-progress code.
+    expect(suggestedCodes(info(null, { attr: ["Uygunluk", "S2"] }), ISO, "wip")).toEqual({});
+  });
+
+  it("keeps the minor part the detection drops (title block 'REV P01.03' → P01.03)", () => {
+    const detected = { value: "P01", source: "antet", candidates: [{ source: "filename", raw: "_P01.07" }, { source: "antet", raw: "REV: P01.03" }] };
+    expect(suggestedCodes({ revision: detected, suggestion: null }, ISO, "wip")).toEqual({ revisionCode: "P01.03" });
+    // A different revision in the text is not taken over.
+    const other = { value: "P02", source: "antet", candidates: [{ source: "antet", raw: "P01.03" }] };
+    expect(suggestedCodes({ revision: other, suggestion: null }, ISO, "shared")).toEqual({ revisionCode: "P02" });
+  });
+
+  it("leaves out codes that do not fit (the field keeps its value)", () => {
+    expect(suggestedCodes(info("P01.03"), ISO, "published")).toEqual({});
+    expect(suggestedCodes(info("banana", { attr: ["Status", "ZZ"] }), ISO, "wip")).toEqual({});
+    expect(suggestedCodes({ revision: null, suggestion: null }, ISO, "wip")).toEqual({});
   });
 });

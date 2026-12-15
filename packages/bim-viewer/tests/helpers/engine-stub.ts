@@ -48,8 +48,16 @@ export function dataSet<T>() {
 }
 
 export function fakeMeasurement() {
+  // Like components-front: setting the measurement's world hands it to its vertex picker.
+  const picker = { world: null as unknown };
   return {
-    world: null as unknown,
+    _vertexPicker: picker,
+    get world() {
+      return picker.world;
+    },
+    set world(w: unknown) {
+      picker.world = w;
+    },
     color: new THREE.Color("#d97706"),
     rounding: 2,
     pickMode: 0,
@@ -224,7 +232,8 @@ export function makeEngineStub(models: ReturnType<typeof fakeModel>[] = []) {
     core: {
       settings: { graphicsQuality: 0 },
       update: () => undefined,
-      load: async (_buffer: ArrayBuffer, opts: { modelId: string }) => {
+      load: async (_buffer: ArrayBuffer, opts: { modelId: string; onProgress?: (e: { modelId: string; stage: string; progress: number }) => void }) => {
+        for (const stage of ["decompressing", "parsing", "generating"]) opts.onProgress?.({ modelId: opts.modelId, stage, progress: 1 });
         const model = fakeModel({ id: opts.modelId });
         list.set(opts.modelId, model);
       },
@@ -237,6 +246,7 @@ export function makeEngineStub(models: ReturnType<typeof fakeModel>[] = []) {
   const grid = { three: new THREE.Mesh() };
   const engine = Object.create(ViewerEngine.prototype) as ViewerEngine;
   Object.assign(engine, {
+    loading: new Map(),
     components,
     world: {
       scene: { three: scene },
@@ -256,6 +266,8 @@ export function makeEngineStub(models: ReturnType<typeof fakeModel>[] = []) {
     baseOffset: null,
     aligned: new Set<string>(),
     indexCache: new Map(),
+    approx: new Map(),
+    approxListeners: new Set(),
     extras: null,
     onSelect: () => undefined,
   });

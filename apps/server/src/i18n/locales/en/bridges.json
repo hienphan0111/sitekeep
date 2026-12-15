@@ -4,11 +4,18 @@
     "project": "Project",
     "folder": "Folder",
     "issue": "Issue",
-    "file": "File"
+    "file": "File",
+    "record": "Shared item"
   },
   "errors": {
     "adminBoth": "Only someone who administers both projects can make or revoke a bridge.",
     "sameProject": "The target project must differ from the source project.",
-    "exists": "This item is already shared into that project."
+    "exists": "This item is already shared into that project.",
+    "unknownKind": "This kind of item cannot be shared here (its module is not on).",
+    "badOptions": "The sharing options are not valid."
+  },
+  "kinds": {
+    "folder": "Folder",
+    "issue": "Issue"
   }
 }

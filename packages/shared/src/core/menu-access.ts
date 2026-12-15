@@ -27,7 +27,7 @@ export interface ProjectMenuSettings {
 export interface ProjectMenuState {
   hidden: string[];
   readOnly: string[];
-  /** Integration entries switched on explicitly (shown even when the integration is not set up). */
+  /** Integration entries switched on explicitly (kept for stored settings; no entry hides itself any more). */
   shown: string[];
 }
 
@@ -52,8 +52,12 @@ export const MENU_ROUTE_PREFIXES: Readonly<Record<string, readonly string[]>> = 
 /** Menu entries that are never restricted nor hidden. */
 export const MENU_ALWAYS: readonly string[] = ["today", "files", "locations", "deleted", "settings", "sistem-durumu"];
 
-/** Menu entries of integrations: hidden while the integration is not set up for the project, unless shown. */
-export const MENU_INTEGRATIONS: readonly string[] = ["forma-esitleme"];
+/**
+ * @deprecated Kept for the SDK's surface: no menu entry hides itself until its integration is set up any more
+ * (Forma Eşitleme is there for project administrators whenever Connect is on).
+ */
+export const MENU_INTEGRATIONS: readonly string[] = [];
+
 
 function rank(level: MenuLevel): number {
   return level === "none" ? 0 : level === "view" ? 1 : 2;

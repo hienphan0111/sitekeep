@@ -115,6 +115,21 @@ export interface IssueLinkDto {
   target?: { fileId: string; fileName: string; versionId: string; version: number; page?: number; clashTestId?: string; title?: string };
 }
 
+/**
+ * Markup and issue counts of a file in the Documents list (#355): visible markups on the current
+ * version (published, the caller's own drafts, review markups only once released) and the issues
+ * linked to that version or to those markups. Files with no markup and no issue are left out.
+ */
+export interface FileMarkupCountsDto {
+  fileId: string;
+  versionId: string;
+  markupCount: number;
+  /** Of those, the caller's own unpublished drafts. */
+  draftMarkupCount: number;
+  issueCount: number;
+  openIssueCount: number;
+}
+
 /** A form item an issue was opened from (issue page; Field module). */
 export interface IssueFormLinkDto {
   formId: string;

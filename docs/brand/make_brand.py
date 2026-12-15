@@ -40,9 +40,8 @@ def mark(mode="light", mono=None):
 
 
 def favicon():
-    """Simplified for 16-32 px: three thick slabs, no keyhole."""
-    return (slab(44, "#F2A33A", "#D9861C", h=16) + slab(24, "#3B9A6B", "#2E7D55", h=16)
-            + slab(4, "#1F3A5F", "#162B47", top="#2E5A8A", h=16))
+    """Browser tab icon: the same mark as everywhere else (with the keyhole), as on sitekeep.org."""
+    return mark()
 
 
 def word(text, x, baseline, cap_px, color):

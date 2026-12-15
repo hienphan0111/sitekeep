@@ -151,14 +151,12 @@
       "oauth_codes": "Expired OAuth authorization codes",
       "oauth_refresh_tokens": "Expired OAuth refresh tokens",
       "invitations": "Invitations not accepted (expired or revoked)",
-      "personal_exports": "Personal data exports (ZIP)"
+      "personal_exports": "Personal data exports (ZIP)",
+      "feedback": "Closed in-app feedback (Done, Closed) with its images"
     }
   },
   "feedback": {
-    "notifyTitle": "Feedback: {{name}}",
-    "tooMany": "Too much feedback in one hour. Try again later.",
     "tooManyPages": "Too many pages sent.",
-    "adminOnly": "Only system administrators can see feedback and usage.",
-    "entity": "Feedback"
+    "adminOnly": "Only system administrators can see the usage count."
   }
 }

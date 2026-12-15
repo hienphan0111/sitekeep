@@ -3,8 +3,10 @@
  * The e2e server has no Autodesk app, so the browser answers the module's Autodesk endpoints: the step is
  * offered, the Autodesk sign-in leaves the page and comes back to /home?newProject=1, the wizard opens again
  * on the same step with its draft, the hub / project / folder mappings are chosen and the create request
- * carries them. The server side of the step (grant, connection, mappings, audit) is covered by
- * apps/server/test/modules/connect/autodesk-two-way.test.ts.
+ * carries them. Connect 0.13.1: "Dokümanları ACC ile eşitle" is offered as on Forma Eşitleme's connect form (on by
+ * default, write scopes asked, Project Files with Shared + Published); the per-folder mappings only when it is off.
+ * The server side of the step (grant, connection, mappings, mirror, audit) is covered by
+ * apps/server/test/modules/connect/autodesk-two-way.test.ts and autodesk-mirror.test.ts.
  */
 import type { Page, Route } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -56,12 +58,8 @@ async function next(page: Page) {
   await page.getByRole("dialog", { name: "Yeni Proje" }).getByRole("button", { name: "İleri", exact: true }).click();
 }
 
-test("set-up wizard: Connect to ACC / Forma signs in, comes back with the draft and sends the mappings", async ({ page }) => {
-  test.setTimeout(120_000);
-  const autodesk = await fakeAutodeskSetup(page);
-  const s = randomUUID().slice(0, 6).toUpperCase();
-  // The dry run and create go to the real server without the module step (its grant exists only in this
-  // browser); what the wizard sends is kept, and the create answer gets the step's report.
+/** The dry run and create go to the real server without the module step (its grant exists only in this browser). */
+async function keepCreateRequests(page: Page) {
   const sent: Record<string, unknown>[] = [];
   const withoutStep = async (route: Route, report: boolean) => {
     const body = route.request().postDataJSON() as Record<string, unknown>;
@@ -73,10 +71,15 @@ test("set-up wizard: Connect to ACC / Forma signs in, comes back with the draft 
   };
   await page.route("**/api/v1/projects/setup/preview", (route) => withoutStep(route, false));
   await page.route("**/api/v1/projects/from-template", (route) => withoutStep(route, true));
+  return sent;
+}
 
+/** New project from the ISO 19650 template up to the module's step. */
+async function openAccStep(page: Page) {
+  const s = randomUUID().slice(0, 6).toUpperCase();
   await page.goto("/home");
   await page.getByRole("button", { name: "Yeni proje" }).click();
-  let dialog = page.getByRole("dialog", { name: "Yeni Proje" });
+  const dialog = page.getByRole("dialog", { name: "Yeni Proje" });
   await dialog.getByTestId("new-project-wizard").click();
   await dialog.getByRole("radio", { name: /English/ }).check();
   await next(page);
@@ -84,13 +87,75 @@ test("set-up wizard: Connect to ACC / Forma signs in, comes back with the draft 
   await next(page);
   await dialog.getByLabel("Proje adı").fill(`ACC Wizard ${s}`);
   await dialog.getByLabel("Proje kodu").fill(`ACC${s}`);
-  // Parties, people, folders, codes, profile, workflows, ISO rules: as the template says.
   for (let i = 0; i < 8; i++) await next(page);
-
-  // The module's step, before the summary: 12 steps with Connect offered.
   await expect(dialog.getByRole("heading", { name: /Adım 11 \/ 12: ACC \/ Forma'ya Bağla/ })).toBeVisible();
+  return dialog;
+}
+
+test("set-up wizard: Connect to ACC / Forma mirrors Documents with ACC by default, as the connect form does", async ({ page }) => {
+  test.setTimeout(120_000);
+  const autodesk = await fakeAutodeskSetup(page);
+  const sent = await keepCreateRequests(page);
+  let dialog = await openAccStep(page);
   const step = dialog.getByTestId("acc-setup-step");
   await step.getByTestId("acc-setup-connect").check();
+  // Ticked by default, with the connect form's text; records stay ACC → SiteKeep.
+  await expect(step.getByTestId("acc-setup-mirror")).toBeChecked();
+  await expect(step.getByText("Dokümanları ACC ile eşitle: tüm klasörler, iki yönlü")).toBeVisible();
+  await step.getByTestId("acc-setup-signin").click();
+  // The mirror sends to ACC: write scopes are asked although the records only come in.
+  expect(autodesk.authorize).toEqual([{ write: true }]);
+
+  await expect(page).toHaveURL(/\/home\?newProject=1/);
+  dialog = page.getByRole("dialog", { name: "Yeni Proje" });
+  const again = dialog.getByTestId("acc-setup-step");
+  await expect(again.getByText("Autodesk'e giriş yapıldı (okuma ve yazma)")).toBeVisible();
+  await expect(again.getByTestId("acc-setup-mirror")).toBeChecked();
+  await again.getByTestId("acc-setup-project").selectOption({ label: "Metro Hattı" });
+  // Project Files, Shared + Published (the template uses the ISO states); no per-folder mappings while it is on.
+  const choices = again.getByTestId("acc-setup-mirror-choices");
+  await expect(choices.getByTestId("forma-mirror-how")).toContainText("Hiçbir tarafta dosya silinmez");
+  await expect(choices.getByTestId("forma-mirror-acc")).toHaveValue("urn:pf");
+  await expect(choices.getByTestId("forma-mirror-state-shared")).toBeChecked();
+  await expect(choices.getByTestId("forma-mirror-state-published")).toBeChecked();
+  await expect(choices.getByTestId("forma-mirror-state-wip")).not.toBeChecked();
+  await expect(choices.getByTestId("forma-mirror-state-none")).not.toBeChecked();
+  await expect(choices.getByText(/Varsayılan: Paylaşılan ve Yayınlanan/)).toBeVisible();
+  await expect(again.getByTestId("acc-setup-mappings")).toHaveCount(0);
+  await expect(again.getByTestId("acc-setup-outbound")).toContainText("Paylaşılan, Yayınlanan");
+  await expect(again.getByTestId("acc-setup-outbound")).toContainText("Project Files");
+  // No state chosen: "Next" says what is missing.
+  await choices.getByTestId("forma-mirror-state-shared").uncheck();
+  await choices.getByTestId("forma-mirror-state-published").uncheck();
+  await expect(dialog.getByTestId("setup-problems")).toContainText("en az bir klasör durumu");
+  await choices.getByTestId("forma-mirror-state-shared").check();
+  await choices.getByTestId("forma-mirror-state-published").check();
+  await next(page);
+
+  await expect(dialog.getByText("Dokümanlar (proje kökü) ↔ ACC Project Files · çift yönlü")).toBeVisible();
+  await expect(dialog.getByText("Her şey uygun. Proje oluşturulabilir.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Projeyi Oluştur" }).click();
+  await expect(dialog.getByTestId("setup-report").getByTestId("setup-module-steps").locator('[data-step="connect.autodesk"]')).toHaveAttribute("data-status", "applied");
+  expect(sent.at(-1)!.extensions).toMatchObject({
+    "connect.autodesk": {
+      grantId: GRANT,
+      projectId: "b.acc-1",
+      mirror: { on: true, externalFolderId: "urn:pf", externalFolderPath: "Project Files", pushStates: ["shared", "published"] },
+    },
+  });
+});
+
+test("set-up wizard: with the mirror turned off, Connect to ACC / Forma signs in, comes back with the draft and sends the mappings", async ({ page }) => {
+  test.setTimeout(120_000);
+  const autodesk = await fakeAutodeskSetup(page);
+  // What the wizard sends is kept, and the create answer gets the step's report.
+  const sent = await keepCreateRequests(page);
+  // The module's step, before the summary: 12 steps with Connect offered.
+  let dialog = await openAccStep(page);
+  const step = dialog.getByTestId("acc-setup-step");
+  await step.getByTestId("acc-setup-connect").check();
+  // The documents mirror turned off: the per-folder mappings of before.
+  await step.getByTestId("acc-setup-mirror").uncheck();
   await step.getByTestId("acc-setup-direction").selectOption("both");
   // Sign-in first: "Next" says what is missing.
   await expect(dialog.getByTestId("setup-problems")).toContainText("Autodesk ile giriş yapın");
@@ -105,6 +170,7 @@ test("set-up wizard: Connect to ACC / Forma signs in, comes back with the draft 
   const again = dialog.getByTestId("acc-setup-step");
   await expect(again.getByText("Autodesk'e giriş yapıldı (okuma ve yazma)")).toBeVisible();
   await expect(again.getByTestId("acc-setup-direction")).toHaveValue("both");
+  await expect(again.getByTestId("acc-setup-mirror")).not.toBeChecked();
   await again.getByTestId("acc-setup-project").selectOption({ label: "Metro Hattı" });
   // Shared → 20-SHARED and Published → 30-PUBLISHED are proposed; WIP is not.
   const mappings = again.getByTestId("acc-setup-mappings");
@@ -127,6 +193,7 @@ test("set-up wizard: Connect to ACC / Forma signs in, comes back with the draft 
       projectId: "b.acc-1",
       region: "EMEA",
       recordDirection: "both",
+      mirror: { on: false },
       mappings: [
         { externalFolderId: "urn:shared", externalFolderPath: "Project Files/Shared", folderPath: "20-SHARED", direction: "both" },
         { externalFolderId: "urn:published", externalFolderPath: "Project Files/Published", direction: "both" },

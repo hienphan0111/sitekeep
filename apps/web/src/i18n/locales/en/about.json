@@ -6,6 +6,7 @@
     "licence": "Licence"
   },
   "developmentBuild": "Development build",
+  "developmentCommit": "Development build ({{commit}})",
   "licence": {
     "agpl": "GNU Affero General Public License, version 3 (AGPL-3.0)",
     "enterprise": "The Enterprise modules installed here are licensed commercially by 7Dimensions OÜ; they are not covered by the AGPL."

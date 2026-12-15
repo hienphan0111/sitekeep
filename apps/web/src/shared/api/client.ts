@@ -1,6 +1,7 @@
 import { currentLanguage } from "../../i18n";
 import { noteAnswer, queueFailedWrite } from "../../offline/queue";
 import { friendlyMessage, friendlyNetworkMessage } from "../lib/friendly-error";
+import { announceDocsChange, docsChangeOf } from "../lib/docs-channel";
 
 export class ApiError extends Error {
   constructor(
@@ -72,6 +73,9 @@ export async function request<T>(
     throw new ApiError(response.status, message, data, message === raw ? undefined : raw);
   }
   noteAnswer(method, url, data);
+  // Other tabs (Model Görüntüleyici's list) learn that Dokümanlar changed.
+  const change = docsChangeOf(method, url);
+  if (change) announceDocsChange(change.projectId, change.kind);
   return data as T;
 }
 

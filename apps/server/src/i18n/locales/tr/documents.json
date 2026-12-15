@@ -50,7 +50,7 @@
     "noDownloadPermission": "Bu dosyayı indirme yetkiniz yok.",
     "modelNotReady": "Model henüz görüntülemeye hazır değil ({{status}}).",
     "ifcNotKept": "Bu sürüm için saklanan dönüştürülmüş IFC henüz yok. Proje yöneticisi sürümü yeniden dönüştürebilir.",
-    "notConvertible": "Bu dosya bir modül tarafından modele dönüştürülmüyor.",
+    "notConvertible": "Bu dosya bir model dosyası değil (IFC veya bir modülün dönüştürdüğü biçim).",
     "conversionBusy": "Bu sürümün modeli zaten dönüştürülüyor.",
     "promoteCurrent": "Bu versiyon zaten güncel.",
     "elementSearchQuery": "Özellik araması anlaşılamadı. Örnek: Pset_DoorCommon.FireRating = EI60 ya da FireRating ~ EI.",

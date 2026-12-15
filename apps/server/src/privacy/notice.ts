@@ -35,7 +35,7 @@ export const NOTICE_COOKIE = "cde_privacy_notice";
 const GOOGLE_PATH = "/api/v1/auth/google";
 
 /** How the person accepted: the page and the sign-in method. */
-export type NoticeVia = "password" | "google" | "oidc" | "invitation" | "invitation_google" | "invitation_oidc";
+export type NoticeVia = "password" | "google" | "oidc" | "saml" | "invitation" | "invitation_google" | "invitation_oidc" | "invitation_saml";
 
 interface StoredNotice extends PrivacyNoticeSettings {
   version: number;

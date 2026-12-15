@@ -6,7 +6,8 @@
     "ifcExit": "IFC dönüşüm işlemi {{code}} koduyla bitti.",
     "noModelConverter": ".{{ext}} dosyalarını IFC'ye çeviren açık bir modül yok; dosya saklanır ama model görünümü yok.",
     "ifcReaderError": "Model okunamadı (IFC okuyucu hatası). Dosyayı çizim programından IFC (IFC4 veya IFC2x3) olarak yeniden dışa aktarıp yükleyin.",
-    "unknownError": "İş bilinmeyen bir nedenle başarısız oldu. Ayrıntı sunucu günlüğündedir."
+    "unknownError": "İş bilinmeyen bir nedenle başarısız oldu. Ayrıntı sunucu günlüğündedir.",
+    "retrying": "Dosya okunamadı (depolama ya da ağ geçici olarak erişilemezdi); dönüştürme kendiliğinden yeniden denenecek."
   },
   "spatial": {
     "versionNotFound": "IFC versiyonu bulunamadı.",

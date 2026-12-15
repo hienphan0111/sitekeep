@@ -15,6 +15,8 @@
 .gs-go:hover { background: var(--primary-soft); }
 @media (max-width: 760px) {
   .gs-steps li { flex-wrap: wrap; }
+  /* The text takes the row beside the mark; the button goes below it instead of squeezing the text. */
+  .gs-text { flex-basis: calc(100% - 36px); }
   .gs-go { margin-left: 36px; }
 }
 /* "Bana Düşenler" order on Bugün (ProjectToday.tsx). */

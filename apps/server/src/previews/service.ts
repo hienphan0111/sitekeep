@@ -53,20 +53,23 @@ export async function previewsOf(db: Db, versionId: string): Promise<PreviewRow[
   return db.select().from(versionPreviews).where(eq(versionPreviews.versionId, versionId));
 }
 
-/** Queues one preview (status "pending"); a preview already pending or processing is left alone. */
-export async function queuePreview(db: Db, jobs: JobQueue, versionId: string, kind: PreviewKind): Promise<void> {
+/**
+ * Queues one preview (status "pending"); a preview already pending or processing is left alone.
+ * `extra`: more payload (`background: true` for a bulk import, jobs/queue.ts).
+ */
+export async function queuePreview(db: Db, jobs: JobQueue, versionId: string, kind: PreviewKind, extra: Record<string, unknown> = {}): Promise<void> {
   const [row] = await db
     .select({ status: versionPreviews.status })
     .from(versionPreviews)
     .where(and(eq(versionPreviews.versionId, versionId), eq(versionPreviews.kind, kind)));
   if (row && (row.status === "pending" || row.status === "processing")) return;
   await setPreview(db, versionId, kind, { status: "pending", error: null });
-  await jobs.enqueue(PREVIEW_JOB, { versionId, kind });
+  await jobs.enqueue(PREVIEW_JOB, { ...extra, versionId, kind });
 }
 
 /** Upload hook: queues the derivatives the file's viewer needs. */
-export async function queuePreviewsFor(db: Db, jobs: JobQueue, versionId: string, fileName: string): Promise<void> {
-  for (const kind of viewerFor(fileName).previews) await queuePreview(db, jobs, versionId, kind);
+export async function queuePreviewsFor(db: Db, jobs: JobQueue, versionId: string, fileName: string, extra: Record<string, unknown> = {}): Promise<void> {
+  for (const kind of viewerFor(fileName).previews) await queuePreview(db, jobs, versionId, kind, extra);
 }
 
 export async function saveText(db: Db, versionId: string, projectId: string, source: string, raw: string, truncated = false) {

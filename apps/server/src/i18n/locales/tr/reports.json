@@ -1,5 +1,8 @@
 {
   "datasets": {
+    "blank": {
+      "unassigned": "Atanmamış"
+    },
     "files": {
       "label": "Dosyalar",
       "description": "Görüntüleyebildiğiniz klasörlerdeki dosyalar (her dosya bir satır, güncel versiyon bilgisiyle).",
@@ -17,13 +20,18 @@
         "uploadedAt": "Son Yükleme Tarihi",
         "createdBy": "İlk Yükleyen",
         "createdAt": "İlk Yükleme Tarihi",
-        "securityClass": "Güvenlik Sınıfı"
+        "securityClass": "Güvenlik Sınıfı",
+        "markupCount": "İşaretleme Sayısı",
+        "issueCount": "Sorun Sayısı",
+        "openIssueCount": "Açık Sorun Sayısı"
       },
       "hints": {
         "extension": "küçük harf, nokta olmadan: pdf, ifc, dwg",
         "folderPath": "kök klasör hariç, ' / ' ile ayrılmış",
         "size": "güncel versiyonun boyutu",
-        "securityClass": "ISO 19650-5 güvenlik sınıfı (dosyanın kendi sınıfı ya da klasörden gelen)."
+        "securityClass": "ISO 19650-5 güvenlik sınıfı (dosyanın kendi sınıfı ya da klasörden gelen).",
+        "markupCount": "güncel versiyondaki görünür işaretlemeler (yayınlanmış ve kendi taslaklarınız)",
+        "issueCount": "güncel versiyona ya da onun işaretlemelerine bağlı sorunlar"
       },
       "dynamicDescription": "Dosya öznitelikleri, ör. attributes.Durum, attributes.Revizyon, attributes.Disiplin"
     },
@@ -45,6 +53,35 @@
         "derivativeStatus": "Model Dönüşüm Durumu"
       }
     },
+    "markups": {
+      "label": "İşaretlemeler",
+      "description": "Görüntüleyebildiğiniz dosyalardaki işaretlemeler (her işaretleme bir satır, tüm versiyonlar). Taslaklar yalnız yazarına görünür; incelemede yapılıp serbest bırakılmamış işaretlemeler yer almaz.",
+      "fields": {
+        "id": "İşaretleme Kimliği",
+        "fileId": "Dosya Kimliği",
+        "file": "Dosya Adı",
+        "folderPath": "Klasör Yolu",
+        "folderState": "ISO 19650 Durumu",
+        "version": "Versiyon No",
+        "isLatest": "Güncel Versiyon mu",
+        "page": "Sayfa",
+        "shapeCount": "Şekil Sayısı",
+        "author": "Yazar",
+        "authorCompany": "Yazarın Firması",
+        "createdAt": "Oluşturma Tarihi",
+        "updatedAt": "Güncelleme Tarihi",
+        "status": "Durum",
+        "fromReview": "İncelemeden mi",
+        "issueCount": "Bağlı Sorun Sayısı",
+        "openIssueCount": "Bağlı Açık Sorun Sayısı"
+      },
+      "hints": {
+        "isLatest": "işaretleme dosyanın güncel versiyonunda",
+        "status": "draft (taslak) ya da published (yayınlanmış)",
+        "fromReview": "bir incelemede yapılıp dosyaya serbest bırakılmış",
+        "shapeCount": "işaretlemedeki bulut, ok, metin, ölçü gibi şekillerin sayısı"
+      }
+    },
     "issues": {
       "label": "Sorunlar",
       "description": "Projedeki sorunlar (her sorun bir satır).",
@@ -63,14 +100,18 @@
         "createdAt": "Oluşturma Tarihi",
         "updatedAt": "Güncelleme Tarihi",
         "overdue": "Termini Geçti mi",
-        "daysOverdue": "Gecikme (gün)"
+        "daysOverdue": "Gecikme (gün)",
+        "file": "Bağlı Dosya",
+        "folderPath": "Bağlı Dosyanın Klasör Yolu"
       },
       "hints": {
         "isOpen": "durum 'closed' değilse true",
         "assigneeCompany": "atanan firma veya atanan kişinin firması",
         "dueDate": "YYYY-MM-DD",
         "overdue": "termin bugünden önce ve sorun kapalı değil",
-        "daysOverdue": "termini geçmişse kaç gün; değilse null"
+        "daysOverdue": "termini geçmişse kaç gün; değilse null",
+        "file": "sorunun bağlı olduğu dosya(lar), virgülle ayrılmış; yalnız görebildiğiniz dosyalar",
+        "folderPath": "kök klasör hariç, ' / ' ile ayrılmış"
       }
     },
     "activity": {
@@ -467,6 +508,30 @@
     "direction": {
       "gelen": "Gelen",
       "giden": "Giden"
+    },
+    "specDiscipline": {
+      "MIM": "Mimari",
+      "INS": "İnşaat / Yapısal",
+      "GEO": "Geoteknik",
+      "MEK": "Mekanik",
+      "ELK": "Elektrik",
+      "ALT": "Altyapı",
+      "PEY": "Peyzaj",
+      "GNL": "Genel"
+    },
+    "specKind": {
+      "MOS": "Malzeme Onay Sunumu",
+      "NUM": "Numune",
+      "UCZ": "Uygulama / Atölye Çizimi",
+      "YB": "Yöntem Beyanı",
+      "IP": "İş Programı",
+      "ISG": "İSG",
+      "TR": "Teknik Rapor / Hesap",
+      "PMR": "Periyodik Muayene",
+      "KS": "Kalite / Test",
+      "IKOF": "İmalat Kontrol Onay Formu",
+      "BAS": "Bilgi Amaçlı Sunum",
+      "MKF": "Saha Malzeme Kabul"
     }
   },
   "errors": {

@@ -13,6 +13,7 @@ afterEach(() => cleanup());
 const idleState: ToolsState = {
   nav: "orbit",
   walkSpeed: 1.4,
+  zoomSensitivity: 1,
   pointerLocked: false,
   storeys: null,
   storeysLoading: false,
@@ -28,6 +29,8 @@ const idleState: ToolsState = {
   xray: false,
   hasSelection: false,
   hidden: false,
+  approxMode: "show",
+  approxCount: 0,
   helpOpen: false,
   hint: null,
 };

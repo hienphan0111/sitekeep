@@ -245,7 +245,7 @@ describe("converted models: kept IFC, converting again", () => {
     expect(entry).toMatchObject({ targetId: v.fileId, userId: expect.any(String) });
     expect(entry?.details).toMatchObject({ version: 2 });
 
-    // Only for files a module converts.
+    // Only for model files.
     await upload("RVC-NOT.txt", "text");
     const txt = await latestOf("RVC-NOT.txt");
     expect((await call(admin, "POST", `/projects/${pid}/versions/${txt.id}/convert-again`)).statusCode).toBe(400);
@@ -262,5 +262,34 @@ describe("converted models: kept IFC, converting again", () => {
     expect((await latestOf("RVC-BOZUK.rvt")).derivativeStatus).toBe("failed");
     const [entry] = await handle.db.select().from(auditLog).where(eq(auditLog.action, "file.model_retry_failed"));
     expect(entry?.details).toMatchObject({ queued: 1 });
+  });
+  it("converts a failed plain IFC again for project administrators only (Model Görüntüleyici), audited", async () => {
+    await upload("RVC-DUZ.ifc", "not an ifc file");
+    await jobs.drain();
+    const v = await latestOf("RVC-DUZ.ifc");
+    expect(v.derivativeStatus).toBe("failed");
+    const url = `/projects/${pid}/versions/${v.id}/convert-again`;
+    expect((await call(member, "POST", url)).statusCode).toBe(403);
+    const res = await call(admin, "POST", url);
+    expect(res.statusCode, res.body).toBe(200);
+    expect(await latestOf("RVC-DUZ.ifc")).toMatchObject({ derivativeStatus: "pending", derivativeError: null });
+    expect(await queuedVersions()).toEqual(["RVC-DUZ.ifc V1"]);
+    // Busy while it is queued.
+    expect((await call(admin, "POST", url)).statusCode).toBe(409);
+    await jobs.drain();
+    expect((await latestOf("RVC-DUZ.ifc")).derivativeStatus).toBe("failed");
+    const entries = await handle.db.select().from(auditLog).where(and(eq(auditLog.action, "file.model_reconverted"), eq(auditLog.targetId, v.fileId)));
+    expect(entries).toHaveLength(1);
+    expect(entries[0]?.details).toMatchObject({ version: 1, status: "failed" });
+
+    // A ready IFC is rebuilt in place.
+    await upload("RVC-IYI.ifc", readFileSync(WALL, "utf8"));
+    await jobs.drain();
+    const ready = await latestOf("RVC-IYI.ifc");
+    expect(ready.derivativeStatus).toBe("ready");
+    expect((await call(admin, "POST", `/projects/${pid}/versions/${ready.id}/convert-again`)).statusCode).toBe(200);
+    expect((await latestOf("RVC-IYI.ifc")).derivativeStatus).toBe("ready");
+    await jobs.drain();
+    expect((await latestOf("RVC-IYI.ifc")).derivativeStatus).toBe("ready");
   });
 });

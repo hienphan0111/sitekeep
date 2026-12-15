@@ -28,7 +28,10 @@
     "uploadGone": "Yüklenen paket artık yok. Yeniden yükleyin.",
     "fileWithoutFolder": "{{name}}: klasörü pakette yok; dosya alınmadı.",
     "hashDiffers": "{{path}}: baytlar kaynakta yüklemede kaydedilen SHA-256 ile uyuşmuyor (dışa aktarım bunu zaten bildirdi); olduğu gibi geri yüklendi.",
-    "transitionsOff": "Kaynak proje ISO 19650 durum geçişlerini zorunlu tutuyordu. Geçiş tablosu pakette yok: Proje Ayarları → CDE'de yeniden kurun, sonra zorunluluğu tekrar açın."
+    "transitionsOff": "Kaynak proje ISO 19650 durum geçişlerini zorunlu tutuyordu. Geçiş tablosu pakette yok: Proje Ayarları → CDE'de yeniden kurun, sonra zorunluluğu tekrar açın.",
+    "worksNotRestored": "İşler (bilgi talepleri, teknik onaylar, toplantılar, yazışmalar, eylemler) pakette kayıt olarak durur (works.json); geri yüklenmedi.",
+    "moduleNotRestored": "{{module}} modülünün verisi ({{folder}}, {{schema}}) pakette açık biçimli dosyalar olarak durur; geri yüklenmedi.",
+    "moduleFailedInPackage": "{{module}} modülünün verisi bu pakete aktarılamadı ({{folder}}EXPORT-FAILED.txt)."
   },
   "notifications": {
     "exportReady": "Proje dışa aktarımı hazır",
@@ -36,7 +39,9 @@
     "exportFailed": "Proje dışa aktarımı başarısız oldu",
     "importReady": "Proje geri yüklendi",
     "importReadyBody": "{{code}} projesi geri yüklendi. Burada hesabı olmayan kişi sayısı: {{unknown}}.",
-    "importFailed": "Proje geri yüklemesi başarısız oldu"
+    "importFailed": "Proje geri yüklemesi başarısız oldu",
+    "exportReadyModuleFailures": "Proje dışa aktarımı hazır, modül verisi eksik",
+    "exportReadyModuleFailuresBody": "{{files}} dosya ({{versions}} sürüm) ve {{issues}} sorun. {{failed}} modülün verisi aktarılamadı: manifest.json'a ve Proje Ayarları → Dışa Aktarma'ya bakın, dışa aktarımı yeniden oluşturun."
   },
   "readme": {
     "title": "SiteKeep tam proje dışa aktarımı",
@@ -59,6 +64,10 @@
     "supersessions": "versiyonlar arasındaki ISO 19650 yerine geçme bağlantıları",
     "issues": "BCF 3.0 biçiminde sorunlar",
     "audit": "projenin denetim kaydı (IP adresleri ve tarayıcı bilgisi olmadan)",
-    "check": "Paketi doğrulayın: sha256sum -c SHA256SUMS (macOS: shasum -a 256 -c SHA256SUMS)."
+    "check": "Paketi doğrulayın: sha256sum -c SHA256SUMS (macOS: shasum -a 256 -c SHA256SUMS).",
+    "works": "işler: bilgi talepleri, teknik onaylar ve paketleri, toplantılar ve eylemler, yazışmalar, genel işler",
+    "modules": "Modül verisi (Kurumsal modüller, açık biçimler; her klasörün kendi README.txt'si veya dizini vardır):",
+    "module": "{{module}} modülü ({{schema}})",
+    "moduleFailed": "{{module}} modülü: AKTARILAMADI ({{error}}); EXPORT-FAILED.txt'ye bakın"
   }
 }

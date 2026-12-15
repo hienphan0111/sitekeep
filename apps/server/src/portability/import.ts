@@ -369,6 +369,15 @@ async function restore(
     missingVersions: [],
     warnings: [],
   };
+  // Works (RFI, submittals, meetings …) and the modules' parts (forms, programmes, dashboards) are kept in
+  // the package as open-format records; a restore does not bring them back.
+  if (c.works) report.warnings.push(t("portability:import.worksNotRestored"));
+  for (const m of Array.isArray(manifest.modules) ? manifest.modules : [])
+    report.warnings.push(
+      m.status === "failed"
+        ? t("portability:import.moduleFailedInPackage", { module: String(m.id), folder: String(m.folder) })
+        : t("portability:import.moduleNotRestored", { module: String(m.id), folder: String(m.folder), schema: String(m.schema) }),
+    );
 
   // People by e-mail (never created) and companies by code, then name.
   const people = new Map<string, { email: string; name: string | null }>();
@@ -660,7 +669,7 @@ async function restore(
   }
 
   // Background work of the restored versions (viewer derivatives, previews, search text).
-  for (const w of work) await queueVersionWork(db, jobs, w.name, w.versionId);
+  for (const w of work) await queueVersionWork(db, jobs, w.name, w.versionId, { background: true });
   return { projectId: pid, report };
 }
 

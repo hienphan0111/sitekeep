@@ -1,0 +1,1 @@
+ALTER TABLE "project_bridges" ADD COLUMN "options" jsonb;

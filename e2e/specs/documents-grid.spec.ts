@@ -69,19 +69,23 @@ test("bulk move, copy and attribute grid; column chooser sticks; large tree is w
   await page.locator("button.primary", { hasText: "Kapat" }).click();
   await expect(row(names[2]!)).toBeVisible();
 
-  // Column chooser: hide "Açıklama"; the choice is stored for the user and survives a reload.
+  // Column chooser: hide "Açıklama"; the choice is stored for the user and the project (#357) and survives a reload.
   const descriptionHead = page.getByRole("columnheader", { name: /Açıklama/ });
   await expect(descriptionHead).toBeVisible();
   await page.getByTestId("column-chooser").click();
-  await page.getByRole("group", { name: "Sütunlar" }).getByLabel("Açıklama").uncheck();
+  await page.getByRole("group", { name: "Sütunlar" }).getByRole("checkbox", { name: "Açıklama", exact: true }).uncheck();
   await expect(descriptionHead).toHaveCount(0);
-  await expect.poll(async () => ((await (await page.request.get("/api/v1/me/documents-view")).json()) as { hidden: string[] }).hidden).toContain("description");
+  await expect
+    .poll(async () => ((await (await page.request.get(`${api}/documents-columns`)).json()) as { columns: string[] | null }).columns)
+    .not.toContain("description");
+  expect(((await (await page.request.get(`${api}/documents-columns`)).json()) as { columns: string[] | null }).columns).toContain("version");
   await page.reload();
   await expect(row(names[2]!)).toBeVisible();
   await expect(page.getByRole("columnheader", { name: /Açıklama/ })).toHaveCount(0);
   await page.getByTestId("column-chooser").click();
-  await page.getByRole("group", { name: "Sütunlar" }).getByRole("button", { name: /Hepsini göster/ }).click();
+  await page.getByRole("group", { name: "Sütunlar" }).getByRole("button", { name: /Standart sütunlara dön/ }).click();
   await expect(page.getByRole("columnheader", { name: /Açıklama/ })).toBeVisible();
+  await page.keyboard.press("Escape");
 
   // Large tree: 150 folders under one parent; only the rows in view are in the page, the search finds a deep one.
   const big = await mk(project.rootFolderId, `Büyük ${run}`);

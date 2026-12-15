@@ -370,10 +370,13 @@ function eventText(e: WorkEventDto, w: WorkDetailDto, statusLabel: (key: string)
       return t("detail.events.linked");
     case "unlinked":
       return t("detail.events.unlinked");
-    case "sent":
+    case "sent": {
+      // The channel id ("cde", "kep" …) in the reader's language.
+      const channel = t(`detail.delivery.channels.${String(d.channel)}`, { defaultValue: String(d.channel) });
       return d.reference
-        ? t("detail.events.sentWithReference", { channel: String(d.channel), reference: String(d.reference) })
-        : t("detail.events.sent", { channel: String(d.channel) });
+        ? t("detail.events.sentWithReference", { channel, reference: String(d.reference) })
+        : t("detail.events.sent", { channel });
+    }
     case "delivery":
       return d.status
         ? t("detail.events.deliveryWithStatus", { status: label("deliveryStatus", String(d.status)) })

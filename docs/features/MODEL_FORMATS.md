@@ -5,7 +5,7 @@ work on IFC. A module can add another model format by converting it to IFC on th
 converted first, then everything else runs exactly as for an IFC upload.
 
 Today: **SiteKeep Connect converts Revit `.rvt`** with [rvt-rs](https://github.com/DrunkOnJava/rvt-rs)
-(Apache-2.0, no Autodesk software, nothing leaves the server). See [Connect](../modules/connect.md#revit-models).
+(our fork's build, [sitekeephq/rvt-rs](https://github.com/sitekeephq/rvt-rs); Apache-2.0, no Autodesk software, nothing leaves the server). See [Connect](../modules/connect.md#revit-models).
 Without Connect (SiteKeep Community, or a lapsed licence) an `.rvt` stays a plain file: stored, versioned,
 reviewed, no 3D view.
 
@@ -29,6 +29,7 @@ upload X.rvt ─► isModelFile(name)?  ── no ──► plain file (derivati
 | Viewer table: `registerModelExtension`, `modelExtensions()` | `packages/shared/src/viewers/viewers.ts` |
 | Web: `WebModule.modelExtensions` (registered when the module is turned on) | `apps/web/src/sdk/module.ts` |
 | File panel note "Converted automatically from RVT 2024 (rvt-rs 0.25.0)" | `FileDrawer.tsx` (`ModelSourceNote`) |
+| Conversion time, peak memory, queue wait; a failed model's error | `FileDrawer.tsx` (`ConversionTimingNote`); `ifcSummary.conversion` written in `JobQueue.ifcToFrag` |
 | Stored versions converted at start-up | `queueModelBackfill`, `apps/server/src/files/model-backfill.ts` (`index.ts`) |
 | Converted again after a converter update, failed versions retried once | `queueModelReconversion`, same file |
 | "Convert again" (version, failed models of a project), IFC download | `files.ts`: `POST …/versions/:vid/convert-again`, `POST …/model-conversions/retry-failed`, `GET …/versions/:vid/ifc` |
@@ -55,9 +56,46 @@ version (recycle bin purge), unless a copied version still uses it.
   on a restart or a second server).
 
 Current versions are queued first, then older ones, newest first (as in the backfill). Project administrators can
-also convert one version again ("Convert again" in the file panel, `POST …/versions/:vid/convert-again`, audit
+also convert one version again ("Convert again" in the file panel, ↻ on a failed model in Model Görüntüleyici's list,
+also for plain `.ifc`; `POST …/versions/:vid/convert-again`, audit
 `file.model_reconverted`) or every failed model of the project (`POST /projects/:pid/model-conversions/retry-failed`,
 audit `file.model_retry_failed`); refused while the version is already being converted.
+
+**Status, retries, timing** (sitekeep-internal#322). The file list shows "Queued" while the version's job waits
+(`derivativeStatus` "pending") and "Processing…" only while it runs. A conversion that fails because the stored file
+could not be read (network down, the storage's access token not renewed, object storage 429/5xx: `classifyJobError`
+in `apps/server/src/jobs/errors.ts`) is not failed: it goes back to "pending" with the note "will be tried again
+automatically" (the badge's tooltip) and runs again after the queue's backoff (1 and 5 minutes, 3 runs in all).
+Each build records its times in `ifcSummary.conversion` (`queuedMs`, `convertMs`, `viewerMs`, `totalMs`, `attempts`,
+`peakMemoryMb` when the module reports it) and logs one line (`model <id> (<name>) ready in …`); the file panel
+shows "Conversion took …". A failed model's error is shown in the file panel too.
+
+**Approximate geometry** (Connect 0.13.3, bim-viewer 0.11.0). A converter may draw some elements only
+approximately: rvt-rs draws an element whose own shape it cannot read as its bounding box ("kayıt kutusu"), a beam as
+its box along its line or with a rectangle for its section, and keeps the record's end or base of some walls. People
+then take the model for wrong (a round tunnel that looks rectangular, a wall that looks too long). So:
+
+- **Per element.** The module's optional `ModelFormat.geometry(element)` tells how each element of the element index
+  is drawn: `"exact"`, `"hidden"` (no body), `null` (not counted) or a reason code (`GEOMETRY_REASONS`: `box`,
+  `beam_box`, `beam_section`, `wall_extent`; others show as "other"). Connect reads the properties rvt-rs writes
+  (`RvtElementRecordGeometry.BodySource`, `SavedMeshRefusal`, `ProfileResolved`, `SectionShape`, the wall refusals;
+  Connect README). The index already holds them, so `model/geometry.ts` needs no conversion:
+  `GET /projects/:pid/versions/:vid/geometry` gives GlobalId → reason of the approximate elements and the counts.
+- **Per version.** `ifcSummary.source.geometry = { exact, approximate, hidden, byReason }`, written by the conversion
+  job from the new index, or the first time the viewer or the file drawer asks for a version converted before
+  (only that key is written, `jsonb_set`). The share is exact / (exact + approximate); hidden elements are not in it.
+  The converter's own `approximated` count stays as it was: it also counts floors whose outline was read, so it is
+  not used for the share.
+- **Badge.** "Geometri %77 tam" (`geometryShare`, `ModelGeometryBadge`): from 90 % a quiet badge in the file drawer
+  and none in the model list, 70–90 % amber, below 70 % red. Its tooltip says what approximate means, the reasons
+  with their counts, and how to get the exact shape: the Autodesk tab (when the Autodesk Viewer module is on) or an
+  IFC exported from Revit. Failed conversions keep their error; a version not counted yet shows no badge.
+- **Viewer.** `useApproximateGeometry` hands the marks to the viewer (`ViewerEngine.setApproximate`): Görünürlük →
+  "Yaklaşık geometri: Göster / Vurgula / Gizle" (default Göster; Vurgula translucent sand with a legend, Gizle hides
+  them) and "Geometri: yaklaşık (kayıt kutusu)" in the properties.
+- **Existing versions** are not converted again. Their badge appears once they are counted: when a version is
+  opened in the model viewer or its file drawer is opened (one read of its element index); the model list shows it
+  from then on. A version whose index is still being built is counted the next time.
 
 ## Rules for a converter
 
@@ -65,7 +103,8 @@ audit `file.model_retry_failed`); refused while the version is already being con
   error (`derivativeError`).
 - Respect `timeoutMs` (the job's limit) and run external programs as separate processes.
 - Report what was approximated (`approximated`) and what was left out of the view (`hidden`), and the support
-  level of the source release (`support`), so the file panel can say how far the model can be trusted.
+  level of the source release (`support`), so the file panel can say how far the model can be trusted; with
+  `geometry(element)` the core marks each approximate element and counts the share (above).
 
 ## What a converted model does
 
@@ -74,7 +113,8 @@ comparison (`docCompareKind` maps the registered extensions to "ifc"), model mar
 
 ## Status (18.11.2026)
 
-Released with Connect 0.5.1 and rvt-rs 0.25.0. Tried on Autodesk's sample projects (Revit 2022–2027) and on 56 real
+Released with Connect 0.5.1 and rvt-rs 0.25.0; since 2.12.2026 our fork's build `0.27.0+sitekeep.1`
+(our rvt-rs fork). Tried on Autodesk's sample projects (Revit 2022–2027) and on 56 real
 project files saved with Revit 2027: 54 open; structure and MEP come with real shapes, architecture partly as
 boxes; two MEP files give no element (Revit 2027 is "experimental" in rvt-rs).
 

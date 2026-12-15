@@ -15,7 +15,9 @@
         "export_downloaded": "Proje dışa aktarımı indirildi",
         "export_deleted": "Proje dışa aktarımı silindi",
         "imported": "Proje bir dışa aktarımdan geri yüklendi",
-        "security_classes_updated": "Güvenlik sınıfları değişti"
+        "security_classes_updated": "Güvenlik sınıfları değişti",
+        "letterhead_updated": "Resmi yazı antedi değişti",
+        "documents_columns_default": "Doküman listesi proje varsayılan sütunları değişti"
       },
       "member": {
         "added": "Üye eklendi",
@@ -271,6 +273,13 @@
         "oidc_provider_created": "OpenID Connect sağlayıcısı eklendi",
         "oidc_provider_updated": "OpenID Connect sağlayıcısı değişti",
         "oidc_provider_deleted": "OpenID Connect sağlayıcısı silindi",
+        "saml_login": "SAML ile giriş yapıldı",
+        "saml_provider_created": "SAML sağlayıcısı eklendi",
+        "saml_provider_updated": "SAML sağlayıcısı değişti",
+        "saml_provider_deleted": "SAML sağlayıcısı silindi",
+        "sso_domains": "Tek oturum açma alan adı kuralları değişti",
+        "sso_break_glass": "Yönetici, zorunlu tek oturum açmaya rağmen parolayla girdi (acil durum girişi)",
+        "sso_sessions_ended": "Oturumlar sonlandırıldı: tek oturum açma zorunlu oldu",
         "sessions_ended": "Oturumlar sonlandırıldı",
         "token_created": "Erişim anahtarı oluşturuldu",
         "two_factor_enabled": "İki adımlı doğrulama açıldı",
@@ -343,6 +352,9 @@
       },
       "share": {
         "refused": "Paylaşım bağlantısı güvenlik sınıfı nedeniyle verilmedi"
+      },
+      "documents": {
+        "exported": "Doküman listesi Excel'e aktarıldı"
       }
     },
     "columns": {
@@ -1084,7 +1096,7 @@
   },
   "companies": {
     "heading": "Bu Projedeki Firmalar",
-    "hint": "Projenin listelerinde (üye firması, görev ekipleri, izinler, sorun ve kayıt alıcıları) yalnızca bu firmalar görünür. Başka projelerin firmaları burada gösterilmez.",
+    "hint": "Projenin listelerinde (üye firması, görev ekipleri, izinler, sorun ve kayıt alıcıları) yalnızca bu firmalar görünür. Başka projelerin firmaları ne burada ne de aşağıdaki listede gösterilir.",
     "columns": {
       "name": "Firma",
       "code": "Kod"
@@ -1106,11 +1118,17 @@
       "membersWithoutCompany_one": "{{count}} üyenin firması seçilmemiş.",
       "membersWithoutCompany_other": "{{count}} üyenin firması seçilmemiş.",
       "noCodeBadge": "Kod yok"
+    },
+    "create": {
+      "name": "Yeni firma adı",
+      "code": "Kod (isteğe bağlı)",
+      "action": "Adıyla Ekle",
+      "hint": "Yukarıdaki listede olmayan bir firma tam adıyla eklenir. Bu adda bir firma zaten varsa o firma eklenir."
     }
   },
   "export": {
     "heading": "Tam Proje Dışa Aktarma",
-    "description": "Projenin verisini açık biçimlerde SiteKeep'ten alın: klasör ağacı, her dosyanın tüm versiyonları ve öznitelikleri, doküman kodu, uygunluk ve revizyon kodları, CDE durumu ve SHA-256 değeri, BCF 3.0 biçiminde sorunlar, onay adımlarıyla incelemeler, iletimler, denetim kaydı (CSV ve JSON), üyeler, roller, görev ekipleri ve klasör izinleri, bir manifest ve sağlama listesi tek bir ZIP'te. Başka bir SiteKeep kurulumuna geri yüklenebilir. Dışa aktarım arka planda hazırlanır, hazır olunca bildirim gelir; {{days}} gün indirilebilir, sonra dosyası silinir.",
+    "description": "Projenin verisini açık biçimlerde SiteKeep'ten alın: klasör ağacı, her dosyanın tüm versiyonları ve öznitelikleri, doküman kodu, uygunluk ve revizyon kodları, CDE durumu ve SHA-256 değeri, BCF 3.0 biçiminde sorunlar, onay adımlarıyla incelemeler, iletimler, denetim kaydı (CSV ve JSON), üyeler, roller, görev ekipleri ve klasör izinleri, bir manifest ve sağlama listesi tek bir ZIP'te. Başka bir SiteKeep kurulumuna geri yüklenebilir. Dışa aktarım arka planda hazırlanır, hazır olunca bildirim gelir; {{days}} gün indirilebilir, sonra dosyası silinir. İşler (bilgi talepleri, teknik onaylar, toplantılar, yazışmalar) ve kurulu modüllerin verisi (formlar, iş programları, panolar) de açık biçimli dosyalar olarak pakete girer; geri yükleme dokümanları, klasörleri, üyeleri ve sorunları geri getirir, gerisi pakette kayıt olarak durur.",
     "scope": {
       "full": "Kapsam: projenin tamamı (sistem yöneticisisiniz).",
       "visible": "Kapsam: bu projede görebildikleriniz (klasör izinleri ve görev ekibi WIP kuralı geçerli). Sistem yöneticisinin dışa aktarımı her şeyi içerir.",
@@ -1119,6 +1137,8 @@
     },
     "estimate": "Dosyalar: {{files}} ({{versions}} versiyon, {{size}}).",
     "limit": "Sınır: {{size}}.",
+    "module": "{{module}}: {{items}} kayıt, {{size}} ek",
+    "moduleEstimateFailed": "(sayılamadı: {{error}})",
     "create": "Dışa Aktarım Oluştur",
     "columns": {
       "created": "Oluşturulma",
@@ -1143,7 +1163,9 @@
       "expired": "Süresi doldu",
       "done": "Hazır",
       "problems_one": "Hazır, {{count}} dosya eksik veya değişmiş",
-      "problems_other": "Hazır, {{count}} dosya eksik veya değişmiş"
+      "problems_other": "Hazır, {{count}} dosya eksik veya değişmiş",
+      "moduleFailures_one": "{{count}} modülün verisi eksik (manifest.json'a bakın)",
+      "moduleFailures_other": "{{count}} modülün verisi eksik (manifest.json'a bakın)"
     }
   },
   "menuAccess": {
@@ -1163,8 +1185,6 @@
     },
     "alwaysOn": "Her zaman açık (dokümanlarda klasör izinleri geçerlidir).",
     "adminsOnly": "Yalnız proje yöneticileri görür.",
-    "integrationHint": "Bu projede kurulu değilse menüde görünmez.",
-    "alwaysShow": "Kurulu Olmasa da Göster",
     "unsaved": "Kaydedilmemiş değişiklikler var."
   },
   "autoReviews": {
@@ -1239,5 +1259,20 @@
       "empty": "Kural henüz dosya almadı.",
       "openReview": "İncelemeyi aç"
     }
+  },
+  "letterhead": {
+    "heading": "Resmi Yazı Antedi",
+    "description": "Giden yazıların her sayfasına basılır: üstte logolar ve başlık, altta adres gibi satırlar. Açık değilse yazı, gönderen firmanın adıyla eskisi gibi basılır.",
+    "enabled": "Giden Yazılarda Antet Kullan",
+    "logoLeft": "Sol Logo",
+    "logoRight": "Sağ Logo",
+    "noLogo": "Logo yok",
+    "logoHelp": "PNG, JPEG ya da SVG. SVG ve büyük resimler yüksek çözünürlüklü PNG'ye çevrilir; şeffaf arka planlı logo önerilir.",
+    "logoUnreadable": "Logo okunamadı; PNG, JPEG ya da SVG bir dosya seçin.",
+    "title": "Başlık",
+    "footer": "Altbilgi Satırları",
+    "footerHelp": "Her satır sayfanın altına ayrı yazılır (en çok {{max}} satır): adres, vergi dairesi, telefon …",
+    "preview": "Örnek PDF",
+    "saved": "Antet kaydedildi."
   }
 }

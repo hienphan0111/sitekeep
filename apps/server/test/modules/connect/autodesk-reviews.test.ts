@@ -1,6 +1,6 @@
 /**
  * Forma Sync: ACC reviews with their content (Connect 0.7.0, issue #208), Autodesk faked behind fetch with
- * payloads shaped like the DIKIMEVI-NATOYOLU ones: 3 reviews (sequenceId 1 VOID, 2 CLOSED, 3 OPEN), a 4-step
+ * payloads shaped like the KUZEYKENT-YESILVADI ones: 3 reviews (sequenceId 1 VOID, 2 CLOSED, 3 OPEN), a 4-step
  * GLM workflow, 14 file versions. Reviews imported by 0.6.0 (title only, numbers reversed) are upgraded in
  * place on the next incremental sync; steps, people (by e-mail, else by name), approval, files (linked or
  * awaited, linked late when the file arrives), ACC numbers; no duplicates, no notifications or reminders.
@@ -151,11 +151,11 @@ describe("Forma Sync: ACC reviews with steps, people, files and numbers (#208)",
     const res = await app.inject({ method: "POST", url: "/api/v1/auth/login", payload: { email: "admin@rev.test", password: "Sifre-1234567" } });
     cookie = `cde_session=${res.cookies.find((c) => c.name === "cde_session")!.value}`;
     const call = (method: "POST", url: string, payload: unknown) => app.inject({ method, url: `/api/v1${url}`, headers: { cookie }, payload: payload as object });
-    const project = (await call("POST", "/projects", { code: "NAT", name: "Natoyolu", template: "empty" })).json();
+    const project = (await call("POST", "/projects", { code: "NAT", name: "Yeşilvadi", template: "empty" })).json();
     pid = project.id;
     await call("POST", `/projects/${pid}/members`, { email: "mertcan.sari@glm.test", isProjectAdmin: false });
     folderId = (await call("POST", `/projects/${pid}/folders`, { parentId: project.rootFolderId, name: "01-WIP" })).json().id;
-    // The project's GLM workflow template, made with ACC's step names (natoyolu_workflows.py).
+    // The project's GLM workflow template, made with ACC's step names (yesilvadi_workflows.py).
     await handle.db.insert(workflowTemplates).values({
       projectId: pid,
       kind: "review",

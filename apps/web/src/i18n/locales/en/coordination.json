@@ -386,6 +386,7 @@
     "truncated": "The list is limited to the first {{n}} elements; the counts cover all elements."
   },
   "viewer": {
+    "motor": { "label": "Viewer engine", "ifc": "IFC (OpenBIM)", "autodesk": "Autodesk" },
     "errors": {
       "init": "The viewer could not start: {{error}}",
       "view": "The viewpoint could not be applied: {{error}}",
@@ -396,6 +397,9 @@
     },
     "status": {
       "loadingModel": "Loading model…",
+      "loadStage": { "downloading": "Downloading", "reading": "Reading", "drawing": "Drawing" },
+      "loadBytes": "{{loaded}} / {{total}} MB",
+      "loadBytesUnknown": "{{loaded}} MB",
       "comparing": "Calculating comparison…",
       "pickPin": "Click a point in the model for the issue location (Esc: cancel)"
     },
@@ -417,7 +421,50 @@
     "askHint": "Ask the model: lists, counts, m², reports",
     "emptyWide": "Select one or more models on the left.",
     "emptyNarrow": "Select one or more models with the Models button.",
-    "compareHint": "Compare two versions of this file"
+    "compareHint": "Compare two versions of this file",
+    "list": {
+      "searchPlaceholder": "Search models or folders",
+      "searchLabel": "Search models",
+      "statusLabel": "Status",
+      "status": {
+        "hazir": "Ready",
+        "isleniyor": "Processing",
+        "hata": "Failed"
+      },
+      "filters": "Filters",
+      "filtersCount": "Filters ({{n}})",
+      "typeLabel": "File type",
+      "disciplineLabel": "Discipline",
+      "folderLabel": "Folder",
+      "allFolders": "All folders",
+      "dateLabel": "Upload date",
+      "dateFrom": "Upload date, from",
+      "dateTo": "Upload date, to",
+      "shown": "{{shown}} / {{total}} models",
+      "clear": "Clear",
+      "all": "All",
+      "none": "None",
+      "allHint": "Open every ready model shown in the list",
+      "noneHint": "Close the models shown in the list",
+      "noMatch": "No model matches the search or filters.",
+      "folderToggle": "All models in {{folder}}",
+      "bulkTitle": "Open {{n}} models together?",
+      "bulkBody": "{{n}} models will be downloaded and drawn together. This may take a while and slow the browser down.",
+      "bulkConfirm": "Open {{n}} Models",
+      "loadFailed": "Not loaded",
+      "loadFailedTitle": "Model could not be loaded",
+      "loadMissing": "Model no longer exists",
+      "retry": "Try Again",
+      "retryHint": "Load the model again",
+      "closeModel": "Close the model",
+      "gone_one": "{{count}} deleted or moved model was closed.",
+      "gone_other": "{{count}} deleted or moved models were closed.",
+      "failedNoReason": "The conversion failed.",
+      "reconvertHint": "Convert again",
+      "reconvertQueued": "Conversion queued.",
+      "back": "← {{folder}}",
+      "backHint": "Back to this folder in Documents"
+    }
   },
   "newIssue": {
     "title": "New Issue",

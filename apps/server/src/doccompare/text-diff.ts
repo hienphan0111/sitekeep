@@ -224,9 +224,13 @@ export function antetChanges(a: AntetResult | null, b: AntetResult | null, lang:
  * comparison run) in the reader's language.
  */
 export function localizeAntetChanges(changes: AntetChange[], lang: string): AntetChange[] {
-  const known = new Set(SERVER_LANGUAGES.map((l) => tFor(l.code)("doccompare:antet.revisionTableRow")));
   const label = tFor(lang)("doccompare:antet.revisionTableRow");
-  return changes.map((c) => (c.key === null && known.has(c.label) ? { ...c, label } : c));
+  return changes.map((c) => (isRevisionTableRowChange(c) ? { ...c, label } : c));
+}
+
+/** The revision-table row change (its label in any interface language). */
+export function isRevisionTableRowChange(c: Pick<AntetChange, "key" | "label">): boolean {
+  return c.key === null && SERVER_LANGUAGES.some((l) => tFor(l.code)("doccompare:antet.revisionTableRow") === c.label);
 }
 
 export function latestRevisionRow(r: AntetResult | null): string | null {

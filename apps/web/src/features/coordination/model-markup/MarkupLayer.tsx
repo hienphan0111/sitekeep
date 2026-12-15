@@ -81,6 +81,8 @@ export function MarkupLayer({ mm, visible }: { mm: ModelMarkups; visible: boolea
       mm.hideOverlay();
     };
     const onKey = (e: KeyboardEvent) => {
+      // Keys on the other tab of Model Görüntüleyici (this viewer paused behind it) leave the drawing shown.
+      if (engine?.paused) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
       if (NAV_KEYS.has(e.key.toLowerCase())) mm.hideOverlay();
@@ -93,7 +95,7 @@ export function MarkupLayer({ mm, visible }: { mm: ModelMarkups; visible: boolea
       host.removeEventListener("wheel", hide, true);
       window.removeEventListener("keydown", onKey);
     };
-  }, [mm.shownId, mode, mm.hideOverlay]);
+  }, [mm.shownId, mode, mm.hideOverlay, engine]);
 
   // Pin mode: one click on the model.
   useEffect(() => {

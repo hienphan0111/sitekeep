@@ -311,11 +311,13 @@ describe("yazışmalar (official letters on works)", () => {
   });
 
   it("requires the translation of a foreign-language letter and distinct languages", async () => {
+    // French printed with Turkish: the Turkish text is the main one, French needs a translation.
+    // (A French-only letter is written in French and needs none: letter-language.test.ts.)
     const w = await murat.post(`${P()}/works`, {
       typeKey: "giden-yazi",
       title: "Konu",
       toCompanyIds: [ids.KGM],
-      letter: { language: "fr", body: "Metin" },
+      letter: { language: "fr", secondaryLanguage: "tr", body: "Metin" },
     });
     expect(w.status, JSON.stringify(w.body)).toBe(200);
     const send = () => murat.post(`${P()}/works/${w.body.id}/send`, { channel: "cde" });

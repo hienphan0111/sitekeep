@@ -81,7 +81,7 @@ function HelpPanel({ onClose }: { onClose(): void }) {
   const panel = useRef<HTMLElement>(null);
   const back = useRef<Element | null>(null);
   const k = (key: string) => t(`help.pages.${page}.${key}` as never, { defaultValue: "" }) as string;
-  const tips = ["tip1", "tip2", "tip3"].map(k).filter(Boolean);
+  const tips = ["tip1", "tip2", "tip3", "tip4"].map(k).filter(Boolean);
   const video = k("video");
 
   useEffect(() => {
@@ -119,6 +119,7 @@ function HelpPanel({ onClose }: { onClose(): void }) {
           </ul>
         </>
       )}
+      <p className="help-feedback-hint">{t("help.feedbackHint")}</p>
       <div className="row wrap" style={{ gap: 8 }}>
         {tour && (
           <button

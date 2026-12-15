@@ -6,7 +6,8 @@
     "ifcExit": "The IFC conversion process ended with code {{code}}.",
     "noModelConverter": "No module that is on converts .{{ext}} files to IFC; the file is kept but has no model view.",
     "ifcReaderError": "The model could not be read (IFC reader error). Export it again from the authoring tool as IFC (IFC4 or IFC2x3) and upload it.",
-    "unknownError": "The job failed for an unknown reason. Details are in the server log."
+    "unknownError": "The job failed for an unknown reason. Details are in the server log.",
+    "retrying": "The file could not be read (storage or network was unavailable); the conversion will be tried again automatically."
   },
   "spatial": {
     "versionNotFound": "IFC version not found.",

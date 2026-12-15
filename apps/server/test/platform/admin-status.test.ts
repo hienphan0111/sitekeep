@@ -86,12 +86,36 @@ describe("one running-version presentation (#206)", () => {
       const status = (await app.inject({ method: "GET", url: "/api/v1/admin/status", headers: { cookie: admin } })).json();
       const updates = (await app.inject({ method: "GET", url: "/api/v1/admin/updates", headers: { cookie: admin } })).json();
       // Not the package.json "0.1.0" any more.
-      expect(status.app).toMatchObject({ version: null, commit: "75ed2a9" });
-      expect(updates.current).toEqual({ version: null, development: true, commit: "75ed2a9" });
+      expect(status.app).toMatchObject({ version: null, commit: "75ed2a9", label: null });
+      expect(updates.current).toEqual({ version: null, development: true, commit: "75ed2a9", label: null });
     } finally {
       for (const [k, v] of [["SITEKEEP_VERSION", before.v], ["SITEKEEP_SOURCE_COMMIT", before.c]] as const)
         if (v === undefined) delete process.env[k];
         else process.env[k] = v;
+    }
+  });
+
+  it("a build of main (deploy/deploy.sh: git describe, commit, build date) names itself the same on every page", async () => {
+    const keys = ["SITEKEEP_VERSION", "SITEKEEP_SOURCE_COMMIT", "SITEKEEP_BUILD_DATE"] as const;
+    const before = keys.map((k) => process.env[k]);
+    process.env.SITEKEEP_VERSION = "v1.0.1-160-g9a4c553";
+    process.env.SITEKEEP_SOURCE_COMMIT = "9a4c553";
+    process.env.SITEKEEP_BUILD_DATE = "2026-12-09T10:11:12Z";
+    try {
+      const admin = await login("admin@7d.test");
+      const status = (await app.inject({ method: "GET", url: "/api/v1/admin/status", headers: { cookie: admin } })).json();
+      const updates = (await app.inject({ method: "GET", url: "/api/v1/admin/updates", headers: { cookie: admin } })).json();
+      const info = (await app.inject({ method: "GET", url: "/api/v1/app-info" })).json();
+      const label = "1.0.1+9a4c553 (2026-12-09)";
+      expect(info).toMatchObject({ label, commit: "9a4c553", buildDate: "2026-12-09", sourceUrl: "https://github.com/sitekeephq/sitekeep" });
+      // Not a release: no release number, never an update offer, but the same label.
+      expect(status.app).toMatchObject({ version: null, commit: "9a4c553", label });
+      expect(updates.current).toEqual({ version: null, development: true, commit: "9a4c553", label });
+    } finally {
+      keys.forEach((k, i) => {
+        if (before[i] === undefined) delete process.env[k];
+        else process.env[k] = before[i];
+      });
     }
   });
 });
@@ -129,6 +153,9 @@ describe("GET /modules", () => {
       edition: editionName(),
       modules: moduleIds(),
       version: null,
+      label: null,
+      commit: null,
+      buildDate: null,
       sourceUrl: "https://github.com/sitekeephq/sitekeep",
     });
   });

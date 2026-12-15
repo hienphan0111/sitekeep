@@ -7,7 +7,12 @@
 .delivery-milestone-list li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); font-size: 13px; }
 .delivery-inline-label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
 .delivery-filters input[type="search"] { min-width: 200px; flex: 0 1 260px; }
-.delivery-scroll { overflow-x: auto; }
+/* The table scrolls inside its own box (never cut off at the page's right edge); a fixed height keeps
+   the horizontal scroll bar and the sticky header in view on long plans. */
+.delivery-table-wrap { min-width: 0; max-width: 100%; }
+.delivery-scroll { max-width: 100%; max-height: calc(100vh - 220px); overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.delivery-scroll .delivery-table thead th { border-top: 0; }
+.delivery-table td:nth-child(2) { min-width: 200px; }
 .delivery-table { min-width: 900px; }
 .delivery-table td.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12px; white-space: nowrap; }
 .delivery-table td { vertical-align: top; }

@@ -582,6 +582,27 @@
       "when": 1795980008233,
       "tag": "0083_version_comment_msg",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796164957812,
+      "tag": "0084_feedback_inbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796333550058,
+      "tag": "0085_markup_report_stamps",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1796655268598,
+      "tag": "0086_bridge_options",
+      "breakpoints": true
     }
   ]
 }

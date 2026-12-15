@@ -46,6 +46,7 @@ plus a `README.txt`:
 | `access_keys`, `oauth_consents` | Sessions, API keys and OAuth tokens (kind, name, scope, dates; never their values or hashes), approved OAuth applications |
 | `privacy_notice` | Versions of the [privacy notice](PRIVACY_NOTICE.md) the person accepted, when and how |
 | `files` | File versions they uploaded (project, name, version, size, SHA-256, time) |
+| `feedback`, `feedback_attachments` | [In-app feedback](FEEDBACK.md) they sent (number, kind, category, title, text, status, the team's internal note about it, page, browser context; not the GitHub link) and its images (listed; with the option below their contents go under `feedback/`) |
 
 With **Include the contents of uploaded files**, the versions' contents are added under `files/`
 (at most 2 000 files and 2 GB; the list in `files.csv` is always complete). Text the person wrote
@@ -95,6 +96,7 @@ their historical name (`anonymise`, `user.anonymised`).
 | Outbound log | The user id is removed from the person's rows |
 | BCF imported comments | `imported_author` equal to one of the person's addresses is cleared |
 | Personal data exports | Deleted with their ZIP |
+| [In-app feedback](FEEDBACK.md) | Records kept under the pseudonym; their images (screenshots show the name and e-mail in the top bar) deleted from the database and the file storage, and the browser details of the context removed (`removed.feedbackImages`) |
 | Records the person created (issues, comments, works, reviews, file versions) | Kept, shown under the pseudonym |
 | Files | Not changed |
 
@@ -119,6 +121,7 @@ Administration → Privacy Centre → **Retention**, saved with `PUT /api/v1/adm
 
 | Setting | Default | Choices | What is deleted |
 |---|---|---|---|
+| `feedbackRetentionMonths` | 24 | 6, 12, 24, 36, 60 months, or off (`null`) | [In-app feedback](FEEDBACK.md) that is Done or Closed and whose last change is older than that, with its image (file storage too) |
 | `trashPurgeDays` | off (`null`) | 30, 90, 180, 365 days | Files and folders deleted longer ago than that, for good, with their versions and stored contents (like a system administrator's permanent delete). Items still referenced (e.g. a version in a review) stay and are tried again the next day. Each project gets a `trash.auto_purged` row |
 | `auditLogRetentionYears` | unlimited (`null`) | 1–50 years | Audit rows older than that, with a verifiable checkpoint ([retention and truncation](AUDIT_LOG.md#retention-and-truncation)) |
 | `logRetentionDays` | 90 | 1–3 650 days | Outbound log rows ([privacy](PRIVACY.md#outbound-connection-log)) |

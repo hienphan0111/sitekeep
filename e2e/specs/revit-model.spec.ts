@@ -66,4 +66,48 @@ test.describe("Revit models", () => {
     expect(diff.status(), await diff.text()).toBe(200);
     expect(typeof (await diff.json()).count).toBe("number");
   });
+
+  test("a converted model counts its approximate elements, shows its geometry share and marks them in the viewer", async ({ page, diagnostics }, info) => {
+    void diagnostics;
+    test.setTimeout(240_000);
+    const shots = process.env.APPROX_SHOTS;
+    const shot = (name: string) => (shots ? `${shots}/${name}` : info.outputPath(name));
+    const { project } = await runState();
+    const name = `e2e-revit-geometry-${Date.now().toString(36)}.rvt`;
+    const { fileId } = await uploadProjectFile(page.request, project.id, project.rootFolderId, name, await readFile(SAMPLE!), "application/octet-stream");
+    const file = await waitForIfcReady(page.request, project.id, fileId);
+    // Counted when the model was built (Connect's ModelFormat.geometry over the element index).
+    const geometry = file.latest.ifcSummary.source.geometry as { exact: number; approximate: number; hidden: number; byReason: Record<string, number> };
+    expect(geometry.exact + geometry.approximate).toBeGreaterThan(0);
+    const marks = await (await page.request.get(`/api/v1/projects/${project.id}/versions/${file.latest.id}/geometry`)).json();
+    expect(Object.keys(marks.elements)).toHaveLength(geometry.approximate);
+    expect(marks.quality).toEqual(geometry);
+    const percent = Math.floor((geometry.exact / (geometry.exact + geometry.approximate)) * 100);
+
+    await page.goto(`/projects/${project.id}/files/${project.rootFolderId}?file=${fileId}`);
+    const badge = page.getByTestId("geometry-note").getByTestId("geometry-badge");
+    await expect(badge).toHaveText(`Geometri %${percent} tam`, { timeout: 30_000 });
+    await page.getByTestId("geometry-note").locator("xpath=ancestor::div[contains(@class,'card')][1]").screenshot({ path: shot("revit-drawer.png") });
+
+    await page.goto(`/projects/${project.id}/viewer?v=${file.latest.id}`);
+    await expect(page.getByRole("button", { name: /Sığdır/ })).toBeEnabled({ timeout: 120_000 });
+    if (percent < 90) await expect(page.locator(".model-item").filter({ hasText: name }).getByTestId("geometry-badge")).toHaveText(`Geometri %${percent} tam`);
+    await page.getByRole("button", { name: /Sığdır/ }).click();
+    await page.getByRole("button", { name: "Görünürlük", exact: true }).click();
+    const modes = page.getByRole("radiogroup", { name: "Yaklaşık geometri" });
+    if (geometry.approximate === 0) {
+      await expect(page.getByTestId("approx-geometry")).toHaveCount(0);
+      return;
+    }
+    await expect(modes).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: shot("revit-goster.png") });
+    await modes.getByRole("radio", { name: "Vurgula" }).click();
+    await expect(page.getByTestId("approx-legend")).toContainText("Yaklaşık geometri ·");
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: shot("revit-vurgula.png") });
+    await modes.getByRole("radio", { name: "Gizle" }).click();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: shot("revit-gizle.png") });
+  });
 });

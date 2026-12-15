@@ -35,7 +35,8 @@
     "inChangesKinds": "Değişikliklerde ({{kinds}})",
     "noneFound": "{{prefix}}aranan koşullara uyan {{what}} bulunamadı{{cond}}.",
     "found": "{{prefix}}{{n}} {{what}} bulundu{{cond}}.",
-    "distribution": "Dağılım: {{top}}."
+    "distribution": "Dağılım: {{top}}.",
+    "fromGeometry": "{{n}} elemanda {{field}} özelliği olmadığından değer model geometrisinden hesaplandı."
   },
   "diff": {
     "noStorey": "Katsız",

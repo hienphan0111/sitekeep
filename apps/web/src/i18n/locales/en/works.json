@@ -343,7 +343,13 @@
     "delivery": {
       "heading": "Dispatch:",
       "referencePlaceholder": "Dispatch no. (KEP etc.)",
-      "reference": "Dispatch no.: {{reference}}"
+      "reference": "Dispatch no.: {{reference}}",
+      "channels": {
+        "cde": "in the CDE",
+        "elden": "by hand",
+        "eposta": "e-mail",
+        "kep": "KEP"
+      }
     },
     "thread": {
       "title_one": "Correspondence Thread ({{count}})",
@@ -416,7 +422,7 @@
       "address": "Address",
       "ccEmails": "CC E-mails (comma-separated)",
       "signerName": "Full Name",
-      "signerTitleTr": "Job Title (Turkish)",
+      "signerTitleTr": "Job Title ({{language}})",
       "signerTitle": "Job Title",
       "referenceTextLong": "Reference Text (free text; reference links are printed separately as a), b)…)",
       "referenceText": "Reference Text",
@@ -456,16 +462,16 @@
     "options": {
       "singleLanguage": "— (single language)"
     },
-    "languageHint": "The Turkish text is the main text; the title is the Turkish subject. Other languages are entered under \"Translations\"; where a field is left empty, the Turkish text is printed.",
+    "languageHint": "The {{language}} text is the main text; the title is the {{language}} subject. Other printed languages are entered under \"Translations\"; where a field is left empty, the main text is printed.",
     "fillFromCompanyHint": "Fill in with the details of {{company}}",
     "noCounterpart": "No counterparty company selected",
     "ccPlaceholder": "project@company.com, archive@company.com",
     "formattingHint": "A blank line starts a new paragraph, a line starting with \"- \" becomes a bullet, **bold** becomes bold text.",
-    "turkishOnly": "The letter is in Turkish only. To translate it, choose the letter language or a second language under \"General\".",
+    "turkishOnly": "The letter is in {{language}} only. To translate it, choose a second language under \"General\".",
     "status": {
       "translating": "Translating…"
     },
-    "translationHint": "Where a field is left empty, the Turkish text is printed. Before sending, the subject (and the content, if there is Turkish content) must be translated."
+    "translationHint": "Where a field is left empty, the main text is printed. Before sending, the subject (and the content, if the main text has content) must be translated."
   },
   "build": {
     "badges": {

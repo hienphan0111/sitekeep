@@ -7,6 +7,7 @@
  */
 import type { HubViewKey } from "@sitekeep/shared";
 import { HUB_VIEWS, WORK_SECTIONS, type NavKey, type SettingsTabKey } from "./nav";
+import { autodeskViewerRedirect } from "../../features/coordination/model-motor";
 
 export interface NavPlace {
   nav: NavKey;
@@ -51,6 +52,7 @@ export function placeOf(rest: string, search = ""): NavPlace | null {
     case "delivery-plan":
       return { nav: "dokumanlar" };
     case "viewer":
+    case "autodesk-viewer":
       return { nav: "model", modelTab: "viewer" };
     case "coordination":
       return { nav: "model", modelTab: "coordination" };
@@ -76,6 +78,8 @@ export function legacyRedirect(rest: string, search = ""): string | null {
   const path = rest.replace(/^\/+|\/+$/g, "");
   if (path === "locations") return "settings?sekme=konumlar";
   if (path === "coordination") return "coordination/sets";
+  // The Autodesk Viewer's own page became the Autodesk tab of Model Görüntüleyici.
+  if (path === "autodesk-viewer") return autodeskViewerRedirect(search);
   if (path === "works") {
     // Unknown sections fall back to the whole list instead of an empty page.
     const bolum = new URLSearchParams(search).get("bolum");
@@ -147,6 +151,14 @@ export const LEGACY_URLS: { url: string; place: NavPlace; redirect?: string; mod
   // Notification links of parameter change requests (Değişiklik Talebi).
   { url: "param-changes", place: { nav: "model", modelTab: "params" }, module: "coordinate" },
   { url: "param-changes/0f8c6d8e-1111-4222-8333-444455556666", place: { nav: "model", modelTab: "params" }, module: "coordinate" },
+  // The Autodesk Viewer module's old page (bookmarks, e-mails): Model Görüntüleyici's Autodesk tab, the file kept.
+  { url: "autodesk-viewer", place: { nav: "model", modelTab: "viewer" }, redirect: "viewer?motor=autodesk" },
+  {
+    url: "autodesk-viewer?urn=dXJuOmFkc2s&name=a.rvt&region=EMEA",
+    place: { nav: "model", modelTab: "viewer" },
+    redirect: "viewer?motor=autodesk&urn=dXJuOmFkc2s&name=a.rvt&region=EMEA",
+  },
+  { url: "viewer?motor=autodesk&urn=dXJuOmFkc2s", place: { nav: "model", modelTab: "viewer" } },
   { url: "reports", place: { nav: "raporlar" } },
   // Saved dashboards and templates are the Platform module's; without it "reports" shows the fixed lists.
   { url: "reports/0f8c6d8e-1111-4222-8333-444455556666", place: { nav: "raporlar" }, module: "platform" },

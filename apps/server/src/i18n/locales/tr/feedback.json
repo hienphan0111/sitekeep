@@ -1,0 +1,60 @@
+{
+  "entity": "Geri bildirim",
+  "attachmentEntity": "Ek",
+  "errors": {
+    "adminOnly": "Tüm geri bildirimleri yalnız sistem yöneticileri görebilir.",
+    "tooMany": "Son bir saatte çok sayıda geri bildirim gönderdiniz. Lütfen biraz sonra yeniden deneyin.",
+    "attachmentType": "Ekler PNG, JPEG ya da WebP resmi olmalı.",
+    "attachmentSize": "Bir resim çok büyük (her biri en çok {{mb}} MB).",
+    "attachmentCount": "Bir geri bildirime en çok {{max}} görsel eklenebilir.",
+    "attachmentTotal": "Resimler toplamda çok büyük (en çok {{mb}} MB).",
+    "githubUrl": "Bir GitHub kaydı adresi girin (https://github.com/…/issues/…).",
+    "exportFormat": "csv ya da xlsx seçin."
+  },
+  "notify": {
+    "problem": "{{ref}} Sorun bildirimi: {{name}}",
+    "idea": "{{ref}} Geri bildirim: {{name}}"
+  },
+  "kind": {
+    "problem": "Sorun bildirimi",
+    "idea": "Öneri / geri bildirim"
+  },
+  "category": {
+    "bug": "Hata",
+    "idea": "Öneri",
+    "question": "Soru",
+    "ux": "Kullanım / tasarım",
+    "other": "Diğer"
+  },
+  "status": {
+    "new": "Yeni",
+    "reviewing": "İnceleniyor",
+    "planned": "Planlandı",
+    "done": "Tamamlandı",
+    "closed": "Kapatıldı / yapılmayacak"
+  },
+  "export": {
+    "sheetName": "Geri Bildirim",
+    "fileName": "geri-bildirim",
+    "columns": {
+      "ref": "No.",
+      "date": "Tarih",
+      "kind": "Tür",
+      "category": "Kategori",
+      "status": "Durum",
+      "title": "Başlık",
+      "message": "Açıklama",
+      "user": "Gönderen",
+      "email": "E-posta",
+      "company": "Firma",
+      "project": "Proje",
+      "page": "Sayfa",
+      "browser": "Tarayıcı",
+      "version": "Sürüm",
+      "attachments": "Resim",
+      "note": "İç not",
+      "github": "GitHub kaydı",
+      "updated": "Son değişiklik"
+    }
+  }
+}

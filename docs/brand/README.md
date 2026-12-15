@@ -24,16 +24,16 @@ The keyhole in the top archive layer stands for "your data stays with you, safe"
 
 The SVGs are in the application's static folder: [apps/web/public/brand](../../apps/web/public/brand); the application
 serves them from `/brand/<file>` (tab icon `/brand/sitekeep-favicon.svg`). The mark and wordmark in the interface
-are drawn by [BrandMark.tsx](../../apps/web/src/shared/ui/BrandMark.tsx) (same shapes; the favicon drawing below
-48 px).
+are drawn by [BrandMark.tsx](../../apps/web/src/shared/ui/BrandMark.tsx) (same shapes as `sitekeep-mark.svg` at every
+size; on the dark top bar and in the dark theme it uses the lighter navy of the `-dark` files).
 
 | File | Use |
 |---|---|
 | `sitekeep-logo-horizontal.svg` / `-dark.svg` | Main logo: website header, application top bar, documents |
 | `sitekeep-logo-stacked.svg` / `-dark.svg` | Square areas: sign-in screen, social media profile |
 | `sitekeep-logo-mono-navy.svg`, `-black.svg`, `-white.svg` | Single-colour print, stamp, document letterhead |
-| `sitekeep-mark.svg` / `-dark.svg` | Mark only (48 px and above) |
-| `sitekeep-favicon.svg` | 16–32 px: browser tab. Simplified version: three layers, no keyhole |
+| `sitekeep-mark.svg` / `-dark.svg` | Mark only |
+| `sitekeep-favicon.svg` | Browser tab: the same mark with the keyhole, as on sitekeep.org |
 
 The `-dark` files include a dark background (`#14243A`).
 
@@ -69,4 +69,4 @@ The preview (`preview.png`) is updated by hand.
 
 - Do not rotate or stretch the logo, change its colours or add shadows.
 - Leave clear space around the logo of at least a quarter of the mark's height.
-- Below 48 px, use `sitekeep-favicon.svg`.
+- Use the same mark (with the keyhole) at every size, as on sitekeep.org.

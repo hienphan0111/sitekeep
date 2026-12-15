@@ -115,7 +115,7 @@ async function seed(db: Db) {
         .values({
           projectId: project.id,
           folderId: project.rootFolderId!,
-          name: "DEMO-Dikimevi-Natoyolu-Teknik-Sartname.pdf",
+          name: "DEMO-Kuzeykent-Yesilvadi-Teknik-Sartname.pdf",
           attributes: { Kaynak: "DEMO", Açıklama: DEMO },
           createdBy: actorId,
         })
@@ -153,7 +153,7 @@ async function seed(db: Db) {
 
       const [location] = await tx
         .insert(locations)
-        .values({ projectId: project.id, name: "DEMO Dikimevi İstasyonu", code: "DEMO-DIK", type: "İstasyon", createdBy: actorId })
+        .values({ projectId: project.id, name: "DEMO Kuzeykent İstasyonu", code: "DEMO-KZK", type: "İstasyon", createdBy: actorId })
         .returning();
       await track("location", location!.id);
 
@@ -283,7 +283,7 @@ async function seed(db: Db) {
         .values({
           projectId: project.id,
           seriesId: crypto.randomUUID(),
-          name: "DEMO Dikimevi–Natoyolu ana iş programı",
+          name: "DEMO Kuzeykent–Yeşilvadi ana iş programı",
           version: 1,
           sourceType: "csv",
           sourceName: "DEMO-program.csv",
@@ -418,7 +418,7 @@ function activity(
     scheduleId,
     code,
     externalId: code,
-    wbsPath: "DEMO/Dikimevi",
+    wbsPath: "DEMO/Kuzeykent",
     name,
     start,
     finish,

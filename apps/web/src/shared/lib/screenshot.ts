@@ -1,5 +1,5 @@
 /**
- * A picture of the page for "Geri bildirim gönder" (#207 §11), without a library: the page is copied
+ * A picture of the page for the feedback panel (docs/features/FEEDBACK.md), without a library: the page is copied
  * into an SVG <foreignObject> with its styles and drawn on a canvas. Canvases on the page (models,
  * drawings) are copied as images. Some browsers refuse to read such a canvas back (Safari): then there
  * is no screenshot and the person can attach an image instead. Nothing is sent anywhere by this file.
@@ -16,6 +16,14 @@ function cssText(): string {
     }
   }
   return out;
+}
+
+/**
+ * The style sheets inside the SVG are XML: an "&" (CSS nesting) or "<" would make the whole picture fail
+ * to load, so they go in a CDATA section.
+ */
+export function cdata(text: string): string {
+  return `<![CDATA[${text.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
 }
 
 export async function captureScreenshot(root: HTMLElement = document.body): Promise<string | null> {
@@ -38,13 +46,23 @@ export async function captureScreenshot(root: HTMLElement = document.body): Prom
       }
     });
     clone.querySelectorAll("script, iframe, video, [data-no-screenshot]").forEach((e) => e.remove());
+    // Secrets never go into the picture: password and one-time-code fields (React writes the typed value
+    // into the value attribute), and anything marked data-private, are blanked.
+    clone.querySelectorAll<HTMLInputElement>('input[type="password"], input[autocomplete="one-time-code"], input[autocomplete^="cc-"]').forEach((i) => {
+      i.setAttribute("value", "");
+      i.value = "";
+    });
+    clone.querySelectorAll("[data-private]").forEach((e) => {
+      (e as HTMLElement).textContent = "";
+      e.setAttribute("value", "");
+    });
     clone.style.margin = "0";
     const theme = document.documentElement.dataset.theme ?? "light";
     const html = new XMLSerializer().serializeToString(clone);
     const svg =
       `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
       `<foreignObject x="0" y="${-window.scrollY}" width="100%" height="${document.documentElement.scrollHeight}">` +
-      `<html xmlns="http://www.w3.org/1999/xhtml" data-theme="${theme}"><head><style>${cssText().replace(/<\/style/gi, "")}</style></head>${html}</html>` +
+      `<html xmlns="http://www.w3.org/1999/xhtml" data-theme="${theme}"><head><style>${cdata(cssText())}</style></head>${html}</html>` +
       `</foreignObject></svg>`;
     const img = new Image();
     img.decoding = "async";

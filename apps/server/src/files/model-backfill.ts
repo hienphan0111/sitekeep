@@ -122,8 +122,9 @@ export async function queueModelReconversion(db: Db, jobs: JobQueue): Promise<nu
 export type ConversionRefusal = "notConvertible" | "busy";
 
 /**
- * "Convert again" for one version of a file a module converts (an administrator's action): a ready model is rebuilt
- * in place, any other version is queued like a new upload. Refused for other files and while a conversion runs.
+ * "Convert again" for one version of a model file, IFC or a format a module converts (an administrator's action): a
+ * ready model is rebuilt in place, any other version (a failed one) is queued like a new upload. Refused for other
+ * files and while a conversion runs.
  */
 export async function queueVersionConversion(
   db: Db,
@@ -131,7 +132,7 @@ export async function queueVersionConversion(
   version: { id: string; derivativeStatus: string },
   fileName: string,
 ): Promise<ConversionRefusal | null> {
-  if (!modelFormatFor(fileName)) return "notConvertible";
+  if (!isModelFile(fileName)) return "notConvertible";
   if (version.derivativeStatus === "pending" || version.derivativeStatus === "processing") return "busy";
   const [active] = await db
     .select({ id: jobRows.id })

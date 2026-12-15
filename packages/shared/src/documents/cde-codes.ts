@@ -15,6 +15,7 @@
  * without states is allowed everywhere. A folder without a state accepts any code of the profile.
  */
 import type { CdeCodeScheme, CdeState, CdeSuitabilityCode } from "./cde.js";
+import { foldTr } from "../kernel/attributes.js";
 
 /** A suitability code or a family of them ("A" → A1, A2 …). */
 interface SuitabilityRule {
@@ -444,4 +445,50 @@ export interface CdeCodeWarningDto extends CdeCodeError {
   state: CdeState | null;
   /** The warning in the reader's language. */
   message: string;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Codes carried by a title-block suggestion (upload dialog "Apply")
+
+/** Names of suggested fields / attributes that hold a revision or a suitability (any language). */
+const SUGGESTED_REVISION_NAMES = new Set(["revizyon", "revizyon no", "revision", "rev", "rev no", "rev nr"]);
+const SUGGESTED_SUITABILITY_NAMES = new Set(["uygunluk", "uygunluk kodu", "suitability", "suitability code", "status", "durum"]);
+const nameKey = (s: string) => foldTr(s).replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * The ISO 19650 codes a title-block suggestion carries, for the version uploaded with it: the
+ * detected revision (title block, revision table, file name) and a suggested suitability, each only
+ * when it fits the project's codes in the folder's state. Applying a suggestion fills these too, not
+ * only the name and attributes (a renamed file kept the prefilled P01.01 instead of P01.03).
+ */
+export function suggestedCodes(
+  info: {
+    revision: { value: string | null; source?: string | null; candidates?: { source: string; raw: string }[] } | null;
+    suggestion: { fields: { field: string; value: string | null }[]; attributes: { name: string; value: string }[] } | null;
+  },
+  profile: CdeCodeProfile,
+  state: CdeState | null | undefined,
+): { revisionCode?: string; suitabilityCode?: string } {
+  const named = (names: Set<string>) =>
+    [
+      ...(info.suggestion?.fields ?? []).map((f) => ({ name: f.field, value: f.value })),
+      ...(info.suggestion?.attributes ?? []).map((a) => ({ name: a.name, value: a.value })),
+    ].find((x) => x.value?.trim() && names.has(nameKey(x.name)))?.value ?? null;
+  const out: { revisionCode?: string; suitabilityCode?: string } = {};
+  // Detection keeps the major revision ("P01"); the code with its minor part ("P01.03", ISO 19650
+  // UK NA work in progress) is read from the text it was found in.
+  const raw = info.revision?.candidates?.find((c) => c.source === info.revision?.source)?.raw ?? "";
+  const full = /(?:^|[^A-Z0-9])([PC]\d{1,3}\.\d{1,3})(?=$|[^0-9])/i.exec(raw)?.[1]?.toUpperCase();
+  const detected = info.revision?.value?.trim();
+  const revision = (full && detected && full.startsWith(detected) ? full : detected) || named(SUGGESTED_REVISION_NAMES);
+  if (revision) {
+    const r = validateCodes(profile, state, { suitabilityCode: null, revisionCode: revision });
+    if (r.ok && r.codes.revisionCode) out.revisionCode = r.codes.revisionCode;
+  }
+  const suitability = named(SUGGESTED_SUITABILITY_NAMES);
+  if (suitability) {
+    const r = validateCodes(profile, state, { suitabilityCode: suitability, revisionCode: null });
+    if (r.ok && r.codes.suitabilityCode) out.suitabilityCode = r.codes.suitabilityCode;
+  }
+  return out;
 }

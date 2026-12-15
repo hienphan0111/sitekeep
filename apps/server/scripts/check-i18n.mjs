@@ -20,7 +20,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const SERVER_SRC = path.resolve(here, "../src");
 const SKIP_DIRS = new Set(["locales", "dev", "db", "scripts"]);
 const SKIP_NODES = new Set(["ImportDeclaration", "ExportAllDeclaration", "ImportExpression", "TSTypeAnnotation", "TSTypeAliasDeclaration", "TSInterfaceDeclaration", "TSLiteralType"]);
-const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;
+// A Turkish letter, or a common Turkish word written without one ("Revizyon" slipped through as a
+// fallback attribute name in English projects).
+const TURKISH = /[çğıöşüÇĞİÖŞÜ]|\b(?:Revizyon|Tablosu|Pafta|Antet|Firma|Firmalar|Uygunluk|Tarih|Konu|Durum|Onay|Belge|Dosya|Klasor|Yazi|Proje|Kaydet|Ekle|Tamam|Evet|Hayir|Taslak|Teslim|Sayfa|Gelen|Giden)\b/;
 
 function* walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

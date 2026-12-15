@@ -14,8 +14,10 @@ import { requireModule } from "../../projects/modules.js";
 import { requireProjectCompanies } from "../../projects/companies.js";
 import { viewerStateFields, viewpointBcfFields, viewpointCameraSchema } from "../../bcf/viewpoint-schema.js";
 import { issueViewpointList } from "../../bcf/topics.js";
-import { DEFAULT_LANGUAGE, msg, render } from "../../i18n/index.js";
+import { DEFAULT_LANGUAGE, currentLanguage, msg, render } from "../../i18n/index.js";
+import { renderStoredText } from "../../jobs/job-text.js";
 import { issueListRoutes } from "./issue-list.js";
+import { notifyIssueAssigned } from "../issue-assigned.js";
 
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
 export const viewpointSchema = z.object({
@@ -116,6 +118,7 @@ export async function issueRoutes(api: FastifyInstance, deps: AppDeps) {
     await checkWatchers(a.project.id, watcherUserIds);
     const customFields = checkCustomFields(a.project.settings?.issueFields, body.customFields, { isNew: true });
     const row = await insertIssue(db, a.project.id, a.user.id, { ...body, customFields });
+    await notifyIssueAssigned(db, a.project.id, row, row.assigneeUserId, a.user.id);
     if (watcherUserIds?.length) {
       await setWatchers(row.id, watcherUserIds, a.user.id);
       await notifyWatchers(a.project.id, row, watcherUserIds.filter((u) => u !== a.user.id), "issue.watching", a.user.id);
@@ -181,6 +184,7 @@ export async function issueRoutes(api: FastifyInstance, deps: AppDeps) {
       await setWatchers(row.id, watcherUserIds, a.user.id);
       await notifyWatchers(a.project.id, row, watcherUserIds.filter((u) => !before.includes(u) && u !== a.user.id), "issue.watching", a.user.id);
     }
+    if (body.assigneeUserId && body.assigneeUserId !== row.assigneeUserId) await notifyIssueAssigned(db, a.project.id, updated!, body.assigneeUserId, a.user.id);
     if (body.status && body.status !== row.status)
       await notifyWatchers(a.project.id, updated!, (await watchersOf(row.id)).filter((u) => u !== a.user.id), "issue.status", a.user.id);
     await audit(db, {
@@ -518,7 +522,8 @@ export function toIssueDto(
     projectId: r.projectId,
     number: r.number,
     title: r.title,
-    description: r.description,
+    // A description the system wrote (an issue raised from a form item) in the reader's language.
+    description: renderStoredText(r.description, currentLanguage()),
     status: r.status,
     priority: r.priority,
     type: r.type,

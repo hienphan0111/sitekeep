@@ -68,6 +68,12 @@ test("ISO19650-2 5.4.4 / 5.4.5 delivery plan: plan a deliverable per task team, 
   await expect(row).toBeVisible();
   await expect(row.getByTestId("delivery-status")).toHaveText(/Not Started|Başlamadı/);
   await expect(row.getByTestId("delivery-late")).toBeVisible();
+  // Live QA #315: the table scrolls inside its own box; the box never runs past the page's right edge.
+  const box = await page.getByTestId("delivery-table").evaluate((t) => {
+    const wrap = t.parentElement!.getBoundingClientRect();
+    return { right: wrap.right, viewport: document.documentElement.clientWidth };
+  });
+  expect(box.right).toBeLessThanOrEqual(box.viewport);
   await expect(row).toContainText("S2");
 
   // The document arrives in team A's WIP: the status follows.

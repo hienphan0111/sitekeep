@@ -26,7 +26,7 @@ const detailsHas = (key: string) => sql`(${auditLog.details} -> ${key}) IS NOT N
  * Administrator rights is both a user change and a permission change).
  */
 export const SECURITY_LOG_ACTIONS: Record<SecurityLogCategory, CategoryRule> = {
-  sign_in: { actions: ["auth.login", "auth.oidc_login", "auth.login_failed", "auth.locked", "auth.locks_cleared", "auth.sessions_ended", "auth.password_changed"] },
+  sign_in: { actions: ["auth.login", "auth.oidc_login", "auth.saml_login", "auth.sso_break_glass", "auth.login_failed", "auth.locked", "auth.locks_cleared", "auth.sessions_ended", "auth.sso_sessions_ended", "auth.password_changed"] },
   two_factor: { actions: ["auth.two_factor_*"] },
   users: {
     actions: ["user.created", "user.updated", "user.anonymised", "user.email_changed", "user.data_exported", "user.data_export_downloaded", "audit.personal_erased", "invitation.accepted"],
@@ -40,6 +40,8 @@ export const SECURITY_LOG_ACTIONS: Record<SecurityLogCategory, CategoryRule> = {
       "auth.security_settings",
       "auth.google_settings",
       "auth.oidc_provider_*",
+      "auth.saml_provider_*",
+      "auth.sso_domains",
       "settings.*",
       "invitation.settings",
       "security.alert_settings",

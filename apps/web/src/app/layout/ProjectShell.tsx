@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
 import { askShortcutLabel, searchShortcutLabel } from "../../shared/lib/shortcut";
-import { MENU_INTEGRATIONS, type ProjectDto } from "@sitekeep/shared";
+import type { ProjectDto } from "@sitekeep/shared";
 import { NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { webCapability } from "../../sdk/capabilities";
 
 import { isModelAskVisible, MODEL_ASK_VISIBILITY_EVENT } from "../../shared/ai/panel-coordination";
 import { api, formatDate } from "../../shared/api/api";
-import { request } from "../../shared/api/client";
 import { Icon } from "../../shared/ui/Icon";
 import { LoadingIndicator } from "../../shared/ui/LoadingIndicator";
 import { ProjectContext } from "../context/project";
 import { useAuth } from "../context/auth";
-import { projectNav, projectNavItems } from "../navigation";
+import { navEntryVisible, projectNav, projectNavItems } from "../navigation";
 import { SearchPalette } from "./SearchPalette";
 import { ProductTour } from "../../features/onboarding/ProductTour";
 import { PageTourButton } from "../../features/onboarding/PageTour";
 import { TOUR_MENU_EVENT } from "../../features/onboarding/tour";
 import { HelpButton } from "./HelpPanel";
+import { docsMenuPath } from "../../shared/lib/remember";
 
 const PROJECT_NAV_COLLAPSED_KEY = "cde.projectNav.collapsed";
 
@@ -134,28 +134,10 @@ export function ProjectShell() {
     return () => window.removeEventListener("cde:project-changed", onChange);
   }, [pid]);
 
-  // Integration menus (Forma Eşitleme) only where the integration is set up, unless the project shows them (#207).
-  const [integrationsInUse, setIntegrationsInUse] = useState<Record<string, boolean>>({});
-  const formaCheck = !!project?.isProjectAdmin && !!webCapability("connect.ui") && !project?.menu?.shown.includes("forma-esitleme");
-  useEffect(() => {
-    if (!formaCheck || !pid) return;
-    let alive = true;
-    request<{ connections?: unknown[] }>("GET", `/projects/${pid}/integrations/autodesk`).then(
-      (r) => alive && setIntegrationsInUse((m) => ({ ...m, "forma-esitleme": !!r.connections?.length })),
-      // Unknown state: keep the entry rather than hide a working integration.
-      () => alive && setIntegrationsInUse((m) => ({ ...m, "forma-esitleme": true })),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [formaCheck, pid]);
-
   if (error) return <div className="page error">{error}</div>;
   if (!project) return <LoadingIndicator className="page" />;
 
   const hiddenEntries = new Set(project.menu?.hidden ?? []);
-  const menuVisible = (to: string) =>
-    !hiddenEntries.has(to) && (!MENU_INTEGRATIONS.includes(to) || !!project.menu?.shown.includes(to) || integrationsInUse[to] !== false);
 
   const section = location.pathname.split("/")[3] ?? "";
   const current = projectNavItems().find((i) => i.to === section || (section === "view" && i.to === "files"));
@@ -209,11 +191,7 @@ export function ProjectShell() {
             </div>
             <nav className="sidenav-scroll">
               {projectNav().map((group) => {
-                const items = group.items.filter((i) => {
-                  if (i.systemAdmin && !user?.isAdmin) return false;
-                  if (!menuVisible(i.to)) return false;
-                  return !i.adminOnly || project.isProjectAdmin;
-                });
+                const items = group.items.filter((i) => navEntryVisible(i, { isProjectAdmin: !!project.isProjectAdmin, isSystemAdmin: !!user?.isAdmin, hidden: project.menu?.hidden ?? [] }));
                 if (!items.length) return null;
                 return (
                   <div className="sidenav-group" key={group.titleKey}>
@@ -221,8 +199,9 @@ export function ProjectShell() {
                     {items.map((item) => (
                       <NavLink
                         key={item.to}
-                        to={item.to}
-                        className="sidenav-link"
+                        // Dokümanlar reopens the folder left last (also from Model Görüntüleyici).
+                        to={item.to === "files" ? docsMenuPath(project.id) : item.to}
+                        className={({ isActive }) => `sidenav-link${isActive || (item.to === "files" && section === "files") ? " active" : ""}`}
                         title={navCollapsed ? t(item.labelKey) : undefined}
                         aria-label={navCollapsed ? t(item.labelKey) : undefined}
                         data-tour={`nav-${item.to}`}

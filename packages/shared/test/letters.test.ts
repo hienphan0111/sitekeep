@@ -6,12 +6,15 @@ import {
   combinedLabel,
   emptyLetter,
   formatLetterDate,
+  letterBaseLanguage,
+  letterLanguageFor,
   letterLanguages,
   letterMailSubject,
   letterMailText,
   letterSendProblems,
   letterSubject,
   letterSummary,
+  letterTranslationLanguages,
   letterValues,
   parseLetterText,
   readLetter,
@@ -90,7 +93,7 @@ describe("letter texts", () => {
   });
 
   it("requires translated subject (and body when the Turkish body is set) before sending", () => {
-    const fr = letter({ language: "fr", body: "Metin" });
+    const fr = letter({ language: "fr", secondaryLanguage: "tr", body: "Metin" });
     expect(letterSendProblems(fr, "GID-1")).toEqual([
       "GID-1: Yazı Français dilinde basılacak; Çeviriler bölümünde bu dil için konu ve içerik girin.",
     ]);
@@ -99,6 +102,33 @@ describe("letter texts", () => {
     // Without a Turkish body only the subject is needed; Turkish-only letters need nothing.
     expect(letterSendProblems(letter({ secondaryLanguage: "en", translations: { en: { subject: "S" } } }), "x")).toEqual([]);
     expect(letterSendProblems(letter({ body: "x" }), "x")).toEqual([]);
+  });
+
+  it("writes a letter without Turkish in its own language: no translation needed (#letters-language)", () => {
+    const en = letter({ language: "en", body: "Dear Sirs" });
+    expect(letterBaseLanguage(en)).toBe("en");
+    expect(letterTranslationLanguages(en)).toEqual([]);
+    expect(letterSendProblems(en, "GID-1")).toEqual([]);
+    expect(letterValues(en, "Tender").body).toBe("Dear Sirs");
+    // English with French: the French text is the translation.
+    const enFr = letter({ language: "en", secondaryLanguage: "fr", body: "Dear Sirs" });
+    expect(letterTranslationLanguages(enFr)).toEqual(["fr"]);
+    expect(letterSendProblems(enFr, "GID-1", "en")).toEqual([
+      "GID-1: The letter will be printed in Français; enter the subject and content for this language under Translations.",
+    ]);
+    // Turkish with English (the Odoo model) still has Turkish main texts.
+    expect(letterBaseLanguage(letter({ language: "en", secondaryLanguage: "tr" }))).toBe("tr");
+    // A translation saved earlier still wins when printing.
+    expect(letterValues({ ...en, translations: { en: { body: "Saved" } } }, "T").body).toBe("Saved");
+  });
+
+  it("starts a letter in the writer's language, never silently Turkish", () => {
+    expect(letterLanguageFor("en")).toBe("en");
+    expect(letterLanguageFor("tr")).toBe("tr");
+    expect(letterLanguageFor("de-DE")).toBe("de");
+    expect(letterLanguageFor("ja")).toBe("en");
+    expect(letterLanguageFor(null)).toBe("en");
+    expect(emptyLetter("en").language).toBe("en");
   });
 
   it("parses light markup: paragraphs, bullets and bold", () => {

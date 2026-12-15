@@ -138,7 +138,7 @@ async function folderSettingsDto(db: Db, tree: FolderTree, folderId: string): Pr
     folderId,
     requireApprovedReview: !!own?.requireApprovedReview,
     gated: gate.gated,
-    gatedBy: gate.byFolderId ? tree.get(gate.byFolderId).name : null,
+    gatedBy: gate.byFolderId ? tree.displayName(gate.byFolderId) : null,
   };
 }
 

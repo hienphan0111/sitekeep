@@ -6,7 +6,9 @@
  * - A non-administrator sees a company only through the projects they are a member of, plus their
  *   own company. System administrators and auditors see every company.
  * - Records of a project may refer only to companies on the project. Project administrators put a
- *   company on the project, and only one they can see (system administrators: any).
+ *   company on the project, and only one they may pick there (companyCandidateScope: by default
+ *   their own company and the companies the project already refers to; system administrators: any),
+ *   or a new one by name.
  *
  * Companies have no organisation of their own: SiteKeep has no hub/tenant entity, a project is the
  * unit of separation, so a company shared by two projects is one row linked twice (no copies).
@@ -17,6 +19,11 @@ import { companies, projectCompanies, projectMembers, projects } from "../db/sch
 import type { AuthUser } from "../core/security/access.js";
 import { badRequest } from "../core/platform/http.js";
 import { msg } from "../i18n/index.js";
+import type { MemberPickerScope } from "@sitekeep/shared";
+import { memberPickerScopeFor } from "./member-candidates.js";
+
+/** Most rows of GET /projects/:pid/company-candidates. */
+export const COMPANY_CANDIDATES_MAX = 200;
 
 const unique = (ids: readonly (string | null | undefined)[]) => [...new Set(ids.filter((x): x is string => !!x))];
 
@@ -92,8 +99,9 @@ export interface ProjectCompanyActor {
 
 /**
  * Companies a project write refers to must be on the project. Missing ones are put on the project
- * when the caller is a project administrator who can see them (system administrator: any existing
- * company); otherwise 400. The same answer for an unknown and a foreign company (no existence leak).
+ * when the caller is a project administrator who may pick them (companyCandidateScope; system
+ * administrator: any existing company); otherwise 400. The same answer for an unknown and a foreign
+ * company (no existence leak).
  */
 export async function requireProjectCompanies(
   db: Db,
@@ -112,8 +120,8 @@ export async function requireProjectCompanies(
   const missing = list.filter((id) => !onIds.has(id));
   if (!missing.length) return;
   if (!a.isProjectAdmin) throw badRequest(msg("projects:errors.companyNotInProject"));
-  const visible = await visibleCompanyIds(db, a.user);
-  if (visible && missing.some((id) => !visible.has(id))) throw badRequest(msg("projects:errors.companyNotInProject"));
+  const pickable = (await companyCandidateScope(db, a.user, a.project.id)).ids;
+  if (pickable && missing.some((id) => !pickable.has(id))) throw badRequest(msg("projects:errors.companyNotInProject"));
   const existing = await db.select({ id: companies.id }).from(companies).where(inArray(companies.id, missing));
   if (existing.length !== missing.length) throw badRequest(msg("projects:errors.companyNotInProject"));
   if (!opts.dryRun) await linkProjectCompanies(db, a.project.id, missing);
@@ -129,7 +137,18 @@ export async function syncProjectCompanies(db: Db, projectId: string): Promise<v
   await db.execute(sql`
     INSERT INTO project_companies (project_id, company_id)
     SELECT DISTINCT ${projectId}::uuid, u.company_id
-    FROM (
+    FROM (${referencedCompanies(projectId)}) u
+    JOIN companies c ON c.id = u.company_id
+    ON CONFLICT DO NOTHING`);
+}
+
+/**
+ * Every company the project refers to (a `company_id` column): members (or their own company),
+ * template slots, task teams, invitations, issues, works, receipts, transmittal recipients, folder
+ * permissions and workflow assignees. Same sources as migration 0060_project_companies.
+ */
+function referencedCompanies(projectId: string) {
+  return sql`
       SELECT coalesce(pm.company_id, us.company_id) AS company_id FROM project_members pm JOIN users us ON us.id = pm.user_id WHERE pm.project_id = ${projectId}
       UNION SELECT company_id FROM project_slots WHERE project_id = ${projectId}
       UNION SELECT company_id FROM project_roles WHERE project_id = ${projectId}
@@ -145,11 +164,52 @@ export async function syncProjectCompanies(db: Db, projectId: string): Promise<v
       UNION SELECT c.id FROM workflow_templates t
         CROSS JOIN LATERAL jsonb_path_query(t.steps, 'lax $.**.assignees[*] ? (@.type == "company").id') AS a(v)
         JOIN companies c ON c.id::text = (a.v #>> '{}')
-        WHERE t.project_id = ${projectId}
-    ) u
-    JOIN companies c ON c.id = u.company_id
-    ON CONFLICT DO NOTHING`);
+        WHERE t.project_id = ${projectId}`;
 }
+
+/**
+ * Companies a project administrator may put on a project (docs/features/COMPANIES.md#adding-a-company):
+ * the scope of Administration → Users → "People and companies to pick" (memberPickerScope), the same
+ * one the Add Member picker follows (#206). A project administrator who works on several customers'
+ * projects must not list one customer's companies inside another customer's project.
+ *
+ * - `everyone` (system administrators always): any company, `ids` null
+ * - `company` (default): the administrator's own company and the companies the project already
+ *   refers to (its members' own companies, records, permissions…)
+ * - `projects`: also the companies on the other active projects they administer
+ */
+export async function companyCandidateScope(db: Db, user: AuthUser, projectId: string): Promise<{ scope: MemberPickerScope; ids: Set<string> | null }> {
+  const scope = await memberPickerScopeFor(db, user);
+  if (scope === "everyone") return { scope, ids: null };
+  const ids = new Set<string>();
+  if (user.companyId) ids.add(user.companyId);
+  // Members' own companies count too when the project records another company for them.
+  const res = await db.execute(sql`
+    SELECT DISTINCT u.company_id AS id FROM (
+      ${referencedCompanies(projectId)}
+      UNION SELECT us.company_id FROM project_members pm JOIN users us ON us.id = pm.user_id WHERE pm.project_id = ${projectId}
+    ) u WHERE u.company_id IS NOT NULL`);
+  for (const r of rowsOf<{ id: string }>(res)) ids.add(r.id);
+  if (scope === "projects") {
+    const managed = await db
+      .select({ projectId: projectMembers.projectId })
+      .from(projectMembers)
+      .innerJoin(projects, and(eq(projects.id, projectMembers.projectId), eq(projects.archived, false)))
+      .where(and(eq(projectMembers.userId, user.id), eq(projectMembers.isProjectAdmin, true)));
+    const limit = user.token?.projectIds;
+    const managedIds = managed.map((r) => r.projectId).filter((id) => !limit || limit.includes(id));
+    if (managedIds.length) {
+      const rows = await db.selectDistinct({ id: projectCompanies.companyId }).from(projectCompanies).where(inArray(projectCompanies.projectId, managedIds));
+      for (const r of rows) ids.add(r.id);
+    }
+  }
+  return { scope, ids };
+}
+
+const rowsOf = <T>(res: unknown): T[] => {
+  const r = res as { rows?: T[] } | T[];
+  return Array.isArray(r) ? r : (r.rows ?? []);
+};
 
 /** Is the company still used in the project (blocks taking it off)? */
 export async function companyUsedInProject(db: Db, projectId: string, companyId: string): Promise<boolean> {
@@ -165,6 +225,5 @@ export async function companyUsedInProject(db: Db, projectId: string, companyId:
       UNION ALL SELECT unnest(cc_company_ids) FROM works WHERE project_id = ${projectId}
       UNION ALL SELECT g.subject_id FROM folder_grants g JOIN folders f ON f.id = g.folder_id WHERE f.project_id = ${projectId} AND g.subject_type = 'company'
     ) u WHERE u.company_id = ${companyId} LIMIT 1`);
-  const r = res as unknown as { rows?: unknown[] } | unknown[];
-  return (Array.isArray(r) ? r : (r.rows ?? [])).length > 0;
+  return rowsOf(res).length > 0;
 }

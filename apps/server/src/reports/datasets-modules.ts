@@ -7,7 +7,8 @@
 import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 import {
   OUTCOME_LABELS_TR,
-  SUBMITTAL_KINDS,
+  SUBMITTAL_DISCIPLINES,
+  SUBMITTAL_TYPES,
   WORKFLOW_ROLE_LABELS_TR,
   WORKFLOW_STATUS_LABELS_TR,
   splitExtension,
@@ -35,8 +36,8 @@ import { locationPaths } from "../locations/paths.js";
 import { SUBJECT_REVIEW, type InstanceRow, type ReviewRow } from "../workflow/reviews.js";
 import { actorFor, folderGate, memberWithRoles } from "../workflow/service.js";
 import { workBase } from "./datasets-works.js";
-import { labelFor, msg, tFor } from "../i18n/index.js";
-import { fileVisibility, folderInfo, iso, labelValues, reportDatasets, type FolderInfo, type ReportContext } from "./datasets.js";
+import { labelFor, msg, tFor, type Msg, type MsgKey } from "../i18n/index.js";
+import { UNASSIGNED, fileVisibility, folderInfo, iso, labelValues, reportDatasets, type FolderInfo, type ReportContext } from "./datasets.js";
 import { dayKey } from "./engine.js";
 import { capability } from "../sdk/capabilities.js";
 
@@ -59,7 +60,11 @@ const COMPARE_STATUS_VALUES = {
   done: msg("reports:values.compareStatus.done"),
   failed: msg("reports:values.compareStatus.failed"),
 };
-const KIND_VALUES: Record<string, string> = Object.fromEntries(SUBMITTAL_KINDS.map((k) => [k.code, k.label]));
+// Submittal kinds and disciplines of a specification register, in the reader's language.
+const KIND_VALUES: Record<string, Msg> = Object.fromEntries(SUBMITTAL_TYPES.map((k) => [k.code, msg(`reports:values.specKind.${k.code}` as MsgKey)]));
+const DISCIPLINE_VALUES: Record<string, Msg> = Object.fromEntries(
+  SUBMITTAL_DISCIPLINES.map((d) => [d.code, msg(`reports:values.specDiscipline.${d.code}` as MsgKey)]),
+);
 
 // ---- Reviews (shared load) --------------------------------------------------------------------------
 
@@ -228,8 +233,8 @@ reportDatasets.register("workflow_steps", {
     workflow: { type: "string", label: msg("reports:datasets.workflowSteps.fields.workflow") },
     stepNo: { type: "number", label: msg("reports:datasets.workflowSteps.fields.stepNo"), description: msg("reports:datasets.workflowSteps.hints.stepNo") },
     stepName: { type: "string", label: msg("reports:datasets.workflowSteps.fields.stepName") },
-    responsible: { type: "string", label: msg("reports:datasets.workflowSteps.fields.responsible"), description: msg("reports:datasets.workflowSteps.hints.responsible") },
-    responsibleCompany: { type: "string", label: msg("reports:datasets.workflowSteps.fields.responsibleCompany") },
+    responsible: { type: "string", label: msg("reports:datasets.workflowSteps.fields.responsible"), description: msg("reports:datasets.workflowSteps.hints.responsible"), blank: UNASSIGNED },
+    responsibleCompany: { type: "string", label: msg("reports:datasets.workflowSteps.fields.responsibleCompany"), blank: UNASSIGNED },
     status: { type: "string", label: msg("reports:datasets.workflowSteps.fields.status"), values: STEP_STATUS_VALUES },
     outcome: { type: "string", label: msg("reports:datasets.workflowSteps.fields.outcome"), values: labelValues("outcome", OUTCOME_LABELS_TR) },
     startedAt: { type: "date", label: msg("reports:datasets.workflowSteps.fields.startedAt") },
@@ -514,7 +519,7 @@ reportDatasets.register("spec_registers", {
     sectionTitle: { type: "string", label: msg("reports:datasets.specRegisters.fields.sectionTitle") },
     description: { type: "string", label: msg("reports:datasets.specRegisters.fields.description"), description: msg("reports:datasets.specRegisters.hints.description") },
     kind: { type: "string", label: msg("reports:datasets.specRegisters.fields.kind"), values: KIND_VALUES },
-    discipline: { type: "string", label: msg("reports:datasets.specRegisters.fields.discipline") },
+    discipline: { type: "string", label: msg("reports:datasets.specRegisters.fields.discipline"), values: DISCIPLINE_VALUES },
     page: { type: "number", label: msg("reports:datasets.specRegisters.fields.page") },
     excluded: { type: "boolean", label: msg("reports:datasets.specRegisters.fields.excluded") },
     usedAi: { type: "boolean", label: msg("reports:datasets.specRegisters.fields.usedAi") },

@@ -57,13 +57,26 @@ export const PAGE_TOURS: Readonly<Record<string, PageTourStep[]>> = {
   photos: steps("photos", { action: true, list: [".project-outlet .photo-grid"] }),
   coordination: steps("coordination"),
   "param-changes": steps("paramChanges"),
-  schedule: steps("schedule", { action: true }),
+  // Live QA #315: the schedule, bridges and system status pages have their own parts, so their tours do too.
+  schedule: [
+    { targets: [".project-outlet .schedule-picker"], titleKey: "pageTour.schedule.title", bodyKey: "pageTour.schedule.picker.body" },
+    { targets: PRIMARY, titleKey: "pageTour.schedule.actionTitle", bodyKey: "pageTour.schedule.create" },
+    { targets: [".project-outlet .schedule-page .seg"], titleKey: "pageTour.schedule.modes.title", bodyKey: "pageTour.schedule.modes.body" },
+    { targets: [".project-outlet .gantt-wrap", ".project-outlet .schedule-page svg", ...LIST], titleKey: "pageTour.common.list.title", bodyKey: "pageTour.schedule.list" },
+    { targets: [".project-outlet .schedule-page > .docs-toolbar .more-menu > button", ".project-outlet .schedule-page > .docs-toolbar button[aria-haspopup]"], titleKey: "pageTour.schedule.more.title", bodyKey: "pageTour.schedule.more.body" },
+  ],
   contracts: steps("contracts"),
   quantities: steps("quantities", { action: true }),
   locations: steps("locations", { action: true }),
   assets: steps("assets"),
   reports: steps("reports"),
-  bridges: steps("bridges"),
+  bridges: [
+    { targets: TITLE, titleKey: "pageTour.bridges.title", bodyKey: "pageTour.bridges.body" },
+    { targets: ['.project-outlet [aria-labelledby="bridges-in"]'], titleKey: "pageTour.bridges.incoming.title", bodyKey: "pageTour.bridges.incoming.body" },
+    { targets: ['.project-outlet [aria-labelledby="bridges-out"]'], titleKey: "pageTour.bridges.outgoing.title", bodyKey: "pageTour.bridges.outgoing.body" },
+    { targets: [".project-outlet .bridge-form"], titleKey: "pageTour.bridges.form.title", bodyKey: "pageTour.bridges.form.body" },
+    { targets: [".project-outlet .bridge-form button.primary", ...PRIMARY], titleKey: "pageTour.common.create.title", bodyKey: "pageTour.bridges.create" },
+  ],
   spec: steps("spec", { action: true }),
   deleted: steps("deleted", { action: true }),
   settings: [
@@ -72,7 +85,13 @@ export const PAGE_TOURS: Readonly<Record<string, PageTourStep[]>> = {
     { targets: PRIMARY, titleKey: "pageTour.settings.actionTitle", bodyKey: "pageTour.settings.create" },
     { targets: LIST, titleKey: "pageTour.common.list.title", bodyKey: "pageTour.settings.list" },
   ],
-  "sistem-durumu": steps("systemStatus", { action: true }),
+  "sistem-durumu": [
+    { targets: ['[data-tour="status-summary"]', ...TITLE], titleKey: "pageTour.systemStatus.title", bodyKey: "pageTour.systemStatus.body" },
+    { targets: ['[data-tour="status-health"]'], titleKey: "pageTour.systemStatus.health.title", bodyKey: "pageTour.systemStatus.health.body" },
+    { targets: ['[data-tour="status-queue"]'], titleKey: "pageTour.systemStatus.queue.title", bodyKey: "pageTour.systemStatus.queue.body" },
+    { targets: ['[data-tour="status-backup"]'], titleKey: "pageTour.systemStatus.backup.title", bodyKey: "pageTour.systemStatus.backup.body" },
+    { targets: ['[data-tour="status-errors"]'], titleKey: "pageTour.systemStatus.errors.title", bodyKey: "pageTour.systemStatus.errors.body" },
+  ],
   "forma-esitleme": steps("formaSync", { action: true }),
   delegations: steps("delegations"),
   "notify-rules": steps("notifyRules", { action: true }),
@@ -83,6 +102,8 @@ export const PAGE_TOURS: Readonly<Record<string, PageTourStep[]>> = {
     { targets: ['[data-tour="files-list"]'], titleKey: "pageTour.common.list.title", bodyKey: "pageTour.files.list" },
   ],
   viewer: [
+    // Only with the Autodesk Viewer module: the IFC / Autodesk tabs (skipped otherwise).
+    { targets: ['[data-tour="viewer-motor"]'], titleKey: "pageTour.viewer.motor.title", bodyKey: "pageTour.viewer.motor.body" },
     { targets: ['[data-tour="viewer-models"]'], titleKey: "pageTour.viewer.models.title", bodyKey: "pageTour.viewer.models.body" },
     { targets: ['[data-tour="viewer-hud"]'], titleKey: "pageTour.viewer.hud.title", bodyKey: "pageTour.viewer.hud.body" },
     // T5: without a model the rail and cube are not there yet; the scene itself still is.

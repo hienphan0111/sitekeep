@@ -64,7 +64,7 @@ function sheetXml(s: Sheet): string {
 export async function writeXlsx(sheets: Sheet[]): Promise<Buffer> {
   const zip = new ZipFile();
   const add = (name: string, xml: string) => zip.addBuffer(Buffer.from(xml, "utf8"), name);
-  const names = sheets.map((s, i) => esc((s.name || `Sayfa${i + 1}`).replace(/[\\/?*[\]:]/g, " ").slice(0, 31)));
+  const names = sheets.map((s, i) => esc((s.name || `Sheet${i + 1}`).replace(/[\\/?*[\]:]/g, " ").slice(0, 31)));
   add(
     "[Content_Types].xml",
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +

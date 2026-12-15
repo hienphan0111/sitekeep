@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
-[ -n "$VERSION" ] || VERSION="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || date +%Y%m%d)"
+[ -n "$VERSION" ] || VERSION="$(git -C "$ROOT" describe --tags --match 'v[0-9]*.[0-9]*.[0-9]*' --abbrev=7 --always --dirty 2>/dev/null || date +%Y%m%d)"
 case "$EDITION" in community|enterprise) ;; *) echo "--edition must be community or enterprise" >&2; exit 2 ;; esac
 ARCH="${PLATFORM#linux/}"
 if command -v sha256sum >/dev/null 2>&1; then SHA256=(sha256sum); else SHA256=(shasum -a 256); fi

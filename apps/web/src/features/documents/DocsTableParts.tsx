@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ifcViewerPath } from "../coordination/model-motor";
 import { SecurityClassBadge } from "./components/SecurityClass";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -96,10 +97,31 @@ export function DescriptionCell({
   );
 }
 
+/**
+ * Cells of a row that fills only some columns (folders, planned folders): the given cells in their
+ * column's place, and one empty cell spanning each run of the other columns.
+ */
+export function spanCells(keys: readonly string[], cells: Partial<Record<string, ReactNode>>): ReactNode[] {
+  const out: ReactNode[] = [];
+  let blank = 0;
+  const flush = (at: number) => {
+    if (blank) out.push(<td key={`blank-${at}`} colSpan={blank} />);
+    blank = 0;
+  };
+  keys.forEach((k, i) => {
+    if (cells[k] === undefined) blank++;
+    else {
+      flush(i);
+      out.push(cells[k]);
+    }
+  });
+  flush(keys.length);
+  return out;
+}
+
 export function FolderRow({
   folder,
-  shown,
-  defs,
+  keys,
   checked,
   onToggle,
   onOpen,
@@ -107,9 +129,8 @@ export function FolderRow({
   onSaveDescription,
 }: {
   folder: FolderDto;
-  /** Whether a column of the list is switched on. */
-  shown(key: string): boolean;
-  defs: EffectiveAttributeDto[];
+  /** The table's columns in order, "check" and "name" first. */
+  keys: readonly string[];
   checked: boolean;
   onToggle(): void;
   onOpen(): void;
@@ -118,8 +139,7 @@ export function FolderRow({
 }) {
   const { t } = useTranslation(["documents", "common"]);
   const label = useLabel();
-  // The columns between version and status hold nothing for a folder: one cell spans the ones that are on.
-  const blank = [...defs.map((d) => `attr:${d.id}`), "size", "user", "date", "approval"].filter(shown).length;
+  // Only the description, version and status columns hold something for a folder.
   return (
     <tr className="clickable" data-tour-folder-id={folder.id} onClick={onOpen}>
       <td className="sticky-col sticky-check" onClick={(e) => e.stopPropagation()}>
@@ -133,85 +153,82 @@ export function FolderRow({
           <span className="name-text">{folder.name}</span>
         </span>
       </td>
-      {shown("description") && (
-        <td onClick={(e) => e.stopPropagation()}>
-          <DescriptionCell value={folder.description ?? null} canEdit={canEdit} onSave={onSaveDescription} />
-        </td>
-      )}
-      {shown("version") && <td className="muted">--</td>}
-      {blank > 0 && <td colSpan={blank} />}
-      {shown("status") && (
-        <td>
-          {folder.state && <span className="badge info">{folder.stateLabel ?? label("folderState", folder.state)}</span>}{" "}
-          <SecurityClassBadge item={folder} />
-        </td>
-      )}
+      {spanCells(keys.slice(2), {
+        description: (
+          <td key="description" onClick={(e) => e.stopPropagation()}>
+            <DescriptionCell value={folder.description ?? null} canEdit={canEdit} onSave={onSaveDescription} />
+          </td>
+        ),
+        version: (
+          <td key="version" className="muted">
+            --
+          </td>
+        ),
+        status: (
+          <td key="status">
+            {folder.state && <span className="badge info">{folder.stateLabel ?? label("folderState", folder.state)}</span>}{" "}
+            <SecurityClassBadge item={folder} />
+          </td>
+        ),
+      })}
     </tr>
   );
 }
 
-/** Second header row: browser-side name and attribute filters. */
+/** One filter cell of a shown column (doc-columns.ts): a text box, a value list, or nothing. */
+export interface FilterColumn {
+  key: string;
+  filterKey: string;
+  kind?: "text" | "list";
+  options?: { value: string; label: string }[];
+}
+
+/** Second header row: browser-side filters of the name and of every shown column that has one. */
 export function FilterRow({
-  defs,
+  columns,
   filters,
   onChange,
-  shown = () => true,
 }: {
-  defs: EffectiveAttributeDto[];
+  columns: readonly FilterColumn[];
   filters: Record<string, string>;
   onChange(f: Record<string, string>): void;
-  shown?(key: string): boolean;
 }) {
   const { t } = useTranslation(["documents", "common"]);
   const set = (k: string, v: string) => onChange({ ...filters, [k]: v });
-  const cell = (key: string, child: ReactNode = null) => (
-    <th
-      key={key}
-      className={`filter-cell${key === "check" ? " sticky-col sticky-check" : key === "name" ? " sticky-col sticky-name" : ""}`}
-    >
-      {child}
-    </th>
-  );
+  const any = Object.values(filters).some(Boolean);
+  const clear = any ? (
+    <button className="small ghost" onClick={() => onChange({})}>
+      {t("common:actions.clear")}
+    </button>
+  ) : null;
   return (
     <tr>
-      {cell("check")}
-      {cell("name", <input placeholder={t("filters.nameContains")} value={filters.__name ?? ""} onChange={(e) => set("__name", e.target.value)} />)}
-      {shown("description") &&
-        cell(
-          "description",
-          <input placeholder={t("filters.descriptionContains")} value={filters.__description ?? ""} onChange={(e) => set("__description", e.target.value)} />,
-        )}
-      {shown("version") && cell("version")}
-      {defs.filter((d) => shown(`attr:${d.id}`)).map((d) =>
-        cell(
-          d.id,
-          d.type === "list" ? (
-            <select value={filters[d.name] ?? ""} onChange={(e) => set(d.name, e.target.value)}>
+      <th className="filter-cell sticky-col sticky-check">{columns.length ? null : clear}</th>
+      <th className="filter-cell sticky-col sticky-name">
+        <input placeholder={t("filters.nameContains")} value={filters.__name ?? ""} onChange={(e) => set("__name", e.target.value)} />
+      </th>
+      {columns.map((c, i) => (
+        <th key={c.key} className="filter-cell" data-filter={c.key}>
+          {c.kind === "list" ? (
+            <select aria-label={t("filters.contains")} value={filters[c.filterKey] ?? ""} onChange={(e) => set(c.filterKey, e.target.value)}>
               <option value="">{t("common:status.all")}</option>
-              {d.options.map((o) => (
-                <option key={o} value={o}>
-                  {o}
+              {(c.options ?? []).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
                 </option>
               ))}
             </select>
-          ) : (
-            <input placeholder={t("filters.contains")} value={filters[d.name] ?? ""} onChange={(e) => set(d.name, e.target.value)} />
-          ),
-        ),
-      )}
-      {shown("size") && cell("size")}
-      {shown("user") && cell("user")}
-      {shown("date") && cell("date")}
-      {shown("approval") && cell("approval")}
-      {shown("status") &&
-        cell(
-          "clear",
-          Object.values(filters).some(Boolean) ? (
-            <button className="small ghost" onClick={() => onChange({})}>
-              {t("common:actions.clear")}
-            </button>
-          ) : null,
-        )}
+          ) : c.kind === "text" ? (
+            <input
+              placeholder={c.key === "description" ? t("filters.descriptionContains") : t("filters.contains")}
+              value={filters[c.filterKey] ?? ""}
+              onChange={(e) => set(c.filterKey, e.target.value)}
+            />
+          ) : i === columns.length - 1 ? (
+            clear
+          ) : null}
+        </th>
+      ))}
     </tr>
   );
 }
@@ -284,7 +301,7 @@ export function DerivativeBadge({ file, projectId, showOpen = true }: { file: Fi
   if (status === "ready")
     return (
       <Link
-        to={`/projects/${projectId}/viewer?v=${file.latest.id}`}
+        to={ifcViewerPath(projectId, file.latest.id, file.folderId)}
         onClick={(e) => e.stopPropagation()}
         className="badge ok"
         title={t("derivative.actions.openModel")}
@@ -298,6 +315,13 @@ export function DerivativeBadge({ file, projectId, showOpen = true }: { file: Fi
     return (
       <span className="badge danger" title={file.latest.derivativeError ?? ""}>
         {t("derivative.status.failed")}
+      </span>
+    );
+  // Waiting in the job queue ("pending", also while an automatic retry waits: its note is the tooltip) or converting now.
+  if (status === "pending")
+    return (
+      <span className="badge" title={file.latest.derivativeError ?? ""} data-testid="derivative-queued">
+        {t("derivative.status.pending")}
       </span>
     );
   return <span className="badge warn">{t("derivative.status.processing")}</span>;

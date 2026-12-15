@@ -335,22 +335,71 @@
       "issues": "Go to Issues",
       "viewer": "Go to the model viewer",
       "reports": "Go to Reports"
-    }
+    },
+    "feedback": "Open / close the feedback panel"
   },
   "feedback": {
-    "open": "Send feedback",
-    "title": "Send Feedback",
-    "question": "What happened, or what did you expect?",
-    "attach": "Attach the Screenshot",
-    "noScreenshot": "This browser could not take a screenshot; you can attach an image.",
-    "preview": "Screenshot preview",
-    "replace": "Another image:",
-    "pick": "Attach an image:",
-    "tooLarge": "The image is too large (1.9 MB at most).",
-    "privacy": "Your message, the name of the open page and the screenshot go only to this server, to the system administrators.",
+    "open": "Feedback",
+    "tab": "Feedback",
+    "tabTitle": "Send feedback or report a problem (B)",
+    "title": "Feedback",
+    "subtitle": "Report a problem or share an idea; our team uses them to improve the product.",
+    "close": "Close",
     "cancel": "Cancel",
     "send": "Send",
-    "sent": "Thank you, your feedback was passed to the administrators."
+    "sending": "Sending…",
+    "kinds": {
+      "problem": {
+        "title": "Report a problem",
+        "titlePlaceholder": "In short: what doesn't work?",
+        "messagePlaceholder": "What happened, and what did you expect? Steps to reproduce help us find it faster."
+      },
+      "idea": {
+        "title": "Suggestion / feedback",
+        "titlePlaceholder": "In short: your idea or question",
+        "messagePlaceholder": "What could we do better? Which part of your work would it make easier?"
+      }
+    },
+    "categories": {
+      "bug": "Bug",
+      "idea": "Suggestion",
+      "question": "Question",
+      "ux": "Usability / design",
+      "other": "Other"
+    },
+    "form": {
+      "kind": "Type",
+      "category": "Category",
+      "title": "Title",
+      "optional": "(optional)",
+      "message": "Description",
+      "images": "Image",
+      "pick": "Choose an image,",
+      "dropOrPaste": "drag and drop or paste (Ctrl+V)",
+      "imageLimits": "1 image: PNG, JPG or WebP, at most {{mb}} MB. A new one (or a screenshot) replaces it.",
+      "screenshot": "Add a screenshot of this page",
+      "capturing": "Taking a screenshot…",
+      "screenshotTag": "Screenshot",
+      "remove": "Remove {{name}}",
+      "noScreenshot": "This browser could not take a screenshot; add an image instead if you like.",
+      "imageProblem": {
+        "type": "Only PNG, JPG and WebP images can be added.",
+        "size": "The image is too large (at most {{mb}} MB)."
+      },
+      "screenshotInstead": "Use a screenshot of this page instead"
+    },
+    "context": {
+      "title": "Sent along with your message",
+      "page": "Page",
+      "project": "Project",
+      "version": "Version",
+      "devBuild": "Development build",
+      "browser": "Browser",
+      "language": "Language",
+      "screen": "Screen · window",
+      "never": "Cookies, session details and what you typed into forms are never sent. Password fields are blank in the screenshot. Kept on this server only; system administrators read it."
+    },
+    "sent": "Thank you, your feedback has been received."
   },
   "theme": {
     "title": "Appearance",

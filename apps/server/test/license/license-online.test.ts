@@ -43,7 +43,7 @@ function licencePayload(p: Partial<LicensePayload> & { installation: string }): 
     edition: "enterprise",
     plan: "plus",
     seats: 50,
-    modules: ["manage", "field", "coordinate", "connect", "platform", "planning", "cost", "ai"],
+    modules: ["manage", "field", "coordinate", "connect", "platform", "autodesk-viewer", "planning", "cost", "ai"],
     issuedAt: iso(-1),
     validFrom: iso(-1),
     validUntil: iso(365),

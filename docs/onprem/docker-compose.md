@@ -73,21 +73,25 @@ With the Connect module, an uploaded Revit `.rvt` opens in the model viewer: the
 server) ([model formats](../features/MODEL_FORMATS.md), [Connect](../modules/connect.md#revit-models)).
 
 - **Image:** the Enterprise image contains a pinned `rvt-ifc` (`/usr/local/bin/rvt-ifc`, licence texts in
-  `/usr/share/sitekeep/`). The Community image has no converter: `.rvt` files are stored and versioned as plain files.
+  `/usr/share/sitekeep/`), built from our fork [sitekeephq/rvt-rs](https://github.com/sitekeephq/rvt-rs) (upstream
+  rvt-rs with our fixes, Apache-2.0; the source of a version is the fork's tag `v<version>`). The Community image has no converter: `.rvt` files are stored and versioned as plain files.
 - **Check it:** `docker compose exec app rvt-ifc --version` (installation bundle: `docker exec` into the app
   container). The file panel shows the version a model was converted with ("Converted automatically from RVT 2024
-  (rvt-rs 0.25.0)").
+  (rvt-rs 0.27.0+sitekeep.1)").
 - **Settings** (in `.env` for compose, `config/app.env` for the installation bundle; restart after a change):
 
   | Variable | Default | Meaning |
   |---|---|---|
-  | `SITEKEEP_RVT_MEMORY_MB` | `2048` | Memory cap of one conversion (address space, MB). A model that needs more fails with a message instead of taking the server's memory. `0` = no cap. |
+  | `SITEKEEP_RVT_MEMORY_MB` | a quarter of the server's memory, 2048–4096 | Memory cap of one conversion (address space, MB). A model that needs more fails with a message instead of taking the server's memory. `0` = no cap. Empty: 2048 on servers up to 8 GB, 3072 at 12 GB, 4096 from 16 GB (Connect 0.10.0; before, always 2048). |
   | `SITEKEEP_RVT_IFC_PATH` | empty | Another `rvt-ifc` than the image's (a newer rvt-rs mounted into the container). Empty: `/usr/local/bin/rvt-ifc`, then `PATH`. |
 
 - **Memory:** conversions run one at a time, next to the application and the database. On real project files
   (Revit 2027, 1–354 MB) most conversions stayed near 1 GB; the heaviest needed the full 2 GB of the default cap.
-  Plan about 2 GB of RAM for the converter on top of the [capacity](capacity.md) figures; raise
-  `SITEKEEP_RVT_MEMORY_MB` (e.g. 3072) only when the server has the room and a large model fails with the memory message.
+  Plan about 2 GB of RAM for the converter on top of the [capacity](capacity.md) figures (4 GB on a 16 GB server,
+  where the default cap is 4096); set `SITEKEEP_RVT_MEMORY_MB` lower on a server shared with other work, or higher
+  only when the server has the room and a large model fails with the memory message. A model with a part over
+  256 MB (large site models) is read again with rvt-rs `--large-model`, which took ~2.7 GB for a 394 MB file.
+  Dense models can need much more: a 153 MB structural model took 4.8 GB and wrote a 2.1 GB IFC.
 - **Time:** typical files convert in seconds to a minute or two (2–79 s on the files above); one conversion may run
   up to 60 minutes (the model job limit) before it is stopped.
 - **Disk:** the converted IFC is kept next to the viewer model (people with download permission can download it

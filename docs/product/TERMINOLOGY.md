@@ -52,6 +52,7 @@ in the app under **Yardım → Terimler** (`onboarding:help.glossary`). Use them
 | Clash, clash testi | Çakışma, çakışma testi (en: Clash) | |
 | Model Coordination | Model koordinasyonu | "Koordinasyon" (Coordination) in the menu |
 | Model viewer (menu) | Model Görüntüleyici (en: Model Viewer) | User decision (10.10.2026); previously "Model" |
+| Model viewer tabs | "IFC (OpenBIM)" and "Autodesk" (same in en); `?motor=ifc` / `?motor=autodesk` | Only with the Autodesk Viewer module; one menu item, no separate "Autodesk Görüntüleyici" (user decision 01.12.2026). [Details](../modules/autodesk-viewer.md#model-viewer-tabs) |
 | Model set | Model seti (en: Model set) | |
 | Federation, federated | Birleşik model | |
 | Viewer | Görüntüleyici (en: Viewer) | "Görüntüleyicide aç" (Open in Viewer) |

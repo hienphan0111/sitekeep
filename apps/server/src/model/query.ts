@@ -204,6 +204,22 @@ function unitOf(field: string | null | undefined): string | null {
   return null;
 }
 
+/** Geometry measure that stands in for a missing quantity property (the core quantity index, as POST …/measures). */
+function geometryKindOf(field: string | null | undefined): "area" | "volume" | "length" | null {
+  if (!field) return null;
+  const f = field.toLowerCase();
+  if (/area|alan/.test(f)) return "area";
+  if (/volume|hacim/.test(f)) return "volume";
+  if (/length|uzunluk/.test(f)) return "length";
+  return null;
+}
+
+function geometryValue(kind: "area" | "volume" | "length", m: Matched): number | null {
+  const g = m.c.index.measure(m.el.guid);
+  const v = g ? g[kind] : kind !== "length" ? (m.c.index.meshQuantities(m.el.guid)?.[kind] ?? null) : null;
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
 export function formatNumber(n: number, lang = DEFAULT_LANGUAGE): string {
   return n.toLocaleString(intlLocale(lang), { maximumFractionDigits: Math.abs(n) >= 100 ? 1 : 2 });
 }
@@ -278,13 +294,20 @@ export function executeModelQuery(
   // Aggregate value per element.
   const agg = query.aggregate && query.aggregate.op !== "count" ? query.aggregate : null;
   const aggGet = agg?.field ? getter(agg.field, ctx) : null;
+  // Elements without the quantity property (area / volume / length) use the measure from their geometry.
+  const geomKind = geometryKindOf(agg?.field);
+  const geomKey = (c: Candidate, el: ElementView) => `${c.versionId ?? ""}:${el.guid}`;
+  const fromGeometry = new Map<string, number>();
   const numberOf = (m: Matched): number | null => {
     if (!aggGet) return null;
     for (const v of aggGet(m.el, m.c)) {
       const n = toNumber(v);
       if (n !== null) return n;
     }
-    return null;
+    if (!geomKind) return null;
+    const g = geometryValue(geomKind, m);
+    if (g !== null) fromGeometry.set(geomKey(m.c, m.el), g);
+    return g;
   };
   const reduce = (list: Matched[]): number | null => {
     if (!agg) return null;
@@ -358,11 +381,17 @@ export function executeModelQuery(
     };
     if (c.versionId) out.versionId = c.versionId;
     if (c.modelName) out.modelName = c.modelName;
-    if (valueGet) out.value = valueGet(el, c)[0] ?? null;
+    if (valueGet) {
+      out.value = valueGet(el, c)[0] ?? null;
+      const g = out.value === null && valueField === agg?.field ? fromGeometry.get(geomKey(c, el)) : undefined;
+      if (g !== undefined) out.value = Math.round(g * 1000) / 1000;
+    }
     if (c.change) out.change = c.change;
     return out;
   });
 
+  // The geometry answered for the missing property.
+  if (fromGeometry.size && agg?.field) ctx.warnings.delete(warn(ctx)("model:warnings.propertyMissing", { field: agg.field }));
   const inNew = matched.filter((m) => m.c.change !== "removed");
   const removed = matched.filter((m) => m.c.change === "removed");
   const byVersionMap = new Map<string, string[]>();
@@ -391,6 +420,8 @@ export function executeModelQuery(
     warnings: [...ctx.warnings],
   };
   result.answer = describeResult(result, !!scope.compareFrom, lang);
+  if (fromGeometry.size && result.aggregate?.value !== null)
+    result.answer += ` ${tFor(lang)("model:answer.fromGeometry", { n: formatNumber(fromGeometry.size, lang), field: modelFieldLabel(agg?.field ?? "", lang) })}`;
   return result;
 }
 

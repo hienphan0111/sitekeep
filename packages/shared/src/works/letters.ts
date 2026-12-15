@@ -157,9 +157,20 @@ export function isLetterLang(v: unknown): v is LetterLang {
   return typeof v === "string" && (LETTER_LANGS as readonly string[]).includes(v);
 }
 
-export function emptyLetter(): LetterData {
+/**
+ * The letter language for a reader's language ("en", "tr"…): the same when letters can be printed in
+ * it, else English. New letters start in the language of the person writing them, never silently
+ * Turkish (#letters-language).
+ */
+export function letterLanguageFor(lang: string | null | undefined): LetterLang {
+  const code = (lang ?? "").trim().toLowerCase().split(/[-_]/)[0];
+  return isLetterLang(code) ? code : "en";
+}
+
+/** An empty letter; `language` is the letter language (callers pass the writer's, letterLanguageFor). */
+export function emptyLetter(language: LetterLang = "tr"): LetterData {
   return {
-    language: "tr",
+    language,
     secondaryLanguage: null,
     layout: "columns",
     recipient: { name: "", address: "", email: "" },
@@ -221,7 +232,23 @@ export interface LetterValues {
   referenceText: string;
 }
 
-/** Texts of the letter in a language; an empty translation falls back to the Turkish text. */
+/**
+ * The language of the letter's main texts (the work title, body, signer title…): Turkish when the
+ * letter is printed in Turkish too (the Odoo model: Turkish main text, translations for the other
+ * language), otherwise the letter's own language (an English letter is written in English).
+ * Translations are needed only for the other printed languages.
+ */
+export function letterBaseLanguage(l: Pick<LetterData, "language" | "secondaryLanguage">): LetterLang {
+  return letterLanguages(l).includes("tr") ? "tr" : l.language;
+}
+
+/** Printed languages that need a translation (all but letterBaseLanguage). */
+export function letterTranslationLanguages(l: Pick<LetterData, "language" | "secondaryLanguage">): Exclude<LetterLang, "tr">[] {
+  const base = letterBaseLanguage(l);
+  return letterLanguages(l).filter((x): x is Exclude<LetterLang, "tr"> => x !== base && x !== "tr");
+}
+
+/** Texts of the letter in a language; an empty translation falls back to the main text. */
 export function letterValues(l: LetterData, title: string, lang: LetterLang = l.language): LetterValues {
   const base: LetterValues = {
     subject: title,
@@ -322,8 +349,7 @@ export function referenceMark(i: number): string {
  */
 export function letterSendProblems(l: LetterData, number: string, lang: string = SHARED_DEFAULT_LANGUAGE): string[] {
   const out: string[] = [];
-  for (const letterLang of letterLanguages(l)) {
-    if (letterLang === "tr") continue;
+  for (const letterLang of letterTranslationLanguages(l)) {
     const t = l.translations[letterLang] ?? {};
     if (!t.subject?.trim() || (l.body.trim() && !t.body?.trim()))
       out.push(sharedText(lang, "letters.translationMissing", { number, language: LETTER_LANGUAGE_LABELS[letterLang] }));

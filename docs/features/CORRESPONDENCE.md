@@ -38,11 +38,22 @@ No separate module was written. Correspondence (yazışma) is already a type of 
 - "Fill from Company" takes the recipient from the counterparty company. Address and email were added to companies (Administration → Companies, migration `0016_yazismalar`).
 - On a new letter, if the recipient is empty, the server fills it from the counterparty company.
 - Text markup: a blank line starts a new paragraph, a line starting with `- ` is a bullet, `**bold**` is bold text.
-- The Turkish text is the main text. Where a translation field is left empty, the Turkish text is printed.
+- **Language.** A new letter is in the language of the person writing it (the web app's language, else
+  the profile's; English when that language cannot be printed), never silently Turkish; `letter.language`
+  in `POST …/works` overrides it. Letter text and languages go inside `letter` (`letter.body`,
+  `letter.language` …): sent at the top level of the request they are refused with `400` instead of
+  being dropped.
+- **Main text.** When Turkish is one of the printed languages, the Turkish text is the main text
+  (title = Turkish subject) and the other language is a translation (the Odoo model). A letter
+  without Turkish is written in its own language: an English letter's title and content are
+  English, and only a second language needs a translation. Where a translation field is left empty,
+  the main text is printed. A translation saved earlier still wins when printing.
+- An empty content is allowed (as in the web app, where a letter is created first and written under
+  Edit Letter); the PDF then has the headings, recipient and signature only.
 - The letter text can be changed while in draft. On an incoming letter record it can be changed until archive/cancellation.
 
 ### Sending rule
-- If the letter will be printed in a language other than Turkish, the subject in that language is required before sending. If Turkish content is filled in, its translation is also required. The error message is the same as in Odoo.
+- If the letter is printed in a language other than its main text's (see Main text), the subject in that language is required before sending. If the main content is filled in, its translation is also required. The error message is the same as in Odoo. Tests: `packages/shared/test/letters.test.ts`, `apps/server/test/works/letter-language.test.ts`.
 - When an outgoing letter is sent, the official letter PDF is generated. It is written to the "Yazılar" (Letters) folder (or to `coverFolderId` if set on the type) as a new file or a new version. It is linked to the work with the `kapak` (cover) role. In the interface it appears as "Official Letter (PDF)".
 - When a reply letter is sent, the referenced incoming letter becomes "replied". Opening a reply draft does not change the status.
 
@@ -53,7 +64,7 @@ No separate module was written. Correspondence (yazışma) is already a type of 
 - The recipient is the sender company of the original letter.
 
 ### Official letter PDF
-- Header: sender company, project.
+- Header: sender company, project (or the project's [letterhead](#letterhead)).
 - Left block: Number / Date / Subject. Headings are combined across languages ("Sayı / Ref"). The date is in each language's format (Turkish `05.03.2026`, others `5 March 2026`).
 - Right block: Project (`proje_kodu`), Document No. (if any).
 - In the middle, the recipient and address in capitals.
@@ -62,6 +73,29 @@ No separate module was written. Correspondence (yazışma) is already a type of 
 - Bilingual: "Side by Side" gives two columns with a dividing line; "Stacked" puts a horizontal line between the languages.
 - Content 2 starts on a new page. The text is wrapped into lines and spread over pages if needed. Each page has the number and page number at the bottom.
 - `GET …/letter.pdf` is a preview and is not saved.
+
+### Letterhead
+
+A project can print its official letters on its own letterhead: **Proje Ayarları → İş Tipleri →
+Resmi Yazı Antedi** (project administrators).
+
+| Setting | Effect |
+|---|---|
+| Use the Letterhead on Outgoing Letters | On: every page of the letter PDF carries the letterhead, which replaces the sender / project header of the first page. Off (default): as before |
+| Left Logo / Right Logo | PNG or JPEG, at most 600 KB each. The page converts SVG, WebP and larger images to PNG (longest side 1600 px; SVG drawn at a high resolution) before saving. Printed 42 pt high (at most 150 pt wide) at the top left and top right |
+| Title | Centred below the logos in bold (e.g. the joint venture's name) |
+| Footer Lines | Up to 4 short lines centred at the bottom of every page, above the number and page footer (address, tax office …) |
+
+**Sample PDF** (`GET /projects/:pid/letterhead/preview.pdf`) shows a sample letter on the stored
+letterhead, also while it is switched off. The letterhead is kept in the project settings
+(`settings.letterhead`; `GET` / `PUT /projects/:pid/letterhead`, members read, project
+administrators change); the server checks that a logo is really a PNG or JPEG and its size. Changes
+are audited as `project.letterhead_updated` with the title, the footer lines and whether each logo
+is set or changed (never the image itself). The project DTO does not carry the logos.
+
+Code: `packages/shared/src/works/letterhead.ts`, `apps/server/src/works/routes/letterhead.ts`, the
+letterhead part of `works/letter-pdf.ts`, `apps/web/src/features/project-settings/pages/LetterheadSettings.tsx`.
+Tests: `apps/server/test/works/letterhead.test.ts`.
 
 ### Email
 - **Prepare E-mail (.eml):** RFC 5322, UTF-8, multipart/mixed. To = recipient email, Cc = CC list, Subject = `<number> - <subject(s)>`. The body has a separate block for each letter language (the texts from the Odoo template), with a line between them; at the end the signature and company. The official letter PDF is attached. The file opens in the user's email program.

@@ -159,6 +159,12 @@
       "approximated_other": "{{count}} elements with an approximate shape",
       "experimental": "conversion is experimental for this release",
       "incomplete": "part of the file was too large to read; the model may be incomplete",
+      "took": "Conversion took {{time}}",
+      "peakMemory": "peak memory {{mb}} MB",
+      "waited": "waited {{time}} in the queue",
+      "minutes": "{{m}} min {{s}} s",
+      "seconds": "{{s}} s",
+      "failedHeading": "Conversion error",
       "download": "⬇ Download IFC",
       "downloadHint": "The IFC this version was converted to",
       "convertAgain": "↻ Convert Again",
@@ -603,7 +609,34 @@
     "more_other": "{{count}} more folders: narrow the search."
   },
   "columnsChooser": {
-    "reset": "Show all, default widths"
+    "reset": "Show all, default widths",
+    "search": "Search columns",
+    "shown": "Shown, in order",
+    "orderHint": "Drag a column, or use the arrows, to move it.",
+    "moveUp": "Move {{column}} left",
+    "moveDown": "Move {{column}} right",
+    "noMatch": "No column matches.",
+    "resetToProject": "Use the project default",
+    "resetToBuiltin": "Back to the standard columns",
+    "resetWidths": "Default widths",
+    "saveDefault": "Save as project default",
+    "defaultSaved": "Saved as the project default.",
+    "clearDefault": "Remove project default",
+    "defaultCleared": "Project default removed.",
+    "usingProjectDefault": "You see the project default until you change the columns.",
+    "export": "Export to Excel",
+    "exportHint": "Download the list as shown (filtered, sorted, the chosen columns in their order) as an Excel file",
+    "groups": {
+      "general": "General",
+      "identity": "Identity",
+      "coding": "Naming standard fields",
+      "revision": "Revision and status (ISO 19650)",
+      "antet": "Title block",
+      "version": "Version",
+      "security": "Security and access",
+      "relations": "Relations",
+      "attributes": "Attributes"
+    }
   },
   "bulk": {
     "move_one": "Move ({{count}})",
@@ -640,7 +673,44 @@
   },
   "selectItem": "Select {{name}}",
   "columns": {
-    "version": "Version"
+    "version": "Version",
+    "documentCode": "Document Code",
+    "extension": "File Type",
+    "folderPath": "Folder Path",
+    "codingFieldHint": "Naming standard field \"{{field}}\" read from the file name",
+    "revisionCode": "Revision",
+    "suitabilityCode": "Suitability",
+    "cdeState": "CDE State",
+    "cdeStateHint": "Folder state (WIP / Shared / Published / Archived) and the file's own flag",
+    "antetRevision": "Revision (Title Block)",
+    "revisionWarnings": "Revision Warnings",
+    "antetFieldHint": "\"{{field}}\" read from the title block",
+    "pageCount": "Pages",
+    "versionComment": "Version Note",
+    "createdBy": "First Uploader",
+    "createdAt": "Created",
+    "sha256": "SHA-256",
+    "sha256Hint": "Checksum of the current version; click a cell to copy it",
+    "sha256Copy": "Copy SHA-256",
+    "sha256Copied": "Copied",
+    "securityClass": "Security Class",
+    "watermark": "Watermark",
+    "reviewNumber": "Review",
+    "reviewResult": "Review Result",
+    "reviewDate": "Review Date",
+    "derivative": "Model Conversion",
+    "derivativeHint": "Conversion state of models; the error is in the tooltip",
+    "markups": "Markups",
+    "markupsHint": "Markups on the current version (published and your own drafts)",
+    "issues": "Issues",
+    "issuesHint": "Open / total: issues linked to the current version or its markups",
+    "markupsTip": "Markups: {{count}}",
+    "markupsTipDrafts": "Markups: {{count}} (your drafts: {{drafts}})",
+    "issuesTip": "Issues: {{total}} · open: {{open}}",
+    "openInViewer": "Click to open in the viewer",
+    "yes": "Yes",
+    "no": "No",
+    "inherited": "from folder"
   },
   "autodesk": {
     "externalSource": "EXTERNAL SOURCE",
@@ -728,6 +798,7 @@
     },
     "status": {
       "failed": "Conversion Error",
+      "pending": "Queued",
       "processing": "Processing…",
       "ready": "Model ready"
     }
@@ -1371,6 +1442,22 @@
         "watermark": "Watermark",
         "logAccess": "Log every access"
       }
+    }
+  },
+  "geometry": {
+    "badge": "Geometry {{percent}}% exact",
+    "allExact": "Every element is drawn with its own shape.",
+    "what_one": "{{approximate}} element ({{share}}%) is drawn approximately: the converter could not read its own shape ({{reasons}}). Its place and size are right, its form may differ: a round tunnel can look like a box.",
+    "what_other": "{{approximate}} elements ({{share}}%) are drawn approximately: the converter could not read their own shape ({{reasons}}). Their place and size are right, their form may differ: a round tunnel can look like a box.",
+    "howAutodesk": "For the exact shape, open the model on the Autodesk tab or upload an IFC exported from Revit. In the viewer, Visibility → Approximate geometry highlights or hides these elements.",
+    "howIfc": "For the exact shape, upload an IFC exported from Revit. In the viewer, Visibility → Approximate geometry highlights or hides these elements.",
+    "openAutodesk": "Go to the Autodesk tab",
+    "reason": {
+      "box": "bounding box",
+      "beam_box": "beam as its box along the axis",
+      "beam_section": "rectangular beam section",
+      "wall_extent": "wall whose ends or base were not read",
+      "other": "other"
     }
   }
 }

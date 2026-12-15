@@ -62,6 +62,7 @@ export interface LocalizableWorkType {
 }
 
 const isTurkish = (lang: string) => lang.toLowerCase().startsWith("tr");
+const isEnglish = (lang: string) => lang.toLowerCase().startsWith("en");
 
 /** One text of a built-in type in `lang`, or null when the table has none. */
 function typeText(lang: string, path: string): string | null {
@@ -70,21 +71,23 @@ function typeText(lang: string, path: string): string | null {
 }
 
 /**
- * A stored work type with its seeded default texts in `lang`. Turkish, custom types and texts the
- * admin changed are returned as stored. Returns the same object when nothing changes.
+ * A stored work type with its seeded default texts in `lang`. Custom types and texts the admin
+ * changed are returned as stored. Returns the same object when nothing changes.
  */
 export function localizedWorkType<T extends LocalizableWorkType>(t: T, lang: string): T {
-  if (!t.builtIn || isTurkish(lang)) return t;
+  if (!t.builtIn) return t;
   const tr = WORK_TYPE_TEXT_LABELS_TR[t.key];
   if (!tr) return t;
   const seeded = t.settings?.seededLabels ?? {};
-  // A stored text is the seeded default when it equals the current default or what the seeder last wrote.
-  const isDefault = (stored: string, current: string | undefined, remembered: string | undefined) =>
-    stored === current || (remembered !== undefined && stored === remembered);
+  // A stored text is the seeded default when it equals the current default, what the seeder last
+  // wrote, or the English default (a project whose built-in texts were written in English is still
+  // shown in Turkish to a Turkish reader).
+  const isDefault = (stored: string, current: string | undefined, remembered: string | undefined, path: string) =>
+    stored === current || (remembered !== undefined && stored === remembered) || (!isEnglish(lang) && stored === typeText("en", path));
   let changed = false;
   const pick = (stored: string, current: string | undefined, remembered: string | undefined, path: string) => {
-    if (!isDefault(stored, current, remembered)) return stored;
-    const text = typeText(lang, path);
+    if (!isDefault(stored, current, remembered, path)) return stored;
+    const text = isTurkish(lang) ? (current ?? null) : typeText(lang, path);
     if (text === null || text === stored) return stored;
     changed = true;
     return text;

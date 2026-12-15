@@ -4,11 +4,13 @@
  * point (x, y, z). Viewpoints saved since BCF support carry their own `sceneOffset`; this is only
  * needed to export older ones, and is cached in file_versions.ifc_summary.sceneOffset.
  *
- * The derivative is a zlib-deflated FlatBuffer (Fragments 3 Model). Only one path is read:
+ * The derivative is a zlib-deflated FlatBuffer (Fragments 3 Model), or since 12.2026 a raw one stored
+ * with brotli (decoded first, files/model-delivery.ts viewerFileBytes). Only one path is read:
  * Model.meshes (field 6) → Meshes.coordinates (field 0, inline Transform struct) → position
  * (3 × float64). Same data as FragmentsModel.getCoordinates() in the browser.
  */
 import { inflate } from "node:zlib";
+import { viewerFileBytes } from "../files/model-delivery.js";
 import { promisify } from "node:util";
 import { eq } from "drizzle-orm";
 import type { IfcSummary, Vec3 } from "@sitekeep/shared";
@@ -67,7 +69,12 @@ export async function versionSceneOffset(db: Db, storage: Storage, versionId: st
   } catch {
     return null;
   }
-  const offset = await fragmentsOffset(bytes);
+  let offset: Vec3 | null;
+  try {
+    offset = await fragmentsOffset(await viewerFileBytes(bytes, v.ifcSummary?.viewerFile));
+  } catch {
+    return null;
+  }
   if (offset && v.ifcSummary) {
     const summary: IfcSummary = { ...v.ifcSummary, sceneOffset: offset };
     await db.update(fileVersions).set({ ifcSummary: summary }).where(eq(fileVersions.id, v.id));

@@ -9,7 +9,7 @@ Feature documents: [4D / 5D](../features/4D_5D.md), [time–distance and program
 |---|---|
 | Repository | [sitekeephq/sitekeep-planning](https://github.com/sitekeephq/sitekeep-planning) (private); local clone `~/Desktop/7dimensions/sitekeep-planning` |
 | Package | `@sitekeephq/sitekeep-ee-planning` (GitHub Packages) |
-| Version in this repository | `0.5.0` (`apps/server/package.json`, `apps/web/package.json`) |
+| Version in this repository | `0.8.1` (`apps/server/package.json`, `apps/web/package.json`) |
 | SDK used | `@sitekeephq/sitekeep-sdk` `>=0.16.0 <1.0.0` |
 | ID | `planning` (`SITEKEEP_MODULES`) |
 
@@ -36,12 +36,16 @@ Shared parts moved into the core:
 
 | Location (in the repository) | Contents |
 |---|---|
-| `server/index.ts` | Module: migrations, routes, `tables`; registers the `planning.schedules` capability and the `schedule_activities` dataset when loaded |
+| `server/index.ts` | Module: migrations, routes, `tables`; registers the `planning.schedules` and `planning.progress` capabilities and the `schedule_activities` dataset when loaded |
+| `server/schedule/progress*.ts`, `shared/progress.ts` | Progress entries (approved quantities): rollup into the activities, progress table import with a saved column mapping, time–distance actuals ([details](../features/TIME_DISTANCE.md#progress-entries)) |
+| `server/schedule/xer-progress.ts` (0.8.1) | Progress import from another provider's P6 XER: quantity from resource actuals or % × planned quantity, data date / actual finish, chainage UDFs or the activity range; a newer XER of the same provider replaces its earlier ones ([details](../features/TIME_DISTANCE.md#import-from-a-p6-xer-another-providers-programme)) |
 | `server/schedule/` | Import (XER, MSPDI, Excel / CSV and formulas), schedules, activities, version comparison, routes |
 | `server/routes.ts`, `service.ts`, `fourd.ts`, `suggest.ts` | 4D: link rules, suggestions, 4D status |
 | `server/schema-tables.ts` | `schedules`, `schedule_activities`, `schedule_dependencies`, `activity_links`, `schedule_link_rules` |
 | `web/` | Schedule page (Gantt, activity drawer, import), 4D panel, link rules dialog, API client |
 | `migrations/0000_planning` | Own journal `drizzle.__drizzle_migrations_planning`; idempotent, from the core's earlier migrations |
+| `migrations/0003_progress` (0.8.0) | `schedule_progress_entries`, `schedule_progress_imports`, `schedule_progress_mappings`; `schedule_activities.actual_quantity`, `progress_prior` |
+| `migrations/0004_progress_xer` (0.8.1) | `schedule_progress_entries.start_date`; `schedule_progress_imports.kind`, `provider`, `data_date` |
 
 ## Where it connects to the core
 
@@ -50,6 +54,7 @@ Shared parts moved into the core:
 | Routes | `ServerModule.routes` |
 | "Today": schedule labels | `planning.schedules.labels` |
 | Cost: 5D activities, cash flow, planner permission | `planning.schedules` |
+| Field: approved quantities of progress forms | `planning.progress` (SDK 0.34.0 type; Planning 0.8.0) |
 | Reports: `schedule_activities` | registered while the module loads |
 | Viewer: 4D panel (`?takvim=1`) | `planning.fourD`; otherwise the 4D button is hidden |
 | Menu, page, Model tab, legacy addresses | `projectNav` (at the top of the Planning group), `projectRoutes`; `MODEL_TABS.webModule`, `LEGACY_URLS.module` |
@@ -62,8 +67,8 @@ turned off in a project.
 
 | Location | What |
 |---|---|
-| `sitekeep-planning`: `npm test` | Boundary check, Excel formula evaluator unit test |
-| `apps/server/test/modules/planning/` | Import and schedule API, 4D engine, 4D + 5D HTTP scenario (5D steps if Cost is installed) |
+| `sitekeep-planning`: `npm test` | Boundary check, unit tests of the pure helpers (formulas, CPM, progress rollup, XER progress rows …) |
+| `apps/server/test/modules/planning/` | Import and schedule API, 4D engine, 4D + 5D HTTP scenario (5D steps if Cost is installed); `progress-api.test.ts`: rollup, import mapping and dedup, exports, and form approve / revoke / approve again (Field steps when Field 0.12.0 is installed); `progress-xer-api.test.ts`: P6 XER progress (quantity sources, same file, a newer XER of the provider replaces the earlier one, an older one refused) |
 | `e2e/specs/` | schedule and 4D scenarios |
 
 ## What stays in the core

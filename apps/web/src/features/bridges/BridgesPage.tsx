@@ -1,10 +1,12 @@
 /**
- * Köprüler (#207 P3, docs/features/PROJECT_BRIDGES.md): folders and issues shared read-only between projects.
- * Members see what other projects share into this one; administrators of both projects share and revoke.
+ * Köprüler (#207 P3, docs/features/PROJECT_BRIDGES.md): folders and issues shared read-only between projects, and
+ * what modules that are on add (a Platform dashboard, a Field form template's released records; their views come
+ * from WebModule.bridgeKinds). Members see what other projects share into this one; administrators of both
+ * projects share and revoke.
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { BridgeDto, BridgeFileDto, BridgeIssueDto, BridgeKind } from "@sitekeep/shared";
+import type { BridgeDto, BridgeFileDto, BridgeIssueDto, BridgeKind, BridgeOptions, BridgeSourcesDto } from "@sitekeep/shared";
 import { ApiError } from "../../shared/api/api";
 import { del, get, post } from "../../shared/api/client";
 import { formatDate, formatSize } from "../../shared/lib/format";
@@ -12,16 +14,27 @@ import { useLoad, useProject } from "../../app/context/project";
 import { useLabel } from "../../i18n";
 import { useAsk } from "../../shared/ui/Ask";
 import { LoadingIndicator } from "../../shared/ui/LoadingIndicator";
+import { webModules } from "../../app/modules";
+
+const isCoreKind = (k: BridgeKind) => k === "folder" || k === "issue";
 
 type Overview = { outgoing: BridgeDto[]; incoming: BridgeDto[]; canManage: boolean };
+
+/** The overview, or "off" when the server has bridges off: nothing is requested from the (404) bridge addresses then. */
+async function loadOverview(projectId: string): Promise<Overview | "off"> {
+  const { bridges } = await get<{ bridges: boolean }>("/features");
+  return bridges ? get<Overview>(`/projects/${projectId}/bridges`) : "off";
+}
 
 export function BridgesPage() {
   const { t } = useTranslation(["projects", "common"]);
   const project = useProject();
   const { confirm } = useAsk();
-  const { data, error, reload } = useLoad(() => get<Overview>(`/projects/${project.id}/bridges`), [project.id]);
+  const { data: loaded, error, reload } = useLoad(() => loadOverview(project.id), [project.id]);
   const [msg, setMsg] = useState<string | null>(null);
-  const off = error && /404|bulunamadı|not found/i.test(error);
+  const data = loaded === "off" ? null : loaded;
+  // Off: known from /features; the 404 text is only for bridges switched off between the two requests.
+  const off = loaded === "off" || (!!error && /404|bulunamadı|not found/i.test(error));
 
   async function revoke(b: BridgeDto) {
     const ok = await confirm({ title: t("bridges.revoke.title"), message: t("bridges.revoke.message", { label: b.label, project: b.targetProject.code }), confirmLabel: t("bridges.revoke.action"), danger: true });
@@ -51,7 +64,7 @@ export function BridgesPage() {
           {msg}
         </p>
       )}
-      {!data && !error && <LoadingIndicator compact />}
+      {!loaded && !error && <LoadingIndicator compact />}
       {data && (
         <>
           <section className="card stack" aria-labelledby="bridges-in">
@@ -74,7 +87,11 @@ export function BridgesPage() {
                   <li key={b.id} data-testid={`bridge-out-${b.id}`}>
                     <span>
                       <strong>{b.label}</strong> → {b.targetProject.code} · {b.targetProject.name}
-                      <span className="muted small"> · {t(`bridges.kinds.${b.kind}`)} · {b.createdByName} · {formatDate(b.createdAt)}</span>
+                      <span className="muted small">
+                        {" "}
+                        · {b.kindLabel}
+                        {b.optionsLabel ? ` (${b.optionsLabel})` : ""} · {b.createdByName} · {formatDate(b.createdAt)}
+                      </span>
                     </span>
                     {b.revokedAt ? (
                       <span className="badge">{t("bridges.revoked", { at: formatDate(b.revokedAt) })}</span>
@@ -103,8 +120,10 @@ function IncomingBridge({ bridge }: { bridge: BridgeDto }) {
   const [issue, setIssue] = useState<BridgeIssueDto | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const moduleView = isCoreKind(bridge.kind) ? null : webModules.flatMap((m) => m.bridgeKinds ?? []).find((k) => k.kind === bridge.kind);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open || !isCoreKind(bridge.kind)) return;
     let alive = true;
     const url = `/projects/${project.id}/bridges/${bridge.id}/${bridge.kind === "folder" ? "files" : "issue"}`;
     get<BridgeFileDto[] | BridgeIssueDto>(url).then(
@@ -125,13 +144,15 @@ function IncomingBridge({ bridge }: { bridge: BridgeDto }) {
       <button type="button" className="ghost" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {open ? "▾" : "▸"} <strong>{bridge.label}</strong>{" "}
         <span className="muted small">
-          · {t("bridges.from", { project: `${bridge.sourceProject.code} · ${bridge.sourceProject.name}` })} · {t(`bridges.kinds.${bridge.kind}`)}
+          · {t("bridges.from", { project: `${bridge.sourceProject.code} · ${bridge.sourceProject.name}` })} · {bridge.kindLabel}
+          {bridge.optionsLabel ? ` (${bridge.optionsLabel})` : ""}
         </span>
       </button>
       <span className="badge" style={{ marginLeft: 6 }}>
         {t("bridges.readOnly")}
       </span>
       {open && error && <p className="error small">{error}</p>}
+      {open && !isCoreKind(bridge.kind) && (moduleView ? <moduleView.View projectId={project.id} bridge={bridge} /> : <p className="muted small">{t("bridges.noView")}</p>)}
       {open && bridge.kind === "folder" && !files && !error && <LoadingIndicator compact />}
       {open && files && (
         <table className="data-table phone-cards">
@@ -203,7 +224,8 @@ function NewBridge({ onCreated }: { onCreated(): void }) {
   const { t } = useTranslation(["projects", "common"]);
   const project = useProject();
   const [targets, setTargets] = useState<{ id: string; code: string; name: string }[]>([]);
-  const [sources, setSources] = useState<{ folders: { id: string; path: string }[]; issues: { id: string; number: number; title: string }[] } | null>(null);
+  const [sources, setSources] = useState<BridgeSourcesDto | null>(null);
+  const [options, setOptions] = useState<BridgeOptions>({});
   const [kind, setKind] = useState<BridgeKind>("folder");
   const [target, setTarget] = useState("");
   const [source, setSource] = useState("");
@@ -219,11 +241,14 @@ function NewBridge({ onCreated }: { onCreated(): void }) {
     };
   }, [project.id]);
 
+  const moduleKind = sources?.kinds.find((k) => k.kind === kind) ?? null;
+  const optionsOk = !moduleKind || moduleKind.options.every((o) => (options[o.key] ?? []).length > 0);
+
   async function create() {
     setBusy(true);
     setError(null);
     try {
-      await post(`/projects/${project.id}/bridges`, { targetProjectId: target, kind, sourceId: source });
+      await post(`/projects/${project.id}/bridges`, { targetProjectId: target, kind, sourceId: source, ...(moduleKind ? { options } : {}) });
       setSource("");
       onCreated();
     } catch (e) {
@@ -238,7 +263,7 @@ function NewBridge({ onCreated }: { onCreated(): void }) {
       className="bridge-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (target && source && !busy) void create();
+        if (target && source && optionsOk && !busy) void create();
       }}
     >
       <div>
@@ -247,19 +272,33 @@ function NewBridge({ onCreated }: { onCreated(): void }) {
           id="bridge-kind"
           value={kind}
           onChange={(e) => {
-            setKind(e.target.value as BridgeKind);
+            const next = e.target.value as BridgeKind;
+            setKind(next);
             setSource("");
+            const mk = sources?.kinds.find((k) => k.kind === next);
+            setOptions(Object.fromEntries((mk?.options ?? []).map((o) => [o.key, o.default])));
           }}
         >
           <option value="folder">{t("bridges.kinds.folder")}</option>
           <option value="issue">{t("bridges.kinds.issue")}</option>
+          {sources?.kinds.map((k) => (
+            <option key={k.kind} value={k.kind}>
+              {k.label}
+            </option>
+          ))}
         </select>
       </div>
       <div>
         <label htmlFor="bridge-source">{t("bridges.fields.source")}</label>
         <select id="bridge-source" value={source} onChange={(e) => setSource(e.target.value)}>
           <option value="">{t("bridges.choose")}</option>
-          {kind === "folder"
+          {moduleKind
+            ? moduleKind.sources.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.label}
+                </option>
+              ))
+            : kind === "folder"
             ? sources?.folders.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.path}
@@ -283,8 +322,31 @@ function NewBridge({ onCreated }: { onCreated(): void }) {
           ))}
         </select>
       </div>
+      {moduleKind?.options.map((o) => (
+        <fieldset key={o.key} className="bridge-form-wide bridge-options">
+          <legend>{o.label}</legend>
+          {o.choices.map((c) => {
+            const on = (options[o.key] ?? []).includes(c.value);
+            return (
+              <label key={c.value} className="inline">
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={() =>
+                    setOptions((prev) => {
+                      const cur = prev[o.key] ?? [];
+                      return { ...prev, [o.key]: on ? cur.filter((v) => v !== c.value) : [...cur, c.value] };
+                    })
+                  }
+                />{" "}
+                {c.label}
+              </label>
+            );
+          })}
+        </fieldset>
+      ))}
       <div className="bridge-form-actions">
-        <button className="primary" disabled={!target || !source || busy}>
+        <button className="primary" disabled={!target || !source || !optionsOk || busy}>
           {t("bridges.share")}
         </button>
       </div>

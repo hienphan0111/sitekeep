@@ -7,6 +7,7 @@ import {
   PERMISSION_LEVELS,
   can,
   effectivePermission,
+  parseDocsListIncludes,
   isDowngrade,
   type FolderDto,
   type FolderNamingMode,
@@ -23,6 +24,7 @@ import { subjectInTeam } from "../../cde/teams.js";
 import { currentLanguage, msg } from "../../i18n/index.js";
 import { requireProjectCompanies } from "../../projects/companies.js";
 import { toFileDto } from "./mapper.js";
+import { extractionsByVersion } from "./columns.js";
 import { invalidateNameFields } from "./name-fields.js";
 import { virtualFolderDtos } from "../../projects/project-templates.js";
 import { requireClassChangeAllowed, requireClassCode } from "../../core/security/security-classes.js";
@@ -204,7 +206,7 @@ export async function folderRoutes(api: FastifyInstance, { db }: AppDeps) {
   });
 
   /** Visible subfolders and the files the caller may see. */
-  api.get<{ Params: { pid: string; fid: string } }>("/projects/:pid/folders/:fid/contents", async (req) => {
+  api.get<{ Params: { pid: string; fid: string }; Querystring: { include?: string } }>("/projects/:pid/folders/:fid/contents", async (req) => {
     const a = await projectAccess(db, req.params.pid, req.user!);
     const tree = await FolderTree.load(db, a.project.id);
     const fid = req.params.fid;
@@ -227,9 +229,22 @@ export async function folderRoutes(api: FastifyInstance, { db }: AppDeps) {
       const visible = (can(perm.level, "view") ? rows : rows.filter((r) => r.files.createdBy === a.user.id)).filter(
         (r) => !tree.fileRestricted(a.principal, r.files, "hideFromOthers"),
       );
-      const names = await userNames(db, visible.map((r) => r.file_versions.uploadedBy));
+      // Optional column data (#357): read only when the list asks for it, in one query per kind (no per-file query).
+      const include = parseDocsListIncludes(req.query.include);
+      const names = await userNames(db, [
+        ...visible.map((r) => r.file_versions.uploadedBy),
+        ...(include.has("creator") ? visible.map((r) => r.files.createdBy) : []),
+      ]);
+      const extractions = include.has("antet") ? await extractionsByVersion(db, visible.map((r) => r.file_versions.id)) : null;
       fileDtos = visible
-        .map((r) => toFileDto(r.files, r.file_versions, names, tree))
+        .map((r) => {
+          const dto = toFileDto(r.files, r.file_versions, names, tree);
+          if (!include.size) return dto;
+          if (include.has("nameFields")) dto.nameFields = r.files.nameFields ?? null;
+          if (include.has("creator")) dto.createdByName = r.files.createdBy ? (names.get(r.files.createdBy) ?? null) : null;
+          if (extractions) dto.extraction = extractions.get(r.file_versions.id) ?? null;
+          return dto;
+        })
         .sort((x, y) => x.name.localeCompare(y.name, "tr"));
     }
     // Folders a project template planned here but created only when their first file arrives.

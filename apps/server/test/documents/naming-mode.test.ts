@@ -119,7 +119,7 @@ describe("folder naming mode (#213)", () => {
 
   it("sets up a standard on a parent folder: subfolders inherit it (unchanged behaviour)", async () => {
     admin = api(await login("admin@nm.test"));
-    const p = await admin.post("/projects", { code: "NTY", name: "Natoyolu" });
+    const p = await admin.post("/projects", { code: "NTY", name: "Yeşilvadi" });
     pid = p.body.id;
     root = p.body.rootFolderId;
     stdId = (await admin.post(`${P()}/naming-standards`, STANDARD)).body.id;

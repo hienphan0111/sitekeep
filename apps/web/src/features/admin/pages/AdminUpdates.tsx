@@ -9,6 +9,7 @@ import { SOURCE_REPOSITORY_URL } from "@sitekeep/shared";
 import { updatesApi, type UpdatesDto } from "../../../shared/api/api-updates";
 import { formatDate } from "../../../shared/lib/format";
 import { i18n } from "../../../i18n";
+import { versionLine } from "../../about/version";
 
 /** The top-bar badge listens: the answer of a check changes it without a reload. */
 export const UPDATES_EVENT = "sitekeep-updates";
@@ -16,12 +17,14 @@ const COMPOSE_UPDATE = "docker compose pull && docker compose up -d";
 const DOCS = `${SOURCE_REPOSITORY_URL}/blob/main/docs/onprem`;
 
 /**
- * The running version, the same way everywhere on Sistem Durumu (#206): "Sürüm 1.0.1" for a release
- * (SITEKEEP_VERSION), else "Geliştirme sürümü (abc1234)" with the build's commit when known.
+ * The running version, the same way everywhere on Sistem Durumu and the About page (#206): "Sürüm 1.0.1" for a
+ * release, "Sürüm 1.0.1+9a4c553 (2026-12-09)" for a build of main, else "Geliştirme sürümü (abc1234)" with the
+ * build's commit when known (features/about/version.ts).
  */
-export function runningVersionLabel(v: { version: string | null; commit?: string | null }): string {
-  if (v.version) return i18n.t("admin:updates.release", { version: v.version });
-  return v.commit ? i18n.t("admin:updates.developmentCommit", { commit: v.commit }) : i18n.t("admin:updates.development");
+export function runningVersionLabel(v: { version: string | null; label?: string | null; commit?: string | null }): string {
+  const line = versionLine(v);
+  if (line.kind === "build") return i18n.t("admin:updates.release", { version: line.label });
+  return line.commit ? i18n.t("admin:updates.developmentCommit", { commit: line.commit }) : i18n.t("admin:updates.development");
 }
 
 export function UpdatesPanel() {

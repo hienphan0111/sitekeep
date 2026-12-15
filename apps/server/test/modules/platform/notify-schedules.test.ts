@@ -116,7 +116,8 @@ describe.skipIf(!moduleAtLeast("platform", "0.6.0"))("Platform notifications and
     expect(String(digests[0]!.text)).toContain("Kalıp kontrolü");
   });
 
-  it("report schedules: owner or admin, recipients who can open it, one e-mail per period with a link", async () => {
+  // 0.6.x only (a link, fixed times); 0.7.0 and later: report-schedules.test.ts.
+  it.skipIf(moduleAtLeast("platform", "0.7.0"))("report schedules: owner or admin, recipients who can open it, one e-mail per period with a link", async () => {
     const d = await admin.post(`/projects/${pid}/reports`, { name: "Haftalık", html: "<h1>x</h1>", queries: [], sharing: "admins" });
     expect(d.status, JSON.stringify(d.body)).toBe(200);
     const rid = d.body.id as string;

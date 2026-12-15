@@ -1,7 +1,17 @@
-import { and, asc, desc, eq, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { DEFAULT_PROJECT_ROLES, EMAIL_NOTIFY_TYPES, PROJECT_MODULES, type EmailNotifyPrefs, type FolderState, type ProjectModule } from "@sitekeep/shared";
+import {
+  DEFAULT_PROJECT_ROLES,
+  EMAIL_NOTIFY_TYPES,
+  PROJECT_MODULES,
+  companyCodeProblem,
+  normalizeCompanyCode,
+  type CompanyCandidatesDto,
+  type EmailNotifyPrefs,
+  type FolderState,
+  type ProjectModule,
+} from "@sitekeep/shared";
 import type { AppDeps } from "../app/deps.js";
 import { FolderTree, projectAccess, requireProjectAdmin, tokenAllowsProject, userNames } from "../core/security/access.js";
 import { joinCompanyTeam } from "../cde/teams.js";
@@ -10,8 +20,8 @@ import { audit } from "../core/platform/audit.js";
 import { ensureCdeSettings } from "../cde/settings.js";
 import { auditLog, companies, folders, invitations, memberRoles, projectCompanies, projectMembers, projectRoles, projects, users } from "../db/schema.js";
 import { badRequest, conflict, forbidden, notFound } from "../core/platform/http.js";
-import { companyUsedInProject, linkProjectCompanies, listProjectCompanies, projectCompanyIds, requireProjectCompanies } from "./companies.js";
-import { msg, tReq } from "../i18n/index.js";
+import { COMPANY_CANDIDATES_MAX, companyCandidateScope, companyUsedInProject, linkProjectCompanies, listProjectCompanies, projectCompanyIds, requireProjectCompanies } from "./companies.js";
+import { msg, requestLanguage, tReq } from "../i18n/index.js";
 import { projectModules } from "./modules.js";
 import { MEMBER_CANDIDATES_MAX, memberCandidates } from "./member-candidates.js";
 import { toProjectDto } from "./dto.js";
@@ -210,15 +220,87 @@ export async function projectRoutes(api: FastifyInstance, { db }: AppDeps) {
     return listProjectCompanies(db, a.project.id);
   });
 
-  /** Puts a company the caller can see on the project (project administrators). */
+  /**
+   * Companies a project administrator may put on the project (companyCandidateScope): by default
+   * their own company and the companies the project already refers to, never another customer's.
+   * System administrators (and the "everyone" scope) get every company. `q` searches the name and
+   * code; at most 200 rows (`truncated` says there are more).
+   */
+  api.get<{ Params: { pid: string }; Querystring: { q?: string } }>("/projects/:pid/company-candidates", async (req) => {
+    const a = await projectAccess(db, req.params.pid, req.user!);
+    requireProjectAdmin(a);
+    const q = z.string().max(200).optional().parse(req.query.q)?.trim().slice(0, 100);
+    const { scope, ids } = await companyCandidateScope(db, a.user, a.project.id);
+    if (ids && !ids.size) return { scope, candidates: [], truncated: false } satisfies CompanyCandidatesDto;
+    const pattern = q ? `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
+    const rows = await db
+      .select({ id: companies.id, name: companies.name, code: companies.code })
+      .from(companies)
+      .where(
+        and(
+          ids ? inArray(companies.id, [...ids]) : undefined,
+          notExists(
+            db
+              .select({ one: projectCompanies.companyId })
+              .from(projectCompanies)
+              .where(and(eq(projectCompanies.projectId, a.project.id), eq(projectCompanies.companyId, companies.id))),
+          ),
+          pattern ? or(ilike(companies.name, pattern), ilike(companies.code, pattern)) : undefined,
+        ),
+      )
+      .orderBy(asc(companies.name))
+      .limit(COMPANY_CANDIDATES_MAX + 1);
+    return { scope, candidates: rows.slice(0, COMPANY_CANDIDATES_MAX), truncated: rows.length > COMPANY_CANDIDATES_MAX } satisfies CompanyCandidatesDto;
+  });
+
+  /**
+   * Puts a company on the project (project administrators): `{ companyId }` one they may pick
+   * (company-candidates), or `{ name, code? }` a company by its name. A new name creates the company
+   * onto the project. A name that already exists on the server (case-insensitive) puts that company
+   * on the project without saying so: there is one row per real company, and answering "already
+   * exists" would tell one customer the names of another's companies.
+   */
   api.post<{ Params: { pid: string } }>("/projects/:pid/companies", async (req) => {
     const a = await projectAccess(db, req.params.pid, req.user!);
     requireProjectAdmin(a);
-    const body = z.object({ companyId: z.string().uuid() }).parse(req.body);
+    const body = z
+      .union([
+        z.object({ companyId: z.string().uuid() }).strict(),
+        z
+          .object({
+            name: z.string().trim().min(1).max(200),
+            code: z.string().max(40).nullable().optional(),
+          })
+          .strict(),
+      ])
+      .parse(req.body);
     const before = await projectCompanyIds(db, a.project.id);
-    await requireProjectCompanies(db, a, [body.companyId]);
-    if (!before.has(body.companyId))
-      await audit(db, { projectId: a.project.id, userId: a.user.id, action: "project.company_added", targetType: "company", targetId: body.companyId });
+    let companyId: string;
+    if ("companyId" in body) {
+      companyId = body.companyId;
+      await requireProjectCompanies(db, a, [companyId]);
+    } else {
+      const [same] = await db.select({ id: companies.id }).from(companies).where(sql`lower(${companies.name}) = lower(${body.name})`).limit(1);
+      if (same) {
+        companyId = same.id;
+        await linkProjectCompanies(db, a.project.id, [companyId]);
+      } else {
+        const code = body.code ? normalizeCompanyCode(body.code) : null;
+        const problem = code ? companyCodeProblem(code, requestLanguage(req)) : null;
+        if (problem) throw badRequest(problem);
+        // Codes are unique per server: the answer does not name the company that holds it.
+        if (code && (await db.select({ id: companies.id }).from(companies).where(eq(companies.code, code)).limit(1)).length)
+          throw conflict(msg("projects:errors.companyCodeTaken", { code }));
+        const [row] = await db.insert(companies).values({ name: body.name, code }).onConflictDoNothing().returning({ id: companies.id });
+        // A concurrent create of the same name: use that company.
+        companyId = row?.id ?? (await db.select({ id: companies.id }).from(companies).where(eq(companies.name, body.name)))[0]!.id;
+        if (row)
+          await audit(db, { projectId: a.project.id, userId: a.user.id, action: "company.created", targetType: "company", targetId: companyId, details: { code } });
+        await linkProjectCompanies(db, a.project.id, [companyId]);
+      }
+    }
+    if (!before.has(companyId))
+      await audit(db, { projectId: a.project.id, userId: a.user.id, action: "project.company_added", targetType: "company", targetId: companyId });
     return listProjectCompanies(db, a.project.id);
   });
 

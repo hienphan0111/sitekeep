@@ -33,7 +33,7 @@ import { statusDef, type TypeRow, type WorkRow } from "../works/service.js";
 import { ballInCourt, type RevisionRow } from "../works/workflow.js";
 import { projectMemberRows } from "../workflow/service.js";
 import { msg, type Msg } from "../i18n/index.js";
-import { iso, labelValues, reportDatasets, type DatasetField, type ReportContext } from "./datasets.js";
+import { UNASSIGNED, iso, labelValues, reportDatasets, type DatasetField, type ReportContext } from "./datasets.js";
 import { dayKey } from "./engine.js";
 import { moduleInstalled } from "../app/module-ids.js";
 
@@ -139,11 +139,11 @@ const F = {
   statusLabel: { type: "string", label: msg("reports:datasets.workCommon.fields.statusLabel") },
   isOpen: { type: "boolean", label: msg("reports:datasets.workCommon.fields.isOpen"), description: msg("reports:datasets.workCommon.hints.isOpen") },
   fromCompany: { type: "string", label: msg("reports:datasets.workCommon.fields.fromCompany") },
-  toCompany: { type: "string", label: msg("reports:datasets.workCommon.fields.toCompany"), description: msg("reports:datasets.workCommon.hints.toCompany") },
+  toCompany: { type: "string", label: msg("reports:datasets.workCommon.fields.toCompany"), description: msg("reports:datasets.workCommon.hints.toCompany"), blank: UNASSIGNED },
   toCompanies: { type: "string", label: msg("reports:datasets.workCommon.fields.toCompanies"), description: msg("reports:datasets.workCommon.hints.toCompanies") },
-  ballInCourt: { type: "string", label: msg("reports:datasets.workCommon.fields.ballInCourt"), description: msg("reports:datasets.workCommon.hints.ballInCourt") },
-  assignee: { type: "string", label: msg("reports:datasets.workCommon.fields.assignee") },
-  assigneeCompany: { type: "string", label: msg("reports:datasets.workCommon.fields.assigneeCompany") },
+  ballInCourt: { type: "string", label: msg("reports:datasets.workCommon.fields.ballInCourt"), description: msg("reports:datasets.workCommon.hints.ballInCourt"), blank: UNASSIGNED },
+  assignee: { type: "string", label: msg("reports:datasets.workCommon.fields.assignee"), blank: UNASSIGNED },
+  assigneeCompany: { type: "string", label: msg("reports:datasets.workCommon.fields.assigneeCompany"), blank: UNASSIGNED },
   createdBy: { type: "string", label: msg("reports:datasets.workCommon.fields.createdBy") },
   dueDate: { type: "date", label: msg("reports:datasets.workCommon.fields.dueDate"), description: msg("reports:datasets.workCommon.hints.dueDate") },
   overdue: { type: "boolean", label: msg("reports:datasets.workCommon.fields.overdue"), description: msg("reports:datasets.workCommon.hints.overdue") },
@@ -481,8 +481,8 @@ if (moduleInstalled("manage")) {
       status: F.status,
       statusLabel: F.statusLabel,
       isOpen: F.isOpen,
-      assignee: { type: "string", label: msg("reports:datasets.actions.fields.assignee") },
-      responsibleCompany: { type: "string", label: msg("reports:datasets.actions.fields.responsibleCompany") },
+      assignee: { type: "string", label: msg("reports:datasets.actions.fields.assignee"), blank: UNASSIGNED },
+      responsibleCompany: { type: "string", label: msg("reports:datasets.actions.fields.responsibleCompany"), blank: UNASSIGNED },
       meeting: { type: "string", label: msg("reports:datasets.actions.fields.meeting") },
       meetingTitle: { type: "string", label: msg("reports:datasets.actions.fields.meetingTitle") },
       meetingDate: { type: "date", label: msg("reports:datasets.actions.fields.meetingDate") },

@@ -214,6 +214,25 @@ describe("keyword rules", () => {
     expect(run(rulesQuery("kaç m² döşeme var", vocab())).aggregate!.value).toBe(44.5);
   });
 
+  it("falls back to the geometry measure when the quantity property is missing", () => {
+    // The fixture slabs have NetArea but no GrossArea / NetVolume; the index measured each slab's mesh.
+    const r = run({ classes: ["IfcSlab"], aggregate: { op: "sum", field: "GrossArea" } });
+    const measured = [S1, S2].reduce((sum, g) => sum + v1.measure(g)!.area!, 0);
+    expect(r.aggregate).toEqual({ op: "sum", field: "GrossArea", value: measured, unit: "m²" });
+    expect(r.elements.map((e) => e.value)).toEqual([v1.measure(S1)!.area, v1.measure(S2)!.area]);
+    expect(r.warnings).toEqual([]);
+    expect(r.answer).toContain("2 elemanda GrossArea özelliği olmadığından değer model geometrisinden hesaplandı.");
+    const en = executeModelQuery(versionCandidates(v1), { classes: ["IfcSlab"], aggregate: { op: "sum", field: "NetVolume" } }, { versionId: "v" }, "en");
+    expect(en.aggregate!.value).toBeCloseTo(v1.measure(S1)!.volume! + v1.measure(S2)!.volume!, 6);
+    expect(en.answer).toContain("so their values were computed from the model geometry");
+    // A present property is used as is, with no geometry note.
+    const net = run({ classes: ["IfcSlab"], aggregate: { op: "sum", field: "NetArea" } });
+    expect(net.aggregate!.value).toBe(44.5);
+    expect(net.answer).not.toContain("geometri");
+    // Non-quantity fields do not fall back.
+    expect(run({ classes: ["IfcSlab"], aggregate: { op: "sum", field: "FireRating" } }).aggregate!.value).toBeNull();
+  });
+
   it("reads kinds of change when comparing", () => {
     expect(rulesQuery("hangi kapılar değişti?", vocab(), { comparing: true })).toEqual({ classes: ["IfcDoor"], change: ["changed"] });
     expect(rulesQuery("silinen duvarlar", vocab(), { comparing: true })).toEqual({ classes: ["IfcWall"], change: ["removed"] });

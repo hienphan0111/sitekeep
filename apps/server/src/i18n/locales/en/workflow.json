@@ -166,6 +166,9 @@
   "mail": {
     "subject": "[{{code}}] {{title}}",
     "project": "Project: {{code}}",
+    "projectNamed": "Project: {{code}} · {{name}}",
+    "assignedBy": "Assigned by: {{name}}",
+    "sentBy": "Sent by: {{name}}",
     "due": "Due date: {{date}}",
     "open": "Open it in SiteKeep: {{url}}",
     "footer": "You get this e-mail because of your SiteKeep notification settings. You can turn it off per type under Account > E-mail notifications."

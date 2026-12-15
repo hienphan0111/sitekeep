@@ -12,6 +12,13 @@ export const AUDIT_PERSONAL_RETENTION = { default: 12, min: 1, max: 120 } as con
 /** Recycle bin auto-purge choices in days (null = off, the default). */
 export const TRASH_PURGE_DAYS = [30, 90, 180, 365] as const;
 
+/**
+ * Closed in-app feedback (Tamamlandı, Kapatıldı) is deleted with its image this many months after its
+ * last change (null = kept). docs/features/FEEDBACK.md.
+ */
+export const FEEDBACK_RETENTION_MONTHS = [6, 12, 24, 36, 60] as const;
+export const FEEDBACK_RETENTION_DEFAULT = 24;
+
 /** Audit log retention in years (null = unlimited, the default; at least 1 year: ISO 19650, contracts). */
 export const AUDIT_LOG_RETENTION = { min: 1, max: 50 } as const;
 
@@ -31,7 +38,8 @@ export type DisposalCategory =
   | "oauth_codes"
   | "oauth_refresh_tokens"
   | "invitations"
-  | "personal_exports";
+  | "personal_exports"
+  | "feedback";
 
 export interface PrivacySettingsDto {
   logRetentionDays: number;
@@ -39,6 +47,8 @@ export interface PrivacySettingsDto {
   auditPersonalRetentionMonths: number;
   /** Recycle bin items deleted for good this many days after they were deleted (null = never). */
   trashPurgeDays: number | null;
+  /** Closed feedback deleted this many months after its last change (null = kept). Default 24. */
+  feedbackRetentionMonths: number | null;
   /** Audit log rows deleted after this many years (null = kept for the life of the installation). */
   auditLogRetentionYears: number | null;
   /** "İç ağ" list: exact host, "*.firma.com.tr" or an IPv4 range "10.20.0.0/16". */
@@ -142,20 +152,7 @@ export interface PersonalDataExportDto {
 export interface AnonymiseResultDto {
   id: string;
   name: string;
-  removed: { tokens: number; invitations: number; auditPersonal: number; outboundRows: number; importedAuthor: number };
-}
-
-/** One feedback message for administrators (#207 §11). */
-export interface FeedbackDto {
-  id: string;
-  userName: string | null;
-  userEmail: string | null;
-  page: string;
-  message: string;
-  client: string | null;
-  hasScreenshot: boolean;
-  status: "new" | "read" | "done";
-  createdAt: string;
+  removed: { tokens: number; invitations: number; auditPersonal: number; outboundRows: number; importedAuthor: number; feedbackImages: number };
 }
 
 /** Usage per page over the chosen days (#207 §11). */

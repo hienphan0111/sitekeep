@@ -101,7 +101,7 @@ export async function queueNameFieldsBackfillAtStart(db: Db, log: (line: string,
 // ---- Fields offered by the search panel ---------------------------------------------------------
 
 /** Standards used in the project: the container standard and the folders' standards. */
-async function standardsInUse(db: Db, projectId: string): Promise<NamingStandard[]> {
+export async function standardsInUse(db: Db, projectId: string): Promise<NamingStandard[]> {
   const used = new Set<string>();
   const [settings] = await db
     .select({ id: projectCdeSettings.containerStandardId })

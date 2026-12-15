@@ -7,7 +7,6 @@ import {
   matchByName,
   moduleOfNewRecordKind,
   resolveModules,
-  type IssuePriority,
   type NewRecordGuess,
   type NewRecordKind,
   type WorkTypeDto,
@@ -18,8 +17,9 @@ import { draftFromSentence, numberExample, quickGuess } from "../new-record";
 import { WORK_SECTIONS, type NavIconName } from "../../../app/navigation/nav";
 import { useLoad, useProject } from "../../../app/context/project";
 import { lastDocsFolder } from "../../../shared/lib/remember";
-import { labelEntries, useLabel } from "../../../i18n";
+import { useLabel } from "../../../i18n";
 import { CreateWorkDialog, type WorkPrefill } from "./CreateWorkDialog";
+import { NewIssueDialog } from "../../coordination/components/NewIssueDialog";
 import { webCapability } from "../../../sdk";
 import { webModules } from "../../../app/modules";
 import { Dialog } from "../../../shared/ui/Dialog";
@@ -192,10 +192,10 @@ export function NewRecordDialog({
         initialTitle={stage.title}
         onBack={() => setStage({ kind: "choose" })}
         onClose={onClose}
-        onCreated={(id) => {
+        onCreated={(issue) => {
           onClose();
           onCreated?.();
-          navigate(`/projects/${project.id}/issues/${id}`);
+          navigate(`/projects/${project.id}/issues/${issue.id}`);
         }}
       />
     );
@@ -283,7 +283,7 @@ export function NewRecordDialog({
               <strong>
                 {t.icon} {t.name}
               </strong>
-              <span className="muted mono">{numberExample(t.numberingPattern)}</span>
+              <span className="muted mono">{numberExample(t, project.code)}</span>
             </button>
           ))}
         </div>
@@ -296,92 +296,6 @@ export function NewRecordDialog({
           </button>
         </div>
       </form>
-    </Dialog>
-  );
-}
-
-/** A new issue without a model view (title, description, priority, assignee, due date). */
-export function NewIssueDialog({
-  initialTitle = "",
-  onClose,
-  onCreated,
-  onBack,
-}: {
-  initialTitle?: string;
-  onClose(): void;
-  onCreated(id: string): void;
-  onBack?(): void;
-}) {
-  const { t } = useTranslation(["works", "common"]);
-  const project = useProject();
-  const { data: members } = useLoad(() => api.members(project.id), [project.id]);
-  const [title, setTitle] = useState(initialTitle);
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<IssuePriority>("normal");
-  const [assignee, setAssignee] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function save() {
-    setBusy(true);
-    setMsg(null);
-    try {
-      const issue = await api.createIssue(project.id, {
-        title: title.trim(),
-        description: description.trim() || null,
-        priority,
-        assigneeUserId: assignee || null,
-        dueDate: dueDate || null,
-      });
-      onCreated(issue.id);
-    } catch (e) {
-      setMsg((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Dialog title={t("newIssue.title")} onClose={onClose}>
-      <label>{t("newIssue.fields.title")}</label>
-      <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} />
-      <label>{t("common:fields.description")}</label>
-      <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
-      <div className="row wrap">
-        <div style={{ flex: 1, minWidth: 140 }}>
-          <label>{t("common:fields.priority")}</label>
-          <select value={priority} onChange={(e) => setPriority(e.target.value as IssuePriority)}>
-            {labelEntries("issuePriority").map(([p, text]) => (
-              <option key={p} value={p}>
-                {text}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div style={{ flex: 1, minWidth: 140 }}>
-          <label>{t("common:fields.dueDate")}</label>
-          <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-        </div>
-      </div>
-      <label>{t("common:fields.assignee")}</label>
-      <select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
-        <option value="">—</option>
-        {members?.map((m) => (
-          <option key={m.userId} value={m.userId}>
-            {m.name}
-            {m.companyName ? ` (${m.companyName})` : ""}
-          </option>
-        ))}
-      </select>
-      <p className="muted small">{t("newIssue.pinHint")}</p>
-      {msg && <p className="error">{msg}</p>}
-      <div className="dialog-actions">
-        {onBack && <button onClick={onBack}>{t("common:actions.back")}</button>}
-        <button className="primary" disabled={!title.trim() || busy} onClick={() => void save()}>
-          {t("common:actions.save")}
-        </button>
-      </div>
     </Dialog>
   );
 }

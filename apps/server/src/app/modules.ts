@@ -15,6 +15,8 @@ import { setLoadingModule } from "./module-owner.js";
 import { registerLegacyConnections } from "../privacy/legacy-connections.js";
 import { registerModelViewerExtensions, setModelFormats } from "../files/model-formats.js";
 import { setSetupExtensionSource } from "../projects/setup-extensions.js";
+import { setBridgeKindSource } from "../bridges/kinds.js";
+import { setExportContributorSource } from "../portability/module-parts.js";
 
 export { KNOWN_MODULES, moduleIds } from "./module-ids.js";
 import { loadedModuleIds, moduleIds } from "./module-ids.js";
@@ -51,6 +53,11 @@ setModelFormats(() => activeModules().flatMap((m) => m.modelFormats ?? []));
 registerModelViewerExtensions();
 // Set-up wizard steps (SDK 0.23.0) come from the modules that are on, read when a project is set up.
 setSetupExtensionSource(activeModules);
+// Bridge kinds (SDK 0.34.0) come from the modules that are on, read on every bridge request.
+setBridgeKindSource(() => activeModules().flatMap((m) => m.bridgeKinds ?? []));
+// Module parts of the full project export (SDK 0.34.0) come from every LOADED module, also one whose
+// licence lapsed: the client owns the data and must be able to take it out (PROJECT_EXPORT.md).
+setExportContributorSource(() => loadedModules);
 
 for (const m of loadedModules) {
   if (!m.locales) continue;

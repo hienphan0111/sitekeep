@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import type { SelectedItem } from "../core/ViewerEngine.js";
-import { vt } from "../i18n.js";
+import { approxReasonLabel, vt } from "../i18n.js";
 
 /** Generic fallback; hosts can inject localized IFC labels. */
 export function defaultClassLabel(category: string): string {
@@ -36,10 +36,13 @@ async function copyText(text: string): Promise<boolean> {
 export function PropertiesPanel({
   selected,
   onClose,
+  onFocus,
   classLabel = defaultClassLabel,
 }: {
   selected: SelectedItem;
   onClose(): void;
+  /** "Seçime odaklan" button (e.g. `engine.focusSelection()`); hidden when not given. */
+  onFocus?(): void;
   classLabel?: (category: string) => string;
 }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -63,6 +66,11 @@ export function PropertiesPanel({
       <div className="row">
         <h3 style={{ margin: 0 }}>{selected.name ?? (selected.category ? classLabel(selected.category) : vt("props.element"))}</h3>
         <div className="spacer" />
+        {onFocus && (
+          <button type="button" className="ghost small" title={vt("props.focus")} aria-label={vt("props.focus")} onClick={onFocus}>
+            ◎
+          </button>
+        )}
         <button className="ghost small" aria-label={vt("props.clearSelection")} onClick={onClose}>
           ✕
         </button>
@@ -80,6 +88,14 @@ export function PropertiesPanel({
           <dt>{vt("props.storey")}</dt>
           <dd>{selected.storey ?? <span className="muted">—</span>}</dd>
         </div>
+        {selected.approximate && (
+          <div data-testid="props-approximate">
+            <dt>{vt("props.geometry")}</dt>
+            <dd className="vt-props-approx" title={vt("approx.hint")}>
+              <span className="vt-approx-swatch" aria-hidden="true" /> {vt("props.geometryApprox", { reason: approxReasonLabel(selected.approximate) })}
+            </dd>
+          </div>
+        )}
         {selected.globalId && (
           <div>
             <dt>GlobalId</dt>

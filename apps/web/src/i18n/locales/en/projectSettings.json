@@ -15,7 +15,9 @@
         "export_downloaded": "Project export downloaded",
         "export_deleted": "Project export deleted",
         "imported": "Project restored from an export",
-        "security_classes_updated": "Security classes changed"
+        "security_classes_updated": "Security classes changed",
+        "letterhead_updated": "Official letterhead changed",
+        "documents_columns_default": "Document list default columns changed"
       },
       "member": {
         "added": "Member added",
@@ -271,6 +273,13 @@
         "oidc_provider_created": "OpenID Connect provider added",
         "oidc_provider_updated": "OpenID Connect provider changed",
         "oidc_provider_deleted": "OpenID Connect provider deleted",
+        "saml_login": "Signed in with SAML",
+        "saml_provider_created": "SAML provider added",
+        "saml_provider_updated": "SAML provider changed",
+        "saml_provider_deleted": "SAML provider deleted",
+        "sso_domains": "Single sign-on domain rules changed",
+        "sso_break_glass": "Administrator signed in with a password despite required single sign-on (break-glass)",
+        "sso_sessions_ended": "Sessions ended: single sign-on became required",
         "sessions_ended": "Sessions ended",
         "token_created": "Access key created",
         "two_factor_enabled": "Two-factor turned on",
@@ -343,6 +352,9 @@
       },
       "share": {
         "refused": "Share link refused by the security class"
+      },
+      "documents": {
+        "exported": "Document list exported to Excel"
       }
     },
     "columns": {
@@ -1084,7 +1096,7 @@
   },
   "companies": {
     "heading": "Companies on This Project",
-    "hint": "Only these companies appear in the project's lists (member company, task teams, permissions, issue and record recipients). Other projects' companies are not shown here.",
+    "hint": "Only these companies appear in the project's lists (member company, task teams, permissions, issue and record recipients). Other projects' companies are not shown here or in the list below.",
     "columns": {
       "name": "Company",
       "code": "Code"
@@ -1106,11 +1118,17 @@
       "membersWithoutCompany_one": "{{count}} member has no company selected.",
       "membersWithoutCompany_other": "{{count}} members have no company selected.",
       "noCodeBadge": "No code"
+    },
+    "create": {
+      "name": "New company name",
+      "code": "Code (optional)",
+      "action": "Add by Name",
+      "hint": "A company not in the list above is added by its full name. If a company of that name already exists, that company is added."
     }
   },
   "export": {
     "heading": "Full Project Export",
-    "description": "Take the project's data out of SiteKeep in open formats: one ZIP with the folder tree, every version of every file with its attributes, document code, suitability and revision codes, CDE state and SHA-256, the issues as BCF 3.0, reviews with their approval steps, transmittals, the audit log (CSV and JSON), members, roles, task teams and folder permissions, a manifest and a checksum list. It can be restored into another SiteKeep installation. The export is built in the background and you get a notification when it is ready; it can be downloaded for {{days}} days, then its file is deleted.",
+    "description": "Take the project's data out of SiteKeep in open formats: one ZIP with the folder tree, every version of every file with its attributes, document code, suitability and revision codes, CDE state and SHA-256, the issues as BCF 3.0, reviews with their approval steps, transmittals, the audit log (CSV and JSON), members, roles, task teams and folder permissions, a manifest and a checksum list. It can be restored into another SiteKeep installation. The export is built in the background and you get a notification when it is ready; it can be downloaded for {{days}} days, then its file is deleted. It also holds the works (RFI, submittals, meetings, correspondence) and the data of the installed modules (forms, programmes, dashboards) as open-format files; a restore brings back the documents, folders, members and issues, the rest stays in the package as records.",
     "scope": {
       "full": "Scope: the whole project (you are a system administrator).",
       "visible": "Scope: what you can see in this project (folder permissions and the task team WIP rule apply). A system administrator's export holds everything.",
@@ -1119,6 +1137,8 @@
     },
     "estimate": "Files: {{files}} ({{versions}} versions, {{size}}).",
     "limit": "Limit: {{size}}.",
+    "module": "{{module}}: {{items}} records, {{size}} of attachments",
+    "moduleEstimateFailed": "(could not be counted: {{error}})",
     "create": "Create Export",
     "columns": {
       "created": "Created",
@@ -1143,7 +1163,9 @@
       "expired": "Expired",
       "done": "Ready",
       "problems_one": "Ready, {{count}} file missing or changed",
-      "problems_other": "Ready, {{count}} files missing or changed"
+      "problems_other": "Ready, {{count}} files missing or changed",
+      "moduleFailures_one": "{{count}} module's data missing (see manifest.json)",
+      "moduleFailures_other": "{{count}} modules' data missing (see manifest.json)"
     }
   },
   "menuAccess": {
@@ -1163,8 +1185,6 @@
     },
     "alwaysOn": "Always on (folder permissions apply to documents).",
     "adminsOnly": "Only project administrators see it.",
-    "integrationHint": "Hidden from the menu unless it is set up for this project.",
-    "alwaysShow": "Show Even If Not Set Up",
     "unsaved": "There are unsaved changes."
   },
   "autoReviews": {
@@ -1239,5 +1259,20 @@
       "empty": "The rule has not picked up any files yet.",
       "openReview": "Open review"
     }
+  },
+  "letterhead": {
+    "heading": "Official Letterhead",
+    "description": "Printed on every page of outgoing letters: the logos and title at the top, lines such as the address at the bottom. When it is off, letters are printed with the sender company's name as before.",
+    "enabled": "Use the Letterhead on Outgoing Letters",
+    "logoLeft": "Left Logo",
+    "logoRight": "Right Logo",
+    "noLogo": "No logo",
+    "logoHelp": "PNG, JPEG or SVG. SVG and large images are converted to a high-resolution PNG; a logo with a transparent background is recommended.",
+    "logoUnreadable": "The logo could not be read; choose a PNG, JPEG or SVG file.",
+    "title": "Title",
+    "footer": "Footer Lines",
+    "footerHelp": "Each line is printed on its own at the bottom of the page (at most {{max}} lines): address, tax office, phone …",
+    "preview": "Sample PDF",
+    "saved": "Letterhead saved."
   }
 }

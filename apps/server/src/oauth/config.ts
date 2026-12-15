@@ -1,6 +1,6 @@
 /**
  * OAuth2 / OpenCDE settings. Defaults come from the environment (docs/features/OPENCDE.md):
- *   CDE_PUBLIC_URL        public root address, e.g. https://cde.musteri.local (else the request host)
+ *   CDE_PUBLIC_URL        public root address, e.g. https://cde.musteri.local (else PUBLIC_URL, else the request host)
  *   CDE_OAUTH_AUTH_URL    authorization endpoint advertised by /foundation/1.1/auth (future external IdP)
  *   CDE_OAUTH_TOKEN_URL   token endpoint advertised by /foundation/1.1/auth (future external IdP)
  *   CDE_OPENCDE_APIS      extra OpenCDE APIs to advertise once they exist: "bcf" (comma separated; Documents 1.0 is always on)
@@ -50,7 +50,8 @@ function cleanUrl(value: string | null | undefined): string | null {
 export function resolveOAuthOptions(input: OAuthOptions = {}, env: NodeJS.ProcessEnv = process.env): ResolvedOAuthOptions {
   const pick = <T>(v: T | undefined, fallback: T) => (v === undefined ? fallback : v);
   return {
-    publicUrl: cleanUrl(pick(input.publicUrl, env.CDE_PUBLIC_URL)),
+    // CDE_PUBLIC_URL, else PUBLIC_URL (the name the hosted server's environment uses).
+    publicUrl: cleanUrl(pick(input.publicUrl, env.CDE_PUBLIC_URL || env.PUBLIC_URL)),
     authUrl: cleanUrl(pick(input.authUrl, env.CDE_OAUTH_AUTH_URL)),
     tokenUrl: cleanUrl(pick(input.tokenUrl, env.CDE_OAUTH_TOKEN_URL)),
     apis: input.apis ?? (env.CDE_OPENCDE_APIS ?? "").split(/[\s,]+/).filter(Boolean),
@@ -62,7 +63,7 @@ export function resolveOAuthOptions(input: OAuthOptions = {}, env: NodeJS.Proces
   };
 }
 
-/** Root address for absolute URLs: CDE_PUBLIC_URL, else the address the request came to. */
+/** Root address for absolute URLs: CDE_PUBLIC_URL (or PUBLIC_URL), else the address the request came to. */
 export function publicBaseUrl(opts: ResolvedOAuthOptions, req: FastifyRequest): string {
   if (opts.publicUrl) return opts.publicUrl;
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.split(",")[0]?.trim();

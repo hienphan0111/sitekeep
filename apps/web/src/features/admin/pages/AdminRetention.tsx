@@ -1,10 +1,10 @@
 /**
- * Yönetim → Gizlilik Merkezi → Saklama: recycle bin auto-purge, audit log retention, the cleanups
+ * Yönetim → Gizlilik Merkezi → Saklama: recycle bin auto-purge, closed feedback, audit log retention, the cleanups
  * that always run, and the disposal record CSV (docs/features/DATA_SUBJECT_RIGHTS.md#retention).
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AUDIT_LOG_RETENTION, TRASH_PURGE_DAYS, type PrivacySummaryDto } from "@sitekeep/shared";
+import { AUDIT_LOG_RETENTION, FEEDBACK_RETENTION_MONTHS, TRASH_PURGE_DAYS, type PrivacySummaryDto } from "@sitekeep/shared";
 import { privacyApi, subjectApi } from "../../../shared/api/api-privacy";
 
 const AUDIT_YEAR_CHOICES = [1, 2, 3, 5, 7, 10, 15, 20, 30].filter((y) => y >= AUDIT_LOG_RETENTION.min && y <= AUDIT_LOG_RETENTION.max);
@@ -12,6 +12,7 @@ const AUDIT_YEAR_CHOICES = [1, 2, 3, 5, 7, 10, 15, 20, 30].filter((y) => y >= AU
 export function RetentionSection({ data, onSaved }: { data: PrivacySummaryDto; onSaved(d: PrivacySummaryDto): void }) {
   const { t, i18n } = useTranslation(["admin", "common"]);
   const [trash, setTrash] = useState(data.settings.trashPurgeDays === null ? "" : String(data.settings.trashPurgeDays));
+  const [feedbackMonths, setFeedbackMonths] = useState(data.settings.feedbackRetentionMonths === null ? "" : String(data.settings.feedbackRetentionMonths));
   const [auditYears, setAuditYears] = useState(data.settings.auditLogRetentionYears === null ? "" : String(data.settings.auditLogRetentionYears));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -20,6 +21,7 @@ export function RetentionSection({ data, onSaved }: { data: PrivacySummaryDto; o
     try {
       const d = await privacyApi.saveSettings({
         trashPurgeDays: trash ? Number(trash) : null,
+        feedbackRetentionMonths: feedbackMonths ? Number(feedbackMonths) : null,
         auditLogRetentionYears: auditYears ? Number(auditYears) : null,
       });
       onSaved(d);
@@ -50,6 +52,22 @@ export function RetentionSection({ data, onSaved }: { data: PrivacySummaryDto; o
           </div>
           <p className="muted small" style={{ margin: "4px 0 0" }}>
             {t("privacy.retention.trashHelp")}
+          </p>
+        </div>
+        <div>
+          <div style={{ maxWidth: 260 }}>
+            <label htmlFor="retention-feedback">{t("privacy.retention.fields.feedback")}</label>
+            <select id="retention-feedback" value={feedbackMonths} onChange={(e) => setFeedbackMonths(e.target.value)} data-testid="retention-feedback">
+              <option value="">{t("privacy.retention.off")}</option>
+              {FEEDBACK_RETENTION_MONTHS.map((m) => (
+                <option key={m} value={m}>
+                  {t("privacy.retention.months", { count: m })}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="muted small" style={{ margin: "4px 0 0" }}>
+            {t("privacy.retention.feedbackHelp")}
           </p>
         </div>
         <div>

@@ -4,6 +4,7 @@ import type { PermissionLevel, SubjectType } from "../kernel/permissions.js";
 import type { NamingStandard } from "../kernel/naming.js";
 import type { ProjectModuleState } from "./module-state.js";
 import type { CdeFileStatus } from "../documents/cde.js";
+import type { FileExtractionDto } from "../documents/doc-columns.js";
 import type { IssueFieldValue, TemplateIssueField } from "../platform/template-v2.js";
 
 export type FolderState = "wip" | "shared" | "published" | "archived";
@@ -165,7 +166,10 @@ export interface IfcSummary {
     tool: string;
     /** Release of the authoring software the file was saved with ("2024"). */
     sourceVersion?: string | null;
-    /** Elements drawn with an approximate shape (bounding box). */
+    /**
+     * Elements drawn as a box, as the converter counted them at conversion (Connect: record and turned boxes, also
+     * floors whose outline was read); `geometry` is the better figure once there.
+     */
     approximated?: number;
     /** Placeholder objects without geometry left out of the view (trees, people). */
     hidden?: number;
@@ -174,7 +178,81 @@ export interface IfcSummary {
      * when part of the file was too large to read.
      */
     support?: string | null;
+    /** Wall time of the converter (Connect 0.10.0). */
+    durationMs?: number;
+    /** Highest resident memory of the converter in MB; null where the server cannot measure it (Connect 0.10.0). */
+    peakMemoryMb?: number | null;
+    /**
+     * How the elements are drawn, per element from the element index (model/geometry.ts, the module's
+     * `ModelFormat.geometry`): written when the model is built, or for older versions the first time the viewer or
+     * the file drawer asks. Missing: not counted yet, or the module cannot tell.
+     */
+    geometry?: ModelGeometryQuality;
   };
+  /** How long the last build of this derivative took (sitekeep-internal#322); missing on older derivatives. */
+  conversion?: IfcConversionTiming;
+  /**
+   * How the viewer file (derivative) is stored. Missing: deflated Fragments as That Open writes them
+   * (before 12.2026), served compressed on the fly. "br": raw Fragments compressed once with brotli at
+   * conversion, served as is with Content-Encoding: br.
+   */
+  viewerFile?: ViewerFileFormat;
+}
+
+/**
+ * Why an element of a converted model is drawn only approximately (Connect, Revit): "box" its bounding box,
+ * "beam_box" a beam as its box along its line, "beam_section" a beam with a rectangle for its section, "wall_extent"
+ * a wall whose ends, base or profile were not read. A module may send other codes; they show as "other".
+ */
+export const GEOMETRY_REASONS = ["box", "beam_box", "beam_section", "wall_extent"] as const;
+export type GeometryReason = (typeof GEOMETRY_REASONS)[number];
+
+/** Elements of a converted model by how they are drawn (IfcSummary.source.geometry). */
+export interface ModelGeometryQuality {
+  /** Drawn with their own shape. */
+  exact: number;
+  /** Drawn approximately (byReason adds up to this). */
+  approximate: number;
+  /** Without a body in the view (placeholders, void-only elements); not in the share. */
+  hidden: number;
+  /** Approximate elements by reason code (GEOMETRY_REASONS, or a module's own). */
+  byReason: Record<string, number>;
+}
+
+/** GET /projects/:pid/versions/:vid/geometry: the approximate elements of a version for the viewer. */
+export interface ModelGeometryDto {
+  versionId: string;
+  /** Null: not a converted model, or the module that converted it cannot tell (or is off). */
+  quality: ModelGeometryQuality | null;
+  /** GlobalId → reason code, approximate elements only. */
+  elements: Record<string, string>;
+}
+
+/** Storage form of a viewer file (IfcSummary.viewerFile). */
+export interface ViewerFileFormat {
+  encoding: "br";
+  /** Bytes of the raw Fragments model once decoded. */
+  size: number;
+}
+
+/** Times of one derivative build (jobs/queue.ts ifcToFrag). */
+export interface IfcConversionTiming {
+  /** When it finished (ISO time). */
+  at: string;
+  /** Waiting in the job queue before it started; null when unknown. */
+  queuedMs: number | null;
+  /** A module's conversion to IFC (Revit), including reading the file from storage; null for IFC files and a kept IFC. */
+  convertMs: number | null;
+  /** IFC → viewer derivative and element index. */
+  viewerMs: number;
+  /** The whole job run, storage writes included (not the queue wait). */
+  totalMs: number;
+  /** Runs of the job (more than 1 after an automatic retry). */
+  attempts: number;
+  /** Highest resident memory of the module's converter in MB, when it reports it. */
+  peakMemoryMb?: number;
+  /** Worker threads of the viewer build: 2 = element index and viewer file at once (missing: 1). */
+  threads?: number;
 }
 
 export interface FileVersionDto {
@@ -244,6 +322,12 @@ export interface FileDto {
   securityClass?: string;
   securityClassName?: string;
   securityClassOwn?: string | null;
+  /** Naming standard fields read from the name; only with `?include=nameFields` (#357). */
+  nameFields?: Record<string, string> | null;
+  /** Title block of the current version; only with `?include=antet` (#357), null when not read. */
+  extraction?: FileExtractionDto | null;
+  /** Name of the first uploader; only with `?include=creator` (#357). */
+  createdByName?: string | null;
 }
 
 export interface GrantDto {

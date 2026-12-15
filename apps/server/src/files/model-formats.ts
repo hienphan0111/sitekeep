@@ -23,6 +23,20 @@ export interface ModelSourceInfo {
   hidden?: number;
   /** Support level of that release in the converter ("verified", "partial", "experimental"). */
   support?: string | null;
+  /** Wall time of the converter in ms (shown on the version, logged). */
+  durationMs?: number;
+  /** Highest resident memory of the converter in MB; null where it cannot be measured. */
+  peakMemoryMb?: number | null;
+}
+
+/** One element of a converted model's element index, as a module's `ModelFormat.geometry` reads it. */
+export interface IndexedElement {
+  /** IFC class in upper case ("IFCWALL"). */
+  cls: string;
+  /** A property as the index holds it, "Set.Name" ("RvtElementRecordGeometry.BodySource"); booleans may be "T" / "F". */
+  prop(key: string): string | number | boolean | null | undefined;
+  /** Whether the element has a body in the model; null when the index does not record shapes (older indexes). */
+  drawn: boolean | null;
 }
 
 /** A model format a module converts to IFC. */
@@ -43,6 +57,13 @@ export interface ModelFormat {
    * (model-backfill.ts `queueModelReconversion`).
    */
   version?(): Promise<string | null>;
+  /**
+   * How the converter drew one element, from the properties it writes: "exact", "hidden" (no body), a reason code
+   * for an approximate shape ("box", "beam_box", "beam_section", "wall_extent": GEOMETRY_REASONS), or null when the
+   * element is not counted. Optional (Connect 0.13.3): without it the viewer marks nothing and no share is shown
+   * (model/geometry.ts).
+   */
+  geometry?(element: IndexedElement): string | null;
 }
 
 let resolve: () => readonly ModelFormat[] = () => [];

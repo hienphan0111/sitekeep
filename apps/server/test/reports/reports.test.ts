@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import type { ReportQuerySpec, ReportRow } from "@sitekeep/shared";
+import { reportBlankLabels, type ReportQuerySpec, type ReportRow } from "@sitekeep/shared";
 import { buildApp } from "../../src/app/build-app.js";
 import { hashPassword } from "../../src/core/security/auth.js";
 import { openDb, type DbHandle } from "../../src/db/index.js";
@@ -144,6 +144,19 @@ describe("report query engine", () => {
     expect(errs.join("\n")).toMatch(/'sum' yalnızca sayı/);
     expect(errs.join("\n")).toMatch(/'avg' için field gerekli/);
     expect(errs.join("\n")).toMatch(/sort\[0\]: 'size' çıktı sütunu değil/);
+  });
+
+  it("tells which fields read an empty value as Unassigned, in the reader's language", () => {
+    const field = (lang: string, dataset: string, name: string) => reportDatasets.describe(undefined, lang).find((d) => d.name === dataset)?.fields.find((f) => f.name === name);
+    expect(field("en", "issues", "assigneeCompany")?.blank).toBe("Unassigned");
+    expect(field("tr", "issues", "assigneeCompany")?.blank).toBe("Atanmamış");
+    // `actions` comes from a module (absent in Community); check it only where it is registered.
+    if (reportDatasets.describe(undefined, "en").some((d) => d.name === "actions"))
+      expect(field("en", "actions", "responsibleCompany")?.blank).toBe("Unassigned");
+    // Other fields carry none: the report falls back to its general "Not set".
+    expect(field("en", "issues", "createdByCompany")?.blank).toBeUndefined();
+    expect(field("en", "issues", "title")?.blank).toBeUndefined();
+    expect(reportBlankLabels(reportDatasets.describe(undefined, "tr"), ["issues"])).toMatchObject({ assignee: "Atanmamış", assigneeCompany: "Atanmamış" });
   });
 
   it("lets features register datasets", () => {
@@ -375,7 +388,7 @@ describe("reports API", () => {
     expect((await murat.get(`/projects/${pid}/reports/datasets/nope/csv`)).status).toBe(404);
     // The stamp of unsaved queries.
     const st = await murat.get(`/projects/${pid}/reports/stamp?datasets=issues`);
-    expect(st.body.stamp).toMatch(/^issues:\d+,members:\d+\|\d{4}-\d{2}-\d{2}$/);
+    expect(st.body.stamp).toMatch(/^files:\d+,issues:\d+,members:\d+\|\d{4}-\d{2}-\d{2}$/);
   });
 });
 

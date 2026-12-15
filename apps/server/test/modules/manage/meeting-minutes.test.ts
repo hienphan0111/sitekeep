@@ -117,3 +117,36 @@ describe.skipIf(!moduleAtLeast("manage", "0.7.0"))("meeting attendance and minut
     expect((await eda.post(`/projects/${pid}/works/${mid}/minutes/publish`)).status).toBeGreaterThanOrEqual(400);
   });
 });
+
+describe.skipIf(!moduleAtLeast("manage", "0.9.1"))("reassigning a minutes action e-mails the new person responsible", () => {
+  it("tells the new person responsible once, not the one who saved it", async () => {
+    const admin = api(await login("admin@7d.test"));
+    const pid = (await admin.post("/projects", { code: "MRA", name: "Eylem atama" })).body.id as string;
+    const ids: Record<string, string> = {};
+    for (const key of ["semih", "aytug", "eda"]) {
+      ids[key] = (await admin.post("/users", { email: `${key}@mra.test`, name: key, password: PW })).body.id;
+      await admin.post(`/projects/${pid}/members`, { email: `${key}@mra.test` });
+    }
+    const semih = api(await login("semih@mra.test"));
+    const mid = (await semih.post(`/projects/${pid}/works`, { typeKey: "toplanti", title: "Haftalık", fields: { tur: "Koordinasyon", tarih: "2026-12-01" } })).body.id as string;
+    sent.length = 0;
+    expect((await semih.put(`/projects/${pid}/works/${mid}/minutes`, { items: [{ konu: "Kalıp", sorumluUserId: ids.eda, termin: "2026-12-10" }] })).status).toBe(200);
+    await settleNotificationMail();
+    expect(sent.map((x) => x.to)).toEqual(["eda@mra.test"]); // new action (core createWork)
+    const items = (await semih.get(`/projects/${pid}/works/${mid}`)).body.build.meeting.minutes.items as { id: string; konu: string }[];
+    expect(items).toHaveLength(1);
+
+    sent.length = 0;
+    expect((await semih.put(`/projects/${pid}/works/${mid}/minutes`, { items: [{ id: items[0]!.id, konu: "Kalıp", sorumluUserId: ids.aytug, termin: "2026-12-10" }] })).status).toBe(200);
+    await settleNotificationMail();
+    expect(sent.map((x) => x.to)).toEqual(["aytug@mra.test"]);
+    expect(String(sent[0]!.text)).toContain("semih");
+
+    // Saved again without a change, or given to the person saving: no mail.
+    sent.length = 0;
+    expect((await semih.put(`/projects/${pid}/works/${mid}/minutes`, { items: [{ id: items[0]!.id, konu: "Kalıp", sorumluUserId: ids.aytug, termin: "2026-12-11" }] })).status).toBe(200);
+    expect((await semih.put(`/projects/${pid}/works/${mid}/minutes`, { items: [{ id: items[0]!.id, konu: "Kalıp", sorumluUserId: ids.semih, termin: "2026-12-11" }] })).status).toBe(200);
+    await settleNotificationMail();
+    expect(sent).toHaveLength(0);
+  });
+});

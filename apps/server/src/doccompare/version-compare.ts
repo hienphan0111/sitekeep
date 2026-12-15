@@ -173,7 +173,8 @@ export class VersionCompareRunner {
       const out = kind === "dwg" ? await this.compareDrawings(a, b) : await this.compareModels(a, b);
       if (out === WAIT) {
         if (waits >= MAX_WAITS) return await fail(t("doccompare:versionDiff.errors.notPrepared"));
-        await this.jobs.enqueue(VERSION_COMPARE_JOB, { comparisonId: id, waits: waits + 1 });
+        // background: at the back of its lane (jobs/queue.ts), so the previews it waits for run first.
+        await this.jobs.enqueue(VERSION_COMPARE_JOB, { comparisonId: id, waits: waits + 1, background: true });
         return;
       }
       const stored = await this.storage.putBytes(gzipSync(Buffer.from(JSON.stringify(out.rows))), `projects/${b.file.projectId}/comparisons`);

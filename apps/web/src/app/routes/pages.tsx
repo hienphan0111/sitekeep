@@ -42,7 +42,7 @@ const loaders = {
   notifications: () => import("../layout/NotificationsPage"),
   open: () => import("../../viewers/OpenPage"),
   // The 3D viewer (That Open + three.js, most of the bundle) loads only when the model page opens.
-  viewer: () => import("../../features/coordination/pages/Viewer"),
+  viewer: () => import("../../features/coordination/pages/ModelViewer"),
 } satisfies Record<string, Loader>;
 
 /** A page component of a lazily loaded file, shown with the page skeleton while it loads. */
@@ -93,7 +93,7 @@ export const AdminPage = page("admin", "AdminPage");
 export const ProjectStatusPage = page("adminStatus", "ProjectStatusPage");
 export const NotificationsPage = page("notifications", "NotificationsPage");
 export const OpenPage = page("open", "default");
-export const ViewerPage = page("viewer", "ViewerPage");
+export const ViewerPage = page("viewer", "ModelViewerPage");
 
 /** The pages people open most (files, issues, works, Bugün, home): fetched when the browser is idle. */
 const COMMON: (keyof typeof loaders)[] = ["docs", "projectToday", "issues", "works", "worksHub", "projects", "reviews", "today"];

@@ -22,3 +22,25 @@ export function isReleaseVersion(version: string | null | undefined): version is
 export function sourceCodeUrl(version: string | null | undefined): string {
   return isReleaseVersion(version) ? `${SOURCE_REPOSITORY_URL}/tree/v${version.trim().replace(/^v/, "")}` : SOURCE_REPOSITORY_URL;
 }
+
+/** `git describe` of a build between releases: v1.0.1-12-g9a4c553, optionally -dirty. */
+const GIT_DESCRIBE = /^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)-(\d+)-g([0-9a-f]{4,40})(-dirty)?$/i;
+
+/**
+ * How a build names itself (About page, Administration → System Status, New Versions, feedback):
+ *   a release (SITEKEEP_VERSION 1.0.1)                          → "1.0.1"
+ *   a build between releases (git describe v1.0.1-12-g9a4c553)  → "1.0.1+9a4c553 (2026-12-09)": the latest release
+ *                                                                  it follows, its commit and its build date
+ *   any other label (a date, a branch)                           → the label, with the build date
+ * null when the build carries no version (`npm run dev`, an image built without build arguments): the web app
+ * then says "Development build", with the commit when one is known.
+ */
+export function buildLabel(build: { version: string | null | undefined; commit?: string | null; date?: string | null }): string | null {
+  const version = build.version?.trim().replace(/^v(?=\d)/, "");
+  if (!version) return null;
+  if (isReleaseVersion(version)) return version;
+  const day = build.date && /^\d{4}-\d{2}-\d{2}/.test(build.date) ? ` (${build.date.slice(0, 10)})` : "";
+  const m = GIT_DESCRIBE.exec(version);
+  if (!m) return `${version}${day}`;
+  return `${m[1]}+${(m[3] ?? "").slice(0, 7).toLowerCase()}${m[4] ? ".dirty" : ""}${day}`;
+}

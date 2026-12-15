@@ -21,7 +21,8 @@ import { isUuid, projectAccess, requireProjectAdmin, userNames } from "../core/s
 import { msg, requestLanguage } from "../i18n/index.js";
 import { closeoutLimits } from "../closeout/config.js";
 import { checkRoom } from "../closeout/build.js";
-import { exportScopeOf, planExport } from "./collect.js";
+import { exportScopeOf, folderReader, planExport, type ExportViewer } from "./collect.js";
+import { estimateModuleParts } from "./module-parts.js";
 import { PROJECT_EXPORT_JOB, runExportJob, sweepProjectExports } from "./export.js";
 import { PROJECT_IMPORT_JOB, runImportJob } from "./import.js";
 
@@ -80,6 +81,22 @@ export async function portabilityRoutes(api: FastifyInstance, deps: AppDeps) {
   jobs.register(PROJECT_EXPORT_JOB, (job) => runExportJob({ db, storage, limits }, job.payload));
   jobs.register(PROJECT_IMPORT_JOB, (job) => runImportJob({ db, storage, jobs }, job.payload));
 
+  /** What the modules' parts would add for this viewer (counts, stored bytes). */
+  async function moduleEstimates(viewer: ExportViewer, planned: Awaited<ReturnType<typeof planExport>>, lang: string) {
+    const pathOf = new Map(planned.entries.map((e) => [e.version.id, e.path]));
+    return estimateModuleParts({
+      db,
+      storage,
+      access: viewer.access,
+      scope: viewer.scope,
+      tree: planned.tree,
+      canSeeFolder: folderReader(planned.tree, viewer),
+      versionPath: (id) => pathOf.get(id) ?? null,
+      lang,
+      generatedAt: new Date(),
+    });
+  }
+
   async function adminAccess(pid: string, user: Parameters<typeof projectAccess>[2]) {
     const a = await projectAccess(db, pid, user);
     requireProjectAdmin(a);
@@ -112,12 +129,19 @@ export async function portabilityRoutes(api: FastifyInstance, deps: AppDeps) {
     await sweepProjectExports(db, storage);
     const scope = exportScopeOf(a);
     const rows = await db.select().from(projectExports).where(eq(projectExports.projectId, a.project.id)).orderBy(desc(projectExports.createdAt)).limit(20);
-    const { entries } = await planExport(db, { access: a, scope });
+    const planned = await planExport(db, { access: a, scope });
+    const { entries } = planned;
+    const modules = await moduleEstimates({ access: a, scope }, planned, requestLanguage(req));
     return {
       scope,
       exports: await exportDtos(rows),
       limits: { maxBytes: limits.maxBytes, retentionDays: limits.retentionDays },
-      estimate: { files: new Set(entries.map((e) => e.file.id)).size, versions: entries.length, bytes: entries.reduce((n, e) => n + e.version.size, 0) },
+      estimate: {
+        files: new Set(entries.map((e) => e.file.id)).size,
+        versions: entries.length,
+        bytes: entries.reduce((n, e) => n + e.version.size, 0) + modules.reduce((n, m) => n + m.bytes, 0),
+        modules,
+      },
     };
   });
 
@@ -129,8 +153,10 @@ export async function portabilityRoutes(api: FastifyInstance, deps: AppDeps) {
       .where(and(eq(projectExports.projectId, a.project.id), inArray(projectExports.status, ["queued", "running"])));
     if (busy) throw conflict(msg("portability:errors.busy"));
     const scope = exportScopeOf(a);
-    const { entries } = await planExport(db, { access: a, scope });
-    const bytes = entries.reduce((n, e) => n + e.version.size, 0);
+    const planned = await planExport(db, { access: a, scope });
+    const { entries } = planned;
+    const modules = await moduleEstimates({ access: a, scope }, planned, requestLanguage(req));
+    const bytes = entries.reduce((n, e) => n + e.version.size, 0) + modules.reduce((n, m) => n + m.bytes, 0);
     const refusal = await checkRoom(storage, limits, bytes);
     if (refusal) throw badRequest(refusal);
     const [row] = await db

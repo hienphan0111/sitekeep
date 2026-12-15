@@ -50,7 +50,7 @@
       },
       "viewerModels": {
         "title": "Models",
-        "body": "Tick one or more models in the list; they open together. On a phone, the Models button opens the list."
+        "body": "Tick one or several models in the list; they open together. The search, status filters and folder boxes help with a long list. On a phone the Models button opens the list."
       },
       "viewerHud": {
         "title": "Scene Tools",
@@ -169,9 +169,13 @@
       "list": "Files and their versions. Click a row for its details; right-click for common actions."
     },
     "viewer": {
+      "motor": {
+        "title": "Viewer Engine",
+        "body": "IFC (OpenBIM) is SiteKeep's own viewer: IFC and converted Revit models. The Autodesk tab shows, in Autodesk's viewer, a file whose copy is in ACC: open it from Documents with “Open in Autodesk”. The tab you chose last is remembered."
+      },
       "models": {
         "title": "Models",
-        "body": "Tick the models to view; several open together."
+        "body": "Tick the models to view; several open together. Narrow the list with the search and filters at the top, and open a whole folder with its box."
       },
       "hud": {
         "title": "Toolbar",
@@ -219,7 +223,18 @@
       "body": "The project schedule: Gantt, S-curve and 5D. Schedule (4D) in the viewer uses it.",
       "actionTitle": "Import",
       "create": "Import an MS Project, Primavera P6, Excel or CSV schedule, or build one from scratch.",
-      "list": "Activities with their dates and progress; click one for its details."
+      "list": "Activities with their dates and progress; click one for its details.",
+      "picker": {
+        "body": "Pick a schedule and its version here. Each import of the same programme is a new version; the baseline is marked."
+      },
+      "modes": {
+        "title": "Gantt, Time–Distance and KPI",
+        "body": "Switch between the Gantt chart, the time–distance diagram of a linear project and the KPI dashboard with the monthly report."
+      },
+      "more": {
+        "title": "More Tools",
+        "body": "Compare versions, the summary, cost (5D), translations, checks, codes, payments and a new version or baseline are in this menu."
+      }
     },
     "contracts": {
       "title": "Contracts and Progress Payments",
@@ -249,9 +264,21 @@
     },
     "bridges": {
       "title": "Bridges",
-      "body": "Open a folder or issues read-only to another project.",
+      "body": "Open a folder, an issue, a dashboard or approved form records read-only to another project.",
       "create": "Set up a new bridge here: pick the target project and what to share.",
-      "list": "Bridges set up and their state; sharing is written to the audit log."
+      "list": "Bridges set up and their state; sharing is written to the audit log.",
+      "incoming": {
+        "title": "Shared With This Project",
+        "body": "What other projects opened to this one, read-only: folders, issues, dashboards and approved form records. Open one to see its files, the issue with its comments, the live dashboard or the records."
+      },
+      "outgoing": {
+        "title": "Shared From This Project",
+        "body": "What this project opens to others. Revoke a bridge to stop sharing at once; the history stays in the audit log."
+      },
+      "form": {
+        "title": "New Bridge",
+        "body": "Pick the target project and what to share: a folder, an issue, a dashboard or a form template's approved records."
+      }
     },
     "spec": {
       "title": "Specification Analysis",
@@ -283,7 +310,23 @@
       "body": "Server, queue, storage and nightly backup state (for system administrators).",
       "actionTitle": "Actions",
       "create": "Restart stuck jobs or refresh the status.",
-      "list": "Services and jobs with their state; problems are flagged."
+      "list": "Services and jobs with their state; problems are flagged.",
+      "health": {
+        "title": "Health",
+        "body": "Application, database, storage and the background services: green is fine, anything else needs a look."
+      },
+      "queue": {
+        "title": "Job Queue",
+        "body": "Previews, model conversions, clash runs and other background jobs; failed jobs can be run again below."
+      },
+      "backup": {
+        "title": "Automatic Backup",
+        "body": "When the nightly backup last ran, where the copies are and whether it succeeded."
+      },
+      "errors": {
+        "title": "Recent Errors",
+        "body": "The server's latest errors, for a quick diagnosis or to send to support."
+      }
     },
     "formaSync": {
       "title": "Forma Sync",
@@ -383,7 +426,8 @@
         "body": "Open IFC and Revit models in the browser; several models show together.",
         "tip1": "Click an element to see its properties.",
         "tip2": "Create an issue from the view, measure, or add a section.",
-        "tip3": "Saved views are linked to issues and markups."
+        "tip3": "Saved views are linked to issues and markups.",
+        "tip4": "With the Autodesk Viewer module, “Open in Autodesk” in Documents opens a file whose copy is in ACC on the Autodesk tab at the top."
       },
       "coordination": {
         "title": "Coordination",
@@ -416,7 +460,7 @@
       },
       "bridges": {
         "title": "Bridges",
-        "body": "Share a folder or an issue read-only into another project.",
+        "body": "Share a folder, an issue, a dashboard or approved form records read-only into another project.",
         "tip1": "Bridges are off by default and written to the audit log."
       },
       "deleted": {
@@ -465,6 +509,7 @@
         "text": "Where a record stands: Open, In Progress, In Review, Closed. For files: Work in Progress, Shared, Published, Archived."
       }
     },
-    "feedback": "Send feedback"
+    "feedback": "Send feedback",
+    "feedbackHint": "Something not working, or an idea? Write to us with the \"Feedback\" button on the right edge (on phones: the account menu) or press B; add a screenshot if you like."
   }
 }

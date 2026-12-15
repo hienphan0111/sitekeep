@@ -27,6 +27,7 @@ import { guidFrom } from "./bcf-xml.js";
 import { versionSceneOffset } from "./frame.js";
 import { fromDataUrl } from "./image.js";
 import { DEFAULT_LANGUAGE, msg, render } from "../i18n/index.js";
+import { renderStoredText } from "../jobs/job-text.js";
 
 type IssueRow = typeof issues.$inferSelect;
 
@@ -157,7 +158,7 @@ export async function issuesToBundles(o: BundleOptions, rows: IssueRow[], lang =
       topic_status: imp?.topicStatus && suggestIssueStatus(imp.topicStatus) === r.status ? imp.topicStatus : BCF_STATUS_OUT[r.status],
       priority: imp?.priority && suggestIssuePriority(imp.priority) === r.priority ? imp.priority : BCF_PRIORITY_OUT[r.priority],
       title: r.title,
-      description: r.description,
+      description: renderStoredText(r.description, lang),
       labels: r.labels,
       stage: r.stage,
       reference_links: r.referenceLinks,

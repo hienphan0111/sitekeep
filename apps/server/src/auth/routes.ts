@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { PROVISION_PASSWORD } from "@sitekeep/shared";
+import { PROVISION_PASSWORD, ssoStartUrl } from "@sitekeep/shared";
 import type { ResolvedDeps } from "../app/deps.js";
 import { SESSION_COOKIE } from "../app/deps.js";
 import { prefsForPassword, toUserDto } from "./dto.js";
@@ -17,7 +17,10 @@ import { outboundFetch } from "../privacy/outbound.js";
 import { resolveGoogleUser } from "./google-settings.js";
 import { GOOGLE_CONNECTION, GOOGLE_PURPOSE, GOOGLE_TOKEN_URL, GOOGLE_USERINFO_URL, googleSignInRefusal } from "./google-connection.js";
 import { afterFirstFactor } from "./session.js";
+import { twoFactorOf } from "./two-factor.js";
 import { oidcButtons } from "./oidc-routes.js";
+import { samlButtons } from "./saml-routes.js";
+import { ssoBlocks, ssoRequiredError } from "./sso-domains.js";
 import { endSessions } from "./sign-in-security.js";
 import { INVITATION_COOKIE } from "./invitation-routes.js";
 import { acceptInvitation, findOpenInvitation } from "./invitations.js";
@@ -41,6 +44,7 @@ export async function authRoutes(api: FastifyInstance, deps: ResolvedDeps) {
     password: true,
     google: !!apiGoogleAuth && !(await googleSignInRefusal(db)),
     oidc: await oidcButtons(db),
+    saml: await samlButtons(db),
   }));
 
   api.get("/auth/google", { config: { public: true } }, async (req, reply) => {
@@ -108,6 +112,11 @@ export async function authRoutes(api: FastifyInstance, deps: ResolvedDeps) {
       if (!profile.email_verified) return reply.redirect("/login?authError=email_not_verified");
 
       const email = profile.email.trim().toLowerCase();
+      // Single sign-on required for this domain (sso-domains.ts): Google is not the organisation's provider.
+      if (await ssoBlocks(db, email, null)) {
+        await audit(db, { userId: await knownUserId(db, email), action: "auth.login_failed", details: { email, provider: "google", reason: "sso_required" } });
+        return reply.redirect("/login?authError=sso_required");
+      }
       if (invitationToken) {
         const found = await findOpenInvitation(db, invitationToken);
         if (!found.ok) return reply.redirect(`/login?authError=${found.problem}`);
@@ -159,6 +168,21 @@ export async function authRoutes(api: FastifyInstance, deps: ResolvedDeps) {
     const [user] = await db.select().from(users).where(eq(users.email, body.email));
     // An unknown address takes as long as a wrong password.
     const passwordOk = user ? await verifyPassword(body.password, user.passwordHash) : await verifyNoPassword(body.password);
+    // Single sign-on required for the address's domain (sso-domains.ts): the same answer with a right or
+    // wrong password, so it says nothing about the account. System administrators keep their password
+    // (break-glass when the provider is down), but only with two-factor set up, and the sign-in is
+    // logged as auth.sso_break_glass; wrong passwords still count as failures.
+    const ssoRule = await ssoBlocks(db, body.email, null);
+    const breakGlass = !!ssoRule && !!user && !user.disabled && passwordOk && user.isAdmin;
+    if (ssoRule && !breakGlass) {
+      await audit(db, { userId: user?.id ?? null, action: "auth.login_failed", details: { email: body.email, reason: "sso_required" } });
+      if (!passwordOk) await security.fail(req, { email: body.email, userId: user?.id ?? null, kind: "password" });
+      throw ssoRequiredError(ssoRule.provider);
+    }
+    if (ssoRule && breakGlass && !(await twoFactorOf(db, user!.id))?.enabledAt) {
+      await audit(db, { userId: user!.id, action: "auth.login_failed", details: { email: body.email, reason: "sso_break_glass_no_two_factor" } });
+      throw new HttpError(403, "sso_break_glass_two_factor", msg("auth:errors.ssoBreakGlassTwoFactor"), { provider: ssoRule.provider, url: ssoStartUrl(ssoRule.provider) });
+    }
     if (!user || user.disabled || !passwordOk) {
       // The address goes to the personal part of the log (details keep its hash); a known account by id.
       await audit(db, { userId: user?.id ?? null, action: "auth.login_failed", details: { email: body.email } });
@@ -177,7 +201,7 @@ export async function authRoutes(api: FastifyInstance, deps: ResolvedDeps) {
     }
     // Two-factor (G-2): the answer is { twoFactor: "verify" | "enrol" } and the session starts after the code.
     // The account's failures are cleared only then, so guessing codes cannot hide behind the right password.
-    const challenge = await afterFirstFactor(deps, signedIn, reply, { provider: "password" });
+    const challenge = await afterFirstFactor(deps, signedIn, reply, { provider: "password", ...(breakGlass && { breakGlass: true }) });
     if (challenge) return challenge;
     security.succeed(body.email);
     await audit(db, { userId: signedIn.id, action: "auth.login" });

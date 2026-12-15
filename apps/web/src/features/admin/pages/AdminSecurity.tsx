@@ -8,6 +8,7 @@ import { securityLogApi } from "../../../shared/api/api-security-log";
 import { useLoad } from "../../../app/context/project";
 import { LoadingIndicator } from "../../../shared/ui/LoadingIndicator";
 import { AdminOidcSection } from "./AdminOidc";
+import { AdminSamlSection, AdminSsoDomainsSection } from "./AdminSso";
 import { SecurityAlertSettingsCard } from "./AdminSecurityLog";
 
 type NumberKey = keyof typeof SIGN_IN_SECURITY_LIMITS;
@@ -21,6 +22,7 @@ export function AdminSecuritySection() {
   const [form, setForm] = useState<SignInSecuritySettings | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ssoChanged, setSsoChanged] = useState(0);
 
   useEffect(() => {
     if (data) setForm(data);
@@ -125,6 +127,8 @@ export function AdminSecuritySection() {
       </div>
 
       <AdminOidcSection />
+      <AdminSamlSection onChanged={() => setSsoChanged((n) => n + 1)} />
+      <AdminSsoDomainsSection refresh={ssoChanged} />
       <SecurityAlertSettingsCard />
     </div>
   );

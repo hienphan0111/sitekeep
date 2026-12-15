@@ -71,7 +71,7 @@ test("metraj onayı: approve the inventory, bind groups to contract items, fill 
       await pick.selectOption(value!);
       await page.getByRole("button", { name: "Onaylı Metrajdan Doldur" }).click();
       await expect(page.getByText("Miktarlar onaylı metrajdan dolduruldu.")).toBeVisible();
-      await expect(page.getByLabel("SIVA-01 Bu Dönem Miktar")).toHaveValue("27.31");
+      await expect(page.getByLabel("SIVA-01 Bu Dönem Miktar")).toHaveValue("27,31");
       await expect(page.getByLabel("KAPI-01 Bu Dönem Miktar")).toHaveValue("1");
       await expect(page.getByLabel("SIVA-01 Metraj Kaynağı / Ataşman")).toHaveValue(new RegExp(`^Metraj Onayı #${number} · ${fileName.replace(/\./g, "\\.")} V1`));
       await expect(page.getByTestId("payment-quantity-source")).toContainText(`Kaynak: Metraj Onayı #${number} · ${fileName} V1`);

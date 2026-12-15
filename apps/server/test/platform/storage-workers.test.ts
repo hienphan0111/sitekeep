@@ -7,6 +7,7 @@
  */
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
+import { brotliDecompressSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -153,6 +154,24 @@ function serverSuite(name: string, enabled: boolean, makeBackend: () => Promise<
       expect(model.rawPayload.length).toBeGreaterThan(100);
       const again = await get(admin, `/projects/${pid}/versions/${vid}/model`);
       expect(again.rawPayload.equals(model.rawPayload)).toBe(true);
+      // Size for the viewer's percent; brotli / gzip when the browser accepts them, the same model decoded.
+      expect(model.headers["content-length"]).toBe(String(model.rawPayload.length));
+      expect(model.headers["x-decoded-length"]).toBe(String(model.rawPayload.length));
+      const br = await get(admin, `/projects/${pid}/versions/${vid}/model`, { "accept-encoding": "gzip, deflate, br, zstd" });
+      expect(br.headers["content-encoding"]).toBe("br");
+      expect(br.headers["vary"]).toBe("Accept-Encoding");
+      expect(br.headers["x-decoded-length"]).toBe(String(model.rawPayload.length));
+      expect(brotliDecompressSync(br.rawPayload).equals(model.rawPayload)).toBe(true);
+      // Stored as brotli: sent as is with br; decoded for a client without br.
+      expect(br.headers["content-length"]).toBe(String(br.rawPayload.length));
+      expect(model.rawPayload[0]).not.toBe(0x78); // raw Fragments, not deflated
+      const plain = await get(admin, `/projects/${pid}/versions/${vid}/model`, { "accept-encoding": "gzip, br;q=0" });
+      expect(plain.headers["content-encoding"]).toBeUndefined();
+      expect(plain.rawPayload.equals(model.rawPayload)).toBe(true);
+      // Each encoding revalidates against its own ETag.
+      expect(br.headers.etag).not.toBe(model.headers.etag);
+      expect((await get(admin, `/projects/${pid}/versions/${vid}/model`, { "accept-encoding": "br", "if-none-match": String(br.headers.etag) })).statusCode).toBe(304);
+      expect((await get(admin, `/projects/${pid}/versions/${vid}/model`, { "if-none-match": String(br.headers.etag) })).statusCode).toBe(200);
       expect((await get(outsider, `/projects/${pid}/versions/${vid}/model`)).statusCode).not.toBe(200);
       const ifc = await get(admin, `/projects/${pid}/versions/${vid}/download`);
       expect(ifc.rawPayload.equals(WALL)).toBe(true);

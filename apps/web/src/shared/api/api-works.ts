@@ -1,5 +1,6 @@
 /** API client for "İşler" (works), work types, automation and the "Bugün" inbox. */
 import type {
+  ProjectLetterhead,
   ActionSuggestionDto,
   BuildNumberingPreset,
   MeetingAgendaItem,
@@ -111,6 +112,9 @@ export const worksApi = {
   archiveType: (pid: string, tid: string) => request("DELETE", `${P(pid)}/work-types/${tid}`),
   restoreType: (pid: string, tid: string) => request<WorkTypeDto>("POST", `${P(pid)}/work-types/${tid}/restore`, {}),
   automation: (pid: string) => request<WorkAutomationDto[]>("GET", `${P(pid)}/work-automation`),
+  /** The project's official letter letterhead (Proje Ayarları → İş Tipleri). */
+  letterhead: (pid: string) => request<ProjectLetterhead>("GET", `${P(pid)}/letterhead`),
+  setLetterhead: (pid: string, l: Partial<ProjectLetterhead>) => request<ProjectLetterhead>("PUT", `${P(pid)}/letterhead`, l),
   setAutomation: (pid: string, tid: string, o: Omit<WorkAutomationDto, "templateId" | "templateName">) =>
     request("PUT", `${P(pid)}/work-automation/${tid}`, o),
   channels: () => request<DeliveryChannelDto[]>("GET", "/delivery-channels"),

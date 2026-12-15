@@ -203,6 +203,16 @@ export interface UserPrefs {
   profile?: { title?: string; phone?: string };
   /** Dokümanlar list: hidden columns and dragged widths, remembered per user. */
   documentsView?: DocumentsViewPrefs;
+  /** Dokümanlar list: shown columns in order, per project id (#357). */
+  documentsColumns?: Record<string, string[]>;
+  /**
+   * Server-only (docs/features/SSO.md): the NameID each SAML provider sent at this account's first SAML
+   * sign-in, by provider id. A later sign-in with another NameID, or this NameID for another address,
+   * is refused. Not settable through PATCH /me/prefs.
+   */
+  samlIdentities?: Record<string, string>;
+  /** Server-only: the SAML provider whose admin group made this account a system administrator. */
+  samlAdminGrant?: string;
 }
 
 /** Hesabım → profile card (#207 P3): GET /me/profile. */

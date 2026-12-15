@@ -97,8 +97,11 @@ describe("bridges between projects", () => {
 
   it("is off by default", async () => {
     expect((await both.get(`/projects/${A}/bridges`)).status).toBe(404);
+    // The web page asks this first, so it makes no bridge request while off.
+    expect((await memberB.get("/features")).body).toEqual({ bridges: false });
     expect((await both.post(`/projects/${A}/bridges`, { targetProjectId: B, kind: "folder", sourceId: shared })).status).toBe(404);
     expect((await admin.put("/admin/privacy/connections/project_bridges", { enabled: true })).status).toBe(200);
+    expect((await memberB.get("/features")).body).toEqual({ bridges: true });
   });
 
   it("needs administrator rights in both projects and the source's own folder or issue", async () => {

@@ -20,7 +20,7 @@ KPIs with monthly reports, and exports to P6, MS Project, PDF, DXF, IFC and TILO
 - Address: `/projects/<project>/schedule?s=<version>&v=td` (`v=kpi` for the KPI view).
 - Clicking an activity opens the activity drawer, as in the Gantt.
 - The other dialogs are in the toolbar's **⋯** menu (**More** on phones): Translations, Schedule Checks,
-  Duration Basis, Activity Codes, Schedule of Payments, Shift to Commencement Date, New Version.
+  Duration Basis, Activity Codes, Schedule of Payments, Progress (Actuals), Shift to Commencement Date, New Version.
 
 ## Diagram
 
@@ -36,6 +36,10 @@ KPIs with monthly reports, and exports to P6, MS Project, PDF, DXF, IFC and TILO
   activity code) and survives a chainage table re-import; the PDF and DXF exports draw the same shape.
 - **Milestones:** diamonds on the left edge. Milestones without a chainage are laid out in lanes side by side.
 - **Data date:** dashed red line.
+- **Actuals** (toolbar switch **Actuals**, on by default when there are any): each approved quantity is a dark block
+  at its date × chainage from–to, drawn over the plan in the activity's work-type colour with a black outline, so
+  planned (lines and hatched blocks) and actual (solid blocks) read apart. Hovering shows activity, date, chainage,
+  quantity and source. See [Progress Entries](#progress-entries).
 - **Structure band** at the top: nodes of the **Locations** tree that have a chainage range (station,
   tunnel section, shaft, bridge …). Nodes longer than 90% of the route (e.g. "Line") are left out.
 - **Colour:** work type. If none was chosen in the assignment, it is found from the activity name
@@ -154,6 +158,94 @@ works in Turkish. Translation changes **names only**: codes, WBS, links, dates a
   the original name and are counted in the `X-Name-Translations-Missing` header. The file name gets the
   language (`…-v3-en.xer`).
 
+## Progress Entries
+
+What was actually built, by day and chainage: the approved quantities of a daily report, or another provider's
+production table. They update the programme's progress and are drawn on the time–distance diagram next to the plan.
+
+- **⋯ → Progress (Actuals)**: every entry with date, activity, chainage from–to, quantity and unit, source
+  (form number, import file and row, or manual) and who recorded it; **Add Entry**, **Import Progress…**,
+  **Recalculate**, and the list of imports (deleting an import removes its entries).
+- **Entry:** activity code, date, chainage from–to (one chainage alone is a point), quantity, unit, source and
+  recorded by. Entries belong to the programme series, so they survive new versions and re-imports.
+- **Rollup** into each activity of the series' latest version:
+  - actual quantity = the sum of its entries;
+  - % complete = actual / planned quantity, capped at 100 %. The planned quantity is the activity's
+    [duration basis](#duration-basis) quantity (typed, or from the duration basis table). Without one the % is
+    left as it was;
+  - actual start = the first entry's date (or the earlier actual start an entry carries, from a P6 XER);
+    actual finish = the day the sum reaches the planned quantity.
+  - The values from before the first entry are kept, and put back when the activity's last entry goes.
+  - The rollup is idempotent: running it again changes nothing, and deleting or revoking a source removes exactly
+    its entries. It runs after every change and when a new version is created or imported.
+  - The **baseline** stays as approved: while a series has only its baseline, entries are kept but nothing is
+    written ("create a new version"). The new version takes them over.
+- **Not counted** (kept and marked in the list): an unknown activity code, a summary activity, a chainage outside
+  the activity's range (1 m tolerance), or a unit different from the planned one (`m³` = `m3`, case ignored).
+- **4D Actual** uses the rolled-up % and actual dates of the version.
+
+### From approved forms (Field)
+
+- **Forms → Templates → Progress** (project administrator): the template is marked as a progress form and its items
+  are mapped: activity code (text, or a choice like `A1020 – Pipe laying`), chainage from and to (km or number),
+  quantity (number; its unit, or a unit item), date (date item, else the form date). With a table item each row
+  is one entry, so one daily report can carry several activities and sections.
+- Entries are written when the form is **approved** (closed, or the workflow's final approval), never on draft or
+  submit. **Revoke Approval** (project administrator, with a reason) sends the form back to its author as a draft
+  and removes its entries; approving the corrected form writes the new values once.
+- Field asks Planning through the `planning.progress` capability; without Planning the mapping is kept and nothing
+  is sent. A failed write never blocks the approval: it is audited (`form.progress_failed`) and approving again
+  retries.
+
+### Import (another provider's quantities)
+
+- **⋯ → Progress (Actuals) → Import Progress…**: an Excel or CSV table, one row per day and section. A column
+  mapping dialog (activity code, date, chainage from, chainage to, quantity, unit) is pre-filled from English or
+  Turkish headers; the mapping is saved per project by header text and offered again for the next file, in any
+  column order. Dates as `2026-12-03`, `03.12.2026` or Excel dates; chainages as `12+500` or km.
+- The preview counts the rows that will be imported and **lists every row that will not**, with its reason (no
+  code, unknown activity, outside the chainage, unit mismatch, invalid date, quantity or chainage). Those rows are
+  reported, never silently dropped.
+- The same file (SHA-256) is refused a second time; the dialog offers to **replace** the earlier import instead,
+  so quantities are never counted twice.
+- Planned quantities from P6 come in through the duration basis table.
+
+### Import from a P6 XER (another provider's programme)
+
+The same **Import Progress…** dialog accepts a Primavera P6 `.xer` (Planning 0.8.1). An XER is the provider's
+status at its data date, so its quantities are **cumulative** (to date). Each activity of the file's (first)
+project gives at most **one entry per import**:
+
+- **Matching:** the activity ID (`TASK.task_code`) against the activity codes of the programme's latest
+  version. The preview lists every activity that will not be imported, with its reason: no such activity,
+  summary activity, not started (no actual start, 0 %, no actual quantity), no quantity (see below), outside
+  the activity's chainage, unit differs from the planned one.
+- **Quantity** — chosen in the dialog; the preview says per row which one was used:
+  - **Resource actuals:** the actual quantity of the chosen resource on the activity, regular + overtime
+    (`TASKRSRC.act_reg_qty + act_ot_qty`), in the resource's unit (`UMEASURE`, else a trailing "(unit)" in
+    its name). The resource offered first is the one whose unit is the planned unit of most matched
+    activities (materials before equipment before labour).
+  - **% complete × planned quantity:** the XER's physical % complete (units % when the activity's percent
+    type is *Units*; 100 % when completed) × the activity's planned quantity in SiteKeep (duration basis),
+    in the planned unit. Without a planned quantity the activity is not imported.
+  - **Auto** (default): resource actuals where the activity has the chosen resource, else % × planned.
+- **Date:** the XER's data date (`PROJECT.last_recalc_date`; without one, the export date in the file's
+  header line, and the dialog says so). An activity that finished before the data date is dated at its
+  actual finish. The activity's P6 actual start goes with the entry, so the rollup's actual start is P6's.
+- **Chainage:** when the file has two chainage activity UDFs, their values (checked against the activity's
+  range). They are found by the labels SiteKeep's own XER export writes (`Start Chainage (km)`,
+  `End Chainage (km)`), by the project's saved progress column mapping (a UDF labelled like the mapped
+  chainage headers) or by the usual chainage header names. Otherwise the entry covers the activity's whole
+  chainage range in SiteKeep, or has no chainage (it counts but is not drawn).
+- **Re-import rule (no double counting):** an XER import belongs to a **provider** — by default the P6
+  project ID, editable in the dialog. A newer XER of the same provider **replaces** all of that provider's
+  earlier XER imports of the programme and their entries (the preview names them), so the rolled-up actual
+  quantity always equals the latest XER's to-date value. An XER whose data date is earlier than the
+  provider's latest import is refused (409), since it would turn progress back; delete the newer import first
+  if that is really wanted. The same file twice is refused (409) like a table, unless it replaces its own
+  import. Different providers, table imports, forms and manual entries are independent.
+- The import list shows an XER import with its provider and data date; deleting it removes its entries.
+
 ## Time–Distance PDF Sheet
 
 - **Colour and pattern, no text (default).** Colour = work type, pattern = operation; only contractual
@@ -171,6 +263,8 @@ works in Turkish. Translation changes **names only**: codes, WBS, links, dates a
   (Acrobat, Firefox). Chrome and Edge do not show form tooltips, so clicking jumps to the activity list.
   Codes in the list link back to the diagram. Hover notes can be switched off in the export.
 - **SVG** of the on-screen diagram carries a `<title>` per activity (browser tooltip).
+- **Actuals**: progress entries are drawn as solid blocks (date × chainage) with an "Actual" symbol in the legend;
+  the SVG carries them when the **Actuals** switch is on.
 - The **print template** (logos, header lines, footer, title block, signature boxes; fields such as
   `{project}`, `{dataDate}`, `{page}`) is shared with the Gantt PDF and the monthly report.
 
@@ -316,7 +410,7 @@ Export (**Export** dialog, `GET /projects/:pid/schedules/:sid/export?format=…`
 | CSV (Navisworks TimeLiner, Synchro) | For 4D tools; activity code, payment item and duration basis columns |
 | PDF | Gantt or time–distance sheet, A3–A0 landscape, vector, print template |
 | SVG | The on-screen time–distance diagram |
-| DXF (R12) | Time–distance drawing in metres × days, one layer per work type |
+| DXF (R12) | Time–distance drawing in metres × days, one layer per work type; actuals as SOLIDs on `TD-PROGRESS` |
 | IFC 4.3 work schedule | `IfcWorkSchedule` / `IfcTask` with links, WBS nesting and a `7D_Chainage` property set |
 | TILOS XML | Field names from TILOS 11.3 |
 
@@ -339,8 +433,14 @@ Known limits:
   `schedule.calculated`, `schedule.resource_*`, `schedule.assignments_saved`, `schedule.translations_*`,
   `schedule.duration_basis_*`, `schedule.checks_exported`, `schedule.commencement_shifted`,
   `schedule.code_*`, `schedule.payment_*`, `schedule.delay_*`, `schedule.report_*`).
+- Progress: entries and imports need the same schedule edit right; the audit log records
+  `schedule.progress_added`, `schedule.progress_deleted`, `schedule.progress_imported` (file, kind, rows,
+  imported, skipped, mapping; for a P6 XER the provider, data date, quantity source and resource, rows per
+  quantity source, chainage UDFs and the earlier imports it replaced), `schedule.progress_import_deleted`, `schedule.progress_synced` (from forms) and
+  `schedule.progress_rolled_up` (activities updated, trigger). Field adds `form.template_progress`,
+  `form.progress_synced`, `form.progress_failed` and `form.approval_revoked`.
 - Data that belongs to a series and activity code (chainages, translations, duration basis, activity codes,
-  payment mappings, delay notifications) survives new versions and re-imports.
+  payment mappings, delay notifications, progress entries) survives new versions and re-imports.
 
 ## Where the Code Lives
 
@@ -352,11 +452,15 @@ All in the Planning module repository (`sitekeep-planning`):
 | `shared/cpm.ts`, `authoring.ts` | CPM, calendar, authoring rules, resource histogram |
 | `shared/translations.ts`, `basis.ts`, `checks.ts` | Translation tables, duration basis, schedule checks |
 | `shared/codes.ts`, `payments.ts`, `kpi.ts`, `monthly-report.ts` | Activity codes, schedule of payments, KPIs, monthly report |
+| `shared/progress.ts` | Progress rollup, entry problems, progress table mapping and reading, chart segments |
+| `server/schedule/progress.ts`, `progress-routes.ts`, `server/capabilities.ts` | Progress entries, imports, rollup; the `planning.progress` capability |
+| `server/schedule/xer-progress.ts` | Progress from a P6 XER: reading, quantity / date / chainage rules |
 | `server/schedule/*-routes.ts` | Routes: `linear`, `authoring`, `resource`, `translation`, `programme` (basis, checks, commencement), `payment`, `kpi`, `export` |
 | `server/schedule/translation.ts`, `report-narrative.ts` | AI translation prompt, narrative first draft and AI prompt |
 | `server/schedule/export/` | XER, P6 XML, MSPDI, Excel, CSV, PDF, DXF, IFC, TILOS, report PDF / Excel |
-| `web/schedule/components/` | `TimeDistance`, `LocationWizard`, `ActivityEditor`, `ResourcesDialog`, `TranslationsDialog`, `ProgrammeDialogs`, `CodesDialog`, `PaymentsDialog`, `KpiView`, `MonthlyReportDialog`, `ExportDialog` |
+| `web/schedule/components/` | `TimeDistance`, `LocationWizard`, `ActivityEditor`, `ResourcesDialog`, `TranslationsDialog`, `ProgrammeDialogs`, `CodesDialog`, `PaymentsDialog`, `KpiView`, `MonthlyReportDialog`, `ExportDialog`, `ProgressDialog` |
 | `migrations/0001_time_distance.sql` | `schedule_activity_locations`, `schedule_series_settings`, `schedule_print_templates`, `schedule_resources`, `schedule_assignments`, `schedule_name_translations`, `schedule_duration_basis`, `schedule_code_types`, `schedule_code_values`, `schedule_activity_codes`, `schedule_payment_items`, `schedule_payment_item_activities`, `schedule_delay_notifications`, `schedule_monthly_reports` |
+| `migrations/0003_progress.sql` | `schedule_progress_entries`, `schedule_progress_imports`, `schedule_progress_mappings`; `schedule_activities.actual_quantity`, `progress_prior` |
 
 The pure rules in `shared/` are used by both server and web. Core-side tests are in
 `apps/server/test/modules/planning/` and `e2e/specs/`.

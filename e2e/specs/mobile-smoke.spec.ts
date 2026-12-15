@@ -105,9 +105,10 @@ test("iPhone hamburger, ask panel and create dialogs stay clickable", async ({ p
   await expect(page.locator(".sidenav-title", { hasText: "Planlama ve Analiz" })).toBeVisible();
   await expect(page.locator(".sidenav-title", { hasText: "Yönetim" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Proje Ayarları" })).toBeVisible();
-  // Autodesk is on its own page now, not a settings tab (Forma Eşitleme is the Connect module's). An integration
-  // stays out of the menu until it is set up for the project (#251, MENU_INTEGRATIONS); this project has none.
-  await expect(page.getByRole("link", { name: "Forma Eşitleme" })).toHaveCount(0);
+  // Autodesk is on its own page now, not a settings tab (Forma Eşitleme is the Connect module's). Project
+  // administrators see it even before a connection is set up, so they can find where to connect.
+  if (moduleInstalled("connect")) await expect(page.getByRole("link", { name: "Forma Eşitleme" })).toBeVisible();
+  else await expect(page.getByRole("link", { name: "Forma Eşitleme" })).toHaveCount(0);
   await page.getByRole("link", { name: "Proje Ayarları" }).click();
   await expect(page).toHaveURL(new RegExp(`${base}/settings`));
   // The project's Yapay Zekâ tab and "Projeye sor" are the AI module's.

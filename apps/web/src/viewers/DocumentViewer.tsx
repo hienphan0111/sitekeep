@@ -20,6 +20,7 @@ import { parseOdt, type OdfBlock, type OdfDocument, type OdfInline } from "./off
 import { FindBar, LargeFileCard, PdfLayoutButton, PrintMenu, ZoomControls } from "./office/OfficeTools";
 import { printContent } from "./office/print";
 import { sanitizeElement } from "./office/sanitize";
+import { DOCX_TAB_DELAY_MS, fitWrappedDocxTabs } from "./office/docx-tabs";
 
 /** Above this size the file is opened only on request. */
 const LARGE = 60 * 1024 * 1024;
@@ -63,6 +64,7 @@ function DocumentBody({ projectId, info, onRequest }: ViewerProps) {
   useEffect(() => {
     let alive = true;
     let urls: Map<string, string> | null = null;
+    let tabTimer: ReturnType<typeof setTimeout> | undefined;
     setLoaded(null);
     setError(null);
     (async () => {
@@ -91,6 +93,8 @@ function DocumentBody({ projectId, info, onRequest }: ViewerProps) {
         });
         if (!alive) return;
         sanitizeElement(el);
+        // After docx-preview has widened the tabs: keep a right-tabbed logo on its line.
+        tabTimer = setTimeout(() => alive && fitWrappedDocxTabs(el), DOCX_TAB_DELAY_MS + 150);
         const sections = el.querySelectorAll<HTMLElement>(".docx-wrapper > section.docx");
         setLoaded({ kind: "docx", pages: sections.length, pageWidth: sections[0]?.offsetWidth || 794 });
       } else {
@@ -111,6 +115,7 @@ function DocumentBody({ projectId, info, onRequest }: ViewerProps) {
     const docxEl = docxHost.current;
     return () => {
       alive = false;
+      clearTimeout(tabTimer);
       if (urls) for (const u of urls.values()) URL.revokeObjectURL(u);
       // docx-preview's pictures and embedded fonts are blob URLs: release them with the view.
       if (docxEl) {

@@ -19,14 +19,10 @@ import { OIDC_DEFAULTS, amrShowsMfa, emailAllowedForOidc, type OidcButtonDto, ty
 import type { ResolvedDeps } from "../app/deps.js";
 import { audit } from "../core/platform/audit.js";
 import { HttpError, badRequest, forbidden, notFound } from "../core/platform/http.js";
-import { hashPassword, newToken } from "../core/security/auth.js";
 import type { Db } from "../db/index.js";
 import { companies, users } from "../db/schema.js";
 import { msg } from "../i18n/index.js";
-import { refreshSeats } from "../license/state.js";
 import { publicBaseUrl } from "../oauth/config.js";
-import { googleDisplayName } from "./google-settings.js";
-import { acceptInvitationOfUser } from "./invitations.js";
 import {
   OIDC_FLOW_COOKIE,
   OIDC_FLOW_PATH,
@@ -55,8 +51,9 @@ import {
   toOidcProviderDto,
   type StoredOidcProvider,
 } from "./oidc-settings.js";
-import { afterFirstFactor } from "./session.js";
-import { checkPrivacyNotice, recordPrivacyNotice, setNoticeCookie, takeNoticeCookie } from "../privacy/notice.js";
+import { federatedSignIn } from "./federated.js";
+import { assertRequiredRulesKept, getSsoDomains, putSsoDomains } from "./sso-domains.js";
+import { setNoticeCookie, takeNoticeCookie } from "../privacy/notice.js";
 
 const providerInput = z.object({
   id: z.string().trim().toLowerCase().min(1).max(32),
@@ -161,49 +158,24 @@ export async function oidcRoutes(api: FastifyInstance, deps: ResolvedDeps) {
     if (!emailAllowedForOidc(email, p.allowedDomains)) return refuse("oidc_domain_not_allowed", "domain_not_allowed", email);
 
     const name = claimText(claims, p.nameClaim) ?? "";
-    const adminByGroup = !!p.adminGroup && claimList(claims, p.groupsClaim).includes(p.adminGroup);
-    const [existing] = await db.select().from(users).where(eq(users.email, email));
-    let user = existing ?? null;
-    let created = false;
-    let invitation = false;
-    // Privacy notice (privacy/notice.ts): an existing or invited account before anything changes, a new one once created.
-    let notice = existing ? await checkPrivacyNotice(db, existing.id, noticeAck) : null;
-    if (notice && !notice.ok) return toLogin(reply, "privacy_notice_required");
-    if (existing?.pending) {
-      // Invited: the provider confirmed the invited address, as the invitation link would.
-      user = await acceptInvitationOfUser(db, existing.id, { name: name || null, provider: idp });
-      if (!user) return refuse("oidc_account_not_allowed", "no_open_invitation", email);
-      invitation = true;
-    } else if (existing?.disabled) {
-      return refuse("oidc_account_not_allowed", "account_disabled", email);
-    } else if (!existing) {
-      if (!p.createAccounts) return refuse("oidc_account_not_allowed", "no_account", email);
-      user = await createAccount(db, p, email, name, adminByGroup);
-      if (!user) return refuse("oidc_account_not_allowed", "no_account", email);
-      created = true;
-    }
-    if (!user) return refuse("oidc_account_not_allowed", "no_account", email);
-    if (adminByGroup && !user.isAdmin) {
-      // Group → system administrator: granted at sign-in, never taken away here (Administration → Users does that).
-      const [promoted] = await db.update(users).set({ isAdmin: true }).where(eq(users.id, user.id)).returning();
-      if (promoted) user = promoted;
-      await audit(db, { userId: user.id, action: "user.updated", targetType: "user", targetId: user.id, details: { isAdmin: true, provider: idp, group: p.adminGroup } });
-    }
-
-    notice ??= await checkPrivacyNotice(db, user.id, noticeAck);
-    if (!notice.ok) return toLogin(reply, "privacy_notice_required");
-    await recordPrivacyNotice(db, user.id, notice.accept, invitation ? "invitation_oidc" : "oidc");
-
-    const providerMfa = p.trustProviderMfa && amrShowsMfa(claims.amr);
-    const challenge = await afterFirstFactor(deps, user, reply, { provider: "oidc", idp: p.id, ...(invitation && { invitation: true }) }, { providerMfa });
-    if (challenge) return reply.redirect("/login?twoFactor=1");
-    security.succeed(email);
-    await audit(db, {
-      userId: user.id,
-      action: "auth.oidc_login",
-      details: { provider: p.id, ...(created && { provisioned: true }), ...(invitation && { invitation: true }), ...(providerMfa && { providerMfa: true }) },
-    });
-    return reply.redirect("/");
+    const result = await federatedSignIn(
+      deps,
+      reply,
+      {
+        kind: "oidc",
+        providerId: p.id,
+        email,
+        name,
+        adminByGroup: !!p.adminGroup && claimList(claims, p.groupsClaim).includes(p.adminGroup),
+        adminGroup: p.adminGroup,
+        createAccounts: p.createAccounts,
+        defaultCompanyId: p.defaultCompanyId,
+        providerMfa: p.trustProviderMfa && amrShowsMfa(claims.amr),
+      },
+      noticeAck,
+    );
+    if ("refused" in result) return refuse(result.refused.code, result.refused.reason, email);
+    return reply.redirect(result.redirect);
   });
 
   // ---- Administration ---------------------------------------------------------------------------
@@ -255,6 +227,8 @@ export async function oidcRoutes(api: FastifyInstance, deps: ResolvedDeps) {
     if (!previous) throw notFound(msg("auth:entities.oidcProvider"));
     const body = providerInput.parse({ ...(req.body as object), id: previous.id }) as OidcProviderInput;
     const next = await checked(req, body, previous);
+    // A required single sign-on domain rule must keep a provider that can sign its people in.
+    await assertRequiredRulesKept(db, `oidc:${previous.id}`, next);
     await putOidcProviders(db, all.map((p) => (p.id === previous.id ? next : p)), req.user!.id);
     forgetOidcCache(previous.id);
     await audit(db, {
@@ -272,7 +246,15 @@ export async function oidcRoutes(api: FastifyInstance, deps: ResolvedDeps) {
     if (!gone) throw notFound(msg("auth:entities.oidcProvider"));
     await putOidcProviders(db, all.filter((p) => p.id !== gone.id), req.user!.id);
     forgetOidcCache(gone.id);
-    await audit(db, { userId: req.user!.id, action: "auth.oidc_provider_deleted", details: { id: gone.id, name: gone.name, issuer: gone.issuer } });
+    // Domain rules that pointed at it go too (a required rule would otherwise lock its people out).
+    const rules = await getSsoDomains(db);
+    const kept = rules.filter((r) => r.provider !== `oidc:${gone.id}`);
+    if (kept.length !== rules.length) await putSsoDomains(db, kept, req.user!.id);
+    await audit(db, {
+      userId: req.user!.id,
+      action: "auth.oidc_provider_deleted",
+      details: { id: gone.id, name: gone.name, issuer: gone.issuer, ...(kept.length !== rules.length && { domainRulesRemoved: rules.length - kept.length }) },
+    });
     return list(req);
   });
 
@@ -297,33 +279,4 @@ export async function oidcRoutes(api: FastifyInstance, deps: ResolvedDeps) {
       throw badRequest(msg("auth:errors.oidcDiscoveryFailed", { reason: error instanceof OidcError ? error.code : String((error as Error).message ?? error).slice(0, 200) }));
     }
   });
-}
-
-/** A new, non-administrator account (administrator when the provider's admin group says so). */
-async function createAccount(db: Db, p: StoredOidcProvider, email: string, name: string, isAdmin: boolean) {
-  let companyId = p.defaultCompanyId;
-  if (companyId) {
-    const [c] = await db.select({ id: companies.id }).from(companies).where(eq(companies.id, companyId));
-    if (!c) companyId = null;
-  }
-  try {
-    const [created] = await db
-      .insert(users)
-      .values({ email, name: googleDisplayName(email, name), passwordHash: await hashPassword(newToken("secret")), isAdmin, companyId })
-      .returning();
-    if (!created) return null;
-    await refreshSeats(db);
-    await audit(db, {
-      userId: created.id,
-      action: "user.created",
-      targetType: "user",
-      targetId: created.id,
-      details: { provider: `oidc:${p.id}`, domain: email.slice(email.lastIndexOf("@") + 1), ...(isAdmin && { isAdmin: true }) },
-    });
-    return created;
-  } catch {
-    // Created by a parallel sign-in a moment ago.
-    const [again] = await db.select().from(users).where(eq(users.email, email));
-    return again && !again.disabled && !again.pending ? again : null;
-  }
 }

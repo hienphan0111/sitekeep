@@ -7,7 +7,7 @@
  * plus field values; fall back to the keyword guess when the AI is off or slow. The dialog only
  * calls this function, so it does not change.
  */
-import { guessNewRecord, type IntentCompany, type NewRecordGuess } from "@sitekeep/shared";
+import { guessNewRecord, renderWorkNumber, workTokenValues, type IntentCompany, type NewRecordGuess, type WorkFieldDef, type WorkFieldValues } from "@sitekeep/shared";
 
 export interface DraftContext {
   projectId: string;
@@ -24,13 +24,24 @@ export async function draftFromSentence(text: string, ctx: DraftContext): Promis
   return quickGuess(text, ctx);
 }
 
-/** A numbering pattern as an example for a choice card: "{Bölüm}-{00} {Disiplin}" → "Bölüm-01 Disiplin" (never raw braces). */
-export function numberExample(pattern: string, now = new Date()): string {
-  return pattern.replace(/\{([^}]+)\}/g, (_m, token: string) => {
-    if (/^0+$/.test(token)) return "1".padStart(token.length, "0");
-    if (/^Y{4}$/i.test(token)) return String(now.getFullYear());
-    if (/^Y{2}$/i.test(token)) return String(now.getFullYear()).slice(2);
-    if (/^M{2}$/.test(token)) return String(now.getMonth() + 1).padStart(2, "0");
-    return token;
-  });
+/**
+ * A type's numbering pattern as an example for a choice card, filled like a real number:
+ * "{Proje}-{Gönderen}-{YYYY}-{0000}" → "PKF-ABC-2026-0001". Sender and recipient get sample codes,
+ * a list field its first option's code; a token without a value shows as "X" (as in a real number),
+ * so no raw token names (in the creator's language) appear.
+ */
+export function numberExample(
+  type: { key: string; numberingPattern: string; fields?: readonly WorkFieldDef[] },
+  projectCode: string,
+  now = new Date(),
+): string {
+  const sample: WorkFieldValues = {};
+  for (const f of type.fields ?? []) if (f.type === "list" && f.options?.length) sample[f.key] = f.options[0]!;
+  const values = workTokenValues(type.fields ?? [], sample);
+  const filled = renderWorkNumber(
+    type.numberingPattern,
+    { projectCode: projectCode || "PRJ", typeKey: type.key, fromCode: "ABC", toCode: "XYZ", date: now, values, subject: null },
+    1,
+  );
+  return filled.replace(/\{[^{}]+\}/g, "X");
 }

@@ -51,6 +51,33 @@ Components/Fragments and three.js; no internet connection is needed. On desktop,
 modes, plus the section, measure, visibility, X-Ray and PNG snapshot tools, are in the bar on the right. On phones **Models**,
 **Fit** and **Ask the Model** stay at the top; the other tools move to the **⋯ More** menu.
 
+#### Model list
+
+The **Models** panel on the left (a bottom sheet on phones) lists the latest version of every model file, grouped by
+folder (`features/coordination/components/ModelListPanel.tsx`, helpers in `model-list.ts`).
+
+- **Search and filters.** A search box (file name or folder, Turkish case folding, every word must match) and chips for
+  status (Hazır / İşleniyor / Hata) are always shown; **Filtreler** adds file type, folder, upload date range and, only
+  when the project's naming standard has a role / discipline field (ISO 19650 "Role", "Disiplin", "Rol") and some file
+  names follow it, the discipline. They are kept in the address: `ara`, `durum=hazir,isleniyor,hata`, `tur=ifc,rvt`,
+  `klasor=<folder ids>`, `tarih=YYYY-MM-DD..YYYY-MM-DD`, `disiplin=<codes>`.
+- **Several models.** **Tümü / Hiçbiri** open or close the ready models the list shows (with the search and filters);
+  each folder header has a box that is checked, empty or mixed. Opening more than 10 models at once asks first. Every
+  change is one update of `?v=` computed from the address itself, so quick clicks do not undo each other.
+- **Folders** can be collapsed; the closed folders and the panel's scroll position are kept per project for the browser
+  tab (sessionStorage).
+- **Errors.** A model that cannot be downloaded or drawn gets a "Yüklenemedi" badge (the technical text on hover) and
+  **Tekrar Dene** on its row and bottom left; anyone who can view it may retry. A failed conversion shows its reason on
+  hover of "Dönüşüm Hatası"; project administrators also get **↻** (convert again, `POST …/versions/:vid/convert-again`,
+  for `.ifc` as well as module formats).
+- **Live list.** The list reloads when the browser tab gets the focus back, every 8 s while a model waits for or is in
+  conversion (30 s while the tab is hidden), and when Dokümanlar changes in another tab of the same browser: every
+  successful write under a project's files, folders, versions or trash is announced on the `BroadcastChannel`
+  `sitekeep.docs.<project id>` (`shared/lib/docs-channel.ts`). Models that are gone (deleted, moved out of sight) leave
+  `?v=` with a short note instead of a 404.
+- **Way back.** Opened from Dokümanlar (row badge, file panel, version history), the address carries `from=<folder id>`
+  and the panel shows "← <folder>". **Dokümanlar** in the menu opens the folder used last in this browser.
+
 Shortcuts:
 
 | Key | Function |
@@ -107,6 +134,20 @@ takes the colour of its type's material, else a colour for its class (walls, sla
 pipes and ducts…). Revit models converted by rvt-rs are mostly like that: their colours sit on family type materials,
 not on the geometry. Models converted before 21.11.2026 are reconverted the same way the first time they are opened.
 
+**Conversion speed and the viewer file (12.2026).** Measured on a 391 MB IFC from a 71 MB Revit model (Apple M3; the live
+server's e2 CPU is about 1.5× slower): the IFC → viewer step went from 220–275 s to ~80 s.
+- Shape fingerprints for version comparison are hashed from the entity text in the file (format 2), not read through
+  web-ifc's GetLine, which built an object for each of the model's 34 million coordinates (~75 s → a few seconds).
+  Indexes with format 1 lose the shape comparison until rebuilt: a version comparison rebuilds such an index once, when it
+  is opened (the existing lazy rebuild); nothing is reconverted at start-up.
+- Quantities (volume, area, box, axis length) are measured from the meshes the viewer conversion tessellates anyway, not from
+  a second tessellation; the numbers are the same (a test compares them on every IFC fixture; the 391 MB model gave
+  identical `meshQ` and `measure`). Axis lengths no longer read mesh items through GetLine (~55 s of the old step).
+- Element index and viewer file run in two threads when memory allows (server.md, `CDE_CONVERSION_*`).
+- The viewer file is stored as raw Fragments compressed once with brotli (29.3 MB deflated → 12.1 MB) and sent as is with
+  `Content-Encoding: br`; the browser no longer inflates it (reading 1.6 s → 0.7 s). Files stored before stay as they are
+  and are compressed on the fly when sent.
+
 IFC viewer limitations:
 
 - Section fill depends on the Fragments `getSection` result; if unsupported only lines remain, and on error only the cut.
@@ -119,6 +160,8 @@ IFC viewer limitations:
 ### Viewer features
 
 - **Word (docx):** page size and margins, headers/footers, tables, images, footnotes, embedded fonts.
+  A right tab that docx-preview draws a few points too wide (letterheads: logo · title · tab · logo) is narrowed
+  until the logo after it is back on its line (`office/docx-tabs.ts`).
   Zoom (−/+, percent), **Fit** (window width), page count, **Search in document** (Ctrl+F; insensitive to Turkish İ/ı,
   all matches highlighted, navigate with Enter/↑↓). On phones the page opens fitted to the screen.
 - **OpenDocument text (odt):** a small reader of our own (`apps/web/src/viewers/office/odf.ts`).
@@ -145,6 +188,18 @@ IFC viewer limitations:
   (see [Large drawings: 2D scene](#large-drawings-2d-scene)). Civil 3D drawings and unreadable DWGs are explained with a card instead of an empty canvas.
 - **Image:** zoom with the wheel/two fingers, pan by dragging, Fit, 1:1.
 - **E-mail:** the HTML body is not executed; it is converted to plain text.
+
+### Markup and issue counts in the Documents list (#355)
+
+The Documents list has two columns in the column chooser's Relations group, on by default: **Markups** (the markups on the
+file's current version the user sees) and **Issues** (open / total issues linked to that version or to those markups), each an icon
+and a number; the tooltip gives the details, including how many of the markups are the reader's own drafts. The Excel export
+carries both (the markup count as a number, the issues as "open / total"). The same
+rule as the PDF viewer: a draft counts only for its author, a markup made inside a review only once it is released to the file,
+and only files the user may see are counted. Clicking a number opens the file in its viewer. The numbers come from one request per
+folder (`GET /projects/:pid/folders/:fid/markup-counts`, one SQL statement over `files_folder_idx`, `file_markups_version_idx` and
+`issue_links_target_idx`), loaded only while one of the columns is on, so the folder listing itself is not slower. Reports: the
+`markups` dataset and the count fields of `files` ([Reports](REPORTS.md)).
 
 ### Print / Save as PDF
 
@@ -332,7 +387,7 @@ opened, and the scene follows.
 | JSZip | 3.10.1 | MIT (choice of MIT or GPL-3.0; MIT chosen) | web (lazy) | Reading docx/odt/pptx ZIPs. Already present (@thatopen). |
 | SheetJS Community Edition (`xlsx`) | 0.20.3 | Apache-2.0 | server | `xlsx` 0.18.5 on npm is old and has known vulnerabilities. The official package is installed from `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` (this address is in package-lock). |
 | dxf-viewer | 1.0.49 | MPL-2.0 | web (lazy) | Used unmodified. MPL is file-based; it does not affect our own code. |
-| That Open Components (`@thatopen/components`, `@thatopen/components-front`, `@thatopen/fragments`) | 3.4 | MIT | web | Model viewer. The That Open text on the canvas is turned off with the official `showLogo = false` setting; attribution is in My Account → About and in the viewer's Shortcuts dialog: "The viewer runs on That Open Company's open source components (MIT)." |
+| That Open Components (`@thatopen/components`, `@thatopen/components-front`, `@thatopen/fragments`) | 3.6 | MIT | web, server | Model viewer and IFC conversion. The That Open text on the canvas is turned off with the official `showLogo = false` setting; attribution is in My Account → About and in the viewer's Shortcuts dialog: "The viewer runs on That Open Company's open source components (MIT)." |
 | three.js | 0.186 | MIT | web | Already present (IFC). |
 | opentype.js | 1.3.x | MIT | web | dxf-viewer dependency. |
 | Noto Sans (`@fontsource/noto-sans`) | 5.x | OFL-1.1 | web | latin + latin-ext WOFF; DXF text. |
@@ -388,6 +443,19 @@ box (one bold/coloured bullet colours the whole box). PPTXjs and pptx2html are o
 
 **Not chosen (DWG):** `@mlightcad/libredwg-web` (a WASM build of LibreDWG) would add GPL code to the browser bundle;
 it was not chosen to keep the web bundle free of GPL. Commercial DWG SDKs (ODA etc.) are not open source.
+
+## BIM viewer 0.13 and cached IFC models
+
+The viewer uses Components 3.6.1, Components Front 3.6.2 and Fragments 3.6.2.
+The server uses the same Fragments version. The web build copies the worker from
+the installed viewer. Deploy those assets together and refresh any cached copy
+of the worker when upgrading. Existing 3.4.8 files have browser regression coverage.
+If an older fragment cannot be read, regenerate it from its source IFC.
+
+The default renderer remains WebGL for canvas snapshots, clipping and measurement
+labels. The existing X-ray tool provides transparency for the surrounding model.
+The scan viewer keeps its LAS path. This upgrade does not enable a second renderer
+or add a new point-cloud format.
 
 ## Installation
 
@@ -456,6 +524,7 @@ The administrator can also see the status with `GET /api/v1/admin/converters` (`
 | `GET /projects/:pid/versions/:vid/preview` | Viewer type, preview states (queues missing ones) and `pdfConverter` (whether the server can make office PDFs). |
 | `POST /projects/:pid/versions/:vid/preview/:kind` | Request / retry a preview (`pdf`, `sheet`, `dxf`, `scene`, `text`). |
 | `GET /projects/:pid/versions/:vid/preview/:kind` | The preview itself (PDF, gzip JSON, DXF, 2D scene, plain text). `scene`: `Content-Encoding: gzip`, `ETag` + `Cache-Control: private, no-cache` (the browser revalidates with 304), `X-Scene-Bytes` (uncompressed size, for progress), `?space=model` model space only. |
+| `GET /projects/:pid/folders/:fid/markup-counts` | Markup and issue counts of the folder's files the caller may see (the Documents list's Markups / Issues columns). |
 | `GET /projects/:pid/versions/:vid/pdf` | PDF for the PDF viewer: the file itself or the PDF of an office file. |
 | `GET /projects/:pid/versions/:vid/media` | Image/video/audio/text content and office files drawn in the browser (docx, odt, pptx), with `Range` support. |
 | `GET /admin/converters` | Status of the office converter, soffice and dwg2dxf (administrator). |

@@ -62,17 +62,21 @@ export type TourModel = { versionId: string; folders: { id: string; name: string
 
 /** Menu pages the tour introduces after the viewer, when they are in the person's menu (#289 T3). */
 export const TOUR_MODULE_PAGES = ["works", "issues", "forms", "coordination", "schedule", "contracts", "quantities"] as const;
-/** Deeper than this the tour still works, but such a model is chosen only when there is no other. */
+/** Deeper than this (below the root folder) the tour still works, but such a model is chosen only when there is no other. */
 const PREFERRED_DEPTH = 5;
+/** An architectural model shows the building best; a lines-only model (rails, MEP routes) looks nearly empty. */
+const ARCHITECTURAL = /mimar|archit|(^|[^a-z])arc([^a-z]|$)/i;
 
 /**
- * The model the tour walks to: a ready, viewable IFC (latest version). The deepest folder path up to
- * PREFERRED_DEPTH wins, so a project's ISO 19650 folder structure is shown (DEMOTR: … / S16 / 01-Mimari);
- * ties keep the server's order (by folder path).
+ * The model the tour walks to: a ready, viewable IFC (latest version). Among models at most PREFERRED_DEPTH
+ * folders below the project root, an architectural one (folder or file name) wins, then the deepest folder
+ * path, so a project's ISO 19650 folder structure is shown (DEMOTR: … / S16 / 01-Mimari); ties keep the
+ * server's order (by folder path). `folderPath` starts with the root folder, which is not counted.
  */
-export function pickTourModel<T extends { id: string; folderPath: string; derivativeStatus?: string | null; noPreview?: unknown; isLatest?: boolean }>(models: readonly T[]): T | null {
+export function pickTourModel<T extends { id: string; folderPath: string; fileName?: string; derivativeStatus?: string | null; noPreview?: unknown; isLatest?: boolean }>(models: readonly T[]): T | null {
   const ready = models.filter((m) => m.derivativeStatus === "ready" && !m.noPreview && m.isLatest !== false);
-  const depth = (m: T) => m.folderPath.split("/").filter((p) => p.trim()).length;
+  const depth = (m: T) => Math.max(0, m.folderPath.split(" / ").filter((p) => p.trim()).length - 1);
+  const arch = (m: T) => ARCHITECTURAL.test(`${m.folderPath} / ${m.fileName ?? ""}`);
   let best: T | null = null;
   for (const m of ready) {
     if (!best) {
@@ -81,7 +85,9 @@ export function pickTourModel<T extends { id: string; folderPath: string; deriva
     }
     const d = depth(m);
     const b = depth(best);
-    const better = d <= PREFERRED_DEPTH ? b > PREFERRED_DEPTH || d > b : b > PREFERRED_DEPTH && d < b;
+    let better: boolean;
+    if (d <= PREFERRED_DEPTH && b <= PREFERRED_DEPTH) better = arch(m) !== arch(best) ? arch(m) : d > b;
+    else better = d <= PREFERRED_DEPTH ? true : b > PREFERRED_DEPTH && d < b;
     if (better) best = m;
   }
   return best;

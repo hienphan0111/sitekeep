@@ -3,13 +3,23 @@
  * Optionally also writes an element index (GlobalId → class, name, propsHash) used for
  * version comparison.
  * Kept free of relative imports so Node can run it directly (also as .ts in dev/tests).
+ *
+ * Roles (jobs/queue.ts runIfcWorker):
+ * - "all" (default): summary, index and viewer file one after the other in this thread;
+ * - "index": summary and index only, the mesh quantities left to the "convert" worker running
+ *   alongside (the express ids of elements lacking quantities come back in the result);
+ * - "convert": the viewer file only, measuring the meshes the conversion tessellates anyway; with
+ *   `indexPath` it waits for the parent's {type: "lacking"} message and adds the quantities to the index.
+ * The viewer file is written as raw Fragments compressed with brotli (VIEWER_ENCODING).
  */
 import { createHash } from "node:crypto";
-import { closeSync, openSync, readSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, fstatSync, openSync, readSync, truncateSync, writeFileSync } from "node:fs";
+import { setPriority } from "node:os";
 import { parentPort, workerData } from "node:worker_threads";
+import { constants as zlibConstants, brotliCompressSync } from "node:zlib";
 import { IfcImporter } from "@thatopen/fragments";
 import * as WebIFC from "web-ifc";
-import { consistentWinding, elementColours, isUnstyledColour, measureMesh, polylineLength3d, type IfcLineReader, type MeshPiece } from "@sitekeep/shared";
+import { StepLines, StepShapeHasher, consistentWinding, elementColours, isUnstyledColour, measureMesh, polylineLength3d, type IfcLineReader, type MeshPiece } from "@sitekeep/shared";
 
 interface Input {
   inputPath: string;
@@ -20,9 +30,21 @@ interface Input {
   wasmDir: string;
   /** web-ifc CIRCLE_SEGMENTS for the Fragments conversion (default 12 is web-ifc's own). */
   circleSegments?: number;
+  role?: "all" | "index" | "convert";
+  /** Thread priority (Linux nice, 0–19): conversions give way to web requests. */
+  nice?: number;
 }
 
-const { inputPath, outputPath, indexPath, wasmDir, circleSegments } = workerData as Input;
+const { inputPath, outputPath, indexPath, wasmDir, circleSegments, role = "all", nice } = workerData as Input;
+
+// On Linux a thread has its own nice value; 0 = this thread only. Elsewhere it would be the whole process.
+if (nice && process.platform === "linux") {
+  try {
+    setPriority(0, nice);
+  } catch {
+    /* not allowed: runs at normal priority */
+  }
+}
 
 /** Spatial structure and openings are not counted as building elements. */
 const NOT_ELEMENTS = new Set([
@@ -85,6 +107,8 @@ async function summarize() {
       projectGuid = (p?.GlobalId?.value as string) || null;
     }
     api.CloseModel(modelId);
+    // Lets the WebAssembly memory of this reader go (it only grows): the conversion after it needs its own.
+    api.Dispose();
     return { schema, projectName, projectGuid, elementCount, byClass };
   } finally {
     closeSync(fd);
@@ -104,7 +128,7 @@ async function summarize() {
  * entries follow: the keys whose value comes from the element's type (parameter changes ask
  * whether to change the type or override on the element) and the type's GlobalId.
  */
-async function buildIndex(path: string) {
+async function buildIndex(path: string, meshes: "measure" | "external" = "measure") {
   const api = new WebIFC.IfcAPI();
   api.SetWasmPath(wasmDir, true);
   await api.Init();
@@ -274,26 +298,15 @@ async function buildIndex(path: string) {
     const geom: Record<string, string> = {};
     /** Elements with a body, measured from their mesh below (`lacking`: their sets have neither a volume nor an area). */
     const meshFor = new Map<number, { guid: string; shape: number; lacking: boolean }>();
-    const shapeMemo = new Map<number, string>();
-    const shapeOf = (id: number, depth = 0): string => {
-      const hit = shapeMemo.get(id);
-      if (hit !== undefined) return hit;
-      if (depth > 64 || id <= 0) return "";
-      const norm = (v: unknown): unknown => {
-        const r = ref(v);
-        if (r !== null) return shapeOf(r, depth + 1);
-        if (Array.isArray(v)) return v.map(norm);
-        const p = primitive(v);
-        if (p !== undefined) return p;
-        const out: Record<string, unknown> = {};
-        for (const [k, val] of Object.entries(v as Record<string, unknown>)) if (!SKIP_KEYS.has(k)) out[k] = norm(val);
-        return out;
-      };
-      const h = hash(`${api.GetLineType(modelId, id)}:${stableStringify(norm(api.GetLine(modelId, id, false)))}`);
-      if (shapeMemo.size > 500_000) shapeMemo.clear();
-      shapeMemo.set(id, h);
-      return h;
+    // Format 2: hashed from the entity text in the file (step-shapes.ts in @sitekeep/shared), not
+    // through GetLine, which built an object per coordinate (75 s of a 4.5 min Revit model).
+    const readOwn = (offset: number, size: number) => {
+      // Own buffer per read: a fingerprint reads its references while it still walks its own text.
+      const b = new Uint8Array(size);
+      return b.subarray(0, readSync(fd, b, 0, size, offset));
     };
+    const shapes = new StepShapeHasher(StepLines.scan(readOwn, api.GetMaxExpressID(modelId)), digest);
+    const shapeOf = (id: number) => shapes.shape(id);
     const typeGuids = new Map<number, string | null>();
     const typeGuid = (typeId: number) => {
       if (!typeGuids.has(typeId)) {
@@ -404,12 +417,15 @@ async function buildIndex(path: string) {
       console.warn(`ifc-worker: units/openings skipped: ${(err as Error).message}`);
     }
     let meshQ: ReturnType<typeof meshQuantities> | undefined;
-    try {
-      meshQ = meshQuantities(api, modelId, meshFor, units?.length ?? 1);
-    } catch (err) {
-      console.warn(`ifc-worker: mesh quantities skipped: ${(err as Error).message}`);
-    }
+    if (meshes === "measure")
+      try {
+        meshQ = meshQuantities(api, modelId, meshFor, units?.length ?? 1);
+      } catch (err) {
+        console.warn(`ifc-worker: mesh quantities skipped: ${(err as Error).message}`);
+      }
     api.CloseModel(modelId);
+    // Lets the WebAssembly memory of this reader go (it only grows): the conversion after it needs its own.
+    api.Dispose();
     writeFileSync(
       path,
       JSON.stringify({
@@ -426,16 +442,24 @@ async function buildIndex(path: string) {
         ...(meshQ && { meshQV: MESH_QUANTITIES_FORMAT, meshQ: meshQ.meshQ, measure: meshQ.measure }),
       }),
     );
-    return { elementCount };
+    // Elements lacking quantities: the conversion's measurements fill meshQ for them (mergeMeasures).
+    const lacking: number[] = [];
+    for (const [eid, el] of meshFor) if (el.lacking) lacking.push(eid);
+    return { elementCount, lacking };
   } finally {
     closeSync(fd);
   }
 }
 
+/** sha256 / base64url / 16 characters, as every hash in the index. */
+function digest(bytes: Uint8Array): string {
+  return createHash("sha256").update(bytes).digest("base64url").slice(0, 16);
+}
+
 /** Same as OPENINGS_FORMAT in version-index.ts (this file has no relative imports). */
 const OPENINGS_FORMAT = 1;
-/** Same as GEOMETRY_FORMAT in version-index.ts. */
-const GEOMETRY_FORMAT = 1;
+/** Same as GEOMETRY_FORMAT in version-index.ts (2: fingerprints from the entity text, step-shapes.ts). */
+const GEOMETRY_FORMAT = 2;
 /** Same as MESH_QUANTITIES_FORMAT in version-index.ts. */
 const MESH_QUANTITIES_FORMAT = 2;
 
@@ -550,8 +574,8 @@ function axisLength(api: WebIFC.IfcAPI, modelId: number, shapeId: number, metres
       return;
     }
     const type = api.GetLineType(modelId, id);
-    const line = api.GetLine(modelId, id);
     if (type === WebIFC.IFCMAPPEDITEM) {
+      const line = api.GetLine(modelId, id);
       const target = api.GetLine(modelId, ref(line?.MappingTarget) ?? -1);
       const s = primitive(target?.Scale);
       const nonUniform = [primitive(target?.Scale2), primitive(target?.Scale3)].some((x) => typeof x === "number" && x !== (typeof s === "number" ? s : 1));
@@ -564,10 +588,15 @@ function axisLength(api: WebIFC.IfcAPI, modelId: number, shapeId: number, metres
       for (const it of asArray(rep?.Items)) collect(ref(it), scale * (typeof s === "number" ? s : 1), depth + 1);
       return;
     }
-    if (type === WebIFC.IFCBOOLEANCLIPPINGRESULT || (type === WebIFC.IFCBOOLEANRESULT && primitive(line?.Operator) === "DIFFERENCE")) {
-      collect(ref(line?.FirstOperand), scale, depth + 1);
-      return;
+    if (type === WebIFC.IFCBOOLEANCLIPPINGRESULT || type === WebIFC.IFCBOOLEANRESULT) {
+      const line = api.GetLine(modelId, id);
+      if (type === WebIFC.IFCBOOLEANCLIPPINGRESULT || primitive(line?.Operator) === "DIFFERENCE") {
+        collect(ref(line?.FirstOperand), scale, depth + 1);
+        return;
+      }
     }
+    // Other items are only typed here: reading a mesh item (a face set with every coordinate) through
+    // GetLine is what made this slow on Revit models.
     items.push([id, scale]);
   };
   for (const r of reps.filter((r) => ident(r) === "Body")) for (const it of asArray(r?.Items)) collect(ref(it), 1, 0);
@@ -589,9 +618,8 @@ function axisLength(api: WebIFC.IfcAPI, modelId: number, shapeId: number, metres
 /** Extrusion depth or directrix length of a swept solid (model units); null for other solids. */
 function sweepLength(api: WebIFC.IfcAPI, modelId: number, id: number): number | null {
   const type = api.GetLineType(modelId, id);
-  const line = api.GetLine(modelId, id);
   if (type === WebIFC.IFCEXTRUDEDAREASOLID || type === WebIFC.IFCEXTRUDEDAREASOLIDTAPERED) {
-    const d = primitive(line?.Depth);
+    const d = primitive(api.GetLine(modelId, id)?.Depth);
     return typeof d === "number" ? d : null;
   }
   const directrixSweeps = [
@@ -602,6 +630,7 @@ function sweepLength(api: WebIFC.IfcAPI, modelId: number, id: number): number | 
     (WebIFC as unknown as Record<string, number>).IFCDIRECTRIXCURVESWEPTAREASOLID,
   ];
   if (directrixSweeps.includes(type)) {
+    const line = api.GetLine(modelId, id);
     // A sweep over part of its directrix: the parameters are curve-specific, left to the mesh.
     if (primitive(line?.StartParam) !== null || primitive(line?.EndParam) !== null) return null;
     return curveLength(api, modelId, ref(line?.Directrix));
@@ -999,14 +1028,120 @@ function repairWindingOnRead() {
 }
 
 /**
+ * Measures of the meshes the conversion streams (format 2 of meshQ, see meshQuantities): the same
+ * numbers without tessellating the model a second time. Collected per element of the index's set
+ * (building elements with a GlobalId and a Representation) with its triangle count, so the triangle
+ * cap can be applied afterwards in express id order as meshQuantities does.
+ */
+class MeshMeasures {
+  /** express id → [GlobalId, triangles, measure or null (no box)]. */
+  readonly records = new Map<number, [string, number, MeasureEntry | null]>();
+  /** Set when measuring failed: the index then gets no mesh quantities, as before. */
+  failed: string | null = null;
+  private metres: number | null = null;
+  private readonly typeOk = new Map<number, boolean>();
+
+  // Plain fields, no parameter properties: Node runs this file as .ts by stripping types only.
+  private readonly api: WebIFC.IfcAPI;
+  readonly modelId: number;
+
+  constructor(api: WebIFC.IfcAPI, modelId: number) {
+    this.api = api;
+    this.modelId = modelId;
+  }
+
+  private eligibleType(type: number): boolean {
+    let ok = this.typeOk.get(type);
+    if (ok === undefined) {
+      ok = this.api.IsIfcElement(type) && !NOT_ELEMENTS.has(this.api.GetNameFromTypeCode(type).toUpperCase());
+      this.typeOk.set(type, ok);
+    }
+    return ok;
+  }
+
+  /** GlobalId and Representation of an element of the index's set, else null. */
+  private element(eid: number): { guid: string; shape: number } | null {
+    if (!this.eligibleType(this.api.GetLineType(this.modelId, eid))) return null;
+    const line = this.api.GetLine(this.modelId, eid);
+    const guid = primitive(line?.GlobalId);
+    const shape = ref(line?.Representation);
+    return typeof guid === "string" && guid && shape !== null ? { guid, shape } : null;
+  }
+
+  measure(mesh: WebIFC.FlatMesh): void {
+    if (this.failed || this.records.has(mesh.expressID)) return;
+    try {
+      const el = this.element(mesh.expressID);
+      if (!el) return;
+      if (this.metres === null) {
+        try {
+          this.metres = modelUnits(this.api, this.modelId).length;
+        } catch {
+          this.metres = 1;
+        }
+      }
+      const api = this.api;
+      const list: MeshPiece[] = [];
+      let triangles = 0;
+      const n = mesh.geometries.size();
+      for (let i = 0; i < n; i++) {
+        const pg = mesh.geometries.get(i);
+        const geometry = api.GetGeometry(this.modelId, pg.geometryExpressID);
+        const vertices = api.GetVertexArray(geometry.GetVertexData(), geometry.GetVertexDataSize());
+        const index = api.GetIndexArray(geometry.GetIndexData(), geometry.GetIndexDataSize());
+        list.push({ vertices, index, matrix: Array.from(pg.flatTransformation) });
+        triangles += Math.floor(index.length / 3);
+        // Frees the geometry in web-ifc's WebAssembly heap (4 GB cap): leaked, a big model (19M+ triangles) fails.
+        geometry.delete();
+      }
+      const m = measureMesh(list);
+      let entry: MeasureEntry | null = null;
+      if (m.obb) {
+        let axis: [number, "sweep" | "axis"] | null = null;
+        try {
+          axis = axisLength(api, this.modelId, el.shape, this.metres);
+        } catch {
+          /* an unreadable representation has no axis length */
+        }
+        entry = [m.volume, m.area, m.obb[0], m.obb[1], m.obb[2], axis ? axis[0] : null, axis ? axis[1] : null];
+      }
+      this.records.set(mesh.expressID, [el.guid, triangles, entry]);
+    } catch (err) {
+      this.failed = (err as Error).message ?? String(err);
+    }
+  }
+
+  /** Elements of the index's set the conversion did not stream (classes it leaves out). */
+  missing(): number[] {
+    const out: number[] = [];
+    for (const t of this.api.GetAllTypesOfModel(this.modelId)) {
+      if (!this.eligibleType(t.typeID)) continue;
+      const ids = this.api.GetLineIDsWithType(this.modelId, t.typeID);
+      for (let i = 0; i < ids.size(); i++) {
+        const eid = ids.get(i);
+        if (!this.records.has(eid) && this.element(eid)) out.push(eid);
+      }
+    }
+    return out;
+  }
+}
+
+/** The measures of the last conversion in this worker (convert with `measure`). */
+let measures: MeshMeasures | null = null;
+
+/**
  * Elements web-ifc found no colour for (white) get their material's or type material's colour, else
  * a colour for their class (#168: Revit models converted by rvt-rs opened all grey). Elements with a
- * colour of their own keep it.
+ * colour of their own keep it. With `measure`, every streamed mesh is also measured (MeshMeasures)
+ * before the importer gets it, and elements of the index's set the importer leaves out are streamed
+ * for their measures alone before the importer closes the model.
  */
-function colourUnstyledOnRead() {
+function colourUnstyledOnRead(measure: boolean) {
   const proto = WebIFC.IfcAPI.prototype;
   const stream = proto.StreamMeshes;
+  const dispose = proto.Dispose;
   const resolvers = new WeakMap<WebIFC.IfcAPI, Map<number, ReturnType<typeof elementColours>>>();
+  const measured = new WeakMap<WebIFC.IfcAPI, MeshMeasures>();
   proto.StreamMeshes = function (this: WebIFC.IfcAPI, modelID: number, ids: number[], meshCallback: (mesh: WebIFC.FlatMesh, index: number, total: number) => void, applyLinearScalingFactor?: boolean) {
     let perApi = resolvers.get(this);
     if (!perApi) resolvers.set(this, (perApi = new Map()));
@@ -1033,8 +1168,17 @@ function colourUnstyledOnRead() {
       };
       perApi.set(modelID, (colours = elementColours(reader)));
     }
+    let meter: MeshMeasures | undefined;
+    if (measure) {
+      meter = measured.get(this);
+      if (!meter) {
+        measured.set(this, (meter = new MeshMeasures(this, modelID)));
+        measures = meter;
+      }
+    }
     const resolver = colours;
     return stream.call(this, modelID, ids, (mesh, index, total) => {
+      meter?.measure(mesh);
       const count = mesh.geometries.size();
       let unstyled = count > 0;
       for (let i = 0; i < count && unstyled; i++) unstyled = isUnstyledColour(mesh.geometries.get(i).color);
@@ -1051,11 +1195,31 @@ function colourUnstyledOnRead() {
       return meshCallback(recoloured, index, total);
     }, applyLinearScalingFactor);
   };
+  if (measure)
+    proto.Dispose = function (this: WebIFC.IfcAPI) {
+      const meter = measured.get(this);
+      if (meter && !meter.failed) {
+        try {
+          const rest = meter.missing();
+          if (rest.length) stream.call(this, meter.modelId, rest, (mesh) => meter.measure(mesh), true);
+        } catch (err) {
+          meter.failed = (err as Error).message ?? String(err);
+        }
+      }
+      return dispose.call(this);
+    };
 }
 
-async function convert(outputPath: string) {
+/**
+ * How the viewer file is stored: raw Fragments (the browser skips inflating it) compressed once with
+ * brotli (quality 6, 16 MB window). Served as is with Content-Encoding: br. Measured on a 391 MB Revit
+ * IFC: 29.3 MB deflated before, 12.1 MB now; reading in the browser 1.6 s → 0.7 s.
+ */
+const VIEWER_BROTLI_QUALITY = 6;
+
+async function convert(outputPath: string, measure: boolean): Promise<{ encoding: "br"; size: number }> {
   repairWindingOnRead();
-  colourUnstyledOnRead();
+  colourUnstyledOnRead(measure);
   const importer = new IfcImporter();
   importer.wasm = { path: wasmDir, absolute: true };
   // web-ifc draws every circle / arc with CIRCLE_SEGMENTS straight pieces (default 12): round eaves
@@ -1068,7 +1232,7 @@ async function convert(outputPath: string) {
     const bytes = await importer.process({
       readFromCallback: true,
       readCallback: (offset: number) => read(offset),
-      raw: false,
+      raw: true,
       progressCallback: (p: number) => {
         const pct = Math.floor(p * 100);
         if (pct !== last && pct % 10 === 0) {
@@ -1077,10 +1241,74 @@ async function convert(outputPath: string) {
         }
       },
     });
-    writeFileSync(outputPath, bytes);
+    writeFileSync(
+      outputPath,
+      brotliCompressSync(bytes, {
+        params: {
+          [zlibConstants.BROTLI_PARAM_QUALITY]: VIEWER_BROTLI_QUALITY,
+          [zlibConstants.BROTLI_PARAM_LGWIN]: 24,
+          [zlibConstants.BROTLI_PARAM_SIZE_HINT]: bytes.length,
+        },
+      }),
+    );
+    return { encoding: "br", size: bytes.length };
   } finally {
     closeSync(fd);
   }
+}
+
+/**
+ * Adds the conversion's measures to the index written by buildIndex (external meshes): meshQ for the
+ * elements in `lacking`, measure for all, the triangle cap applied in express id order. The index
+ * is compact JSON ending in "}": the fields are appended, nothing is parsed again.
+ */
+function mergeMeasures(path: string, lacking: Iterable<number>): void {
+  if (!measures || measures.failed) {
+    if (measures?.failed) console.warn(`ifc-worker: mesh quantities skipped: ${measures.failed}`);
+    return;
+  }
+  const short = new Set(lacking);
+  const meshQ: Record<string, [number | null, number | null]> = {};
+  const measure: Record<string, MeasureEntry> = {};
+  let triangles = 0;
+  for (const eid of [...measures.records.keys()].sort((a, b) => a - b)) {
+    if (triangles > MESH_QUANTITY_MAX_TRIANGLES) break;
+    const [guid, tri, entry] = measures.records.get(eid)!;
+    triangles += tri;
+    if (!entry) continue;
+    if (short.has(eid)) meshQ[guid] = [entry[0], entry[1]];
+    measure[guid] = entry;
+  }
+  const fd = openSync(path, "r");
+  let size: number;
+  let lastByte: number;
+  try {
+    size = fstatSync(fd).size;
+    const b = Buffer.alloc(1);
+    readSync(fd, b, 0, 1, size - 1);
+    lastByte = b[0]!;
+  } finally {
+    closeSync(fd);
+  }
+  if (lastByte !== 0x7d) throw new Error("index file does not end in }");
+  truncateSync(path, size - 1);
+  appendFileSync(path, `,"meshQV":${MESH_QUANTITIES_FORMAT},"meshQ":${JSON.stringify(meshQ)},"measure":${JSON.stringify(measure)}}`);
+}
+
+/** The parent's answer for a "convert" worker: the elements lacking quantities, or no index. */
+function lackingFromParent(): Promise<number[] | null> {
+  return new Promise((resolve) => {
+    const onMessage = (msg: { type: string; lacking?: number[] }) => {
+      if (msg.type === "lacking") {
+        parentPort?.off("message", onMessage);
+        resolve(msg.lacking ?? []);
+      } else if (msg.type === "no-index") {
+        parentPort?.off("message", onMessage);
+        resolve(null);
+      }
+    };
+    parentPort?.on("message", onMessage);
+  });
 }
 
 /** Text of anything thrown, handed to the queue as a string. A WebAssembly RuntimeError keeps its type (jobs/errors.ts recognises it); a WebAssembly.Exception is not an Error, its String() is "[object WebAssembly.Exception]". */
@@ -1089,18 +1317,48 @@ function thrownMessage(err: unknown): string {
 }
 
 try {
-  const summary = await summarize();
-  let index: { elementCount: number } | { error: string } | null = null;
-  if (indexPath) {
-    try {
-      index = await buildIndex(indexPath);
-    } catch (err) {
-      // The viewer derivative is still useful without the comparison index.
-      index = { error: thrownMessage(err) };
+  if (role === "convert") {
+    // The viewer file; with an index alongside, its mesh quantities from this conversion.
+    const viewer = await convert(outputPath!, !!indexPath);
+    let indexError: string | undefined;
+    if (indexPath) {
+      const lacking = await lackingFromParent();
+      try {
+        if (lacking) mergeMeasures(indexPath, lacking);
+      } catch (err) {
+        indexError = thrownMessage(err);
+      }
     }
+    parentPort?.postMessage({ type: "done", viewer, indexError });
+  } else {
+    const summary = await summarize();
+    // With a viewer file to build, the mesh quantities come from its conversion (no second tessellation).
+    const external = role === "index" || !!outputPath;
+    let index: { elementCount: number } | { error: string } | null = null;
+    let lacking: number[] | null = null;
+    if (indexPath) {
+      try {
+        const built = await buildIndex(indexPath, external ? "external" : "measure");
+        index = { elementCount: built.elementCount };
+        lacking = built.lacking;
+      } catch (err) {
+        // The viewer derivative is still useful without the comparison index.
+        index = { error: thrownMessage(err) };
+      }
+    }
+    let viewer: { encoding: "br"; size: number } | undefined;
+    if (role === "all" && outputPath) {
+      viewer = await convert(outputPath, lacking !== null);
+      if (lacking !== null) {
+        try {
+          mergeMeasures(indexPath!, lacking);
+        } catch (err) {
+          index = { error: thrownMessage(err) };
+        }
+      }
+    }
+    parentPort?.postMessage({ type: "done", summary, index, lacking, viewer });
   }
-  if (outputPath) await convert(outputPath);
-  parentPort?.postMessage({ type: "done", summary, index });
 } catch (err) {
   parentPort?.postMessage({ type: "error", message: thrownMessage(err) });
 }

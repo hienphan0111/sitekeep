@@ -44,7 +44,15 @@ test("notification rules page: digest choice, a firm rule, a template and a chan
   await page.goto(`/projects/${project.id}/reports/${rid}`);
   await page.getByTestId("report-schedule").click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("group", { name: "Alıcılar" }).getByRole("checkbox").first().check();
-  await dialog.getByTestId("report-schedule-add").click();
-  await expect(dialog.getByTestId("report-schedules")).toContainText("Haftalık (pazartesi)");
+  if (platformAtLeast(7)) {
+    // Platform 0.7.0: "Yeni plan" opens the form (rule, time zone, people and roles, texts).
+    await dialog.getByTestId("report-schedule-add").click();
+    await dialog.getByRole("group", { name: "Kişiler" }).getByRole("checkbox").first().check();
+    await dialog.getByTestId("report-schedule-save").click();
+    await expect(dialog.getByTestId("report-schedules")).toContainText("Her hafta Pazartesi 07:00");
+  } else {
+    await dialog.getByRole("group", { name: "Alıcılar" }).getByRole("checkbox").first().check();
+    await dialog.getByTestId("report-schedule-add").click();
+    await expect(dialog.getByTestId("report-schedules")).toContainText("Haftalık (pazartesi)");
+  }
 });

@@ -4,6 +4,7 @@
  */
 
 /** Languages of the invitation e-mail and of the new account. */
+import type { SsoRouteDto } from "./sso.js";
 export const INVITATION_LANGUAGES = ["en", "tr"] as const;
 export type InvitationLanguage = (typeof INVITATION_LANGUAGES)[number];
 
@@ -47,6 +48,15 @@ export interface MemberCandidatesDto {
   scope: MemberPickerScope;
   candidates: MemberCandidateDto[];
   /** More people match than were returned (narrow the search). */
+  truncated: boolean;
+}
+
+/** `GET /projects/:pid/company-candidates`: companies a project administrator may put on the project. */
+export interface CompanyCandidatesDto {
+  /** The scope applied (the member picker's; "everyone" for system administrators). */
+  scope: MemberPickerScope;
+  candidates: { id: string; name: string; code: string | null }[];
+  /** More companies match than were returned (narrow the search). */
   truncated: boolean;
 }
 
@@ -123,4 +133,9 @@ export interface InvitationInfoDto {
   language: string;
   /** Google sign-in is configured: the person may accept with a Google account of the same address. */
   google: boolean;
+  /**
+   * The organisation's single sign-on for this address (docs/features/SSO.md): signing in with it
+   * accepts the invitation. When `required`, it is the only way (no password, no Google).
+   */
+  sso?: SsoRouteDto;
 }

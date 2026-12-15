@@ -50,7 +50,7 @@
     "noDownloadPermission": "You do not have permission to download this file.",
     "modelNotReady": "The model is not ready for viewing yet ({{status}}).",
     "ifcNotKept": "No converted IFC is kept for this version yet. A project administrator can convert it again.",
-    "notConvertible": "This file is not converted to a model by a module.",
+    "notConvertible": "This file is not a model file (IFC or a format a module converts).",
     "conversionBusy": "The model of this version is being converted already.",
     "promoteCurrent": "This version is already the current one.",
     "elementSearchQuery": "The property search was not understood. Example: Pset_DoorCommon.FireRating = EI60 or FireRating ~ EI.",

@@ -11,6 +11,7 @@ needsModules("connect");
  * jobs themselves are covered by apps/server/test/integrations/autodesk-*.test.ts.
  */
 
+const SHOTS = process.env.E2E_SHOTS;
 const json = (route: Route, body: unknown) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
 function connection(projectId: string) {
@@ -152,7 +153,30 @@ async function fakeAutodesk(page: Page, projectId: string) {
   );
   await page.route(`${base}/c-1/conflicts`, (route) => json(route, []));
   await page.route(`${base}/c-1/pushes`, (route) => json(route, []));
-  return { posted, brought, twoWay };
+  // Connect 0.13.0: "Dokümanları ACC ile eşitle".
+  const mirror = { saved: [] as unknown[] };
+  await page.route(`${base}/c-1/mirror/options`, (route) =>
+    json(route, {
+      rootFolderId: "root",
+      accFolders: [
+        { id: "urn:pf", path: "Project Files" },
+        { id: "urn:pf-arc", path: "Project Files/Mimari" },
+        { id: "urn:plans", path: "Plans" },
+      ],
+      suggested: { id: "urn:pf", path: "Project Files" },
+      usesIsoStates: true,
+      pushStates: ["shared", "published"],
+      otherMappings: 1,
+    }),
+  );
+  await page.route(`${base}/c-1/mirror`, (route) => {
+    const body = route.request().postDataJSON() as { externalFolderId: string; externalFolderPath: string; pushStates: string[] };
+    mirror.saved.push(body);
+    const mapping = { id: "m-1", folderId: "root", folderPath: "", folderState: null, externalFolderId: body.externalFolderId, externalFolderPath: body.externalFolderPath, direction: "both", pushStates: body.pushStates, enabled: true, lastScanAt: null, lastError: null, mirror: true };
+    twoWay.settings = twoWaySettings({ outboundEnabledAt: "2026-12-02T10:00:00.000Z", mappings: [mapping] });
+    return json(route, { mapping, turnedOff: 1, needsWriteReconnect: false, scanQueued: true });
+  });
+  return { posted, brought, twoWay, mirror };
 }
 
 function twoWaySettings(over: Record<string, unknown>) {
@@ -322,4 +346,69 @@ test("Çift Yönlü Eşitleme asks for a write sign-in when a direction needs it
   await alert.getByRole("button", { name: "Yeniden Bağlan (Yazma İzni Gerekiyor)" }).click();
   await expect(page).toHaveURL(/autodesk=reconnected/);
   expect(reconnect).toEqual([{ write: true }]);
+});
+
+test("Forma Eşitleme is in the project menu for a project administrator before any ACC connection", async ({ page }) => {
+  const { project } = await runState();
+  await page.goto(`/projects/${project.id}/files`);
+  const nav = page.getByLabel("Proje navigasyonu");
+  await expect(nav.getByRole("link", { name: "Forma Eşitleme" }).first()).toBeVisible();
+});
+
+test("Dokümanları ACC ile eşitle: a connection without it offers the mirror with the safe defaults and turns it on", async ({ page }) => {
+  const { project } = await runState();
+  const { mirror } = await fakeAutodesk(page, project.id);
+  await page.goto(`/projects/${project.id}/forma-esitleme`);
+  const card = page.getByTestId("forma-mirror");
+  await expect(card.getByRole("heading", { name: "Dokümanları ACC ile Eşitle" })).toBeVisible();
+  await expect(card).toContainText("Tüm klasörler, iki yönlü");
+  await expect(card).toContainText("üzerine yazılmaz");
+  await expect(card.getByTestId("forma-mirror-acc")).toHaveValue("urn:pf");
+  await expect(card.getByTestId("forma-mirror-state-shared")).toBeChecked();
+  await expect(card.getByTestId("forma-mirror-state-published")).toBeChecked();
+  await expect(card.getByTestId("forma-mirror-state-wip")).not.toBeChecked();
+  await expect(card.getByTestId("forma-mirror-state-none")).not.toBeChecked();
+  await expect(card).toContainText("1 klasör eşlemesi kapatılır");
+  // Interval, last and next sync of the connection are on the page.
+  await expect(page.getByTestId("forma-sync-times").first()).toContainText("son eşitleme");
+  await expect(page.getByTestId("forma-sync-interval").first()).toHaveValue("30");
+  if (SHOTS) {
+    await page.screenshot({ path: `${SHOTS}/forma-page-sync-times.png` });
+    await card.screenshot({ path: `${SHOTS}/forma-mirror-offer.png` });
+  }
+  await card.getByTestId("forma-mirror-start").click();
+  await expect(card.getByText("Açık", { exact: true })).toBeVisible();
+  await expect(card).toContainText("Dokümanlar (proje kökü) ↔ ACC Project Files · çift yönlü");
+  expect(mirror.saved).toEqual([{ externalFolderId: "urn:pf", externalFolderPath: "Project Files", pushStates: ["shared", "published"], intervalMinutes: 30, confirmOutbound: true }]);
+  // The mirror is in the two-way panel's mappings too.
+  await expect(page.getByTestId("forma-two-way-mappings")).toContainText("Dokümanlar (proje kökü)");
+  if (SHOTS) await card.screenshot({ path: `${SHOTS}/forma-mirror-on.png` });
+});
+
+test("the connect form offers 'Dokümanları ACC ile eşitle', ticked, and turns the mirror on when back from Autodesk", async ({ page }) => {
+  const { project } = await runState();
+  const { mirror } = await fakeAutodesk(page, project.id);
+  let connected = false;
+  const base = `**/api/v1/projects/${project.id}/integrations/autodesk`;
+  await page.route(base, (route) => json(route, { configured: true, callbackUrl: "https://cde.test/cb", connections: connected ? [connection(project.id)] : [] }));
+  await page.route(`${base}/catalog`, (route) =>
+    json(route, { available: true, hubs: [{ id: "b.hub", name: "7Dimensions", region: "EMEA", acc: true, projects: [{ id: "b.acc-1", name: "Yeşilvadi" }], via: ["app"], needsIntegration: false }], user: { signedIn: false, error: null, warnings: [] }, app: { available: true, error: null, publicClient: false }, clientId: "e2e-client" }),
+  );
+  const asked: unknown[] = [];
+  await page.route(`${base}/connect`, (route) => {
+    asked.push(route.request().postDataJSON());
+    connected = true;
+    return json(route, { authorizeUrl: `/projects/${project.id}/forma-esitleme?autodesk=connected&mirror=1` });
+  });
+  await page.goto(`/projects/${project.id}/forma-esitleme`);
+  const option = page.getByTestId("forma-connect-mirror");
+  await expect(option).toBeChecked();
+  await expect(page.getByText("Dokümanları ACC ile eşitle: tüm klasörler, iki yönlü")).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/forma-connect-form-mirror.png`, fullPage: true });
+  await page.getByRole("combobox", { name: "ACC projesi" }).selectOption("b.hub|b.acc-1");
+  await page.getByRole("button", { name: "Autodesk ile Bağlan" }).click();
+  await expect(page).toHaveURL(/autodesk=connected&mirror=1/);
+  expect(asked[0]).toMatchObject({ externalProjectId: "b.acc-1", mirror: true });
+  await expect(page.getByTestId("forma-mirror")).toContainText("Dokümanlar (proje kökü) ↔ ACC Project Files · çift yönlü");
+  expect(mirror.saved).toHaveLength(1);
 });

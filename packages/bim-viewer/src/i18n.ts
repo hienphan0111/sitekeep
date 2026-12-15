@@ -75,8 +75,10 @@ const en = {
   "help.walkLook": "Walk: look around (click locks the pointer, Esc releases it)",
   "help.walkRun": "Walk: run",
   "help.walkUpDown": "Walk: down · up",
-  "help.walkHere": "Double-click the floor in Orbit: go down there and walk",
-  "help.fit": "Fit",
+  "help.walkHere": "Double-click in Orbit: on the floor go down there and walk, on an element frame it",
+  "help.fit": "Fit (with a selection: focus on the selection)",
+  "help.orbit": "Orbit turns around the selection, else around the point under the pointer",
+  "help.zoomSensitivity": "Zoom sensitivity",
   "help.plane": "Section plane: double-click a face",
   "help.box": "Section box (selection or whole model)",
   "help.measure": "Measure length",
@@ -109,6 +111,7 @@ const en = {
   "cube.bottom": "Bottom",
   "props.element": "Element",
   "props.clearSelection": "Clear selection",
+  "props.focus": "Focus on the selection (F)",
   "props.ifcClass": "IFC Class",
   "props.storey": "Storey",
   "props.copied": "Copied.",
@@ -165,6 +168,20 @@ const en = {
   "views.delete": "Delete the view {{name}}",
   "views.saveFailed": "The view could not be saved: {{detail}}",
   "views.loadFailed": "The saved views could not be loaded: {{detail}}",
+  "approx.title": "Approximate geometry",
+  "approx.show": "Show",
+  "approx.highlight": "Highlight",
+  "approx.hide": "Hide",
+  "approx.count": "{{n}} elements of converted models are drawn approximately.",
+  "approx.hint": "The converter could not read their own shape: they are drawn as a box or from their axis. Their place and size are right, their form may not be.",
+  "approx.legend": "Approximate geometry · {{n}}",
+  "approx.reason.box": "bounding box",
+  "approx.reason.beam_box": "beam as its box along the axis",
+  "approx.reason.beam_section": "rectangular section instead of the beam's profile",
+  "approx.reason.wall_extent": "wall ends or base not read",
+  "approx.reason.other": "not read exactly",
+  "props.geometry": "Geometry",
+  "props.geometryApprox": "approximate ({{reason}})",
   "views.notFound": "The saved view in the link was not found.",
 };
 
@@ -234,8 +251,10 @@ const tr: Record<Key, string> = {
   "help.walkLook": "Yürüme: etrafa bak (tıklayınca imleç kilitlenir, Esc bırakır)",
   "help.walkRun": "Yürüme: koş",
   "help.walkUpDown": "Yürüme: alçal · yüksel",
-  "help.walkHere": "Yörüngede zemine çift tık: oraya in ve yürü",
-  "help.fit": "Sığdır",
+  "help.walkHere": "Yörüngede çift tık: zeminde oraya in ve yürü, elemanda ona odaklan",
+  "help.fit": "Sığdır (seçim varsa seçime odaklan)",
+  "help.orbit": "Yörünge seçimin, seçim yoksa imlecin altındaki noktanın etrafında döner",
+  "help.zoomSensitivity": "Yakınlaştırma hassasiyeti",
   "help.plane": "Kesit düzlemi: bir yüze çift tıklayın",
   "help.box": "Kesit kutusu (seçim ya da tüm model)",
   "help.measure": "Uzunluk ölç",
@@ -268,6 +287,7 @@ const tr: Record<Key, string> = {
   "cube.bottom": "Alt",
   "props.element": "Eleman",
   "props.clearSelection": "Seçimi kaldır",
+  "props.focus": "Seçime odaklan (F)",
   "props.ifcClass": "IFC Sınıfı",
   "props.storey": "Kat",
   "props.copied": "Kopyalandı.",
@@ -324,6 +344,20 @@ const tr: Record<Key, string> = {
   "views.delete": "{{name}} görünümünü sil",
   "views.saveFailed": "Görünüm kaydedilemedi: {{detail}}",
   "views.loadFailed": "Kayıtlı görünümler yüklenemedi: {{detail}}",
+  "approx.title": "Yaklaşık geometri",
+  "approx.show": "Göster",
+  "approx.highlight": "Vurgula",
+  "approx.hide": "Gizle",
+  "approx.count": "Dönüştürülmüş modellerde {{n}} eleman yaklaşık çizildi.",
+  "approx.hint": "Dönüştürücü bu elemanların kendi şeklini okuyamadı: kutu olarak ya da eksenlerinden çizildiler. Yerleri ve boyutları doğru, biçimleri farklı olabilir.",
+  "approx.legend": "Yaklaşık geometri · {{n}}",
+  "approx.reason.box": "kayıt kutusu",
+  "approx.reason.beam_box": "eksen boyunca kiriş kutusu",
+  "approx.reason.beam_section": "kiriş profili yerine dikdörtgen kesit",
+  "approx.reason.wall_extent": "duvar ucu veya tabanı okunamadı",
+  "approx.reason.other": "tam okunamadı",
+  "props.geometry": "Geometri",
+  "props.geometryApprox": "yaklaşık ({{reason}})",
   "views.notFound": "Bağlantıdaki kayıtlı görünüm bulunamadı.",
 };
 
@@ -348,3 +382,10 @@ export function vt(key: Key, params?: Record<string, string | number>): string {
 }
 
 export type ViewerTextKey = Key;
+
+const REASONS = ["box", "beam_box", "beam_section", "wall_extent"];
+
+/** Label of an approximate-geometry reason code (host's per-element codes); unknown codes read as "not read exactly". */
+export function approxReasonLabel(reason: string): string {
+  return vt((REASONS.includes(reason) ? `approx.reason.${reason}` : "approx.reason.other") as Key);
+}

@@ -1,7 +1,7 @@
 /**
  * Companies on a project (docs/features/COMPANIES.md): Project Settings → Members lists only the
- * project's companies; a company is added from the registry, appears in the member company picker,
- * and is taken off again. A company used by a member cannot be taken off. Turkish interface.
+ * project's companies; a company is added from the list or by name, appears in the member company
+ * picker, and is taken off again. A company used by a member cannot be taken off. Turkish interface.
  * Core only: passes with and without Enterprise modules.
  */
 import { randomUUID } from "node:crypto";
@@ -45,4 +45,10 @@ test("project settings: companies on the project, added and removed; pickers sho
   await section.getByRole("row", { name: new RegExp(other.name) }).getByRole("button", { name: "Kaldır" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Kaldır" }).click();
   await expect(section.getByRole("row", { name: new RegExp(other.name) })).toHaveCount(0);
+
+  // A company not in the list is added by its name (created onto the project).
+  await section.getByLabel("Yeni firma adı").fill(`PF Yeni ${s}`);
+  await section.getByRole("button", { name: "Adıyla Ekle" }).click();
+  await expect(section.getByRole("row", { name: new RegExp(`PF Yeni ${s}`) })).toBeVisible();
+  await expect(memberCompany.locator("option", { hasText: `PF Yeni ${s}` })).toHaveCount(1);
 });

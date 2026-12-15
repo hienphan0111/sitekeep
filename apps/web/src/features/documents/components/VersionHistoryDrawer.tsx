@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ifcViewerPath } from "../../coordination/model-motor";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { can, docCompareKind, viewerFor, viewerPath, type FileVersionDto, type PermissionLevel } from "@sitekeep/shared";
@@ -146,7 +147,7 @@ export function VersionHistoryDrawer({
                         <Link to={viewerPath(projectId, file.name, version.id)}>{t("common:actions.open")}</Link>
                       )}
                       {version.derivativeStatus === "ready" && (
-                        <Link to={`/projects/${projectId}/viewer?v=${version.id}`}>{t("history.openInModel")}</Link>
+                        <Link to={ifcViewerPath(projectId, version.id, file?.folderId)}>{t("history.openInModel")}</Link>
                       )}
                       {canDownload && <a href={documentsApi.downloadUrl(projectId, version.id)}>{t("history.downloadSource")}</a>}
                       {docCompareKind(file.extension) && version.version > 1 && (

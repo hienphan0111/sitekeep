@@ -21,6 +21,9 @@ test("review list: search, assigned to me and filters", async ({ page, request }
   await page.getByRole("button", { name: "Tümü", exact: true }).click();
   // Both filters write the address: let "Tümü" land before the search writes it again.
   await expect(page).not.toHaveURL(/bana=1/);
+  // The address changes before React renders the page again; wait for the rendered "Tümü" too, or the search
+  // below writes the address from the previous render and puts "bana=1" back.
+  await expect(page.getByRole("button", { name: "Tümü", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   // Search (Turkish case folding) and a template filter from the address.
   await page.getByPlaceholder("No, ad, şablon, adım ara…").fill("zemin raporu");

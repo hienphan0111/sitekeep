@@ -3,7 +3,8 @@
 Date: 16.11.2026. Issue #85, item G-3 (Community part). This document covers signing in to SiteKeep
 with an organisation's identity provider over **OpenID Connect**: Microsoft Entra ID, Keycloak, Okta,
 Google Workspace, Authentik and any other provider with discovery. [Sign in with Google](GOOGLE_SIGN_IN.md)
-stays as it is (environment variables, one button). LDAP and SAML are not part of this.
+stays as it is (environment variables, one button). SAML 2.0 and the e-mail domain rules ("SSO
+required") are in [enterprise single sign-on](SSO.md). LDAP is not part of this.
 
 Related: [sign-in security](SIGN_IN_SECURITY.md) (two-factor, locks, sessions),
 [invitations](INVITATIONS.md), [privacy](PRIVACY.md) (each provider is an outbound connection),

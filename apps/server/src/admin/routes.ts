@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, max } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, max, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { companyCodeProblem, normalizeCompanyCode, normalizeGoogleDomain } from "@sitekeep/shared";
@@ -333,6 +333,9 @@ export async function adminRoutes(api: FastifyInstance, deps: AppDeps) {
     const [row] = await db.update(users).set(patch).where(eq(users.id, req.params.id)).returning();
     if (body.disabled !== undefined) await refreshSeats(db);
     if (!row) throw notFound(msg("admin:entities.user"));
+    // Rights set here are the administrator's: a SAML sign-in without the admin group no longer takes them back.
+    if (body.isAdmin !== undefined && row.prefs?.samlAdminGrant)
+      await db.update(users).set({ prefs: sql`${users.prefs} - 'samlAdminGrant'` }).where(eq(users.id, row.id));
     // A new password ends the user's sessions (G-4); an administrator setting their own keeps this one.
     const sessionsEnded =
       body.password !== undefined ? await endSessions(db, row.id, row.id === req.user!.id ? (req.user!.token?.id ?? null) : null) : undefined;

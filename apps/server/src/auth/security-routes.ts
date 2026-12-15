@@ -26,6 +26,7 @@ import { msg } from "../i18n/index.js";
 import { toUserDto } from "./dto.js";
 import { createSession } from "./session.js";
 import { endSessions } from "./sign-in-security.js";
+import { ssoBlocks, ssoRequiredError } from "./sso-domains.js";
 import {
   clearChallenge,
   confirmEnrolment,
@@ -86,6 +87,12 @@ export async function signInSecurityRoutes(api: FastifyInstance, deps: ResolvedD
     const user = await activeUser(c.userId);
     if (!user) throw noChallenge();
     await security.guard(req, user.email);
+    // A domain rule made required after the first factor: that way in is closed now (break-glass excepted).
+    const sso = c.breakGlass ? null : await ssoBlocks(db, user.email, c.provider === "oidc" || c.provider === "saml" ? `${c.provider}:${c.idp}` : null);
+    if (sso) {
+      clearChallenge(reply);
+      throw ssoRequiredError(sso.provider);
+    }
     let recoveryCodes: string[] | null = null;
     let used: "totp" | "recovery" | null;
     if (c.mode === "enrol") {
@@ -95,7 +102,7 @@ export async function signInSecurityRoutes(api: FastifyInstance, deps: ResolvedD
       used = await verifySecondFactor(db, secretKey, user.id, body);
     }
     if (!used) {
-      await audit(db, { userId: user.id, action: "auth.login_failed", details: { provider: c.provider === "oidc" ? `oidc:${c.idp}` : c.provider, twoFactor: true } });
+      await audit(db, { userId: user.id, action: "auth.login_failed", details: { provider: c.provider === "oidc" || c.provider === "saml" ? `${c.provider}:${c.idp}` : c.provider, twoFactor: true } });
       await security.fail(req, { email: user.email, userId: user.id, kind: "two_factor" });
       throw wrongCode();
     }
@@ -105,10 +112,10 @@ export async function signInSecurityRoutes(api: FastifyInstance, deps: ResolvedD
     if (recoveryCodes) await audit(db, { userId: user.id, action: "auth.two_factor_enabled", details: { atSignIn: true } });
     await audit(db, {
       userId: user.id,
-      action: c.provider === "oidc" ? "auth.oidc_login" : "auth.login",
+      action: c.breakGlass ? "auth.sso_break_glass" : c.provider === "oidc" || c.provider === "saml" ? `auth.${c.provider}_login` : "auth.login",
       details: {
         ...(c.provider === "google" && { provider: "google" }),
-        ...(c.provider === "oidc" && { provider: c.idp }),
+        ...((c.provider === "oidc" || c.provider === "saml") && { provider: c.idp }),
         ...(c.invitation && { invitation: true }),
         twoFactor: used,
       },

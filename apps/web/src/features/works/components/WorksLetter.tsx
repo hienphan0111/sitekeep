@@ -9,7 +9,9 @@ import {
   LETTER_LANGS,
   LETTER_LANGUAGE_LABELS,
   LETTER_LAYOUTS,
+  letterBaseLanguage,
   letterLanguages,
+  letterTranslationLanguages,
   type CompanyDto,
   type LetterData,
   type LetterLang,
@@ -246,7 +248,13 @@ function LetterDialog({
   const [cc, setCc] = useState(l.ccEmails.join(", "));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const foreign = letterLanguages(l).filter((x): x is Exclude<LetterLang, "tr"> => x !== "tr");
+  // Languages that need a translation; a translation saved earlier stays editable (#letters-language).
+  const base = letterBaseLanguage(l);
+  const baseLabel = LETTER_LANGUAGE_LABELS[base];
+  const needed = letterTranslationLanguages(l);
+  const foreign = letterLanguages(l).filter(
+    (x): x is Exclude<LetterLang, "tr"> => x !== "tr" && (needed.includes(x as Exclude<LetterLang, "tr">) || !!l.translations[x]),
+  );
   const [lang, setLang] = useState<LetterLang | null>(foreign[0] ?? null);
   const activeLang = lang && foreign.includes(lang as Exclude<LetterLang, "tr">) ? lang : (foreign[0] ?? null);
   const counterpart = incoming ? w.fromCompanyId : w.toCompanyIds[0];
@@ -358,7 +366,7 @@ function LetterDialog({
             </div>
           </div>
           <p className="muted small" style={{ margin: "6px 0 0" }}>
-            {t("letter.languageHint")}
+            {t("letter.languageHint", { language: baseLabel })}
           </p>
 
           <div className="row" style={{ marginTop: 6 }}>
@@ -398,7 +406,7 @@ function LetterDialog({
               <input value={l.signer.name} onChange={(e) => set({ signer: { ...l.signer, name: e.target.value } })} />
             </div>
             <div style={{ flex: 1 }}>
-              <label>{t("letter.fields.signerTitleTr")}</label>
+              <label>{t("letter.fields.signerTitleTr", { language: baseLabel })}</label>
               <input value={l.signer.title} onChange={(e) => set({ signer: { ...l.signer, title: e.target.value } })} />
             </div>
           </div>
@@ -420,7 +428,7 @@ function LetterDialog({
       {tab === "ceviri" && (
         <div>
           {!foreign.length ? (
-            <p className="muted">{t("letter.turkishOnly")}</p>
+            <p className="muted">{t("letter.turkishOnly", { language: baseLabel })}</p>
           ) : (
             <>
               <div className="row wrap">

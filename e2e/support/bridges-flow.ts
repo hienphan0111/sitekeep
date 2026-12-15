@@ -19,8 +19,13 @@ export async function bridgesFlow(page: Page, request: APIRequestContext) {
 
   // Off by default: the page says so.
   await json(await request.put("/api/v1/admin/privacy/connections/project_bridges", { data: { enabled: false } }));
+  // ...and asks for no bridge data while it is off (the list address answers 404 and would log a console error).
+  const listCalls: string[] = [];
+  const listPath = new RegExp(`/api/v1/projects/${b.id}/bridges(\\?.*)?$`);
+  page.on("request", (r) => listPath.test(r.url()) && listCalls.push(r.url()));
   await page.goto(`/projects/${b.id}/bridges`);
   await expect(page.getByTestId("bridges-page")).toContainText("kapalı");
+  expect(listCalls, "no bridges list request while bridges are off").toEqual([]);
   await json(await request.put("/api/v1/admin/privacy/connections/project_bridges", { data: { enabled: true } }));
   try {
     await page.goto(`/projects/${a.id}/bridges`);

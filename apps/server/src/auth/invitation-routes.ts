@@ -23,6 +23,7 @@ import { toUserDto } from "./dto.js";
 import { googleSignInRefusal } from "./google-connection.js";
 import { OutboundBlockedError } from "../privacy/outbound.js";
 import { afterFirstFactor } from "./session.js";
+import { ssoBlocks, ssoRequiredError, ssoRoute } from "./sso-domains.js";
 import { checkPrivacyNotice, noticeRequired, recordPrivacyNotice, setNoticeCookie } from "../privacy/notice.js";
 import {
   accountFor,
@@ -247,6 +248,7 @@ export async function invitationRoutes(api: FastifyInstance, deps: ResolvedDeps)
         expiresAt: found.invitation.expiresAt.toISOString(),
         language: found.invitation.language,
         google: !!deps.googleAuth && !(await googleSignInRefusal(db)),
+        sso: await ssoRoute(db, found.user.email),
       };
     }),
   );
@@ -263,6 +265,9 @@ export async function invitationRoutes(api: FastifyInstance, deps: ResolvedDeps)
         await deps.signInSecurity.fail(req, { kind: "invitation" });
         throw invitationError(found.problem);
       }
+      // Single sign-on required for this address: the invitation is accepted by signing in with the provider.
+      const ssoRule = await ssoBlocks(db, found.user.email, null);
+      if (ssoRule) throw ssoRequiredError(ssoRule.provider);
       if (body.password === PROVISION_PASSWORD) throw badRequest(msg("auth:errors.provisionPassword"));
       const problem = passwordProblem(body.password, { email: found.user.email, name: body.name });
       if (problem) throw badRequest(problem);

@@ -20,7 +20,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import * as flatbuffers from "flatbuffers";
-import pako from "pako";
+import { brotliDecompressSync } from "node:zlib";
 import { Model } from "@thatopen/fragments";
 import { classColour, elementColours, type IfcLineReader } from "@sitekeep/shared";
 import { runIfcWorker } from "../../src/jobs/queue.js";
@@ -63,7 +63,8 @@ describe("colours for unstyled elements", () => {
   it("writes them into the viewer derivative", async () => {
     const out = path.join(dir, "colours.frag");
     await runIfcWorker(FIXTURE, out, 60_000, undefined, 48);
-    const bytes = pako.inflate(readFileSync(out));
+    // Stored as raw Fragments with brotli (IfcSummary.viewerFile).
+    const bytes = new Uint8Array(brotliDecompressSync(readFileSync(out)));
     const meshes = Model.getRootAsModel(new flatbuffers.ByteBuffer(bytes)).meshes()!;
     const seen = new Set<string>();
     for (let i = 0; i < meshes.materialsLength(); i++) {

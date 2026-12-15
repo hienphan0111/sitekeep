@@ -14,6 +14,7 @@ import {
   type ExportVersionEntry,
   type ProjectExportCounts,
   type ProjectExportManifest,
+  type ProjectExportModuleEntry,
 } from "@sitekeep/shared";
 import type { Db } from "../db/index.js";
 import { auditLog, issues, projectExports, users } from "../db/schema.js";
@@ -33,6 +34,7 @@ import { HashedZip, STORED_EXTENSIONS, sha256sums } from "./zip.js";
 import {
   PersonBook,
   exportScopeOf,
+  folderReader,
   foldersPart,
   membersPart,
   planExport,
@@ -40,8 +42,11 @@ import {
   reviewsPart,
   supersessionsPart,
   transmittalsPart,
+  worksPart,
   type ExportViewer,
 } from "./collect.js";
+import { addModuleParts, estimateModuleParts } from "./module-parts.js";
+import type { ProjectExportContext } from "../sdk/module.js";
 
 export const PROJECT_EXPORT_JOB = "project_export";
 
@@ -102,6 +107,8 @@ export async function runExportJob(deps: ExportJobDeps, payload: Record<string, 
 const settingsLink = (projectId: string) => `/projects/${projectId}/settings?sekme=disa-aktarma`;
 
 interface BuildResult {
+  /** Bytes of files and module files written (progress at the end). */
+  bytesWritten: number;
   key: string;
   size: number;
   sha256: string;
@@ -118,18 +125,32 @@ async function build(deps: ExportJobDeps, row: ExportRow, lang: string): Promise
   const people = new PersonBook(db);
 
   const { tree, entries } = await planExport(db, viewer);
+  const pathOfPlanned = new Map(entries.map((e) => [e.version.id, e.path]));
+  const generatedAt = new Date();
+  // What the modules see (docs/features/PROJECT_EXPORT.md → Module parts): the same scope as the core's parts.
+  const moduleCtx: ProjectExportContext = {
+    db,
+    storage,
+    access,
+    scope: viewer.scope,
+    tree,
+    canSeeFolder: folderReader(tree, viewer),
+    versionPath: (id) => pathOfPlanned.get(id) ?? null,
+    lang,
+    generatedAt,
+  };
+  const moduleBytes = (await estimateModuleParts(moduleCtx)).reduce((n, m) => n + m.bytes, 0);
   const bytesTotal = entries.reduce((n, e) => n + e.version.size, 0);
-  await db.update(projectExports).set({ filesTotal: entries.length, bytesTotal }).where(eq(projectExports.id, row.id));
-  const refusal = await checkRoom(storage, deps.limits, bytesTotal);
+  await db.update(projectExports).set({ filesTotal: entries.length, bytesTotal: bytesTotal + moduleBytes }).where(eq(projectExports.id, row.id));
+  const refusal = await checkRoom(storage, deps.limits, bytesTotal + moduleBytes);
   if (refusal) throw new Error(render(lang, refusal));
 
   const described = await describeEntries(db, project.id, tree, entries);
   await people.load([...entries.flatMap((e) => [e.version.uploadedBy, e.version.codesSetBy, e.file.createdBy])]);
   const inExport = new Set(entries.map((e) => e.version.id));
-  const pathOf = new Map(entries.map((e) => [e.version.id, e.path]));
+  const pathOf = pathOfPlanned;
 
   const zip = new HashedZip(storage, `exports/${project.id}`);
-  const generatedAt = new Date();
 
   // Files: every version streamed and hashed; a version missing from the storage is only listed.
   const integrity = new Map<string, ExportVersionEntry["integrity"]>();
@@ -221,6 +242,7 @@ async function build(deps: ExportJobDeps, row: ExportRow, lang: string): Promise
   const members = await membersPart(db, project.id, people);
   const reviews = await reviewsPart(db, project.id, inExport, pathOf, viewer.scope, people);
   const transmittals = await transmittalsPart(db, viewer, inExport, pathOf, people);
+  const worksList = await worksPart(db, viewer, inExport, pathOf, people);
   const supersessions = await supersessionsPart(db, project.id, inExport);
   const json = (v: unknown) => JSON.stringify(v, null, 1);
   zip.addLazy("project.json", () => json(projectJson), generatedAt);
@@ -228,6 +250,7 @@ async function build(deps: ExportJobDeps, row: ExportRow, lang: string): Promise
   zip.addLazy("members.json", () => json(members), generatedAt);
   zip.addLazy("reviews.json", () => json({ reviews }), generatedAt);
   zip.addLazy("transmittals.json", () => json({ transmittals }), generatedAt);
+  zip.addLazy("works.json", () => json({ works: worksList }), generatedAt);
   zip.addLazy("supersessions.json", () => json({ supersessions }), generatedAt);
 
   // Issues as BCF 3.0, BCF_CHUNK per package. Every member reads the issue list; header files name only
@@ -272,6 +295,12 @@ async function build(deps: ExportJobDeps, row: ExportRow, lang: string): Promise
     generatedAt,
   );
 
+  // The installed modules' parts under modules/<id>/ (forms, programmes, dashboards …), after the core's.
+  const moduleParts = await addModuleParts(zip, moduleCtx, (n) => {
+    bytesDone += n;
+    progress();
+  });
+
   const counts = (): ProjectExportCounts => ({
     folders: folders.length,
     files: new Set(entries.map((e) => e.file.id)).size,
@@ -284,9 +313,16 @@ async function build(deps: ExportJobDeps, row: ExportRow, lang: string): Promise
     roles: members.roles.length,
     auditRows: auditCount,
     problems,
+    works: worksList.length,
+    modules: moduleParts.count(),
+    moduleFailures: moduleParts.failures(),
   });
   const [requester] = row.requestedBy ? await db.select().from(users).where(eq(users.id, row.requestedBy)) : [];
-  zip.addLazy("README.txt", () => readme(t, { project, requester: requester?.name ?? null, generatedAt: generatedAt.toISOString(), scope: viewer.scope, counts: counts() }), generatedAt);
+  zip.addLazy(
+    "README.txt",
+    () => readme(t, { project, requester: requester?.name ?? null, generatedAt: generatedAt.toISOString(), scope: viewer.scope, counts: counts(), modules: moduleParts.manifest() }),
+    generatedAt,
+  );
 
   let manifestCounts: ProjectExportCounts | null = null;
   zip.addLazy(
@@ -312,7 +348,9 @@ async function build(deps: ExportJobDeps, row: ExportRow, lang: string): Promise
           issues: bcfParts,
           auditCsv: "audit/audit-log.csv",
           auditJson: "audit/audit-log.json",
+          works: "works.json",
         },
+        modules: moduleParts.manifest(),
         checksums: [...zip.sums],
       };
       return JSON.stringify(manifest, null, 1);
@@ -324,14 +362,19 @@ async function build(deps: ExportJobDeps, row: ExportRow, lang: string): Promise
   const stored = await zip.end();
   progress(true);
   await progressChain;
-  return { key: stored.key, size: stored.size, sha256: stored.sha256, counts: manifestCounts ?? counts() };
+  return { key: stored.key, size: stored.size, sha256: stored.sha256, counts: manifestCounts ?? counts(), bytesWritten: bytesDone };
 }
 
 function readme(
   t: ReturnType<typeof tFor>,
-  d: { project: { code: string; name: string }; requester: string | null; generatedAt: string; scope: string; counts: ProjectExportCounts },
+  d: { project: { code: string; name: string }; requester: string | null; generatedAt: string; scope: string; counts: ProjectExportCounts; modules: ProjectExportModuleEntry[] },
 ): string {
   const c = d.counts;
+  const modules = d.modules.map((m) =>
+    m.status === "ok"
+      ? `  ${m.folder.padEnd(24)} ${t("portability:readme.module", { module: m.id, schema: m.schema })}`
+      : `  ${m.folder.padEnd(24)} ${t("portability:readme.moduleFailed", { module: m.id, error: m.error ?? "" })}`,
+  );
   return (
     [
       t("portability:readme.title"),
@@ -353,9 +396,11 @@ function readme(
       `  members.json             ${t("portability:readme.members")}`,
       `  reviews.json             ${t("portability:readme.reviews")}`,
       `  transmittals.json        ${t("portability:readme.transmittals")}`,
+      `  works.json               ${t("portability:readme.works")}`,
       `  supersessions.json       ${t("portability:readme.supersessions")}`,
       `  issues/*.bcfzip          ${t("portability:readme.issues")}`,
       `  audit/audit-log.csv|json ${t("portability:readme.audit")}`,
+      ...(modules.length ? ["", t("portability:readme.modules"), ...modules] : []),
       "",
       t("portability:readme.check"),
     ].join("\r\n") + "\r\n"
@@ -375,7 +420,7 @@ async function finish(deps: ExportJobDeps, row: ExportRow, r: BuildResult): Prom
       sha256: r.sha256,
       counts: r.counts,
       filesDone: r.counts.versions - r.counts.problems,
-      bytesDone: r.counts.bytes,
+      bytesDone: r.bytesWritten,
       expiresAt: new Date(now.getTime() + deps.limits.retentionDays * DAY_MS),
     })
     .where(eq(projectExports.id, row.id));
@@ -391,8 +436,10 @@ async function finish(deps: ExportJobDeps, row: ExportRow, r: BuildResult): Prom
     await notify(db, [row.requestedBy], {
       projectId: row.projectId,
       kind: "project_export",
-      title: msg("portability:notifications.exportReady"),
-      body: msg("portability:notifications.exportReadyBody", { files: r.counts.files, versions: r.counts.versions, issues: r.counts.issues }),
+      title: msg(r.counts.moduleFailures ? "portability:notifications.exportReadyModuleFailures" : "portability:notifications.exportReady"),
+      body: r.counts.moduleFailures
+        ? msg("portability:notifications.exportReadyModuleFailuresBody", { files: r.counts.files, versions: r.counts.versions, issues: r.counts.issues, failed: r.counts.moduleFailures })
+        : msg("portability:notifications.exportReadyBody", { files: r.counts.files, versions: r.counts.versions, issues: r.counts.issues }),
       link: settingsLink(row.projectId),
     });
 }

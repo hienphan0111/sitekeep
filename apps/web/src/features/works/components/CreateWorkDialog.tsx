@@ -129,7 +129,7 @@ export function CreateWorkDialog({
           {types.map((wt) => (
             <button key={wt.id} className="choice" style={{ textAlign: "left" }} onClick={() => pick(wt)}>
               <strong>{wt.icon} {wt.name}</strong>
-              <span className="muted">{numberExample(wt.numberingPattern)}</span>
+              <span className="muted">{numberExample(wt, project.code)}</span>
             </button>
           ))}
         </div>

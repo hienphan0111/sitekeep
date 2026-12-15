@@ -28,6 +28,7 @@ import type { StampScope } from "./stamp.js";
 import { loadingModule } from "../app/module-owner.js";
 import { moduleIds } from "../app/module-ids.js";
 import { isModelFile } from "../files/model-formats.js";
+import { fileMarkupIssueCounts, issueFiles, projectMarkups } from "../coordination/markup-counts.js";
 
 /**
  * Texts of a dataset are shown in the report builder (in the reader's language) and written into
@@ -52,7 +53,15 @@ export interface DatasetField {
   description?: DatasetText;
   /** Known values (code → label). */
   values?: Record<string, DatasetText | LabelRef>;
+  /**
+   * What an empty value of this field reads as in charts and tables ("Unassigned" for who-is-responsible
+   * fields); without it the report shows the general "Not set". Use `UNASSIGNED` for a person or company field.
+   */
+  blank?: DatasetText;
 }
+
+/** `blank` of a field that says who is responsible (assignee, company, ball in court): an empty one is unassigned. */
+export const UNASSIGNED: Msg = msg("reports:datasets.blank.unassigned");
 
 export interface DatasetDef extends FieldSource {
   label: DatasetText;
@@ -143,6 +152,7 @@ export class DatasetRegistry {
           type: f.type,
           label: text(f.label),
           description: opt(f.description),
+          blank: opt(f.blank),
           values: f.values ? Object.fromEntries(Object.entries(f.values).map(([code, v]) => [code, value(v)])) : undefined,
         })),
       }));
@@ -287,6 +297,7 @@ const FOLDER_STATE = labelValues("reportValue", REPORT_VALUE_LABELS_TR.folderSta
 const ISSUE_STATUS = labelValues("reportValue", REPORT_VALUE_LABELS_TR.status!, "status.");
 const ISSUE_PRIORITY = labelValues("reportValue", REPORT_VALUE_LABELS_TR.priority!, "priority.");
 const DERIVATIVE = labelValues("reportValue", REPORT_VALUE_LABELS_TR.derivativeStatus!, "derivativeStatus.");
+const MARKUP_STATUS = labelValues("reportValue", REPORT_VALUE_LABELS_TR.markupStatus!, "markupStatus.");
 
 // ---- Built-in datasets --------------------------------------------------------------
 
@@ -295,7 +306,7 @@ export const reportDatasets = new DatasetRegistry();
 reportDatasets.register("files", {
   label: msg("reports:datasets.files.label"),
   module: "documents",
-  sources: ["files"],
+  sources: ["files", "issues"],
   description: msg("reports:datasets.files.description"),
   fields: {
     id: { type: "string", label: msg("reports:datasets.files.fields.id") },
@@ -312,6 +323,9 @@ reportDatasets.register("files", {
     uploadedAt: { type: "date", label: msg("reports:datasets.files.fields.uploadedAt") },
     createdBy: { type: "string", label: msg("reports:datasets.files.fields.createdBy") },
     createdAt: { type: "date", label: msg("reports:datasets.files.fields.createdAt") },
+    markupCount: { type: "number", label: msg("reports:datasets.files.fields.markupCount"), description: msg("reports:datasets.files.hints.markupCount") },
+    issueCount: { type: "number", label: msg("reports:datasets.files.fields.issueCount"), description: msg("reports:datasets.files.hints.issueCount") },
+    openIssueCount: { type: "number", label: msg("reports:datasets.files.fields.openIssueCount") },
   },
   dynamicPrefix: "attributes.",
   dynamicType: "string",
@@ -327,9 +341,13 @@ reportDatasets.register("files", {
       .where(and(eq(files.projectId, ctx.access.project.id), isNull(files.deletedAt)));
     const shown = rows.filter((r) => visible(r.files));
     await people.ensure(shown.flatMap((r) => [r.files.createdBy, r.file_versions.uploadedBy]));
+    const counts = new Map(
+      (await fileMarkupIssueCounts(ctx.db, { projectId: ctx.access.project.id, userId: ctx.access.user.id })).map((c) => [c.fileId, c]),
+    );
     const folders = new Map<string, FolderInfo>();
     return shown.map(({ files: f, file_versions: v }) => {
       const fi = folderInfo(tree, f.folderId, folders);
+      const c = counts.get(f.id);
       const row: ReportRow = {
         id: f.id,
         name: f.name,
@@ -345,6 +363,9 @@ reportDatasets.register("files", {
         uploadedAt: iso(v.uploadedAt),
         createdBy: people.name(f.createdBy),
         createdAt: iso(f.createdAt),
+        markupCount: c?.markupCount ?? 0,
+        issueCount: c?.issueCount ?? 0,
+        openIssueCount: c?.openIssueCount ?? 0,
       };
       for (const [k, val] of Object.entries(f.attributes ?? {})) row[`attributes.${k}`] = val;
       return row;
@@ -403,10 +424,67 @@ reportDatasets.register("versions", {
   },
 });
 
+reportDatasets.register("markups", {
+  label: msg("reports:datasets.markups.label"),
+  module: "documents",
+  sources: ["files", "issues", "members"],
+  description: msg("reports:datasets.markups.description"),
+  fields: {
+    id: { type: "string", label: msg("reports:datasets.markups.fields.id") },
+    fileId: { type: "string", label: msg("reports:datasets.markups.fields.fileId") },
+    file: { type: "string", label: msg("reports:datasets.markups.fields.file") },
+    folderPath: { type: "string", label: msg("reports:datasets.markups.fields.folderPath") },
+    folderState: { type: "string", label: msg("reports:datasets.markups.fields.folderState"), values: FOLDER_STATE },
+    version: { type: "number", label: msg("reports:datasets.markups.fields.version") },
+    isLatest: { type: "boolean", label: msg("reports:datasets.markups.fields.isLatest"), description: msg("reports:datasets.markups.hints.isLatest") },
+    page: { type: "number", label: msg("reports:datasets.markups.fields.page") },
+    shapeCount: { type: "number", label: msg("reports:datasets.markups.fields.shapeCount"), description: msg("reports:datasets.markups.hints.shapeCount") },
+    author: { type: "string", label: msg("reports:datasets.markups.fields.author") },
+    authorCompany: { type: "string", label: msg("reports:datasets.markups.fields.authorCompany") },
+    createdAt: { type: "date", label: msg("reports:datasets.markups.fields.createdAt") },
+    updatedAt: { type: "date", label: msg("reports:datasets.markups.fields.updatedAt") },
+    status: { type: "string", label: msg("reports:datasets.markups.fields.status"), description: msg("reports:datasets.markups.hints.status"), values: MARKUP_STATUS },
+    fromReview: { type: "boolean", label: msg("reports:datasets.markups.fields.fromReview"), description: msg("reports:datasets.markups.hints.fromReview") },
+    issueCount: { type: "number", label: msg("reports:datasets.markups.fields.issueCount") },
+    openIssueCount: { type: "number", label: msg("reports:datasets.markups.fields.openIssueCount") },
+  },
+  async load(ctx) {
+    const tree = await ctx.tree();
+    const people = await ctx.people();
+    const visible = fileVisibility(tree, ctx.access);
+    // Published markups and the caller's drafts; a review's markups only once released (#355).
+    const shown = (await projectMarkups(ctx.db, ctx.access.project.id, ctx.access.user.id)).filter((m) => visible(m));
+    await people.ensure(shown.map((m) => m.authorId));
+    const folders = new Map<string, FolderInfo>();
+    return shown.map((m) => {
+      const fi = folderInfo(tree, m.folderId, folders);
+      return {
+        id: m.id,
+        fileId: m.fileId,
+        file: m.fileName,
+        folderPath: fi.path,
+        folderState: fi.state,
+        version: m.version,
+        isLatest: m.version === m.currentVersion,
+        page: m.page,
+        shapeCount: m.shapeCount,
+        author: people.name(m.authorId),
+        authorCompany: people.company(m.authorId),
+        createdAt: iso(m.createdAt),
+        updatedAt: iso(m.updatedAt),
+        status: m.published ? "published" : "draft",
+        fromReview: m.fromReview,
+        issueCount: m.issueCount,
+        openIssueCount: m.openIssueCount,
+      };
+    });
+  },
+});
+
 reportDatasets.register("issues", {
   label: msg("reports:datasets.issues.label"),
   module: "issues",
-  sources: ["issues", "members"],
+  sources: ["issues", "members", "files"],
   description: msg("reports:datasets.issues.description"),
   fields: {
     number: { type: "number", label: msg("reports:datasets.issues.fields.number") },
@@ -416,8 +494,8 @@ reportDatasets.register("issues", {
     priority: { type: "string", label: msg("reports:datasets.issues.fields.priority"), values: ISSUE_PRIORITY },
     // Built-in types are stored in Turkish: rows keep the value, the label follows the reader (#289).
     type: { type: "string", label: msg("reports:datasets.issues.fields.type"), values: labelValues("seededText", Object.fromEntries(ISSUE_TYPES_TR.map((x) => [x, x]))) },
-    assignee: { type: "string", label: msg("reports:datasets.issues.fields.assignee") },
-    assigneeCompany: { type: "string", label: msg("reports:datasets.issues.fields.assigneeCompany"), description: msg("reports:datasets.issues.hints.assigneeCompany") },
+    assignee: { type: "string", label: msg("reports:datasets.issues.fields.assignee"), blank: UNASSIGNED },
+    assigneeCompany: { type: "string", label: msg("reports:datasets.issues.fields.assigneeCompany"), description: msg("reports:datasets.issues.hints.assigneeCompany"), blank: UNASSIGNED },
     createdBy: { type: "string", label: msg("reports:datasets.issues.fields.createdBy") },
     createdByCompany: { type: "string", label: msg("reports:datasets.issues.fields.createdByCompany") },
     dueDate: { type: "date", label: msg("reports:datasets.issues.fields.dueDate"), description: msg("reports:datasets.issues.hints.dueDate") },
@@ -425,10 +503,25 @@ reportDatasets.register("issues", {
     updatedAt: { type: "date", label: msg("reports:datasets.issues.fields.updatedAt") },
     overdue: { type: "boolean", label: msg("reports:datasets.issues.fields.overdue"), description: msg("reports:datasets.issues.hints.overdue") },
     daysOverdue: { type: "number", label: msg("reports:datasets.issues.fields.daysOverdue"), description: msg("reports:datasets.issues.hints.daysOverdue") },
+    file: { type: "string", label: msg("reports:datasets.issues.fields.file"), description: msg("reports:datasets.issues.hints.file") },
+    folderPath: { type: "string", label: msg("reports:datasets.issues.fields.folderPath"), description: msg("reports:datasets.issues.hints.folderPath") },
   },
   async load(ctx) {
     const people = await ctx.people();
     const rows = await ctx.db.select().from(issues).where(eq(issues.projectId, ctx.access.project.id));
+    // Linked files (#355): only those the caller may see, through markups they see.
+    const tree = await ctx.tree();
+    const visible = fileVisibility(tree, ctx.access);
+    const folders = new Map<string, FolderInfo>();
+    const linked = new Map<string, { names: string[]; paths: string[] }>();
+    for (const l of await issueFiles(ctx.db, ctx.access.project.id, ctx.access.user.id)) {
+      if (!visible(l)) continue;
+      let e = linked.get(l.issueId);
+      if (!e) linked.set(l.issueId, (e = { names: [], paths: [] }));
+      const path = folderInfo(tree, l.folderId, folders).path;
+      if (!e.names.includes(l.fileName)) e.names.push(l.fileName);
+      if (!e.paths.includes(path)) e.paths.push(path);
+    }
     await people.ensure(rows.flatMap((r) => [r.createdBy, r.assigneeUserId]));
     const today = new Intl.DateTimeFormat("en-CA", {
       timeZone: ctx.timeZone,
@@ -456,6 +549,8 @@ reportDatasets.register("issues", {
         updatedAt: iso(r.updatedAt),
         overdue,
         daysOverdue: overdue ? Math.round((Date.parse(today) - Date.parse(r.dueDate!)) / dayMs) : null,
+        file: linked.get(r.id)?.names.sort().join(", ") || null,
+        folderPath: linked.get(r.id)?.paths.sort().join(", ") || null,
       };
     });
   },

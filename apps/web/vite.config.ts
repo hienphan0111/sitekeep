@@ -22,6 +22,8 @@ export default defineConfig({
       "/foundation": process.env.CDE_API ?? "http://127.0.0.1:8787",
       "/oauth2": process.env.CDE_API ?? "http://127.0.0.1:8787",
       "/documents": process.env.CDE_API ?? "http://127.0.0.1:8787",
+      // Enterprise modules' own pages outside /api/v1 (Autodesk Viewer: the viewer frame with its own CSP).
+      "/ee": process.env.CDE_API ?? "http://127.0.0.1:8787",
     },
   },
   build: {

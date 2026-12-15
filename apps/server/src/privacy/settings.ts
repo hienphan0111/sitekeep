@@ -13,7 +13,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "../db/index.js";
 import { systemSettings } from "../db/schema.js";
 import { normalizeLanList, setLanAllowlist } from "../ai/hosts.js";
-import { AUDIT_LOG_RETENTION, AUDIT_PERSONAL_RETENTION, TRASH_PURGE_DAYS } from "@sitekeep/shared";
+import { AUDIT_LOG_RETENTION, AUDIT_PERSONAL_RETENTION, FEEDBACK_RETENTION_DEFAULT, FEEDBACK_RETENTION_MONTHS, TRASH_PURGE_DAYS } from "@sitekeep/shared";
 import { connectionDefaultEnabled } from "./connections.js";
 
 export interface PrivacySettings {
@@ -26,6 +26,8 @@ export interface PrivacySettings {
   auditPersonalRetentionMonths: number;
   /** Recycle bin auto-purge after this many days (TRASH_PURGE_DAYS; null = off, the default). */
   trashPurgeDays: number | null;
+  /** Closed in-app feedback deleted this many months after its last change (FEEDBACK_RETENTION_MONTHS; null = kept). */
+  feedbackRetentionMonths: number | null;
   /**
    * Audit log rows older than this many years are deleted by the daily job with a verifiable
    * checkpoint (audit/truncate.ts). null = unlimited (the default); at least AUDIT_LOG_RETENTION.min.
@@ -60,6 +62,7 @@ export const PRIVACY_DEFAULTS: PrivacySettings = {
   logRetentionDays: 90,
   auditPersonalRetentionMonths: AUDIT_PERSONAL_RETENTION.default,
   trashPurgeDays: null,
+  feedbackRetentionMonths: FEEDBACK_RETENTION_DEFAULT,
   auditLogRetentionYears: null,
   lanHosts: [],
   redactLocal: false,
@@ -124,6 +127,12 @@ function clean(s: Partial<PrivacySettings> | undefined): PrivacySettings {
       ? Math.min(Math.max(months, AUDIT_PERSONAL_RETENTION.min), AUDIT_PERSONAL_RETENTION.max)
       : PRIVACY_DEFAULTS.auditPersonalRetentionMonths,
     trashPurgeDays: (TRASH_PURGE_DAYS as readonly number[]).includes(Number(v.trashPurgeDays)) ? Number(v.trashPurgeDays) : null,
+    feedbackRetentionMonths:
+      v.feedbackRetentionMonths === null
+        ? null
+        : (FEEDBACK_RETENTION_MONTHS as readonly number[]).includes(Number(v.feedbackRetentionMonths))
+          ? Number(v.feedbackRetentionMonths)
+          : FEEDBACK_RETENTION_DEFAULT,
     auditLogRetentionYears: auditYears(v.auditLogRetentionYears),
     lanHosts: normalizeLanList(Array.isArray(v.lanHosts) ? v.lanHosts.map(String) : []),
     redactLocal: !!v.redactLocal,

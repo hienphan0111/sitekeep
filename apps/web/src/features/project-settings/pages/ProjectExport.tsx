@@ -16,7 +16,7 @@ import { useAsk } from "../../../shared/ui/Ask";
 const POLL_MS = 2000;
 
 export function ProjectExport() {
-  const { t } = useTranslation("projectSettings");
+  const { t } = useTranslation(["projectSettings", "admin"]);
   const project = useProject();
   const { confirm } = useAsk();
   const [state, setState] = useState<ProjectExportStateDto | null>(null);
@@ -88,6 +88,20 @@ export function ProjectExport() {
           {t("export.estimate", { files: est.files, versions: est.versions, size: formatSize(est.bytes) })}
           {state.limits.maxBytes !== null && ` ${t("export.limit", { size: formatSize(state.limits.maxBytes) })}`}
         </p>
+        {!!est.modules?.length && (
+          <ul className="small" style={{ margin: 0, paddingLeft: 18 }} data-testid="project-export-modules">
+            {est.modules.map((m) => (
+              <li key={m.id} data-module={m.id}>
+                {t("export.module", {
+                  module: t(`admin:license.moduleNames.${m.id}`, { defaultValue: m.id }),
+                  items: m.items === null ? "—" : m.items,
+                  size: formatSize(m.bytes),
+                })}
+                {m.error && <span className="error"> {t("export.moduleEstimateFailed", { error: m.error })}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="row wrap" style={{ gap: 8 }}>
           <button className="primary" disabled={busy || !!active} onClick={() => void run(() => portabilityApi.create(project.id))}>
             {t("export.create")}
@@ -181,9 +195,15 @@ function Status({ x }: { x: ProjectExportDto }) {
     );
   if (x.status === "expired") return <span className="badge muted">{t("export.status.expired")}</span>;
   const problems = x.counts?.problems ?? 0;
+  const moduleFailures = x.counts?.moduleFailures ?? 0;
   return (
     <div className="stack" style={{ gap: 4 }}>
       <span className={`badge ${problems ? "danger" : "ok"}`}>{problems ? t("export.status.problems", { count: problems }) : t("export.status.done")}</span>
+      {moduleFailures > 0 && (
+        <span className="badge danger" data-testid="project-export-module-failures">
+          {t("export.status.moduleFailures", { count: moduleFailures })}
+        </span>
+      )}
       {x.expiresAt && <span className="muted small">{t("export.expires", { date: formatDate(x.expiresAt) })}</span>}
     </div>
   );

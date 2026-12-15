@@ -1,14 +1,14 @@
 import { and, desc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { validateName, type TrashDto, type TrashFileDto, type TrashFolderDto } from "@sitekeep/shared";
+import { shownFolderName, validateName, type TrashDto, type TrashFileDto, type TrashFolderDto } from "@sitekeep/shared";
 import type { AppDeps } from "../../app/deps.js";
 import { FolderTree, isUuid, projectAccess, requireProjectAdmin, userNames, type ProjectAccess } from "../../core/security/access.js";
 import { audit } from "../../core/platform/audit.js";
 import type { Db } from "../../db/index.js";
 import { auditLog, fileVersions, files, folders, versionPreviews } from "../../db/schema.js";
 import { badRequest, conflict, forbidden, notFound } from "../../core/platform/http.js";
-import { msg, requestLanguage } from "../../i18n/index.js";
+import { currentLanguage, msg, requestLanguage } from "../../i18n/index.js";
 import type { Storage } from "../../core/platform/storage.js";
 import { cleanFileName } from "./files.js";
 import { folderName } from "./folders.js";
@@ -296,7 +296,7 @@ async function lastDeleters(db: Db, projectId: string, ids: string[]): Promise<M
 function folderPath(tree: FolderTree, id: string): string {
   return tree
     .ancestry(id)
-    .map((x) => tree.get(x).name)
+    .map((x) => tree.displayName(x))
     .join(" / ");
 }
 
@@ -364,13 +364,16 @@ class AllFolders {
     return out;
   }
 
-  path(id: string): string {
-    const names: string[] = [];
+  /** Folder path as the reader sees it: the built-in folders in the reader's language (shownFolderName). */
+  path(id: string, lang: string = currentLanguage()): string {
+    const chain: FolderRow[] = [];
     let cur = this.byId.get(id);
     while (cur) {
-      names.unshift(cur.name);
+      chain.unshift(cur);
       cur = cur.parentId ? this.byId.get(cur.parentId) : undefined;
     }
-    return names.join(" / ");
+    return chain
+      .map((f, i) => shownFolderName(f.name, i === 0 && !f.parentId ? "root" : i === 1 && !chain[0]!.parentId ? "rootChild" : "other", lang))
+      .join(" / ");
   }
 }

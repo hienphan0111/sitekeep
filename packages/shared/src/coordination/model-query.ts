@@ -221,6 +221,7 @@ export const IFC_CLASS_LABELS_TR: Record<string, string> = {
   IfcCableCarrierSegment: "Kablo Tavası",
   IfcValve: "Vana",
   IfcPump: "Pompa",
+  IfcTransportElement: "Taşıma Elemanı",
   IfcSpace: "Mahal",
   IfcOpeningElement: "Boşluk",
 };

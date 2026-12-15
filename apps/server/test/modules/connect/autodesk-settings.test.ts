@@ -282,13 +282,13 @@ describe("Forma Eşitleme: APS app, lost sign-ins, regions", () => {
     it("tests the app: its hubs, wrong credentials, no hubs, a public app", async () => {
       answer = (url) => {
         if (url.pathname.endsWith("/token")) return json({ access_token: "app", expires_in: 3600, scope: "data:read" });
-        if (url.pathname === "/project/v1/hubs") return json({ data: [{ id: "b.h1", attributes: { name: "Natoyolu", region: "EMEA", extension: { type: "hubs:autodesk.bim360:Account" } } }] });
-        if (url.pathname === "/project/v1/hubs/b.h1/projects") return json({ data: [{ id: "b.p1", attributes: { name: "Dikimevi" } }] });
+        if (url.pathname === "/project/v1/hubs") return json({ data: [{ id: "b.h1", attributes: { name: "Yeşilvadi", region: "EMEA", extension: { type: "hubs:autodesk.bim360:Account" } } }] });
+        if (url.pathname === "/project/v1/hubs/b.h1/projects") return json({ data: [{ id: "b.p1", attributes: { name: "Kuzeykent" } }] });
         return json({}, 500);
       };
       await call("PUT", "/admin/forma-sync/settings", { clientId: NEW_CLIENT, clientSecret: "s1" });
       const ok = (await call("POST", "/admin/forma-sync/test")).json();
-      expect(ok).toMatchObject({ ok: true, error: null, hubs: [{ id: "b.h1", name: "Natoyolu", region: "EMEA", projects: 1 }] });
+      expect(ok).toMatchObject({ ok: true, error: null, hubs: [{ id: "b.h1", name: "Yeşilvadi", region: "EMEA", projects: 1 }] });
       // The EMEA hub's projects were asked in its region.
       expect(seen.find((s) => s.url.includes("/hubs/b.h1/projects"))!.headers["x-ads-region"]).toBe("EMEA");
       expect(seen.find((s) => s.url.endsWith("/project/v1/hubs"))!.headers["x-ads-region"]).toBeUndefined();
@@ -342,7 +342,7 @@ describe("Forma Eşitleme: APS app, lost sign-ins, regions", () => {
           return json({
             data: [
               { id: "b.h1", attributes: { name: "7Dimensions", region: "US", extension: acc } },
-              ...(user ? [{ id: "b.h2", attributes: { name: "Natoyolu", region: "EMEA", extension: acc } }] : []),
+              ...(user ? [{ id: "b.h2", attributes: { name: "Yeşilvadi", region: "EMEA", extension: acc } }] : []),
             ],
           });
         if (url.pathname === "/project/v1/hubs/b.h1/projects") return json({ data: [{ id: "b.p1", attributes: { name: "Bina" } }] });
@@ -361,7 +361,7 @@ describe("Forma Eşitleme: APS app, lost sign-ins, regions", () => {
     it("sends the connection's region on Data Management calls, and a region chosen by hand wins over detection", async () => {
       const c = await connection({ externalHubId: "b.h2", externalProjectId: "b.p2", tokenExpiresAt: new Date(Date.now() + 3600_000) });
       answer = (url) => {
-        if (url.pathname === "/project/v1/hubs") return json({ data: [{ id: "b.h2", attributes: { name: "Natoyolu", region: "EMEA" } }] });
+        if (url.pathname === "/project/v1/hubs") return json({ data: [{ id: "b.h2", attributes: { name: "Yeşilvadi", region: "EMEA" } }] });
         if (url.pathname.endsWith("/topFolders")) return json({ data: [{ type: "folders", id: "urn:top", attributes: { displayName: "Project Files" } }] });
         return json({}, 500);
       };

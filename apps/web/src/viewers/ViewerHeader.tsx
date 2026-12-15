@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { documentsApi } from "../features/documents/api";
@@ -69,12 +69,14 @@ export function ViewerHeader({
       <div className="vw-crumb-title">
         {path.length > 0 && (
           <nav className="vw-crumbs small muted" aria-label={t("open.bar.breadcrumb")}>
-            {path.map((f, i) => (
-              <span key={f.id}>
-                {i > 0 && <span className="sep"> / </span>}
-                <Link to={`/projects/${project.id}/files/${f.id}`}>{f.name}</Link>
-              </span>
-            ))}
+            <span>
+              {path.map((f, i) => (
+                <Fragment key={f.id}>
+                  {i > 0 && <span className="sep"> / </span>}
+                  <Link to={`/projects/${project.id}/files/${f.id}`}>{f.name}</Link>
+                </Fragment>
+              ))}
+            </span>
           </nav>
         )}
         <span className="vw-title" title={fileName}>

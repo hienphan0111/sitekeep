@@ -9,7 +9,7 @@ import type { DocCompareFlag, DocCompareResult, NBox, PageRegions, SummaryBullet
 import { answerLanguageRule } from "../ai/language.js";
 import { stripThinking, type AiProvider } from "../ai/provider.js";
 import { DEFAULT_LANGUAGE, msg, render, tFor } from "../i18n/index.js";
-import { changeText } from "./text-diff.js";
+import { changeText, isRevisionTableRowChange } from "./text-diff.js";
 
 /**
  * Language of the texts given to the model (checks, change descriptions): the prompt is written in
@@ -66,7 +66,7 @@ export function buildPrompt(p: PromptInput): string {
   if (r.antet.length) {
     lines.push("Antet değişiklikleri (sayfa 1):");
     for (const c of r.antet.slice(0, 15))
-      lines.push(c.label.startsWith("Revizyon tablosu") ? `[s.1] Revizyon tablosunun son satırı: ${c.new ?? "—"} (önce ${c.old ?? "—"})` : `[s.1] ${c.label}: ${c.old ?? "—"} → ${c.new ?? "—"}`);
+      lines.push(isRevisionTableRowChange(c) ? `[s.1] Revizyon tablosunun son satırı: ${c.new ?? "—"} (önce ${c.old ?? "—"})` : `[s.1] ${c.label}: ${c.old ?? "—"} → ${c.new ?? "—"}`);
   }
   if (p.flags.length) {
     lines.push("Kontroller:");

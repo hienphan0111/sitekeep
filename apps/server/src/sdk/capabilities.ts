@@ -14,9 +14,10 @@ import type {
   TemplateRfiSettings,
   TemplateSubmittalSettings,
 } from "@sitekeep/shared";
+import type { FastifyReply } from "fastify";
 import type { ProjectAccess } from "../core/security/access.js";
 import type { Db } from "../db/index.js";
-import type { AppDeps } from "../app/deps.js";
+import type { AppDeps, ResolvedDeps } from "../app/deps.js";
 import type { AuthUser } from "../core/security/access.js";
 import type { AiProvider, AiProviderSelection, ProviderConfig } from "../ai/provider.js";
 import { loadingModule } from "../app/module-owner.js";
@@ -107,6 +108,17 @@ export interface TemplateApplyContext {
 /** A module's handler of one template part. */
 export type TemplatePartHandler<T> = (ctx: TemplateApplyContext, value: T) => Promise<TemplatePartResult>;
 
+/** One approved quantity for `planning.progress`: activity, day, chainage (km) from–to, quantity and unit. */
+export interface PlanningProgressEntry {
+  activityCode: string;
+  /** YYYY-MM-DD. */
+  date: string;
+  kmStart: number | null;
+  kmEnd: number | null;
+  quantity: number;
+  unit: string | null;
+}
+
 export interface Capabilities {
   /** Manage: applies a project template's RFI, submittal and meeting settings (template format v2). */
   "manage.templateApply": {
@@ -151,6 +163,33 @@ export interface Capabilities {
     canPlan(access: ProjectAccess): boolean;
     /** Names and links of programmes ("Bugün" activity). */
     labels(db: Db, projectId: string, ids: string[]): Promise<{ id: string; label: string; link: string }[]>;
+  };
+  /**
+   * Planning (SDK 0.34.0, Planning 0.8.0): progress entries (approved quantities) of another module's
+   * records. `replaceSource` replaces every entry of one source record (a Field form) with `entries`
+   * (none: removes them) and rolls the programme up again. Idempotent: approving a form twice writes
+   * its entries once. The entries go to the series that has the activity codes, the current programme first.
+   */
+  "planning.progress": {
+    replaceSource(
+      db: Db,
+      input: {
+        projectId: string;
+        source: "form";
+        sourceId: string;
+        /** Shown with the entry (the form number). */
+        sourceRef?: string | null;
+        userId: string | null;
+        entries: PlanningProgressEntry[];
+      },
+    ): Promise<{
+      written: number;
+      removed: number;
+      /** Entries kept but not counted (unknown activity, outside its chainage, other unit…), by index in `entries`. */
+      problems: { index: number; activityCode: string; problem: string }[];
+      /** Versions whose activities were rolled up. */
+      scheduleIds: string[];
+    }>;
   };
   /** Coordinate: clash tests that use a model set. */
   "coordinate.modelSets": {
@@ -203,6 +242,41 @@ export interface Capabilities {
       lang: string,
     ): Promise<{ aiAvailable: boolean; templates: ReportTemplateDto[]; examplePrompts: string[]; examples: Partial<Record<ReportModule, string[]>> }>;
   };
+  /**
+   * Connect (SDK 0.30.0): which of these records are linked to a record in an outside system (Autodesk ACC
+   * sync, external_entity_links). The outside system mails its own people, so the core sends no
+   * assignment e-mail for them (in-app only). `nativeType` is the SiteKeep record type ("issue", "work").
+   */
+  "connect.externalLinks": {
+    linkedIds(db: Db, nativeType: string, nativeIds: string[]): Promise<Set<string>>;
+  };
+  /**
+   * Connect (SDK 0.31.0): a person's own Autodesk sign-in, read-only (data:read viewables:read), for the
+   * Autodesk Viewer module: hubs, folders and the APS Viewer show what that person may see in ACC, never
+   * what the connection's or an administrator's sign-in sees. The tokens are Connect's (stored encrypted,
+   * refreshed by Connect); the sign-in goes through Connect's one APS callback.
+   */
+  "connect.autodesk": {
+    /** Whether an APS app is set up, whether `userId` is signed in, and the installation's default region. */
+    status(deps: ResolvedDeps, userId: string): Promise<AutodeskUserStatus>;
+    /** The person's read-only access token (refreshed when near expiry), or null when not signed in / lost. */
+    userToken(deps: ResolvedDeps, userId: string): Promise<AutodeskUserToken | null>;
+    /**
+     * Starts the person's Autodesk sign-in: sets Connect's sign-in cookie on `reply` and returns the address to
+     * send the browser to. After the sign-in the browser comes back to `returnTo` (a path under /projects/).
+     */
+    signIn(deps: ResolvedDeps, reply: FastifyReply, input: { userId: string; projectId: string; returnTo: string }): Promise<{ authorizeUrl: string }>;
+    /** Forgets the person's sign-in. */
+    signOut(deps: ResolvedDeps, userId: string): Promise<void>;
+    /** Where a SiteKeep file (or one of its versions) came from in ACC (file import, folder mapping, push), or null. */
+    fileOrigin(db: Db, projectId: string, fileId: string, versionId?: string | null): Promise<AutodeskFileOrigin | null>;
+    /**
+     * SDK 0.32.0 (Connect 0.11.0; optional): where a file version stands in ACC: its origin (import, link or push),
+     * the push of this very version (queued, running, done, failed…) and the folder mapping that would push it.
+     * Reads only: never queues a push or a translation.
+     */
+    fileAccState?(db: Db, projectId: string, fileId: string, versionId?: string | null): Promise<AutodeskFileAccState>;
+  };
   /** Field: forms that mirror records of an outside system (Autodesk forms), in one read-only template per project. */
   "field.externalForms": {
     upsert(
@@ -220,6 +294,57 @@ export interface Capabilities {
       },
     ): Promise<string>;
   };
+}
+
+export type AutodeskRegionId = "US" | "EMEA" | "AUS";
+
+/** `connect.autodesk` status of one person. */
+export interface AutodeskUserStatus {
+  /** An APS app is set up (Yönetim → Forma Eşitleme, or the environment). */
+  configured: boolean;
+  signedIn: boolean;
+  /** The installation's default data region (hubs report their own). */
+  defaultRegion: AutodeskRegionId | null;
+}
+
+/** A person's read-only Autodesk token (`connect.autodesk`). */
+export interface AutodeskUserToken {
+  accessToken: string;
+  /** Epoch milliseconds. */
+  expiresAt: number;
+  scopes: string[];
+}
+
+/** The ACC item and version a SiteKeep file came from (`connect.autodesk`). */
+export interface AutodeskFileOrigin {
+  hubId: string | null;
+  /** ACC project id ("b.…"). */
+  accProjectId: string;
+  /** Data Management item (lineage) and version ("urn:adsk.wipprod:fs.file:vf.…?version=3"). */
+  itemId: string;
+  versionId: string;
+  versionNumber: number | null;
+  region: AutodeskRegionId | null;
+  /** True when `versionId` is the very version asked for; false: the latest ACC version linked to the file. */
+  exact: boolean;
+}
+
+/** `connect.autodesk.fileAccState` (SDK 0.32.0). */
+export interface AutodeskFileAccState {
+  origin: AutodeskFileOrigin | null;
+  /** The latest push of this very version to ACC (any status: queued, running, done, skipped, failed, blocked). */
+  push: { status: string; error: string | null; at: Date; externalVersionId: string | null } | null;
+  /** The folder mapping (SiteKeep → ACC) that covers the file's folder, or null. */
+  mapping: {
+    externalFolderPath: string | null;
+    direction: string;
+    pushStates: string[];
+    folderState: string | null;
+    /** The mapping sends the file folder's ISO 19650 state. */
+    sendsThisState: boolean;
+    /** SiteKeep → ACC is turned on for the connection. */
+    outboundEnabled: boolean;
+  } | null;
 }
 
 const provided: Partial<Capabilities> = {};

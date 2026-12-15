@@ -133,7 +133,7 @@ describe("automatic review rules (#213)", () => {
   it("sets up a project, a review template and a rule (project admins only)", async () => {
     admin = api(await login("admin@ar.test"));
     ids.admin = (await handle.db.select().from(users).where(eq(users.email, "admin@ar.test")))[0]!.id;
-    const p = await admin.post("/projects", { code: "NTY", name: "Natoyolu" });
+    const p = await admin.post("/projects", { code: "NTY", name: "Yeşilvadi" });
     pid = p.body.id;
     root = p.body.rootFolderId;
     for (const [key, name] of [["murat", "Murat"], ["ufuk", "Ufuk"]] as const) {

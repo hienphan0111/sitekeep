@@ -1,0 +1,60 @@
+{
+  "entity": "Feedback",
+  "attachmentEntity": "Attachment",
+  "errors": {
+    "adminOnly": "Only system administrators can see all feedback.",
+    "tooMany": "You sent a lot of feedback in the last hour. Please try again in a little while.",
+    "attachmentType": "Attachments must be PNG, JPEG or WebP images.",
+    "attachmentSize": "An image is too large (at most {{mb}} MB each).",
+    "attachmentCount": "At most {{max}} image per feedback.",
+    "attachmentTotal": "The images together are too large (at most {{mb}} MB).",
+    "githubUrl": "Enter a GitHub issue address (https://github.com/…).",
+    "exportFormat": "Choose csv or xlsx."
+  },
+  "notify": {
+    "problem": "{{ref}} Problem report from {{name}}",
+    "idea": "{{ref}} Feedback from {{name}}"
+  },
+  "kind": {
+    "problem": "Problem report",
+    "idea": "Suggestion / feedback"
+  },
+  "category": {
+    "bug": "Bug",
+    "idea": "Suggestion",
+    "question": "Question",
+    "ux": "Usability / design",
+    "other": "Other"
+  },
+  "status": {
+    "new": "New",
+    "reviewing": "Under review",
+    "planned": "Planned",
+    "done": "Done",
+    "closed": "Closed / won't do"
+  },
+  "export": {
+    "sheetName": "Feedback",
+    "fileName": "feedback",
+    "columns": {
+      "ref": "Ref.",
+      "date": "Date",
+      "kind": "Type",
+      "category": "Category",
+      "status": "Status",
+      "title": "Title",
+      "message": "Description",
+      "user": "Sent by",
+      "email": "E-mail",
+      "company": "Company",
+      "project": "Project",
+      "page": "Page",
+      "browser": "Browser",
+      "version": "Version",
+      "attachments": "Images",
+      "note": "Internal note",
+      "github": "GitHub issue",
+      "updated": "Last change"
+    }
+  }
+}

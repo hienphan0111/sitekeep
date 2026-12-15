@@ -15,6 +15,7 @@ afterEach(() => {
 const state: ToolsState = {
   nav: "orbit",
   walkSpeed: 1.4,
+  zoomSensitivity: 1,
   pointerLocked: false,
   storeys: null,
   storeysLoading: false,
@@ -30,6 +31,8 @@ const state: ToolsState = {
   xray: false,
   hasSelection: true,
   hidden: false,
+  approxMode: "show",
+  approxCount: 0,
   helpOpen: false,
   hint: null,
 };

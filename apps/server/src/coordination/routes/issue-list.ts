@@ -14,8 +14,10 @@ import { badRequest } from "../../core/platform/http.js";
 import { writeXlsx } from "../../core/formats/xlsx.js";
 import { toCsv } from "../../docintel/export.js";
 import { companies, issues, projectMembers } from "../../db/schema.js";
-import { labelFor, msg, tReq, requestLanguage } from "../../i18n/index.js";
+import { currentLanguage, labelFor, msg, tReq, requestLanguage } from "../../i18n/index.js";
+import { renderStoredText } from "../../jobs/job-text.js";
 import { requireProjectCompanies } from "../../projects/companies.js";
+import { notifyIssuesAssigned } from "../issue-assigned.js";
 
 const bulkBody = z.object({
   ids: z.array(z.string().uuid()).min(1).max(500),
@@ -72,7 +74,7 @@ export function filterIssueRows(
       : i.assigneeCompanyId
         ? (ctx.compName.get(i.assigneeCompanyId) ?? "")
         : (i.importedFrom?.assignedTo ?? "");
-    const hay = [`#${i.number}`, String(i.number), i.title, i.type ?? "", i.description ?? "", next ? (ctx.compName.get(next) ?? "") : "", responsible];
+    const hay = [`#${i.number}`, String(i.number), i.title, i.type ?? "", renderStoredText(i.description, currentLanguage()) ?? "", next ? (ctx.compName.get(next) ?? "") : "", responsible];
     return hay.some((h) => h.toLocaleLowerCase().includes(needle));
   });
 }
@@ -96,6 +98,7 @@ export async function issueListRoutes(api: FastifyInstance, { db }: AppDeps) {
     const found = new Map(rows.map((r) => [r.id, r]));
     const updated: string[] = [];
     const skipped: { id: string; number?: number; reason: "not_found" | "no_permission" }[] = [];
+    const newlyAssigned: IssueRow[] = [];
     for (const id of ids) {
       const row = found.get(id);
       if (!row) {
@@ -118,8 +121,11 @@ export async function issueListRoutes(api: FastifyInstance, { db }: AppDeps) {
         targetId: row.id,
         details: { number: row.number, bulk: true, ...patch },
       });
+      if (patch.assigneeUserId && patch.assigneeUserId !== row.assigneeUserId) newlyAssigned.push({ ...row, ...patch } as IssueRow);
       updated.push(id);
     }
+    // One notification (and e-mail) for the person, however many issues the request gave them.
+    await notifyIssuesAssigned(db, a.project.id, newlyAssigned, patch.assigneeUserId, a.user.id);
     return { updated, skipped };
   });
 

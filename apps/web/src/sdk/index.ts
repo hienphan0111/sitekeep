@@ -8,6 +8,8 @@
 export { defineWebModule, type WebModule } from "./module";
 // Set-up wizard steps of a module (SDK 0.23.0): WebModule.projectSetupSteps
 export type { ProjectSetupStep, ProjectSetupStepContext, ProjectSetupStepProps } from "./module";
+// Bridge kinds of a module (SDK 0.34.0): WebModule.bridgeKinds
+export type { WebBridgeKind } from "./module";
 export { provideWebCapability, webCapability, type NewFormDialogProps, type ViewerClash, type WebCapabilities } from "./capabilities";
 
 // App context
@@ -82,6 +84,8 @@ export { useModelChoices, useVocab, type ModelChoice } from "../shared/model/mod
 export { buildApi, worksApi, type LinkInput, type MinutesItemInput } from "../shared/api/api-works";
 export { CreateWorkDialog, type WorkPrefill } from "../features/works/components/CreateWorkDialog";
 export { WORK_SECTIONS } from "../app/navigation/nav";
+// Model Görüntüleyici's tabs: the address of a tab (SDK 0.33.0, capability autodeskViewer.tab)
+export { modelViewerPath, type Motor } from "../features/coordination/model-motor";
 
 // Connect: office editing and Forma sync clients and DTOs
 export { clearEditorClosed, editorClosedAt, isOfficeExtension, markEditorClosed, officeApi } from "../shared/api/api-office";

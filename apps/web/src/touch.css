@@ -6,6 +6,10 @@
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   button.primary, .btn.primary, .dialog-actions button, .empty-state-actions > *,
   .sidenav-link, .toast button, .issue-camera { min-height: 44px; }
+  /* Secondary actions too (live QA #315): link buttons, page-header and dialog buttons, the buttons of
+     filter / action rows. Small, ghost (icon) and menu buttons stay compact. */
+  .btn:not(.small), .page-header button:not(.small):not(.ghost), .dialog button:not(.small):not(.ghost),
+  .row > button:not(.small):not(.ghost):not(.menu-item) { min-height: 44px; }
   input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
-  .field-hint { width: 24px; height: 24px; min-height: 0; }
+  button.field-hint { width: 24px; height: 24px; min-height: 0; }
 }

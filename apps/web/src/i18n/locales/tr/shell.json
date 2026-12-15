@@ -335,22 +335,71 @@
       "issues": "Sorunlar sayfasına git",
       "viewer": "Model görüntüleyiciye git",
       "reports": "Raporlar sayfasına git"
-    }
+    },
+    "feedback": "Geri bildirim panelini aç / kapat"
   },
   "feedback": {
-    "open": "Geri bildirim gönder",
-    "title": "Geri Bildirim Gönder",
-    "question": "Ne oldu ya da ne bekliyordunuz?",
-    "attach": "Ekran Görüntüsünü Ekle",
-    "noScreenshot": "Bu tarayıcıda ekran görüntüsü alınamadı; isterseniz bir resim ekleyin.",
-    "preview": "Ekran görüntüsü önizlemesi",
-    "replace": "Başka bir resim:",
-    "pick": "Resim ekle:",
-    "tooLarge": "Resim çok büyük (en çok 1,9 MB).",
-    "privacy": "Mesajınız, açık olan sayfanın adı ve ekran görüntüsü yalnız bu sunucuya, sistem yöneticilerine gider.",
+    "open": "Geri bildirim",
+    "tab": "Geri bildirim",
+    "tabTitle": "Geri bildirim gönderin ya da bir sorun bildirin (B)",
+    "title": "Geri bildirim",
+    "subtitle": "Bir sorunu bildirin ya da fikrinizi paylaşın; ekibimiz ürünü bunlarla geliştiriyor.",
+    "close": "Kapat",
     "cancel": "Vazgeç",
     "send": "Gönder",
-    "sent": "Teşekkürler, geri bildiriminiz yöneticilere iletildi."
+    "sending": "Gönderiliyor…",
+    "kinds": {
+      "problem": {
+        "title": "Sorun bildir",
+        "titlePlaceholder": "Kısaca: ne çalışmıyor?",
+        "messagePlaceholder": "Ne oldu, ne bekliyordunuz? Adımları yazarsanız sorunu daha hızlı buluruz."
+      },
+      "idea": {
+        "title": "Öneri / geri bildirim",
+        "titlePlaceholder": "Kısaca: öneriniz ya da sorunuz",
+        "messagePlaceholder": "Neyi daha iyi yapabiliriz? Hangi işinizi kolaylaştırır?"
+      }
+    },
+    "categories": {
+      "bug": "Hata",
+      "idea": "Öneri",
+      "question": "Soru",
+      "ux": "Kullanım / tasarım",
+      "other": "Diğer"
+    },
+    "form": {
+      "kind": "Tür",
+      "category": "Kategori",
+      "title": "Başlık",
+      "optional": "(isteğe bağlı)",
+      "message": "Açıklama",
+      "images": "Görsel",
+      "pick": "Görsel seçin,",
+      "dropOrPaste": "sürükleyip bırakın ya da yapıştırın (Ctrl+V)",
+      "imageLimits": "1 görsel: PNG, JPG ya da WebP, en çok {{mb}} MB. Yenisi (ya da ekran görüntüsü) öncekinin yerine geçer.",
+      "screenshot": "Bu sayfanın ekran görüntüsünü ekle",
+      "capturing": "Ekran görüntüsü alınıyor…",
+      "screenshotTag": "Ekran görüntüsü",
+      "remove": "{{name}} görselini kaldır",
+      "noScreenshot": "Bu tarayıcıda ekran görüntüsü alınamadı; isterseniz bir resim ekleyin.",
+      "imageProblem": {
+        "type": "Yalnız PNG, JPG ve WebP görselleri eklenebilir.",
+        "size": "Görsel çok büyük (en çok {{mb}} MB)."
+      },
+      "screenshotInstead": "Yerine bu sayfanın ekran görüntüsünü koy"
+    },
+    "context": {
+      "title": "Mesajla birlikte gönderilecek bilgiler",
+      "page": "Sayfa",
+      "project": "Proje",
+      "version": "Sürüm",
+      "devBuild": "Geliştirme sürümü",
+      "browser": "Tarayıcı",
+      "language": "Dil",
+      "screen": "Ekran · pencere",
+      "never": "Çerezler, oturum bilgileri ve formlara yazdıklarınız gönderilmez. Ekran görüntüsünde parola alanları boş görünür. Yalnız bu sunucuda saklanır; sistem yöneticileri görür."
+    },
+    "sent": "Teşekkürler, geri bildiriminiz alındı."
   },
   "theme": {
     "title": "Görünüm",

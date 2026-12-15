@@ -653,7 +653,8 @@
       "intro": "A daily job deletes what is older than these periods and writes the counts to the audit log and the disposal record.",
       "fields": {
         "trash": "Recycle bin: delete for good after",
-        "auditLog": "Audit log: keep for"
+        "auditLog": "Audit log: keep for",
+        "feedback": "Closed feedback: delete"
       },
       "off": "Never (off)",
       "unlimited": "Unlimited",
@@ -673,7 +674,10 @@
       },
       "disposalTitle": "Disposal record",
       "disposalHelp": "What the daily job deleted, by category, with counts and the time span of the deleted records (never the records themselves). Basis for the periodic destruction report (KVKK).",
-      "disposalCsv": "Download CSV"
+      "disposalCsv": "Download CSV",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "feedbackHelp": "Feedback that is Done or Closed is deleted with its image this long after its last change. Default 24 months."
     },
     "notice": {
       "title": "Privacy Notice",
@@ -1075,8 +1079,8 @@
     "description": "People without an account can be invited to a project by e-mail (Project Settings → Members and the set-up wizard). System administrators can always invite. Off by default: project administrators can only add people who already have an account.",
     "projectAdmins": "Project Administrators May Invite People Without an Account",
     "pickerScope": {
-      "title": "People to pick when adding members",
-      "help": "Whom project administrators see in Project Settings → Members → Add Member. Anyone else is added by the exact e-mail address. System administrators always see everyone.",
+      "title": "People and companies to pick when adding members",
+      "help": "Whom project administrators see in Project Settings → Members → Add Member. Anyone else is added by the exact e-mail address. The same scope applies to Project Settings → Members → Companies on This Project: their own company and the companies the project already uses; with the second option also the companies of the projects they administer; with the last, every company. System administrators always see everyone.",
       "options": {
         "company": "Only people of their own company (recommended)",
         "projects": "Their own company and the members of the projects they administer",
@@ -1310,6 +1314,72 @@
       "trustProviderMfa": "On: when the provider reports a multi-factor sign-in (amr), SiteKeep does not ask for its own two-factor code. Off: two-factor applies as after a password."
     }
   },
+  "saml": {
+    "title": "SAML 2.0 Sign-in",
+    "description": "Sign in with your organisation's SAML identity provider (Entra ID, Okta, Google Workspace, ADFS …). SiteKeep sends the request by redirect and requires a signed assertion; only sign-ins SiteKeep started are accepted. Changes are written to the audit log.",
+    "deleteTitle": "Delete SAML Provider",
+    "deleteConfirm": "Delete {{name}}? Its sign-in button and the domain rules pointing at it go; accounts stay.",
+    "metadataRead": "Metadata read: entity id, sign-on URL and {{count}} certificate(s) filled in.",
+    "actions": {
+      "add": "Add SAML Provider",
+      "metadata": "SP Metadata",
+      "readMetadata": "Fill from Metadata"
+    },
+    "columns": {
+      "provider": "Provider",
+      "entityId": "Entity ID",
+      "domains": "Domains"
+    },
+    "dialog": {
+      "newTitle": "New SAML Identity Provider"
+    },
+    "sections": {
+      "idp": "Identity Provider",
+      "attributes": "Attributes"
+    },
+    "fields": {
+      "name": "Display Name",
+      "acsUrl": "Assertion Consumer Service URL (register at the provider)",
+      "spEntityId": "SiteKeep Entity ID and Metadata URL",
+      "metadata": "Provider Metadata XML (optional)",
+      "idpEntityId": "Provider Entity ID (Issuer)",
+      "idpSsoUrl": "Provider Sign-on URL (SSO URL)",
+      "idpCertificates": "Signing Certificates (PEM)",
+      "buttonLabel": "Button Label",
+      "emailAttribute": "E-mail Attribute",
+      "nameAttribute": "Name Attribute",
+      "groupsAttribute": "Groups Attribute"
+    },
+    "help": {
+      "id": "Lower-case letters, digits and hyphens; part of the ACS and metadata URLs and cannot be changed.",
+      "spUrls": "After saving, the ACS URL and SiteKeep's entity id to enter at the provider appear here; the metadata file can be downloaded too.",
+      "metadata": "Entra ID: “Federation Metadata XML”; Okta: “Identity Provider metadata”. SiteKeep does not connect to any address; it only reads the pasted text.",
+      "idpCertificates": "During a certificate rollover enter the old and the new one together (at most 5).",
+      "allowedDomains": "Required. Separate with commas; subdomains match too. SAML has no “e-mail verified” flag, so the provider is trusted only for these domains.",
+      "emailAttribute": "Empty: the NameID is used. The default fits Entra ID; for Okta and Google enter the attribute name you mapped (e.g. email).",
+      "twoFactor": "The administrator's two-factor rules apply after a SAML sign-in too."
+    },
+    "publicUrlWarning": "CDE_PUBLIC_URL is not set, so the SAML addresses below (Assertion Consumer Service URL and entity id) are taken from the address this page was opened with. If people reach SiteKeep under another address, or a proxy changes the Host header, sign-ins fail or point the identity provider at the wrong address. Set CDE_PUBLIC_URL to the public HTTPS address and register the addresses shown then.",
+    "certificate": {
+      "expires": "Certificate valid until {{date}}",
+      "expired": "Certificate expired on {{date}}: sign-ins fail until the provider's new certificate is added",
+      "unreadable": "A certificate cannot be read"
+    }
+  },
+  "ssoDomains": {
+    "title": "Single Sign-on Domains",
+    "description": "Tie an e-mail domain to its organisation's provider. The sign-in page sends these addresses to that provider. When “Required” is ticked, these addresses cannot sign in with a password, Google or another provider, nor accept an invitation with a password.",
+    "noProviders": "First add an OpenID Connect or SAML provider above.",
+    "empty": "No rules yet.",
+    "add": "Add Domain",
+    "requiredShort": "Required",
+    "help": "Subdomains match too; the most specific rule wins. The provider's allowed domains must cover the domain. System administrators keep signing in with their password for when the provider is unreachable (break-glass). Changes are written to the audit log.",
+    "columns": {
+      "domain": "Domain",
+      "provider": "Provider",
+      "required": "SSO Required"
+    }
+  },
   "updates": {
     "title": "New Versions",
     "running": "Running version",
@@ -1327,7 +1397,7 @@
     "privacy": "Once a day SiteKeep asks GitHub for the latest release number. Nothing about your installation is sent. Administration → Privacy Centre lists and can stop this connection.",
     "check": "Check for updates",
     "upToDate": "You are up to date.",
-    "devBuild": "This is a development build, so no update is offered.",
+    "devBuild": "This build is not a release, so no update is offered.",
     "nothingFound": "No release was found.",
     "prompt": {
       "title": "Check for new versions automatically?",
@@ -1477,22 +1547,79 @@
   },
   "feedback": {
     "title": "Feedback",
-    "description": "Messages sent with \"Send feedback\"; newest first. Screenshots are kept on this server only.",
-    "empty": "No feedback yet. People can send it from the account menu or the Help panel.",
+    "description": "Problem reports and suggestions people send with the \"Feedback\" button on the right edge. Click a row for the detail. Senders never see these records; status and note here are for the team only.",
+    "empty": "No feedback yet. People can send it from the \"Feedback\" button on the right edge, the account menu or the Help panel.",
+    "noMatch": "No feedback matches these filters.",
+    "truncated": "Showing the first 1000; narrow the filters or export.",
+    "all": "All",
     "screenshot": "Screenshot",
     "delete": "Delete",
+    "deleteTitle": "Delete {{ref}}?",
+    "deleteText": "The feedback and its images are deleted for good.",
+    "close": "Close",
+    "save": "Save",
+    "openLink": "Open",
+    "github": "GitHub issue link",
+    "unknownUser": "Deleted user",
     "columns": {
+      "ref": "Ref.",
+      "feedback": "Feedback",
       "date": "Date",
-      "user": "Sender",
-      "page": "Page",
-      "message": "Message",
+      "user": "Sent by",
+      "project": "Project",
       "status": "Status"
+    },
+    "filters": {
+      "search": "Search: ref., title, text, sender…",
+      "kind": "Type",
+      "category": "Category",
+      "project": "Project",
+      "company": "Company",
+      "from": "From date",
+      "to": "To date",
+      "allKinds": "All types",
+      "allCategories": "All categories",
+      "allProjects": "All projects",
+      "allCompanies": "All companies",
+      "clear": "Clear filters"
+    },
+    "counts": {
+      "images_one": "{{count}} image",
+      "images_other": "{{count}} images"
+    },
+    "kind": {
+      "problem": "Problem",
+      "idea": "Suggestion"
+    },
+    "category": {
+      "bug": "Bug",
+      "idea": "Suggestion",
+      "question": "Question",
+      "ux": "Usability / design",
+      "other": "Other"
     },
     "status": {
       "new": "New",
-      "read": "Read",
-      "done": "Done"
-    }
+      "reviewing": "Under review",
+      "planned": "Planned",
+      "done": "Done",
+      "closed": "Closed / won't do"
+    },
+    "context": {
+      "title": "Context (page, version, browser)",
+      "page": "Page",
+      "project": "Project",
+      "version": "Version",
+      "browser": "Browser",
+      "language": "Language",
+      "screen": "Screen · window"
+    },
+    "githubPlaceholder": "https://github.com/…/issues/123",
+    "excel": "Excel",
+    "note": "Internal note",
+    "notePlaceholder": "A note for the team: reproduced? what to do…",
+    "noteHint": "Only system administrators see it.",
+    "saveNote": "Save note"
   },
   "usage": {
     "title": "Usage Metrics",

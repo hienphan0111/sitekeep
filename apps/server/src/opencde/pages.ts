@@ -142,7 +142,7 @@ export async function opencdePageRoutes(api: FastifyInstance, deps: ResolvedDeps
                     folderId: f.folderId,
                     folderPath: tree
                       .ancestry(f.folderId)
-                      .map((id) => tree.get(id).name)
+                      .map((id) => tree.displayName(id))
                       .join(" / "),
                     version: f.currentVersion,
                   }
@@ -226,7 +226,7 @@ export async function opencdePageRoutes(api: FastifyInstance, deps: ResolvedDeps
             folderId: r.files.folderId,
             folderPath: tree
               .ancestry(r.files.folderId)
-              .map((id) => tree.get(id).name)
+              .map((id) => tree.displayName(id))
               .join(" / "),
             version: r.file_versions.version,
             size: r.file_versions.size,

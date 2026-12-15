@@ -18,6 +18,14 @@ export const LOCATION_TYPES = [
   "Saha",
 ] as const;
 
+/** The suggested node types in English (same order as LOCATION_TYPES). */
+const LOCATION_TYPES_EN = ["Line", "Station", "Zone", "Building", "Floor", "Room", "Tunnel Section", "Shaft", "Site"] as const;
+
+/** Node types suggested to a reader of `lang` (the field stays free text; a pick is stored as shown). */
+export function locationTypeSuggestions(lang: string = SHARED_DEFAULT_LANGUAGE): readonly string[] {
+  return lang.toLowerCase().startsWith("tr") ? LOCATION_TYPES : LOCATION_TYPES_EN;
+}
+
 export const LOCATION_LINK_KINDS = ["issue", "form", "file"] as const;
 export type LocationLinkKind = (typeof LOCATION_LINK_KINDS)[number];
 

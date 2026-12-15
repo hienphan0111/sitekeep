@@ -24,7 +24,8 @@ export function detectRevision(antet: AntetResult | null, fileName: string, attr
     if (v) candidates.push({ value: v, source: "antet", raw: `${field.label}: ${field.value}` });
   }
   const latest = antet?.revisionTable[antet.revisionTable.length - 1];
-  if (latest) candidates.push({ value: latest.rev, source: "table", raw: [latest.rev, latest.date, latest.description].filter(Boolean).join(" · ") });
+  // The row keeps "P01.03" as printed (raw); the value is compared as the major revision.
+  if (latest) candidates.push({ value: normalizeRevision(latest.rev) ?? latest.rev, source: "table", raw: [latest.rev, latest.date, latest.description].filter(Boolean).join(" · ") });
   const fromName = revisionFromFileName(fileName);
   if (fromName) candidates.push({ value: fromName.value, source: "filename", raw: fromName.raw });
   const attr = normalizeRevision(attributeValue ?? null);

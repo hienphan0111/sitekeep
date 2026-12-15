@@ -70,8 +70,8 @@ export function inSheetScope(tree: FolderTree, settings: SheetSettings, folderId
 }
 
 /** Upload hook: a PDF/DWG/DXF version is queued; the job checks the folder settings. */
-export async function queueSheetsFor(jobs: JobQueue, versionId: string, fileName: string): Promise<void> {
-  if (isSheetFile(fileName)) await jobs.enqueue(SHEETS_JOB, { versionId });
+export async function queueSheetsFor(jobs: JobQueue, versionId: string, fileName: string, extra: Record<string, unknown> = {}): Promise<void> {
+  if (isSheetFile(fileName)) await jobs.enqueue(SHEETS_JOB, { versionId, ...extra });
 }
 
 /**

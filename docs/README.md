@@ -15,7 +15,7 @@ the [developer MCP guide](onboarding/DEVELOPER_MCP.md) and
 ## Architecture
 
 - [Repository structure](architecture/structure.md)
-- [Modules](modules/README.md): the boundary between the core and paid modules, the SDK, capabilities; [Cost](modules/cost.md), [Field](modules/field.md), [Coordinate](modules/coordinate.md), [Planning](modules/planning.md), [AI](modules/ai.md), [Manage](modules/manage.md), [Connect](modules/connect.md), [Platform](modules/platform.md)
+- [Modules](modules/README.md): the boundary between the core and paid modules, the SDK, capabilities; [Cost](modules/cost.md), [Field](modules/field.md), [Coordinate](modules/coordinate.md), [Planning](modules/planning.md), [AI](modules/ai.md), [Manage](modules/manage.md), [Connect](modules/connect.md), [Platform](modules/platform.md), [Autodesk Viewer](modules/autodesk-viewer.md)
 - [Tests: unit, e2e and smoke](architecture/tests.md)
 
 ## Customer installation (on-prem, licensed product)
@@ -53,6 +53,7 @@ the [developer MCP guide](onboarding/DEVELOPER_MCP.md) and
 - [BCF](features/BCF.md)
 - [Privacy](features/PRIVACY.md)
 - [Privacy notice on the sign-in page](features/PRIVACY_NOTICE.md)
+- [In-app feedback (Geri bildirim)](features/FEEDBACK.md)
 - [Google sign-in](features/GOOGLE_SIGN_IN.md)
 - [Invitations](features/INVITATIONS.md)
 - [Workflow e-mail](features/WORKFLOW_EMAIL.md)

@@ -5,6 +5,7 @@ import {
   defaultSuitability,
   initialRevision,
   nextRevision,
+  suggestedCodes,
   validateAttributes,
   validateCodes,
   validateName,
@@ -243,6 +244,26 @@ export function UploadDialog({
     setPlans((cur) => ({ ...cur, [key]: { ...cur[key]!, ...patch } }));
   }
 
+  /** ISO 19650 codes an accepted suggestion carries (revision, suitability) that fit the folder. */
+  const planCodesOf = (f: File): { revisionCode?: string; suitabilityCode?: string } => {
+    const info = intelOf(f);
+    return planOf(f) && info && codeRules ? suggestedCodes(info, codeRules.profile, codeState) : {};
+  };
+
+  /**
+   * Apply / undo a suggestion. Apply fills everything the suggestion carries: the name, the
+   * attributes and the codes; with one file the visible revision and suitability fields show them
+   * (they used to keep the prefilled P01.01).
+   */
+  function acceptPlan(f: File, accept: boolean) {
+    setPlan(keyOf(f), { accept });
+    const info = intelOf(f);
+    if (!accept || files.length !== 1 || !info || !codeRules) return;
+    const codes = suggestedCodes(info, codeRules.profile, codeState);
+    if (codes.revisionCode) setRevision(codes.revisionCode);
+    if (codes.suitabilityCode) setSuitability(codes.suitabilityCode);
+  }
+
   async function upload() {
     setTouched(true);
     if (attrErrors.length || planAttrErrors.length || codeErrors.length) return;
@@ -263,8 +284,8 @@ export function UploadDialog({
         }
       }
       const folderOf = (f: File) => targets.get(dirOf(f).join("/")) ?? folder.id;
-      const send = async (target: string, list: File[], attrs: Record<string, string>) => {
-        const r = await documentsApi.upload(projectId, target, list, comment || undefined, attrs, codeCheck?.codes);
+      const send = async (target: string, list: File[], attrs: Record<string, string>, codes = codeCheck?.codes) => {
+        const r = await documentsApi.upload(projectId, target, list, comment || undefined, attrs, codes);
         std = r.standard;
         return r.results ?? [];
       };
@@ -287,7 +308,10 @@ export function UploadDialog({
         const planAttrs = p ? Object.fromEntries(Object.entries(p.attrs).filter(([, v]) => v.trim())) : {};
         const renamed = name === f.name ? f : new File([f], name, { type: f.type, lastModified: f.lastModified });
         // Values typed in the common form win over a suggestion; a value typed in the file's own row wins over both.
-        const results = await send(folderOf(f), [renamed], { ...planAttrs, ...filled, ...own(f) });
+        // With several files the common code fields cannot hold each file's revision: an accepted
+        // suggestion's codes go with its own file.
+        const codes = files.length > 1 && codeCheck ? { ...codeCheck.codes, ...planCodesOf(f) } : codeCheck?.codes;
+        const results = await send(folderOf(f), [renamed], { ...planAttrs, ...filled, ...own(f) }, codes);
         for (const x of results) all.push({ ...x, key: keyOf(f) });
       }
       if (all.some((x) => x.ok)) {
@@ -342,7 +366,7 @@ export function UploadDialog({
               className="small primary"
               disabled={!!intelBusy}
               onClick={() => {
-                for (const f of suggestable) setPlan(keyOf(f), { accept: true });
+                for (const f of suggestable) acceptPlan(f, true);
               }}
             >
               {t("upload.actions.applyAll")}
@@ -476,7 +500,7 @@ export function UploadDialog({
                         plan={plan}
                         attributes={attributes}
                         problems={plan.accept ? nameProblems(plan.name) : []}
-                        onChange={(p) => setPlan(key, p)}
+                        onChange={(p) => (p.accept !== undefined ? acceptPlan(f, p.accept) : setPlan(key, p))}
                       />
                     </td>
                   </tr>

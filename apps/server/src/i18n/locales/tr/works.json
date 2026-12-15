@@ -1,5 +1,6 @@
 {
   "errors": {
+    "letterKeysMisplaced": "Yazı bölümleri üst düzeyde değil \"letter\" içinde gönderilir (letter.body, letter.language …): {{keys}}.",
     "xlsxNotZip": "Geçerli bir XLSX (zip) dosyası değil.",
     "zipCorrupt": "Bozuk zip dizini.",
     "xlsxTooLarge": "XLSX dosyası çok büyük.",
@@ -85,7 +86,9 @@
     "invalidFileName": "Geçersiz dosya adı.",
     "invalidStatusFor": "\"{{status}}\", {{type}} iş tipinin bir durumu değil. Geçerli durumlar: {{allowed}}.",
     "peopleOnlyRfiSubmittal": "Ortak inceleyen ve izleyen yalnızca bilgi talebi ve teknik onaylarda olur.",
-    "personNotMember": "Seçilen herkes projenin üyesi olmalı."
+    "personNotMember": "Seçilen herkes projenin üyesi olmalı.",
+    "letterheadLogo": "Logo PNG ya da JPEG bir resim olmalı.",
+    "letterheadLogoSize": "Logo en çok {{kb}} KB olabilir; daha küçük bir resim seçin."
   },
   "intake": {
     "wordUnreadable": "Word dosyası okunamadı.",
@@ -236,5 +239,11 @@
     "letter": "{{number}} resmi yazı",
     "source": "{{number}} kaynak dosyası",
     "approvedCopy": "İnceleme {{review}} ile onaylandı (kaynak V{{version}})"
+  },
+  "letterhead": {
+    "sampleRecipient": "Örnek Alıcı Kurum",
+    "sampleSubject": "Antet Önizlemesi",
+    "sampleNumber": "ÖRNEK",
+    "sampleBody": "Bu sayfa projenin resmi yazı antedinin örneğidir. Logolar, başlık ve altbilgi satırları giden yazıların her sayfasına bu şekilde basılır.\n\nSaygılarımızla."
   }
 }

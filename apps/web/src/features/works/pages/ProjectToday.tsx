@@ -64,8 +64,11 @@ export function ProjectTodayPage() {
       {data && (
         <div className="today-grid" data-tour="today-grid">
           <section className="card today-card" aria-labelledby="t-mine">
-            <h2 id="t-mine">
-              {t("today.mine.title")} <span className={`badge${data.counts.mine ? " info" : ""}`}>{data.counts.mine}</span>
+            {/* The focus picker sits next to the heading, not inside it (a heading holds text only). */}
+            <div className="today-card-head">
+              <h2 id="t-mine">
+                {t("today.mine.title")} <span className={`badge${data.counts.mine ? " info" : ""}`}>{data.counts.mine}</span>
+              </h2>
               <select
                 className="today-focus"
                 aria-label={t("today.focus.label")}
@@ -83,7 +86,7 @@ export function ProjectTodayPage() {
                   </option>
                 ))}
               </select>
-            </h2>
+            </div>
             <MineGroups data={data} order={orderGroups(focus)} />
           </section>
           <section className="card today-card" aria-labelledby="t-late">

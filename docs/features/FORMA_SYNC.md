@@ -17,7 +17,9 @@ This page is the only place for Autodesk in a project; Project Settings has no A
 ## Today
 
 Path: project menu **Administration → Forma Sync** (`/projects/:id/forma-esitleme`,
-project administrators; the API enforces the same rule).
+project administrators; the API enforces the same rule). The entry is in the menu of every project administrator
+whenever Connect is on, also before the project has a connection (it is where the connection is set up); a project
+can still hide it in Menü ve İzinler. Members never see it.
 
 | Part | What | Real? |
 |---|---|---|
@@ -192,7 +194,7 @@ sign-in on the same connection row, so the chosen record types, the automatic sy
 records and files stay. On return the state is cleared, the connection takes the app in effect, and an automatic
 sync that was on runs at once. The admin screen lists such connections in red too.
 
-Example (28.11.2026, issue #204): DIKIMEVI-NATOYOLU was signed in on 15.10 with an earlier Client ID; after the
+Example (28.11.2026, issue #204): KUZEYKENT-YESILVADI was signed in on 15.10 with an earlier Client ID; after the
 access token expired every refresh sent that Client ID with the current secret ("The client credentials are
 invalid") while the page still said "Connected". From Connect 0.6.0 it shows "Sign-in Needed" and Reconnect.
 
@@ -314,6 +316,52 @@ Tests: `apps/server/test/modules/connect/autodesk-two-way.test.ts` (Autodesk fak
 Open: changes of an RFI after it was sent; issue assignees, locations and custom attributes (users and companies are not
 matched to ACC ids yet); comments from ACC are not brought; a SiteKeep file moved out of a mapping is not moved in ACC.
 
+## Documents mirror (Connect 0.13.0)
+
+"**Dokümanları ACC ile eşitle**": the common case of folder mappings in one step, so that a project's Dokümanlar and
+the ACC project's documents are the same.
+
+- **Which folders:** one mapping (`mirror = true`, direction `both`) from the project's **root folder** to the ACC
+  project's **Project Files** (found by name in any ACC language; another ACC folder can be chosen). Every folder
+  below, both ways, with the same structure.
+- **SiteKeep → ACC:** every outbound mapping's rules: a version uploaded **after** the mirror was turned on (earlier
+  files are not sent), from a folder whose ISO 19650 state the mirror sends (Shared and Published by default; WIP and
+  Archive only when ticked; push state `none` = folders without a state, pre-ticked only for a project that uses no
+  ISO states, since it would otherwise send nothing), goes as a new version to the same path in ACC (folders made in
+  ACC as needed). Needs a sign-in with `data:write data:create`; until then the scan queues no push (none would be
+  left "blocked"), the page asks for a new sign-in, and files only come in.
+- **ACC → SiteKeep:** ACC files that SiteKeep does not have, and their new versions, come in like Bring from Autodesk
+  (as the administrator who turned the mirror on: upload right, naming standard, required attributes apply; a file
+  that breaks a rule is listed as a failed import). **The first scan brings what ACC already has**; ACC folders that
+  SiteKeep lacks are made under the same parent (needs "manage", audited `folder.created` with
+  `source: autodesk_mirror`), 12 levels deep.
+- **Conflicts and duplicates:** nothing is overwritten: a same-named file on the other side gets the version as a new
+  version; a version that came from ACC is never sent back, and the ACC version SiteKeep made is linked so it is not
+  brought back (loop prevention as above). A file changed on both sides at once keeps both versions in its history.
+- **Nothing is deleted or moved** on either side; a SiteKeep file moved out of the tree is listed (`moved_out`).
+- **When:** after each automatic sync of the connection (its interval: 15 min … once a day, shown and editable with
+  the last and next sync), at once when the mirror is turned on, and on **Şimdi Eşitle**.
+- **Turning it on** (`POST …/:cid/mirror` with `confirmOutbound`) turns the connection's other mappings off (kept, so no
+  file goes to two ACC places), the automatic sync on (a connection whose record sync never ran gets no record kinds:
+  only documents move) and is audited (`autodesk.outbound_enabled`, `autodesk.mirror_saved`). `GET …/:cid/mirror/options`
+  gives the ACC folders (Project Files first), the default states and how many mappings would be turned off.
+- **Offered:** on the connect form (ticked by default; the sign-in then asks for the write scopes and the page turns
+  the mirror on when back, `?autodesk=connected&mirror=1`), and on the page for a connection without it (e.g. a
+  connection made before 0.13.0 that only brings records).
+
+**In the new-project wizard (Connect 0.13.1).** The "ACC / Forma'ya Bağla" step offers the same option, ticked by
+default, with the connect form's text, the explanation and the choices of the page's offer: the ACC folder (Project
+Files proposed) and the states (Shared + Published; "Durumu olmayan klasörler" pre-chosen only when the template uses
+no ISO states). While it is on, the wizard's Autodesk sign-in asks for write permission and "Next" needs an ACC folder
+and a state. Creating the project makes the connection and the mirror (sending on, `autodesk.outbound_enabled` and
+`autodesk.mirror_saved` audited) and queues the first scan. Unlike the connect form, the records keep the direction
+chosen in the step. Turned off, the step proposes the per-folder mappings (Shared → Shared, Published → Published) as
+before.
+
+Tests: `apps/server/test/modules/connect/autodesk-mirror.test.ts` (also the wizard's mirror), the module's
+`test/mirror.test.ts` and `test/setup-mirror.test.ts`, e2e `forma-sync.spec.ts` (mirror offer, connect form option,
+menu entry) and `forma-setup-wizard.spec.ts` (the wizard's mirror, on and off).
+
 ## Reviews with their content (Connect 0.7.0)
 
 Issue #208. Until 0.6.0 an ACC review came in with its title only (one fixed "Autodesk Review" step, the
@@ -321,7 +369,7 @@ connection's creator as the starter, no files, numbers in reverse). From 0.7.0:
 
 - **Steps.** `GET …/reviews/:id/progress` per review: step name, status, who acted / claimed / was a candidate,
   end time, due date, notes. The SiteKeep instance gets the step names: the project's review template with ACC's
-  workflow name (`GET …/workflows/:id`), else one with the same step names (Natoyolu's GLM-* templates), else ACC's
+  workflow name (`GET …/workflows/:id`), else one with the same step names (Yeşilvadi's GLM-* templates), else ACC's
   names under the workflow's name. The current step comes from `currentStepId`; OPEN → running, CLOSED → completed,
   VOID / FAILED → cancelled.
 - **Files.** `GET …/reviews/:id/versions` (14 on the example review): name, lineage and version, per-file approval.
@@ -338,7 +386,7 @@ connection's creator as the starter, no files, numbers in reverse). From 0.7.0:
   the smallest), and ACC's own number is shown beside it ("ACC No. 3"). The key stays `ACC-REV-<id>` (link and code).
 - **Same record.** A later sync updates the linked review (no duplicates). Reviews written by an older importer
   (no `external`, or an older `external.version`), open reviews and reviews never read in full are read again on
-  every sync even when ACC's list did not change, so the three Natoyolu reviews are upgraded in place on the
+  every sync even when ACC's list did not change, so the three Yeşilvadi reviews are upgraded in place on the
   next sync. Their details are kept beside ACC's list record without changing its content hash.
 - **Read-only, no notices.** Everything goes to the core's `reviews.external` (SDK 0.23.0). The instance has no
   assignees and no due date, so imported reviews are never a task, never mailed (#192) or reminded, and no

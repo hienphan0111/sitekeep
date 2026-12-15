@@ -1,5 +1,6 @@
 {
   "errors": {
+    "letterKeysMisplaced": "Letter parts go inside \"letter\" (letter.body, letter.language …), not at the top level: {{keys}}.",
     "xlsxNotZip": "Not a valid XLSX (zip) file.",
     "zipCorrupt": "Corrupt zip directory.",
     "xlsxTooLarge": "The XLSX file is too large.",
@@ -85,7 +86,9 @@
     "invalidFileName": "Invalid file name.",
     "invalidStatusFor": "\"{{status}}\" is not a status of the work type {{type}}. Valid statuses: {{allowed}}.",
     "peopleOnlyRfiSubmittal": "Co-reviewers and watchers apply to RFIs and submittals only.",
-    "personNotMember": "Everyone named must be a member of the project."
+    "personNotMember": "Everyone named must be a member of the project.",
+    "letterheadLogo": "The logo must be a PNG or JPEG image.",
+    "letterheadLogoSize": "A logo may be at most {{kb}} KB; choose a smaller image."
   },
   "intake": {
     "wordUnreadable": "The Word file could not be read.",
@@ -236,5 +239,11 @@
     "letter": "{{number}} official letter",
     "source": "{{number}} source file",
     "approvedCopy": "Approved in review {{review}} (source V{{version}})"
+  },
+  "letterhead": {
+    "sampleRecipient": "Sample Recipient",
+    "sampleSubject": "Letterhead Preview",
+    "sampleNumber": "SAMPLE",
+    "sampleBody": "This page is a sample of the project's official letterhead. The logos, title and footer lines are printed like this on every page of outgoing letters.\n\nYours sincerely."
   }
 }

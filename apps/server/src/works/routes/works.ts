@@ -8,6 +8,7 @@ import { registerWorkItemRoutes } from "./work-items.js";
 import { registerWorkLinkRoutes } from "./work-links.js";
 import { registerWorkActionRoutes } from "./work-actions.js";
 import { registerWorkTodayRoutes } from "./work-today.js";
+import { registerLetterheadRoutes } from "./letterhead.js";
 import { workFlowRoutes } from "./work-flow.js";
 
 /** Registers works endpoints in their historical order. */
@@ -23,5 +24,6 @@ export async function worksRoutes(api: FastifyInstance, deps: ResolvedDeps) {
   registerWorkLinkRoutes(routes);
   registerWorkActionRoutes(routes);
   registerWorkTodayRoutes(routes);
+  registerLetterheadRoutes(routes);
   await workFlowRoutes(api, deps);
 }

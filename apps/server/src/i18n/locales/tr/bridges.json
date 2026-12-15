@@ -4,11 +4,18 @@
     "project": "Proje",
     "folder": "Klasör",
     "issue": "Sorun",
-    "file": "Dosya"
+    "file": "Dosya",
+    "record": "Paylaşılan öğe"
   },
   "errors": {
     "adminBoth": "Köprüyü yalnız iki projenin de yöneticisi kurabilir ya da kaldırabilir.",
     "sameProject": "Hedef proje kaynak projeden farklı olmalı.",
-    "exists": "Bu öğe bu projeye zaten paylaşılıyor."
+    "exists": "Bu öğe bu projeye zaten paylaşılıyor.",
+    "unknownKind": "Bu tür bir öğe burada paylaşılamaz (modülü açık değil).",
+    "badOptions": "Paylaşım seçenekleri geçerli değil."
+  },
+  "kinds": {
+    "folder": "Klasör",
+    "issue": "Sorun"
   }
 }

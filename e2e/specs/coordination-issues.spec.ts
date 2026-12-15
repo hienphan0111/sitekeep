@@ -6,7 +6,13 @@ import { E2E_FIXTURES, uploadProjectFile } from "../support/seed-files";
 
 test("coordination routes show their tabs and deterministic empty states", async ({ page }) => {
   const { project } = await runState();
-  await page.goto(`/projects/${project.id}/coordination/sets`);
+  // The empty states need a project without models: other specs upload models into the shared run project, so
+  // which spec ran first would decide this one. A fresh empty project keeps it deterministic.
+  const suffix = Date.now().toString(36).slice(-6).toUpperCase();
+  const fresh = (await (
+    await page.request.post("/api/v1/projects", { data: { code: `KRD-${suffix}`, name: `Koordinasyon ${suffix}`, template: "empty" } })
+  ).json()) as { id: string };
+  await page.goto(`/projects/${fresh.id}/coordination/sets`);
 
   await expect(page.getByRole("heading", { name: "Koordinasyon" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Model Setleri", exact: true })).toBeVisible();
@@ -22,6 +28,7 @@ test("coordination routes show their tabs and deterministic empty states", async
   await expect(modelSetDialog.getByRole("button", { name: "Kaydet" })).toBeDisabled();
   await modelSetDialog.getByRole("button", { name: "Vazgeç" }).click();
 
+  await page.goto(`/projects/${project.id}/coordination/sets`);
   if (clash) {
     await page.getByRole("link", { name: "Çakışma Testleri", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/projects/${project.id}/coordination/tests$`));

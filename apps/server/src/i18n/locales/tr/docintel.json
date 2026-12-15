@@ -23,6 +23,7 @@
     "badFormat": "format csv, xlsx veya json olmalı."
   },
   "antet": {
+    "revisionTable": "Revizyon Tablosu",
     "noPages": "PDF'de sayfa yok.",
     "noText": "Metin katmanı yok; taranmış PDF olabilir (OCR henüz yok).",
     "notFound": "Antet bulunamadı; sayfa düz metin gibi görünüyor."
@@ -91,6 +92,7 @@
     "revisionFromAntet": "Antetteki '{{raw}}' → {{name}} {{value}}",
     "revisionFromTable": "Revizyon tablosundaki '{{raw}}' → {{name}} {{value}}",
     "revisionFromFileName": "Dosya adındaki '{{raw}}' → {{name}} {{value}}",
+    "revisionAttributeName": "Revizyon",
     "revisionFromAttribute": "Öznitelikteki '{{raw}}' → {{name}} {{value}}"
   },
   "ai": {

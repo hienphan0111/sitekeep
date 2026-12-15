@@ -11,6 +11,7 @@ import { useAuth } from "../../../app/context/auth";
 import { useProject } from "../../../app/context/project";
 import { formatDate } from "../../../shared/lib/format";
 import { Dialog } from "../../../shared/ui/Dialog";
+import { useAsk } from "../../../shared/ui/Ask";
 import { useLabel } from "../../../i18n";
 import { modelMarkupApi } from "./api";
 import type { ModelMarkups } from "./useModelMarkups";
@@ -106,6 +107,7 @@ function MarkupRow({ m, older, onClick }: { m: ModelMarkupDto; older?: boolean; 
 
 function MarkupDetail({ mm }: { mm: ModelMarkups }) {
   const { t } = useTranslation(["modelMarkup", "common"]);
+  const { confirm } = useAsk();
   const project = useProject();
   const { user } = useAuth();
   const m = mm.active!;
@@ -220,8 +222,9 @@ function MarkupDetail({ mm }: { mm: ModelMarkups }) {
             type="button"
             className="small danger"
             disabled={busy}
-            onClick={() => {
-              if (!window.confirm(t("confirmDelete"))) return;
+            onClick={async () => {
+              const ok = await confirm({ title: t("actions.delete"), message: t("confirmDelete"), confirmLabel: t("actions.delete"), danger: true });
+              if (!ok) return;
               void run(() => modelMarkupApi.remove(project.id, m.id), () => mm.select(null));
             }}
           >

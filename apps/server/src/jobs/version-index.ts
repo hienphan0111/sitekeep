@@ -77,7 +77,7 @@ export const MODEL_INDEX_FORMAT = 2;
 export const OPENINGS_FORMAT = 1;
 
 /** Shape fingerprint format the version comparison needs (jobs/ifc-worker.ts writes the same number). */
-export const GEOMETRY_FORMAT = 1;
+export const GEOMETRY_FORMAT = 2;
 
 /**
  * Quantities measured from the mesh, for the quantity inventory (jobs/ifc-worker.ts writes the same

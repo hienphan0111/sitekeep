@@ -17,6 +17,7 @@ import {
   type ExternalPersonDto,
   type ReviewDetailDto,
   type ReviewExternalInfo,
+  type ReviewFileDto,
   type WorkflowActionDto,
   type WorkflowAssignee,
   type WorkflowStatus,
@@ -621,6 +622,18 @@ function StepBar({ review: r }: { review: ReviewDetailDto }) {
   );
 }
 
+/** The file name opens the document in the viewer (/open/:vid); the small arrow next to it downloads the reviewed version. */
+function ReviewFileLink({ projectId, reviewId, file: f, downloadLabel }: { projectId: string; reviewId: string; file: ReviewFileDto; downloadLabel: string }) {
+  return (
+    <>
+      <Link to={`/projects/${projectId}/open/${f.fileVersionId}`}>{f.fileName}</Link>
+      <a className="small muted" style={{ marginLeft: 6 }} href={api.reviewFileDownloadUrl(projectId, reviewId, f.id)} title={downloadLabel} aria-label={downloadLabel}>
+        ⤓
+      </a>
+    </>
+  );
+}
+
 function FilesTable({ review: r }: { review: ReviewDetailDto }) {
   const { t } = useTranslation(["reviews", "common"]);
   const project = useProject();
@@ -646,7 +659,7 @@ function FilesTable({ review: r }: { review: ReviewDetailDto }) {
           {r.files.map((f) => (
             <tr key={f.id}>
               <td className="pc-title">
-                <a href={api.reviewFileDownloadUrl(project.id, r.id, f.id)}>{f.fileName}</a>
+                <ReviewFileLink projectId={project.id} reviewId={r.id} file={f} downloadLabel={t("common:actions.download")} />
               </td>
               <td data-label={t("files.columns.version")}>
                 <span className="badge">V{f.version}</span>
@@ -804,7 +817,7 @@ function ActForm({ review: r, onDone }: { review: ReviewDetailDto; onDone(d: Rev
             return (
               <tr key={f.id} style={stopped ? { opacity: 0.6 } : undefined}>
                 <td className="pc-title">
-                  <a href={api.reviewFileDownloadUrl(project.id, r.id, f.id)}>{f.fileName}</a>
+                  <ReviewFileLink projectId={project.id} reviewId={r.id} file={f} downloadLabel={t("common:actions.download")} />
                 </td>
                 <td data-label={t("files.columns.version")}>
                   <span className="badge">V{f.version}</span>

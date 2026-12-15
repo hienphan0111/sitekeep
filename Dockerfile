@@ -8,10 +8,13 @@
 #               (SITEKEEP_LICENSE_ENFORCE follows, src/license/state.ts)
 #   (empty)     our own installations: every installed module on, no licence check (today's live server)
 # --build-arg BUILD_DATE (ISO date): builds after a licence's support end are not covered by it.
-# --build-arg SITEKEEP_VERSION (release version, e.g. 1.0.0) and SOURCE_COMMIT (git commit): the About page
-#   shows the version and links to its source (AGPL-3.0 §13): tag v<version> for a release, else the repository.
+# --build-arg SITEKEEP_VERSION (release version, e.g. 1.0.0, or the git describe of a build between releases,
+#   e.g. v1.0.1-12-g9a4c553 from deploy/deploy.sh) and SOURCE_COMMIT (git commit): the About page shows
+#   "1.0.0" or "1.0.1+9a4c553 (<BUILD_DATE>)" and links to the source (AGPL-3.0 §13): tag v<version> for a
+#   release, else the repository. All empty: "Development build" (no update is ever offered to it).
 # Licence texts go to /usr/share/sitekeep: LICENSE, THIRD_PARTY_NOTICES.md (tools/third-party-notices.mjs) and,
-#   with LibreDWG, LIBREDWG-COPYING; with acadrust, ACADRUST-LICENSE; with rvt-rs (not in Community), RVT-RS-LICENSE and RVT-RS-NOTICE.
+#   with LibreDWG, LIBREDWG-COPYING; with acadrust, ACADRUST-LICENSE; with rvt-rs (our fork's build, not in
+#   Community), RVT-RS-LICENSE and RVT-RS-NOTICE.
 FROM node:22-bookworm-slim AS build
 ARG EDITION=
 
@@ -93,16 +96,19 @@ RUN mkdir -p /opt/libredwg/bin \
     fi \
  && mkdir -p /opt/libredwg/legal
 
-# rvt-rs (Apache-2.0) rvt-ifc: Revit .rvt → IFC for SiteKeep Connect (docs/features/MODEL_FORMATS.md). The
-# release's static Linux program, pinned and checked by SHA-256; the server runs it as a separate process.
+# rvt-rs (Apache-2.0) rvt-ifc: Revit .rvt → IFC for SiteKeep Connect (docs/features/MODEL_FORMATS.md). Our fork's
+# build (sitekeephq/rvt-rs, branch `sitekeep`: upstream DrunkOnJava/rvt-rs plus our fixes, source at tag
+# v<RVT_RS_VERSION>): its release's static Linux program, pinned and checked by SHA-256; the server runs it as a
+# separate process. Updating it: docs/server/revit-models.md ("Updating our rvt-rs fork").
 # Community images leave it out (no Connect). Skip with --build-arg WITH_RVT_RS=0.
 FROM debian:bookworm-slim AS rvtrs
 ARG EDITION=
 ARG WITH_RVT_RS=1
 ARG TARGETARCH
-ARG RVT_RS_VERSION=0.25.0
-ARG RVT_RS_SHA256_AMD64=bfde9804b20a8006fe071584b793d3965735cf852e4828ce101fc96d9e48a8b7
-ARG RVT_RS_SHA256_ARM64=a05eaead139586b49b87a314e50ad33e07305254581c13caffbce3e019ad6770
+ARG RVT_RS_REPO=sitekeephq/rvt-rs
+ARG RVT_RS_VERSION=0.27.0+sitekeep.1
+ARG RVT_RS_SHA256_AMD64=69515960c23a708cbae132cecf392198cb150906757278176f1d2e24c927dd95
+ARG RVT_RS_SHA256_ARM64=9c1718760bddf63d4abaa72b6be16626a6df7e566fc1858555794b4f326916dd
 RUN mkdir -p /opt/rvt-rs/bin /opt/rvt-rs/legal \
  && if [ "$WITH_RVT_RS" = 1 ] && [ "$EDITION" != community ]; then \
       apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
@@ -113,7 +119,7 @@ RUN mkdir -p /opt/rvt-rs/bin /opt/rvt-rs/legal \
            *) echo "rvt-rs: no release for $arch" >&2; exit 1 ;; \
          esac \
       && name="rvt-rs-v${RVT_RS_VERSION}-${triple}" \
-      && curl -fsSL "https://github.com/DrunkOnJava/rvt-rs/releases/download/v${RVT_RS_VERSION}/${name}.tar.gz" -o /tmp/rvt-rs.tar.gz \
+      && curl -fsSL "https://github.com/${RVT_RS_REPO}/releases/download/v${RVT_RS_VERSION}/${name}.tar.gz" -o /tmp/rvt-rs.tar.gz \
       && echo "${sum}  /tmp/rvt-rs.tar.gz" | sha256sum -c - \
       && tar -xzf /tmp/rvt-rs.tar.gz -C /tmp "${name}/rvt-ifc" "${name}/LICENSE" "${name}/NOTICE" \
       && install -m 755 "/tmp/${name}/rvt-ifc" /opt/rvt-rs/bin/rvt-ifc \

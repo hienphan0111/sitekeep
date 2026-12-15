@@ -60,7 +60,7 @@ test("iPhone metraj onayı: approve, bind on the contract and fill the payment b
     const pick = page.getByLabel("Metraj Onayı", { exact: true });
     await pick.selectOption((await pick.locator("option").filter({ hasText: `Onay #${number} · ${fileName}` }).getAttribute("value"))!);
     await page.getByRole("button", { name: "Onaylı Metrajdan Doldur" }).tap();
-    await expect(page.getByLabel("BETON-01 Bu Dönem Miktar")).toHaveValue("4.8");
+    await expect(page.getByLabel("BETON-01 Bu Dönem Miktar")).toHaveValue("4,8");
     await expect(page.getByTestId("payment-quantity-source")).toContainText(`Metraj Onayı #${number}`);
     await assertNoSidewaysScroll(page);
   } finally {

@@ -119,7 +119,26 @@ export function AcceptInvitationPage() {
             </p>
             <p className="muted small">{t("invite.expires", { date: expires })}</p>
             <PrivacyNoticePanel notice={notice} accepted={noticeRead} onAccepted={setNoticeRead} disabled={busy} />
-            {info.google && (
+            {info.sso?.url && (
+              <>
+                <a
+                  className="login-google invite-google"
+                  data-testid="invite-sso"
+                  href={`${info.sso.url}${noticeVersion(notice, noticeRead) ? `?notice=${noticeVersion(notice, noticeRead)}` : ""}`}
+                  aria-disabled={busy || blocked || undefined}
+                  onClick={(e) => (busy || blocked) && e.preventDefault()}
+                >
+                  {info.sso.label}
+                </a>
+                <p className="muted small">{info.sso.required ? t("invite.ssoRequired", { email: info.email }) : t("invite.ssoHint", { email: info.email })}</p>
+                {!info.sso.required && (
+                  <div className="login-divider">
+                    <span>{t("invite.orPassword")}</span>
+                  </div>
+                )}
+              </>
+            )}
+            {info.google && !info.sso?.required && (
               <>
                 <button type="button" className="login-google invite-google" disabled={busy || blocked} onClick={() => void google()}>
                   <GoogleIcon />
@@ -131,6 +150,7 @@ export function AcceptInvitationPage() {
                 </div>
               </>
             )}
+            {!info.sso?.required && (
             <form className="stack invite-form" onSubmit={(e) => void submit(e)}>
               <label>
                 {t("login.fields.email")}
@@ -168,6 +188,7 @@ export function AcceptInvitationPage() {
                 {t("invite.actions.accept")}
               </button>
             </form>
+            )}
           </>
         )}
       </div>

@@ -33,6 +33,7 @@ describe("hard-coded interface text", () => {
           'export const F = "Örnek İnşaat"; // i18n-ok: demo company name',
           "export const G = { yazismalar: route };",
           'export const H = "Güncel"; // i18n-ok',
+          'export const I = { name: "Revizyon", key: "revision" };',
         ].join("\n"),
       );
       const r = scan(dir);
@@ -41,6 +42,7 @@ describe("hard-coded interface text", () => {
         'Sample.tsx:4  title=: "Kapat"',
         'Sample.tsx:7  Turkish template: "dosya yüklendi"',
         'Sample.tsx:11  i18n-ok without a reason ("i18n-ok: <reason>")',
+        'Sample.tsx:12  Turkish string: "Revizyon"',
       ]);
       // What a marker lets through is listed with its reason (CI output, #289).
       expect(r.marked).toEqual(['Sample.tsx:9  Turkish string: "Örnek İnşaat"  (demo company name)']);

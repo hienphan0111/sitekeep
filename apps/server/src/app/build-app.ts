@@ -22,6 +22,7 @@ import { profileRoutes } from "../auth/profile.js";
 import { invitationRoutes } from "../auth/invitation-routes.js";
 import { signInSecurityRoutes } from "../auth/security-routes.js";
 import { oidcRoutes } from "../auth/oidc-routes.js";
+import { samlRoutes } from "../auth/saml-routes.js";
 import { adminRoutes } from "../admin/routes.js";
 import { projectRoutes } from "../projects/routes.js";
 import { adminProjectRoutes } from "../projects/admin-projects.js";
@@ -44,6 +45,7 @@ import { viewerSavedRoutes } from "../coordination/routes/viewer-saved.js";
 import { compareRoutes } from "../doccompare/routes/compare.js";
 import { modelRoutes } from "../model/routes.js";
 import { measureRoutes } from "../model/measures.js";
+import { geometryRoutes } from "../model/geometry.js";
 import { locationRoutes } from "../locations/routes.js";
 import { bridgeRoutes } from "../bridges/routes.js";
 import { assetRoutes } from "../assets/routes.js";
@@ -100,7 +102,7 @@ import { initLicense, moduleReadOnly } from "../license/state.js";
 import { licenseRoutes } from "../license/routes.js";
 import { updateRoutes } from "../updates/routes.js";
 import { editionName, moduleIds } from "./module-ids.js";
-import { aboutRoutes, sourceInfo } from "./about.js";
+import { aboutRoutes, buildInfo } from "./about.js";
 import { worksCapabilities } from "../works/capabilities.js";
 import { SESSION_COOKIE, type AppDeps, type ResolvedDeps } from "./deps.js";
 import "./fastify-types.js";
@@ -222,13 +224,14 @@ export async function buildApp(input: AppDeps): Promise<FastifyInstance> {
         product: "SiteKeep",
         edition: editionName(),
         modules: moduleIds(),
-        ...sourceInfo(),
+        ...buildInfo(),
       }));
       await aboutRoutes(api);
       await authRoutes(api, deps);
       await profileRoutes(api, deps);
       await signInSecurityRoutes(api, deps);
       await oidcRoutes(api, deps);
+      await samlRoutes(api, deps);
       await invitationRoutes(api, deps);
       await adminRoutes(api, deps);
       await projectRoutes(api, deps);
@@ -253,6 +256,7 @@ export async function buildApp(input: AppDeps): Promise<FastifyInstance> {
       await compareRoutes(api, deps);
       await modelRoutes(api, deps);
       await measureRoutes(api, deps);
+      await geometryRoutes(api, deps);
       await locationRoutes(api, deps);
       await bridgeRoutes(api, deps);
       await assetRoutes(api, deps);

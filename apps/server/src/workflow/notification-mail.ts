@@ -26,6 +26,8 @@ export const MAIL_KINDS: Readonly<Record<string, EmailNotifyType>> = {
   "work.assigned": "assigned",
   "work.sent": "assigned",
   "form.assigned": "assigned",
+  // An issue assigned to a person: new issue, reassignment, bulk reassignment (one mail per person and request).
+  "issue.assigned": "assigned",
   "review.due_soon": "due_soon",
   "work.due_soon": "due_soon",
   "form.due_soon": "due_soon",
@@ -67,6 +69,8 @@ export interface NotificationEvent {
   type: EmailNotifyType;
   projectId: string | null;
   projectCode: string | null;
+  /** Project name, or null. */
+  projectName?: string | null;
   /** Page of the record inside the web app ("/projects/<id>/reviews/<id>"), or null. */
   link: string | null;
   /** The same as an absolute address (public address of the installation), or null. */
@@ -74,6 +78,8 @@ export interface NotificationEvent {
   /** Due date (ISO date or timestamp) of the step or record, or null. */
   dueDate: string | null;
   actorId: string | null;
+  /** Name of the actor (who assigned or sent it), or null. */
+  actorName?: string | null;
   /** The recipients (the actor, disabled and pending users already left out). */
   recipients: NotificationRecipient[];
   /** Title and body in a language. */
@@ -184,11 +190,18 @@ async function deliver(cfg: MailConfig, type: EmailNotifyType, userIds: readonly
     .where(and(inArray(users.id, ids), eq(users.disabled, false), eq(users.pending, false)));
   if (!rows.length) return;
   let projectCode: string | null = null;
+  let projectName: string | null = null;
   let projectDefault: EmailNotifyPrefs = {};
   if (n.projectId) {
-    const [p] = await db.select({ code: projects.code, settings: projects.settings }).from(projects).where(eq(projects.id, n.projectId));
+    const [p] = await db.select({ code: projects.code, name: projects.name, settings: projects.settings }).from(projects).where(eq(projects.id, n.projectId));
     projectCode = p?.code ?? null;
+    projectName = p?.name ?? null;
     projectDefault = p?.settings?.emailNotifications ?? {};
+  }
+  let actorName: string | null = null;
+  if (n.actorId) {
+    const [u] = await db.select({ name: users.name }).from(users).where(eq(users.id, n.actorId));
+    actorName = u?.name ?? null;
   }
   const recipients: NotificationRecipient[] = rows.map((u) => ({
     userId: u.id,
@@ -203,10 +216,12 @@ async function deliver(cfg: MailConfig, type: EmailNotifyType, userIds: readonly
     type,
     projectId: n.projectId,
     projectCode,
+    projectName,
     link: n.link ?? null,
     url: n.link && cfg.baseUrl ? `${cfg.baseUrl.replace(/\/+$/, "")}${n.link}` : null,
     dueDate,
     actorId: n.actorId ?? null,
+    actorName,
     recipients,
     text: (language) => ({ title: render(language, n.title), body: n.body == null ? null : render(language, n.body) }),
   };
@@ -259,7 +274,12 @@ export function renderMail(language: string, event: NotificationEvent): { subjec
   // With a due date the body is that date in short form (callers): the line below shows it in full.
   if (body && !event.dueDate) lines.push(body);
   lines.push("");
-  if (event.projectCode) lines.push(t("workflow:mail.project", { code: event.projectCode }));
+  if (event.projectCode) {
+    const name = event.projectName?.trim();
+    lines.push(name && name !== event.projectCode ? t("workflow:mail.projectNamed", { code: event.projectCode, name }) : t("workflow:mail.project", { code: event.projectCode }));
+  }
+  // Who assigned (or sent) it: for the "assigned" type only.
+  if (event.type === "assigned" && event.actorName) lines.push(t(event.kind === "work.sent" ? "workflow:mail.sentBy" : "workflow:mail.assignedBy", { name: event.actorName }));
   if (event.dueDate) lines.push(t("workflow:mail.due", { date: dueText(language, event.dueDate) }));
   if (event.url) lines.push(t("workflow:mail.open", { url: event.url }));
   lines.push("", t("workflow:mail.footer"));

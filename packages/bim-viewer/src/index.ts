@@ -10,6 +10,8 @@ export {
 export type { FourDStatus, SelectedItem, ViewpointExtrasSource } from "./core/ViewerEngine.js";
 export type {
   IssueViewpoint,
+  LoadProgress,
+  LoadStage,
   Vec3,
   ViewRule,
   ViewerCameraState,
@@ -22,6 +24,19 @@ export type {
   ViewpointVisibility,
 } from "./core/types.js";
 export { rebaseViewpoint } from "./core/types.js";
+export { CameraNavigator } from "./core/camera-nav.js";
+export {
+  ZOOM,
+  ZOOM_SENSITIVITY,
+  ZOOM_SENSITIVITY_KEY,
+  choosePivot,
+  clampZoomFactor,
+  clipPlanes,
+  fitDistance,
+  pinchZoomFactor,
+  walkSpeedForModel,
+  wheelZoomFactor,
+} from "./core/camera-math.js";
 export { ExtensionHost } from "./extensions/ExtensionHost.js";
 export type {
   ViewerExtension,
@@ -31,7 +46,7 @@ export type {
 export { createThemeExtension } from "./extensions/themeExtension.js";
 export type { ThemeExtensionOptions } from "./extensions/themeExtension.js";
 
-export { setViewerLanguage, viewerLanguage, vt } from "./i18n.js";
+export { approxReasonLabel, setViewerLanguage, viewerLanguage, vt } from "./i18n.js";
 export type { ViewerLanguage, ViewerTextKey } from "./i18n.js";
 
 export {

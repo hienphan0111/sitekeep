@@ -159,6 +159,12 @@
       "approximated_other": "{{count}} eleman yaklaşık şekille",
       "experimental": "bu sürüm için dönüşüm deneysel",
       "incomplete": "dosyanın bir kısmı çok büyük olduğu için okunamadı, model eksik olabilir",
+      "took": "Dönüşüm {{time}} sürdü",
+      "peakMemory": "en yüksek bellek {{mb}} MB",
+      "waited": "kuyrukta {{time}} bekledi",
+      "minutes": "{{m}} dk {{s}} sn",
+      "seconds": "{{s}} sn",
+      "failedHeading": "Dönüşüm hatası",
       "download": "⬇ IFC İndir",
       "downloadHint": "Bu sürümün dönüştürüldüğü IFC",
       "convertAgain": "↻ Yeniden Dönüştür",
@@ -603,7 +609,34 @@
     "more_other": "{{count}} klasör daha var: aramayı daraltın."
   },
   "columnsChooser": {
-    "reset": "Hepsini göster, genişlikleri sıfırla"
+    "reset": "Hepsini göster, genişlikleri sıfırla",
+    "search": "Sütun ara",
+    "shown": "Gösterilenler (sırasıyla)",
+    "orderHint": "Yerini değiştirmek için sütunu sürükleyin ya da oklarla taşıyın.",
+    "moveUp": "{{column}} sola taşı",
+    "moveDown": "{{column}} sağa taşı",
+    "noMatch": "Eşleşen sütun yok.",
+    "resetToProject": "Proje varsayılanına dön",
+    "resetToBuiltin": "Standart sütunlara dön",
+    "resetWidths": "Genişlikleri sıfırla",
+    "saveDefault": "Proje varsayılanı olarak kaydet",
+    "defaultSaved": "Proje varsayılanı olarak kaydedildi.",
+    "clearDefault": "Proje varsayılanını kaldır",
+    "defaultCleared": "Proje varsayılanı kaldırıldı.",
+    "usingProjectDefault": "Sütunları değiştirene kadar proje varsayılanını görüyorsunuz.",
+    "export": "Excel'e aktar",
+    "exportHint": "Listeyi gördüğünüz gibi (süzülmüş, sıralanmış, seçili sütunlar aynı sırayla) Excel dosyası olarak indirin",
+    "groups": {
+      "general": "Genel",
+      "identity": "Kimlik",
+      "coding": "Kodlama standardı alanları",
+      "revision": "Revizyon ve durum (ISO 19650)",
+      "antet": "Antet",
+      "version": "Sürüm",
+      "security": "Güvenlik ve erişim",
+      "relations": "İlişkiler",
+      "attributes": "Öznitelikler"
+    }
   },
   "bulk": {
     "move_one": "Taşı ({{count}})",
@@ -640,7 +673,44 @@
   },
   "selectItem": "{{name}} seç",
   "columns": {
-    "version": "Versiyon"
+    "version": "Versiyon",
+    "documentCode": "Doküman Kodu",
+    "extension": "Dosya Türü",
+    "folderPath": "Klasör Yolu",
+    "codingFieldHint": "Dosya adından okunan \"{{field}}\" kodlama alanı",
+    "revisionCode": "Revizyon",
+    "suitabilityCode": "Uygunluk",
+    "cdeState": "CDE Durumu",
+    "cdeStateHint": "Klasör durumu (WIP / Paylaşılan / Yayınlanan / Arşiv) ve dosyanın kendi işareti",
+    "antetRevision": "Revizyon (Antet)",
+    "revisionWarnings": "Revizyon Uyarıları",
+    "antetFieldHint": "Antetten okunan \"{{field}}\"",
+    "pageCount": "Sayfa",
+    "versionComment": "Sürüm Notu",
+    "createdBy": "İlk Yükleyen",
+    "createdAt": "Oluşturma",
+    "sha256": "SHA-256",
+    "sha256Hint": "Güncel sürümün özeti; kopyalamak için hücreye tıklayın",
+    "sha256Copy": "SHA-256'yı kopyala",
+    "sha256Copied": "Kopyalandı",
+    "securityClass": "Güvenlik Sınıfı",
+    "watermark": "Filigran",
+    "reviewNumber": "İnceleme",
+    "reviewResult": "İnceleme Sonucu",
+    "reviewDate": "İnceleme Tarihi",
+    "derivative": "Model Dönüşümü",
+    "derivativeHint": "Modellerin dönüşüm durumu; hata ipucu araç ipucunda",
+    "markups": "İşaretlemeler",
+    "markupsHint": "Güncel versiyondaki işaretlemeler (yayınlanmış ve kendi taslaklarınız)",
+    "issues": "Sorunlar",
+    "issuesHint": "Açık / toplam: güncel versiyona ya da işaretlemelerine bağlı sorunlar",
+    "markupsTip": "İşaretleme: {{count}}",
+    "markupsTipDrafts": "İşaretleme: {{count}} ({{drafts}} taslağınız)",
+    "issuesTip": "Sorun: {{total}} · açık: {{open}}",
+    "openInViewer": "Görüntüleyicide açmak için tıklayın",
+    "yes": "Evet",
+    "no": "Hayır",
+    "inherited": "klasörden"
   },
   "autodesk": {
     "externalSource": "HARİCİ KAYNAK",
@@ -728,6 +798,7 @@
     },
     "status": {
       "failed": "Dönüşüm Hatası",
+      "pending": "Sırada",
       "processing": "İşleniyor…",
       "ready": "Model hazır"
     }
@@ -1371,6 +1442,22 @@
         "watermark": "Filigran",
         "logAccess": "Her erişimi kaydet"
       }
+    }
+  },
+  "geometry": {
+    "badge": "Geometri %{{percent}} tam",
+    "allExact": "Tüm elemanlar kendi şekilleriyle çizildi.",
+    "what_one": "{{approximate}} eleman (%{{share}}) yaklaşık çizildi: dönüştürücü kendi şeklini okuyamadı ({{reasons}}). Yeri ve boyutu doğru, biçimi farklı olabilir; örneğin yuvarlak bir tünel kutu gibi görünür.",
+    "what_other": "{{approximate}} eleman (%{{share}}) yaklaşık çizildi: dönüştürücü kendi şekillerini okuyamadı ({{reasons}}). Yerleri ve boyutları doğru, biçimleri farklı olabilir; örneğin yuvarlak bir tünel kutu gibi görünür.",
+    "howAutodesk": "Tam geometri için modeli Autodesk sekmesinde açın ya da Revit'ten IFC dışa aktarıp yükleyin. Görüntüleyicide Görünürlük → Yaklaşık geometri bu elemanları vurgular veya gizler.",
+    "howIfc": "Tam geometri için Revit'ten IFC dışa aktarıp yükleyin. Görüntüleyicide Görünürlük → Yaklaşık geometri bu elemanları vurgular veya gizler.",
+    "openAutodesk": "Autodesk sekmesine git",
+    "reason": {
+      "box": "kayıt kutusu",
+      "beam_box": "eksen boyunca kiriş kutusu",
+      "beam_section": "dikdörtgen kiriş kesiti",
+      "wall_extent": "ucu veya tabanı okunamayan duvar",
+      "other": "diğer"
     }
   }
 }

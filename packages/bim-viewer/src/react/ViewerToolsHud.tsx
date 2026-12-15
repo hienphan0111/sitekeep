@@ -4,11 +4,12 @@
  * joystick and our brand mark. Rendering lives in viewer/tools.ts; this file only shows state.
  */
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import type { ViewerTools, ToolsState } from "../tools/tools.js";
+import { APPROX_MODES, type ViewerTools, type ToolsState } from "../tools/tools.js";
 import type { ToolPanel } from "../tools/tools-phone.js";
 import { shortcutHelp, type NavMode } from "../tools/shortcuts.js";
 import { formatMeasure, formatNumberTr, measureKindLabel } from "../tools/units.js";
 import { vt } from "../i18n.js";
+import { ZOOM_SENSITIVITY } from "../core/camera-math.js";
 import { NO_MOVE, WALK_SPEED, joystickToMovement } from "../tools/walk-math.js";
 
 const NAV: { mode: NavMode; label: () => string; icon: string; key: string }[] = [
@@ -72,7 +73,7 @@ export function ViewerToolsHud({
             </div>
             <RailButton icon="✂" label={vt("rail.section")} title={vt("rail.section.title")} active={panel === "sections" || state.box || state.planes.length > 0} onClick={() => toggle("sections")} />
             <RailButton icon="📏" label={vt("rail.measure")} title={vt("rail.measure.title")} active={panel === "measure" || !!state.measureTool} onClick={() => toggle("measure")} />
-            <RailButton icon="👁" label={vt("rail.visibility")} title={vt("rail.visibility.title")} active={panel === "visibility" || state.hidden} onClick={() => toggle("visibility")} />
+            <RailButton icon="👁" label={vt("rail.visibility")} title={vt("rail.visibility.title")} active={panel === "visibility" || state.hidden || (state.approxCount > 0 && state.approxMode !== "show")} onClick={() => toggle("visibility")} />
             <RailButton icon="⧉" label={vt("rail.xray")} title={vt("rail.xray.title")} active={state.xray} pressed={state.xray} onClick={() => void tools.setXray(!state.xray)} />
             <RailButton icon="📷" label={vt("rail.screenshot")} title={vt("rail.screenshot.title")} onClick={() => void tools.screenshot()} />
             <RailButton icon="?" label={vt("rail.help")} title={vt("rail.help.title")} active={state.helpOpen} onClick={() => tools.setHelp(!state.helpOpen)} />
@@ -84,8 +85,9 @@ export function ViewerToolsHud({
           {panel === "measure" && <MeasurePanel tools={tools} state={state} onClose={() => setPanel(null)} />}
           {panel === "visibility" && <VisibilityPanel tools={tools} state={state} onClose={() => setPanel(null)} />}
           {panel === "plan" && state.nav === "plan" && <PlanPanel tools={tools} state={state} onClose={() => setPanel(null)} />}
-          {state.helpOpen && <HelpPanel aboutText={aboutText} onClose={() => tools.setHelp(false)} />}
+          {state.helpOpen && <HelpPanel tools={tools} state={state} aboutText={aboutText} onClose={() => tools.setHelp(false)} />}
           {walking && <Joystick tools={tools} />}
+          <ApproxLegend state={state} />
         </>
       )}
       {branding && <div className={`vt-brand${walking ? " walking" : ""}`}>{branding}</div>}
@@ -274,6 +276,40 @@ function VisibilityPanel({ tools, state, onClose }: { tools: ViewerTools; state:
         </button>
       </div>
       {!state.hasSelection && <p className="muted small">{vt("visibility.needSelection")}</p>}
+      {state.approxCount > 0 && <ApproxSwitch tools={tools} state={state} />}
+    </div>
+  );
+}
+
+/** "Yaklaşık geometri: Göster / Vurgula / Gizle": only when a loaded model has elements its converter drew approximately. */
+function ApproxSwitch({ tools, state }: { tools: ViewerTools; state: ToolsState }) {
+  return (
+    <div className="vt-approx" data-testid="approx-geometry">
+      <div className="small vt-approx-title">
+        <span className="vt-approx-swatch" aria-hidden="true" />
+        {vt("approx.title")}
+      </div>
+      <div className="vt-seg vt-approx-seg" role="radiogroup" aria-label={vt("approx.title")}>
+        {APPROX_MODES.map((mode) => (
+          <button key={mode} type="button" role="radio" aria-checked={state.approxMode === mode} className={state.approxMode === mode ? "active" : ""} onClick={() => void tools.setApproxMode(mode)}>
+            {vt(`approx.${mode}`)}
+          </button>
+        ))}
+      </div>
+      <p className="muted small" title={vt("approx.hint")}>
+        {vt("approx.count", { n: state.approxCount })}
+      </p>
+    </div>
+  );
+}
+
+/** Legend of "Vurgula" over the canvas. */
+export function ApproxLegend({ state }: { state: ToolsState | null }) {
+  if (!state || state.approxMode !== "highlight" || state.approxCount === 0) return null;
+  return (
+    <div className="vt-approx-legend" role="note" title={vt("approx.hint")} data-testid="approx-legend">
+      <span className="vt-approx-swatch" aria-hidden="true" />
+      {vt("approx.legend", { n: state.approxCount })}
     </div>
   );
 }
@@ -306,14 +342,14 @@ function PlanPanel({ tools, state, onClose }: { tools: ViewerTools; state: Tools
   );
 }
 
-function HelpPanel({ aboutText, onClose }: { aboutText?: ReactNode; onClose(): void }) {
+function HelpPanel({ tools, state, aboutText, onClose }: { tools: ViewerTools; state: ToolsState; aboutText?: ReactNode; onClose(): void }) {
   return (
     <div className="vt-panel vt-help" role="note" aria-label={vt("help.title")}>
       <PanelHead title={vt("help.title")} onClose={onClose} />
       <table className="props-table">
         <tbody>
           {shortcutHelp().map((r) => (
-            <tr key={r.keys}>
+            <tr key={`${r.keys}-${r.text}`}>
               <td>
                 <kbd>{r.keys}</kbd>
               </td>
@@ -322,6 +358,19 @@ function HelpPanel({ aboutText, onClose }: { aboutText?: ReactNode; onClose(): v
           ))}
         </tbody>
       </table>
+      <label className="vt-speed vt-zoom-sensitivity">
+        {vt("help.zoomSensitivity")}
+        <input
+          type="range"
+          min={ZOOM_SENSITIVITY.min}
+          max={ZOOM_SENSITIVITY.max}
+          step={ZOOM_SENSITIVITY.step}
+          value={state.zoomSensitivity}
+          onChange={(e) => tools.setZoomSensitivity(Number(e.target.value))}
+          aria-label={vt("help.zoomSensitivity")}
+        />
+        <span className="mono">{formatNumberTr(state.zoomSensitivity, 2)}×</span>
+      </label>
       {aboutText && <p className="muted small">{aboutText}</p>}
     </div>
   );

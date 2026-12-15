@@ -4,6 +4,7 @@
  * İLGİ references for the PDF, the .eml draft and optional SMTP sending. Nothing in this file
  * imports works/service.ts (service.ts uses it when creating, sending and replying).
  */
+import os from "node:os";
 import { and, eq, inArray, or } from "drizzle-orm";
 import nodemailer, { type Transporter } from "nodemailer";
 import { hostOf, outboundCall } from "../privacy/outbound.js";
@@ -13,6 +14,7 @@ import {
   LETTER_LAYOUTS,
   emptyLetter,
   letterMailSubject,
+  type LetterLang,
   letterMailText,
   readLetter,
   type LetterData,
@@ -78,6 +80,16 @@ export const letterPatchSchema = z
   .strict();
 export type LetterPatch = z.infer<typeof letterPatchSchema>;
 
+/**
+ * The letter of a new work from the request's letter part: `language` (the writer's, letterLanguageFor)
+ * unless the request names one. A request that names only a second language equal to that default
+ * gets the other main language (Turkish, or English for a Turkish writer), as before.
+ */
+export function newLetter(patch: LetterPatch, language: LetterLang): LetterData {
+  const main = patch.language ?? (patch.secondaryLanguage === language ? (language === "tr" ? "en" : "tr") : language);
+  return mergeLetter(emptyLetter(main), patch);
+}
+
 /** Applies a validated patch; translations merge per language (null removes a language). */
 export function mergeLetter(current: LetterData, patch: LetterPatch): LetterData {
   const next: LetterData = {
@@ -121,14 +133,16 @@ export function counterpartCompany(t: TypeLike, w: Pick<WorkLike, "fromCompanyId
   return t.settings.incoming ? w.fromCompanyId : (w.toCompanyIds[0] ?? null);
 }
 
-/** Letter data for a new correspondence work: defaults, given parts, recipient from the counterpart company. */
+/** Letter data for a new correspondence work: defaults (in `language`), given parts, recipient from the counterpart company. */
 export async function initialLetter(
   db: Db,
   t: TypeLike,
   w: Pick<WorkLike, "fromCompanyId" | "toCompanyIds">,
   given: LetterData | null,
+  /** Language of a letter created without letter data (the writer's). */
+  language: LetterLang,
 ): Promise<LetterData> {
-  const letter = given ?? emptyLetter();
+  const letter = given ?? emptyLetter(language);
   if (!letter.recipient.name && !letter.recipient.email && !letter.recipient.address) {
     const r = await recipientFromCompany(db, counterpartCompany(t, w));
     if (r) letter.recipient = r;
@@ -235,7 +249,29 @@ export function mailerFromEnv(env: NodeJS.ProcessEnv = process.env): LetterMaile
   const url = env.CDE_SMTP_URL?.trim();
   const from = env.CDE_SMTP_FROM?.trim();
   if (!url || !from) return null;
-  return { transport: nodemailer.createTransport(url), from, host: hostOf(url) };
+  const name = smtpClientName(from, env);
+  const withName = name && !/[?&]name=/.test(url) ? `${url}${url.includes("?") ? "&" : "?"}name=${encodeURIComponent(name)}` : url;
+  return { transport: nodemailer.createTransport(withName), from, host: hostOf(url) };
+}
+
+/**
+ * The name SiteKeep gives in the SMTP greeting (EHLO). nodemailer uses the machine's host name, which in a
+ * container is a bare id ("edc269f50290"): Google's relay (smtp-relay.gmail.com) refuses that with
+ * "421 4.7.0 Try again later". Order: CDE_SMTP_HELO, the host of CDE_PUBLIC_URL, a dotted host name,
+ * the domain of the sender address; else nodemailer's default.
+ */
+export function smtpClientName(from: string, env: NodeJS.ProcessEnv = process.env, hostname: string = os.hostname()): string | undefined {
+  const fqdn = (v: string | undefined) => (v && /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(v) ? v.toLowerCase() : undefined);
+  const explicit = env.CDE_SMTP_HELO?.trim();
+  if (explicit) return explicit;
+  let publicHost: string | undefined;
+  try {
+    publicHost = env.CDE_PUBLIC_URL ? new URL(env.CDE_PUBLIC_URL).hostname : undefined;
+  } catch {
+    publicHost = undefined;
+  }
+  const address = /<([^>]+)>/.exec(from)?.[1] ?? from;
+  return fqdn(publicHost) ?? fqdn(hostname) ?? fqdn(address.split("@")[1]?.trim());
 }
 
 /** A mailer from explicit settings (Administration → E-mail); nodemailer stays in this file (privacy registry rule). */
@@ -256,6 +292,7 @@ export function mailerFromSettings(c: {
     requireTLS: c.security === "starttls",
     ignoreTLS: c.security === "none",
     ...(c.auth ? { auth: c.auth } : {}),
+    ...(smtpClientName(c.from) ? { name: smtpClientName(c.from) } : {}),
     connectionTimeout: c.timeouts.connection,
     greetingTimeout: c.timeouts.connection,
     socketTimeout: c.timeouts.socket,

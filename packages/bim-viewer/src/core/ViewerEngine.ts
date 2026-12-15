@@ -8,9 +8,12 @@ import * as OBF from "@thatopen/components-front";
 import { LodMode } from "@thatopen/fragments";
 import * as THREE from "three";
 import { cutBaseUnderOverlaysIn } from "./overlay-groups.js";
+import { renderOnDemand } from "./render-on-demand.js";
+import { CameraNavigator } from "./camera-nav.js";
+import { clipPlanes, DEFAULT_FAR, DEFAULT_NEAR, fitDistance } from "./camera-math.js";
 import { indexModel, type ElementRecord } from "./element-index.js";
 import { sortStoreys } from "../tools/storeys.js";
-import { rebaseViewpoint, type IssueViewpoint, type Vec3, type ViewerEngineOptions, type ViewpointMeasurement, type ViewpointSections, type ViewpointVisibility, type ViewRule } from "./types.js";
+import { rebaseViewpoint, type IssueViewpoint, type LoadProgress, type LoadStage, type Vec3, type ViewerEngineOptions, type ViewpointMeasurement, type ViewpointSections, type ViewpointVisibility, type ViewRule } from "./types.js";
 
 export interface SelectedItem {
   modelId: string;
@@ -22,6 +25,11 @@ export interface SelectedItem {
   storey: string | null;
   /** Attribute groups for the properties panel: group name → [label, value][] */
   groups: { name: string; rows: [string, string][] }[];
+  /**
+   * Why the element is drawn only approximately (reason code the host gave with `setApproximate`, e.g. "box");
+   * null or missing: drawn with its own shape, or not known.
+   */
+  approximate?: string | null;
 }
 
 type World = OBC.SimpleWorld<OBC.SimpleScene, OBC.OrthoPerspectiveCamera, OBC.SimpleRenderer>;
@@ -47,25 +55,36 @@ const MAX_VISIBILITY_GUIDS = 20000;
  */
 const SOLID_AT_ANY_DISTANCE = 4 / 3;
 
+/** Overall percent at the end of downloading and of reading (the rest is drawing). */
+const LOAD_SHARE = { download: 60, read: 80 } as const;
+/** Time constant of the drawing percent (no count comes from the worker): ~63 % of the way after it. */
+const DRAW_CREEP_MS = 4000;
+/** Order of the Fragments worker's loading stages within "reading". */
+const READ_STEPS: Record<string, number> = { decompressing: 0, parsing: 1, generating: 2 };
+/** Longest wait for the first full draw of a loaded model. */
+const DRAW_WAIT_MS = 20_000;
+
 /** How far the ground grid sits under the lowest model (metres). */
 const GRID_GAP = 0.1;
 
-/** That Open's camera far plane (metres); clipping only ever grows past it (fitClipping). */
-const DEFAULT_FAR = 1000;
-/** That Open's perspective near plane (metres). It cut a 0.4 m model in half after Fit (#QA 1.0.1). */
-const DEFAULT_NEAR = 1;
-const MIN_NEAR = 0.001;
-/** Largest far/near ratio kept, so the depth buffer still separates surfaces. */
-const MAX_DEPTH_RATIO = 1e6;
 const _eye = new THREE.Vector3();
+const _target = new THREE.Vector3();
 
 export class ViewerEngine {
+  /** Loads in flight, by model id (load). */
+  private readonly loading = new Map<string, Promise<void>>();
   readonly components = new OBC.Components();
   readonly world: World;
   readonly fragments: OBC.FragmentsManager;
   readonly highlighter: OBF.Highlighter;
   /** Bounding sphere of the loaded models (placeGrid), for the far plane. */
   private sceneSphere: THREE.Sphere | null = null;
+  private sceneBox: THREE.Box3 | null = null;
+  /** Centre of the selected elements' box (the orbit pivot while something is selected). */
+  private selectionCenter: THREE.Vector3 | null = null;
+  private selectionToken = 0;
+  /** Wheel / pinch zoom to the cursor and the orbit pivot (camera-nav.ts); null with zoomToCursor: false. */
+  nav: CameraNavigator | null = null;
   private readonly pins = new THREE.Group();
   private readonly clashMarker = new THREE.Group();
   /** BCF lines / points of the applied viewpoint. */
@@ -81,8 +100,13 @@ export class ViewerEngine {
   private readonly indexCache = new Map<string, Promise<ElementRecord[]>>();
   private pickHandler: ((e: MouseEvent) => void) | null = null;
   onSelect: (item: SelectedItem | null) => void = () => undefined;
+  /** Approximate elements of converted models by model id: GlobalId → reason code (setApproximate). */
+  private readonly approx = new Map<string, Record<string, string>>();
+  private readonly approxListeners = new Set<() => void>();
   /** Sections and measurements saved with viewpoints; set by the viewer tools. */
   extras: ViewpointExtrasSource | null = null;
+  /** Drawing on demand (render-on-demand.ts); null with renderOnDemand: false. */
+  private onDemand: { invalidate(): void; dispose(): void } | null = null;
 
   private constructor(
     private readonly container: HTMLElement,
@@ -125,21 +149,40 @@ export class ViewerEngine {
   }
 
   /**
-   * Wheel and pinch zoom (camera-controls defaults dolly towards the orbit point and slow down
-   * near it, so zooming in on a long or large model stalls):
-   * - towards the point under the cursor or between the fingers;
-   * - past the orbit point: at the minimum distance the target moves forward with the camera;
-   * - steps proportional to the distance, a little faster than the default.
-   * `zoomToCursor: false` keeps the old behaviour.
+   * camera-controls settings behind the navigator (camera-nav.ts), which takes over the wheel and
+   * the pinch: middle-drag dolly towards the cursor, no distance limits (the navigator bounds the
+   * zoom itself). `zoomToCursor: false` keeps the camera-controls defaults and no navigator.
    */
   private configureZoom() {
     if (this.options.zoomToCursor === false) return;
     const controls = this.world.camera.controls;
     controls.dollyToCursor = true;
     controls.infinityDolly = true;
-    controls.minDistance = 0.3;
+    controls.minDistance = 1e-3;
     controls.maxDistance = Infinity;
     controls.dollySpeed = 1.2;
+  }
+
+  private createNavigator() {
+    if (this.options.zoomToCursor === false) return;
+    const canvas = this.world.renderer!.three.domElement;
+    this.nav = new CameraNavigator(
+      {
+        controls: this.world.camera.controls,
+        camera: () => this.world.camera.three as THREE.PerspectiveCamera | THREE.OrthographicCamera,
+        canvas,
+        scene: this.world.scene.three,
+        raycast: async (x, y) => {
+          if (!this.fragments.list.size) return null;
+          const hit = await this.fragments.raycast({ camera: this.world.camera.three, mouse: new THREE.Vector2(x, y), dom: canvas });
+          return hit ? new THREE.Vector3(hit.point.x, hit.point.y, hit.point.z) : null;
+        },
+        selectionCenter: () => this.selectionCenter,
+        sceneSphere: () => this.sceneSphere,
+        markerColor: () => cssColor("--primary", "#3b6fb5"),
+      },
+      this.container,
+    );
   }
 
   static async create(
@@ -154,7 +197,10 @@ export class ViewerEngine {
   private async init() {
     // The worker is copied next to the app (scripts/copy-worker.mjs) so it works offline.
     this.fragments.init(this.options.workerUrl ?? "/fragments-worker.mjs");
+    this.setupRenderOnDemand();
+    this.watchFrameLoop();
     this.configureZoom();
+    this.createNavigator();
     this.world.camera.controls.addEventListener("rest", () => this.fragments.core.update(true));
     this.world.camera.controls.addEventListener("update", () => {
       this.fitClipping();
@@ -163,11 +209,14 @@ export class ViewerEngine {
     // Plan view switches to the orthographic camera: models must cull and pick LODs with it.
     this.world.camera.projection.onChanged.add((camera: THREE.PerspectiveCamera | THREE.OrthographicCamera) => {
       this.fitClipping();
+      this.nav?.configure();
       for (const model of this.fragments.list.values()) model.useCamera(camera);
       this.fragments.core.update(true);
     });
     this.fragments.list.onItemSet.add(({ value: model }) => {
       model.useCamera(this.world.camera.three);
+      // Tiles arrive from the worker after the update that asked for them.
+      model.onViewUpdated.add(() => this.requestRender());
       this.world.scene.three.add(model.object);
       this.fragments.core.update(true);
     });
@@ -188,23 +237,159 @@ export class ViewerEngine {
       // Settled like the Highlighter's own call: dispose() clears the highlights after Fragments is gone.
       if (this.fragments.initialized) this.fragments.core.update(true).catch(() => undefined);
     };
-    this.highlighter.events.select!.onHighlight.add((map) => void this.emitSelection(map));
-    this.highlighter.events.select!.onClear.add(() => this.onSelect(null));
+    this.highlighter.events.select!.onHighlight.add((map) => {
+      void this.updateSelectionCenter(map);
+      void this.emitSelection(map);
+    });
+    this.highlighter.events.select!.onClear.add(() => {
+      this.selectionToken++;
+      this.selectionCenter = null;
+      this.onSelect(null);
+    });
+  }
+
+  /**
+   * Draws only when something changed (a dense model kept the GPU busy on every frame and made orbiting
+   * stutter). Fragments updates (they end every change of colour, visibility or tiles) and input on the
+   * canvas draw for a short while besides what the frame stamp sees.
+   */
+  private setupRenderOnDemand() {
+    if (this.options.renderOnDemand === false) return;
+    const onDemand = renderOnDemand({
+      renderer: this.world.renderer! as unknown as Parameters<typeof renderOnDemand>[0]["renderer"],
+      scene: () => this.world.scene.three,
+      camera: () => this.world.camera.three,
+    });
+    const core = this.fragments.core;
+    const update = core.update.bind(core);
+    // Forced updates follow a change (colour, visibility, a model in or out). Fragments also calls the
+    // plain update itself on a timer while idle; the camera's own updates are in the frame stamp.
+    core.update = (force?: boolean) => {
+      if (force) this.requestRender();
+      return update(force);
+    };
+    const input = ["pointerdown", "pointerup", "wheel", "keydown", "keyup", "dblclick"] as const;
+    const invalidate = () => this.requestRender();
+    for (const type of input) this.container.addEventListener(type, invalidate, { capture: true, passive: true });
+    this.onDemand = {
+      invalidate: onDemand.invalidate,
+      dispose: () => {
+        for (const type of input) this.container.removeEventListener(type, invalidate, { capture: true });
+        onDemand.dispose();
+      },
+    };
+  }
+
+  private pausedState = false;
+  /** Frames the components loop ran (counted by watchFrameLoop), to tell whether it still runs. */
+  private frameTicks = 0;
+  private loopWatched = false;
+
+  /** True while the viewer is paused (setPaused): no frames, no shortcuts. */
+  get paused(): boolean {
+    return this.pausedState;
+  }
+
+  /** Counts the frames of That Open's loop (Components.update reschedules itself through `this.update`). */
+  private watchFrameLoop() {
+    if (this.loopWatched) return;
+    this.loopWatched = true;
+    const components = this.components as unknown as { enabled: boolean; update: () => void };
+    const update = components.update;
+    components.update = () => {
+      if (components.enabled) this.frameTicks++;
+      update();
+    };
+  }
+
+  /**
+   * Pauses the viewer while its page keeps it hidden (another tab in front): no animation frames, so no
+   * rendering, no camera updates and no GPU work; the model, the camera and the selection stay as they are.
+   * Resuming draws at once.
+   */
+  setPaused(paused: boolean): void {
+    if (paused === !!this.pausedState) return;
+    this.pausedState = paused;
+    this.watchFrameLoop();
+    const components = this.components as unknown as { enabled: boolean; update: () => void };
+    // A disabled Components.update returns without asking for the next frame: the loop stops.
+    components.enabled = !paused;
+    if (paused) return;
+    this.requestRender();
+    // Restarted only when it stopped: a loop still running ticks first in the next frame.
+    const seen = this.frameTicks;
+    requestAnimationFrame(() => {
+      if (this.frameTicks === seen && components.enabled) components.update();
+    });
+  }
+
+  /** Triangles of the loaded models as drawn now (all tiles), e.g. to decide whether a hidden viewer is kept. */
+  triangleCount(): number {
+    let n = 0;
+    for (const model of this.fragments.list.values()) {
+      model.object.traverse((o) => {
+        const g = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry : null;
+        if (g) n += Math.floor((g.index?.count ?? g.attributes.position?.count ?? 0) / 3);
+      });
+    }
+    return n;
+  }
+
+  /** Draws the next frames (render on demand), for changes the frame stamp cannot see. */
+  requestRender(): void {
+    this.onDemand?.invalidate();
   }
 
   get loadedIds(): string[] {
     return [...this.fragments.list.keys()];
   }
 
-  async load(modelId: string, url: string, onProgress?: (pct: number) => void): Promise<void> {
-    if (this.fragments.list.has(modelId)) return;
+  /**
+   * Downloads and opens a Fragments model. `onProgress` gets the overall percent (0–100) and the
+   * stage: downloading (by bytes when the size is known), reading (the Fragments worker decompresses
+   * and parses it), drawing (the worker sends every visible piece) and ready. The promise resolves
+   * when the model is in the scene (drawing has started); "ready" follows once it is fully drawn.
+   * A second call for a model that is still loading waits for the first one instead of loading it twice.
+   */
+  load(modelId: string, url: string, onProgress?: (pct: number, progress: LoadProgress) => void): Promise<void> {
+    if (this.fragments.list.has(modelId)) return Promise.resolve();
+    const pending = this.loading.get(modelId);
+    if (pending) return pending;
+    const run = this.loadOnce(modelId, url, onProgress).finally(() => this.loading.delete(modelId));
+    this.loading.set(modelId, run);
+    return run;
+  }
+
+  private async loadOnce(modelId: string, url: string, onProgress?: (pct: number, progress: LoadProgress) => void): Promise<void> {
+    let last = "";
+    const report = (stage: LoadStage, pct: number, bytes?: { loaded: number; total: number | null }) => {
+      const percent = Math.max(0, Math.min(100, Math.floor(pct)));
+      // Called for every network chunk: passed on when the percent or the stage changes (and for
+      // every chunk of a download of unknown size, whose bytes are the only progress there is).
+      const key = `${stage}:${percent}`;
+      if (key === last && !(bytes && !bytes.total)) return;
+      last = key;
+      onProgress?.(percent, { stage, percent, ...(bytes && { loaded: bytes.loaded, total: bytes.total }) });
+    };
+    report("downloading", 0, { loaded: 0, total: null });
     const res = await fetch(url, { credentials: "same-origin" });
     if (!res.ok) throw new Error(vt("load.failed", { status: res.status }));
-    const buffer = await res.arrayBuffer();
-    onProgress?.(60);
+    const buffer = await readBody(res, (loaded, total) =>
+      report("downloading", total ? (loaded / total) * LOAD_SHARE.download : 0, { loaded, total }),
+    );
+    report("reading", LOAD_SHARE.download);
     this.fragments.core.settings.graphicsQuality = SOLID_AT_ANY_DISTANCE;
     try {
-      await this.fragments.core.load(buffer, { modelId, camera: this.world.camera.three });
+      await this.fragments.core.load(buffer, {
+        modelId,
+        camera: this.world.camera.three,
+        onProgress: (e) => {
+          const step = READ_STEPS[e.stage];
+          if (step === undefined) return;
+          const share = (LOAD_SHARE.read - LOAD_SHARE.download) / 3;
+          report("reading", LOAD_SHARE.download + share * (step + Math.max(0, Math.min(1, e.progress))));
+        },
+      });
     } catch (error) {
       // The Fragments worker rejects with a string ("Error: Fragments: Malformed fragments data!").
       const detail = error instanceof Error ? error.message : String(error).replace(/^Error:\s*/, "");
@@ -213,12 +398,32 @@ export class ViewerEngine {
     // After the worker has the model. On insert, setLodMode rejects with "Model not found".
     // Wires are the other way a far view draws the frame over the envelope.
     const loaded = this.fragments.list.get(modelId);
-    if (loaded) {
-      await loaded.setLodMode(LodMode.ALL_GEOMETRY);
-      this.fragments.core.update(true);
-    }
+    if (loaded) await loaded.setLodMode(LodMode.ALL_GEOMETRY);
     this.placeGrid();
-    onProgress?.(100);
+    // Marks the host gave before the model was there apply now.
+    if (this.approx.has(modelId)) for (const fn of this.approxListeners) fn();
+    report("drawing", LOAD_SHARE.read);
+    // load() resolves here, so the host can fit the camera while the pieces arrive; the drawing
+    // goes on and is reported until the worker has sent every piece the camera sees (a forced
+    // update). Before, a large model looked loaded while its pieces were still arriving for
+    // seconds. The worker sends no count, so the percent creeps towards 99 by time meanwhile.
+    void this.reportDrawn(modelId, (pct) => report("drawing", pct)).then(() => report("ready", 100));
+  }
+
+  /** Waits (at most DRAW_WAIT_MS) until the loaded models are fully drawn; `tick` gets the creeping percent. */
+  private async reportDrawn(modelId: string, tick: (pct: number) => void): Promise<void> {
+    if (!this.fragments.list.has(modelId)) return;
+    const start = Date.now();
+    const timer = setInterval(() => {
+      const t = (Date.now() - start) / DRAW_CREEP_MS;
+      tick(LOAD_SHARE.read + (99 - LOAD_SHARE.read) * (1 - Math.exp(-t)));
+    }, 250);
+    try {
+      // Capped: with section planes the forced update can wait for a camera move (see init).
+      await settleWithin(this.fragments.core.update(true), DRAW_WAIT_MS);
+    } finally {
+      clearInterval(timer);
+    }
   }
 
   async unload(modelId: string): Promise<void> {
@@ -231,6 +436,7 @@ export class ViewerEngine {
     if (!this.aligned.size) this.baseOffset = null;
     this.placeGrid();
     this.fragments.core.update(true);
+    if (this.approx.has(modelId)) for (const fn of this.approxListeners) fn();
   }
 
   /**
@@ -250,14 +456,15 @@ export class ViewerEngine {
     this.grid.three.position.y = Number.isFinite(bottom) ? Math.min(0, bottom - GRID_GAP) : 0;
     this.sceneSphere = all.isEmpty() ? null : all.getBoundingSphere(new THREE.Sphere());
     if (this.sceneSphere && !Number.isFinite(this.sceneSphere.radius)) this.sceneSphere = null;
+    this.sceneBox = this.sceneSphere ? all : null;
     this.fitClipping();
   }
 
   /**
-   * The far plane reaches past the farthest loaded model point, from where the camera is and from
-   * where it is moving to. That Open's 1000 m far plane used to be enough because Orbit capped the
-   * distance at 300 m; with free zoom (configureZoom) Fit stands a 12 km line model ~12 km away
-   * and the far plane clipped everything, the grid included (#158).
+   * Near and far planes for the loaded models (clipPlanes in camera-math.ts). Far reaches past the
+   * farthest model point from where the camera is and where it is moving to (#158: Fit stands a
+   * 12 km line model ~12 km away). Near follows the distance to the models' box, or inside it the
+   * orbit distance, so a small part at one end of a long model is not cut (QA 1.0.1).
    */
   private fitClipping() {
     const camera = this.world.camera.three as THREE.PerspectiveCamera | THREE.OrthographicCamera;
@@ -266,14 +473,17 @@ export class ViewerEngine {
     let far = DEFAULT_FAR;
     let near = DEFAULT_NEAR;
     if (sphere) {
-      const now = camera.position.distanceTo(sphere.center);
-      const next = this.world.camera.controls.getPosition(_eye, true).distanceTo(sphere.center);
-      far = Math.max(DEFAULT_FAR, (Math.max(now, next) + sphere.radius) * 1.2);
-      // The near plane follows the closest the camera is (now or where it is moving to), so a
-      // small model or a close zoom is not cut; never beyond 1 m, and far/near stays sane.
-      near = THREE.MathUtils.clamp(Math.min(now, next) * 0.01, MIN_NEAR, DEFAULT_NEAR);
-      near = Math.max(near, far / MAX_DEPTH_RATIO);
-      if (camera instanceof THREE.OrthographicCamera) near = Math.min(near, 0.1);
+      const controls = this.world.camera.controls;
+      const next = controls.getPosition(_eye, true);
+      const box = this.sceneBox ?? sphere.getBoundingBox(new THREE.Box3());
+      const orbit = controls.getTarget ? next.distanceTo(controls.getTarget(_target, true)) : Infinity;
+      ({ near, far } = clipPlanes({
+        centerDistances: [camera.position.distanceTo(sphere.center), next.distanceTo(sphere.center)],
+        sphereRadius: sphere.radius,
+        boxDistances: [box.distanceToPoint(camera.position), box.distanceToPoint(next)],
+        orbitDistance: orbit,
+        orthographic: camera instanceof THREE.OrthographicCamera,
+      }));
     }
     // Grow at once; shrink only when the plane is well past what is needed (no churn per frame).
     const farOk = camera.far >= far && camera.far <= far * 2;
@@ -284,9 +494,96 @@ export class ViewerEngine {
     camera.updateProjectionMatrix();
   }
 
+  /** "Sığdır": frames every loaded model from the current view direction. */
   async fit(): Promise<void> {
     if (!this.fragments.list.size) return;
-    await this.world.camera.fitToItems();
+    const box = this.sceneBox;
+    if (!box || box.isEmpty()) return this.world.camera.fitToItems();
+    await this.frameBox(box, 1.1);
+  }
+
+  /**
+   * Frames a box from the current view direction: every corner inside the view (fitDistance), not
+   * the bounding sphere, so a long line model seen at an angle fills the screen. Orthographic
+   * cameras keep That Open's sphere fit.
+   */
+  async frameBox(box: THREE.Box3, padding = 1.15): Promise<void> {
+    const camera = this.world.camera.three;
+    const controls = this.world.camera.controls;
+    if (!(camera instanceof THREE.PerspectiveCamera)) {
+      await controls.fitToSphere(box.getBoundingSphere(new THREE.Sphere()), true);
+      return;
+    }
+    this.nav?.settle();
+    const eye = controls.getPosition(new THREE.Vector3(), true);
+    const target = controls.getTarget(new THREE.Vector3(), true);
+    const forward = target.clone().sub(eye);
+    if (forward.lengthSq() < 1e-12) forward.set(-1, -1, -1);
+    forward.normalize();
+    const size = box.getSize(new THREE.Vector3());
+    const distance = fitDistance(box.min.toArray(), box.max.toArray(), {
+      forward: forward.toArray(),
+      up: camera.up.toArray(),
+      fovDeg: camera.fov,
+      aspect: camera.aspect,
+      padding,
+      minDistance: Math.max(0.3, size.length() * 0.05),
+    });
+    const center = box.getCenter(new THREE.Vector3());
+    const at = center.clone().addScaledVector(forward, -distance);
+    await controls.setFocalOffset(0, 0, 0, false);
+    await controls.setLookAt(at.x, at.y, at.z, center.x, center.y, center.z, true);
+    this.fragments.core.update(true);
+  }
+
+  /** "Seçime odaklan": frames the selected elements; false when nothing is selected. */
+  async focusSelection(): Promise<boolean> {
+    const box = await this.selectionBox(this.highlighter.selection.select ?? {});
+    if (!box) return false;
+    await this.frameBox(box, 1.4);
+    return true;
+  }
+
+  /** Orbit pivot while something is selected: the selection's box centre (null otherwise). */
+  orbitPivot(): [number, number, number] | null {
+    const c = this.selectionCenter;
+    return c ? [c.x, c.y, c.z] : null;
+  }
+
+  /** Zoom sensitivity (0.25–2, default 1), remembered per browser. */
+  get zoomSensitivity(): number {
+    return this.nav?.zoomSensitivity ?? 1;
+  }
+
+  setZoomSensitivity(value: number) {
+    this.nav?.setZoomSensitivity(value);
+  }
+
+  /** Box of all loaded models (scene coordinates), null when nothing is loaded. */
+  sceneBounds(): THREE.Box3 | null {
+    return this.sceneBox ? this.sceneBox.clone() : null;
+  }
+
+  private async selectionBox(map: OBC.ModelIdMap): Promise<THREE.Box3 | null> {
+    const box = new THREE.Box3();
+    for (const [modelId, ids] of Object.entries(map)) {
+      const model = this.fragments.list.get(modelId);
+      if (!model || !ids.size) continue;
+      try {
+        const b = await model.getMergedBox([...ids]);
+        if (!b.isEmpty()) box.union(b);
+      } catch {
+        // Elements without geometry.
+      }
+    }
+    return box.isEmpty() ? null : box;
+  }
+
+  private async updateSelectionCenter(map: OBC.ModelIdMap) {
+    const token = ++this.selectionToken;
+    const box = await this.selectionBox(map);
+    if (token !== this.selectionToken) return;
+    this.selectionCenter = box ? box.getCenter(new THREE.Vector3()) : null;
   }
 
   private async emitSelection(map: OBC.ModelIdMap) {
@@ -313,11 +610,56 @@ export class ViewerEngine {
       name: valueOf(data?.Name),
       storey: storeyOf(data ?? {}),
       groups: toGroups(data ?? {}),
+      approximate: this.approximateReason(modelId, globalId ?? null),
     });
+  }
+
+  // ------------------------------------------------------------------ approximate geometry
+
+  /**
+   * Marks the elements of a model that its converter drew only approximately (a Revit model converted to IFC:
+   * bounding boxes, beams with a rectangle for their section), GlobalId → reason code ("box", "beam_box",
+   * "beam_section", "wall_extent"; others read as "not read exactly"). Null or empty clears the model. The viewer
+   * tools then offer "Yaklaşık geometri: Göster / Vurgula / Gizle" and the properties panel names the reason.
+   */
+  setApproximate(modelId: string, elements: Record<string, string> | null): void {
+    if (elements && Object.keys(elements).length) this.approx.set(modelId, elements);
+    else if (!this.approx.delete(modelId)) return;
+    for (const fn of this.approxListeners) fn();
+  }
+
+  /** Called when the approximate elements change (the viewer tools apply their mode again). */
+  onApproximateChange(fn: () => void): () => void {
+    this.approxListeners.add(fn);
+    return () => this.approxListeners.delete(fn);
+  }
+
+  /** Reason code of an element, null when it is drawn with its own shape (or nothing is known). */
+  approximateReason(modelId: string, globalId: string | null): string | null {
+    return (globalId && this.approx.get(modelId)?.[globalId]) || null;
+  }
+
+  /** Approximate elements of the loaded models. */
+  approximateCount(): number {
+    let n = 0;
+    for (const id of this.fragments.list.keys()) n += Object.keys(this.approx.get(id) ?? {}).length;
+    return n;
+  }
+
+  /** The approximate elements of the loaded models as local ids (for hiding or colouring them). */
+  async approximateItems(): Promise<OBC.ModelIdMap> {
+    const out: OBC.ModelIdMap = {};
+    for (const [modelId, model] of this.fragments.list) {
+      const guids = Object.keys(this.approx.get(modelId) ?? {});
+      const ids = await localIds(model, guids);
+      if (ids.length) out[modelId] = new Set(ids);
+    }
+    return out;
   }
 
   /** Current camera, loaded models and selection as an issue viewpoint (with a snapshot). */
   async viewpoint(): Promise<IssueViewpoint> {
+    this.nav?.settle();
     const controls = this.world.camera.controls;
     const pos = controls.getPosition(new THREE.Vector3());
     const target = controls.getTarget(new THREE.Vector3());
@@ -810,6 +1152,7 @@ export class ViewerEngine {
   }
 
   cameraState(): { position: [number, number, number]; target: [number, number, number]; projection: "perspective" | "orthographic" } {
+    this.nav?.settle();
     const controls = this.world.camera.controls;
     const pos = controls.getPosition(new THREE.Vector3());
     const target = controls.getTarget(new THREE.Vector3());
@@ -1078,6 +1421,10 @@ export class ViewerEngine {
   }
 
   dispose() {
+    this.onDemand?.dispose();
+    this.onDemand = null;
+    this.nav?.dispose();
+    this.nav = null;
     this.cancelPick();
     this.extras?.dispose();
     this.extras = null;
@@ -1223,4 +1570,51 @@ export function clashFrame(boxes: readonly THREE.Box3[], point: THREE.Vector3 | 
   const size = region ? region.getSize(new THREE.Vector3()).length() : 0;
   const radius = Math.min(CLASH_FRAME.max, Math.max(CLASH_FRAME.min, size * 1.5));
   return new THREE.Sphere(center, radius);
+}
+
+/**
+ * Reads a response body, reporting bytes as they arrive. The total is the decoded size the server
+ * names (X-Decoded-Length, for a compressed response) or Content-Length when the body is not
+ * compressed; null when unknown.
+ */
+export async function readBody(res: Response, onBytes: (loaded: number, total: number | null) => void): Promise<ArrayBuffer> {
+  const header = (name: string) => {
+    const n = Number(res.headers.get(name));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const total = header("x-decoded-length") ?? (res.headers.get("content-encoding") ? null : header("content-length"));
+  if (!res.body) {
+    const buffer = await res.arrayBuffer();
+    onBytes(buffer.byteLength, total ?? buffer.byteLength);
+    return buffer;
+  }
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let loaded = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loaded += value.byteLength;
+    onBytes(loaded, total);
+  }
+  const out = new Uint8Array(loaded);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out.buffer;
+}
+
+/** Waits for a promise, at most `ms`; a rejection counts as settled. */
+async function settleWithin(p: Promise<unknown> | unknown, ms: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    Promise.resolve(p).catch(() => undefined),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, ms);
+    }),
+  ]);
+  clearTimeout(timer);
 }

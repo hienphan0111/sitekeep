@@ -81,6 +81,28 @@ export interface WebCapabilities {
   /** Field: the "new form" dialog, also offered by "+ Yeni" in İşler. */
   "field.newFormDialog": ComponentType<NewFormDialogProps>;
   /**
+   * Autodesk Viewer (SDK 0.31.0): "Autodesk Viewer'da Aç" in the file drawer for a file that came from ACC
+   * (Connect's import or folder mapping). The button finds the file's ACC origin itself and renders nothing
+   * for other files.
+   */
+  "autodeskViewer.file": {
+    /**
+     * `localViewFailed` (SDK 0.32.0): SiteKeep's own viewer conversion of this version failed (a Revit release
+     * rvt-rs cannot read): the button stands out, as ACC's view is the way to see the model.
+     */
+    OpenButton: ComponentType<{ projectId: string; fileId: string; versionId?: string | null; localViewFailed?: boolean }>;
+  };
+  /**
+   * Autodesk Viewer (SDK 0.33.0): the "Autodesk" tab of Model Görüntüleyici (`/projects/:pid/viewer?motor=autodesk`,
+   * address from `modelViewerPath`). The core draws the tabs ("IFC (OpenBIM)", "Autodesk") and mounts `ViewerTab`
+   * only while its tab is open; unmounting it must free everything (frame, WebGL, listeners, timers). The tab keeps
+   * its own state in the address next to `motor` and never drops parameters it does not own. Without this
+   * capability the page is the IFC viewer alone.
+   */
+  "autodeskViewer.tab": {
+    ViewerTab: ComponentType<{ projectId: string }>;
+  };
+  /**
    * Platform: report dashboards (docs/modules/platform.md). "Raporlar" shows `Dashboards` as its first
    * tab; "Save as report" in Modele Sor saves through `createDashboard`. Without it: fixed lists only.
    */

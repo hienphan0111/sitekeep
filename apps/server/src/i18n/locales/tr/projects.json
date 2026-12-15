@@ -18,6 +18,7 @@
     "companyNotFound": "Seçilen firmalardan biri bulunamadı.",
     "companyNotInProject": "Firma bu projede değil. Firmaları projeye proje yöneticisi ekler.",
     "companyInUse": "Firma bu projede hâlâ kullanılıyor (üyeler, roller, izinler ya da kayıtlar).",
+    "companyCodeTaken": "{{code}} kodu başka bir firmada kullanılıyor. Başka bir kod seçin ya da boş bırakın.",
     "adminOnly": "Sistem yöneticisi olmalısınız.",
     "templateNameTaken": "Kitaplıkta \"{{name}}\" adında bir şablon zaten var.",
     "menuHidden": "Bu bölüm bu projede sizin rolünüz için kapalı. Erişim için proje yöneticisine başvurun.",

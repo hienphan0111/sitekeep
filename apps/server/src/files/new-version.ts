@@ -175,15 +175,17 @@ export async function addVersion(
  * Background work for a stored version: IFC derivative, title block check (PDF), drawing sheets,
  * viewer previews and search text. Also used by the project restore (portability/import.ts).
  */
-export async function queueVersionWork(db: Db, jobs: JobQueue, name: string, versionId: string): Promise<void> {
+export async function queueVersionWork(db: Db, jobs: JobQueue, name: string, versionId: string, opts: { background?: boolean } = {}): Promise<void> {
   const ext = splitExtension(name).extension.toLowerCase();
-  if (isModelFile(name)) await jobs.enqueue("ifc_to_frag", { versionId });
+  // A bulk import's work waits behind the jobs people start (payload.background, jobs/queue.ts).
+  const bg = opts.background ? { background: true } : {};
+  if (isModelFile(name)) await jobs.enqueue("ifc_to_frag", { versionId, ...bg });
   // Title block and revision check (document intelligence), in the background.
-  if (ext === "pdf") await jobs.enqueue("docintel_extract", { versionId });
+  if (ext === "pdf") await jobs.enqueue("docintel_extract", { versionId, ...bg });
   // Drawing sheets (FP-2): PDF/DWG/DXF in the folders of the sheet settings.
-  await queueSheetsFor(jobs, versionId, name);
+  await queueSheetsFor(jobs, versionId, name, bg);
   // In-browser viewers: office PDF, sheet JSON, DXF, search text.
-  await queuePreviewsFor(db, jobs, versionId, name);
+  await queuePreviewsFor(db, jobs, versionId, name, bg);
 }
 
 /**
@@ -199,7 +201,8 @@ export async function afterVersionAdded(
   details: Record<string, unknown> = {},
 ): Promise<void> {
   const name = r.file.name;
-  await queueVersionWork(db, jobs, name, r.version.id);
+  // Autodesk imports come in batches (one job per selected file): their work runs after an upload's.
+  await queueVersionWork(db, jobs, name, r.version.id, { background: details.via === "autodesk" });
   await audit(db, {
     projectId: a.project.id,
     userId: a.user.id,

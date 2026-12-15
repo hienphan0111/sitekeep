@@ -10,13 +10,24 @@ import "../app/fastify-types.js";
 export { defineServerModule, type DevRunner, type ReminderCounts, type ServerModule, type TaskSource } from "./module.js";
 // Set-up wizard steps of a module (SDK 0.23.0): ServerModule.projectSetup
 export type { ProjectSetupApplyContext, ProjectSetupContext, ProjectSetupExtension, ProjectSetupOutcome } from "./module.js";
+// Bridge kinds of a module (SDK 0.34.0): ServerModule.bridgeKinds; reading routes open the bridge with openBridge
+export type { BridgeKindContext, BridgeKindOption, BridgeKindProvider, BridgeKindRecord } from "../bridges/kinds.js";
+export { auditBridgeAccess, openBridge, type OpenBridge } from "../bridges/routes.js";
+// Module part of the full project export (SDK 0.34.0): ServerModule.projectExport, written under modules/<id>/
+export type { ProjectExportContext, ProjectExportContributor, ProjectExportCsvCell, ProjectExportEstimate, ProjectExportWriter } from "./module.js";
 export {
   capability,
   provideCapability,
+  type AutodeskFileAccState,
+  type AutodeskFileOrigin,
+  type AutodeskRegionId,
+  type AutodeskUserStatus,
+  type AutodeskUserToken,
   type Capabilities,
   type FormIssueRef,
   type FormPhoto,
   type FormSummary,
+  type PlanningProgressEntry,
   type PlanningSchedule,
   type TemplateApplyContext,
   type TemplatePartHandler,
@@ -133,7 +144,7 @@ export { viewerStateFields } from "../bcf/viewpoint-schema.js";
 export { wasmDir, type JobKindOptions, type JobLane, type JobQueue, type JobRow } from "../jobs/queue.js";
 
 // Model formats a module converts to IFC (ServerModule.modelFormats)
-export type { ModelFormat, ModelSourceInfo } from "../files/model-formats.js";
+export type { IndexedElement, ModelFormat, ModelSourceInfo } from "../files/model-formats.js";
 export type { ParamWorkerItem, ParamWorkerOutcome } from "../jobs/param-change-worker.js";
 // Texts stored with job results, shown in the reader's language (SDK 0.29.0, #289)
 export { renderStoredText, storableJobError, storedText, type StoredTextParams } from "../jobs/job-text.js";

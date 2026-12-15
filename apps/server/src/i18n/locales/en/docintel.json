@@ -23,6 +23,7 @@
     "badFormat": "format must be csv, xlsx or json."
   },
   "antet": {
+    "revisionTable": "Revision table",
     "noPages": "The PDF has no pages.",
     "noText": "No text layer; this may be a scanned PDF (OCR is not available yet).",
     "notFound": "No title block found; the page looks like plain text."
@@ -91,6 +92,7 @@
     "revisionFromAntet": "Title block '{{raw}}' → {{name}} {{value}}",
     "revisionFromTable": "Revision table '{{raw}}' → {{name}} {{value}}",
     "revisionFromFileName": "File name '{{raw}}' → {{name}} {{value}}",
+    "revisionAttributeName": "Revision",
     "revisionFromAttribute": "Attribute '{{raw}}' → {{name}} {{value}}"
   },
   "ai": {

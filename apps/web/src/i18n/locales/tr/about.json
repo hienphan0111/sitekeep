@@ -6,6 +6,7 @@
     "licence": "Lisans"
   },
   "developmentBuild": "Geliştirme derlemesi",
+  "developmentCommit": "Geliştirme derlemesi ({{commit}})",
   "licence": {
     "agpl": "GNU Affero Genel Kamu Lisansı, sürüm 3 (AGPL-3.0)",
     "enterprise": "Bu kurulumdaki Enterprise modülleri 7Dimensions OÜ tarafından ticari lisansla sunulur; AGPL kapsamında değildir."

@@ -31,6 +31,12 @@ export function rememberDocsFolder(pid: string, folderId: string | null) {
   write(DOCS_KEY(pid), folderId);
 }
 
+/** Dokümanlar in the menu, under /projects/:pid/: the last folder opened in this browser ("files/<id>"), else "files". */
+export function docsMenuPath(pid: string): string {
+  const fid = lastDocsFolder(pid);
+  return fid && /^[\w-]+$/.test(fid) ? `files/${fid}` : "files";
+}
+
 /** Last İşler view as a path under /projects/:pid/ ("works?bolum=toplantilar&q=…"), without a record id. */
 export function lastHubPath(pid: string): string | null {
   const v = read(HUB_KEY(pid));

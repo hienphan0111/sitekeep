@@ -9,6 +9,7 @@ import { savedSearchRoutes } from "./saved-searches.js";
 import { searchRoutes } from "./search.js";
 import { projectSearchRoutes } from "./project-search.js";
 import { documentsViewRoutes } from "./view-prefs.js";
+import { documentsColumnsRoutes } from "./columns.js";
 import { trashRoutes } from "./trash.js";
 import { zipRoutes } from "./zip.js";
 
@@ -25,4 +26,5 @@ export async function docsPlusRoutes(api: FastifyInstance, deps: AppDeps) {
   await folderPathRoutes(api, deps);
   await folderSearchRoutes(api, deps);
   await documentsViewRoutes(api, deps);
+  await documentsColumnsRoutes(api, deps);
 }

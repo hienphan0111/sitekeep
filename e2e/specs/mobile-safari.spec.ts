@@ -22,7 +22,8 @@ test("Safari iPhone keeps hamburger, a create dialog and account tappable", asyn
     ["settings", "Proje Ayarları"],
   ] as const) {
     await page.goto(`${base}/${route}`);
-    await page.waitForLoadState("domcontentloaded");
+    // The shell renders before lazy routes. Let the route finish before the next hard navigation.
+    await page.waitForLoadState("networkidle");
     const menu = page.getByRole("button", { name: "Proje menüsü" });
     await expect(menu).toBeVisible();
     await expect(page.locator(".sidenav-current")).toHaveText(label);

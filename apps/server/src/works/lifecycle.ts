@@ -6,6 +6,7 @@ import {
   WORK_STATUS,
   canSeeWork,
   isWorkAddressee,
+  letterLanguageFor,
   letterSendProblems,
   validateWorkFields,
   workTokenValues,
@@ -125,7 +126,7 @@ export async function createWork(
   }
   const parties = await companyRows(db, [fromCompanyId, to[0]]);
   const data = isLetterType(type)
-    ? { ...(input.data ?? {}), letter: await initialLetter(db, type, { fromCompanyId, toCompanyIds: to }, input.letter ?? null) }
+    ? { ...(input.data ?? {}), letter: await initialLetter(db, type, { fromCompanyId, toCompanyIds: to }, input.letter ?? null, letterLanguageFor(input.lang ?? DEFAULT_LANGUAGE)) }
     : (input.data ?? {});
   // {Gönderen} of the number: a sender taken from the creator (not chosen) counts only when it is one
   // of the project's companies; a user without a company in this project would otherwise put the code

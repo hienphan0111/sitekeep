@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -9,10 +10,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { ifcViewerPath } from "../coordination/model-motor";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   can,
-  foldTr,
   viewerFor,
   viewerPath,
   reportModuleEnabled,
@@ -64,14 +65,29 @@ import { FilterChips } from "./search/FilterChips";
 import { QuickAccess } from "./QuickAccess";
 import type { QuickFileDto } from "@sitekeep/shared";
 import { readRecent, rememberRecent } from "./search/recent";
-import { DescriptionCell, DerivativeBadge, FilterRow, FolderRow, PhoneFilters, iconFor } from "./DocsTableParts";
+import { DescriptionCell, DerivativeBadge, FilterRow, FolderRow, PhoneFilters, iconFor, spanCells } from "./DocsTableParts";
+import {
+  buildDocColumns,
+  builtinDocColumns,
+  columnText,
+  docsExportTable,
+  filterDocFiles,
+  filterKeyOf,
+  filterOptions,
+  includesFor,
+  needsMarkupCounts,
+  type DocCellContext,
+  type DocColumn,
+} from "./doc-columns";
+import { useDocColumns } from "./useDocColumns";
+import { DocsColumnChooser } from "./components/DocsColumnChooser";
+import { DocColumnCell } from "./components/DocColumnCell";
 import { NewFolderDialog } from "./NewFolderDialog";
 import { ShareDialog, type ShareFile } from "./components/ShareDialog";
 import { SecurityClassBadge, useSecurityClasses } from "./components/SecurityClass";
 import { collectFromEntries, collectFromInput, entriesOfDrop, MAX_FOLDER_FILES } from "./upload-tree";
 import { BulkTransferDialog } from "./components/BulkTransferDialog";
 import { BulkAttributesDialog } from "./components/BulkAttributesDialog";
-import { ColumnChooser } from "../../shared/ui/ColumnChooser";
 import "./docs-polish.css";
 
 /** Whether the Durum cell already shows a conversion status for this file. */
@@ -83,6 +99,8 @@ const DOCS_TREE_WIDTH_KEY = "cde.docs.treeWidth";
 const DOCS_TREE_COLLAPSED_KEY = "cde.docs.treeCollapsed";
 const MIN_TREE_WIDTH = 190;
 const MAX_TREE_WIDTH = 520;
+/** Sort keys sortFiles knows itself (DocsGrid.fileValue). */
+const BUILTIN_SORT_KEYS = new Set(["name", "description", "version", "size", "user", "date"]);
 /** Search results per page. */
 const SEARCH_PAGE = 50;
 
@@ -99,9 +117,21 @@ export function DocsPage() {
     () => documentsApi.folder(project.id, folderId),
     [project.id, folderId],
   );
-  const { data: contents, error, reload } = useLoad(() => documentsApi.contents(project.id, folderId), [project.id, folderId]);
   const { data: attrDefs } = useLoad(() => documentsApi.folderAttributes(project.id, folderId), [project.id, folderId, treeVersion]);
   const defs = useMemo(() => attrDefs ?? [], [attrDefs]);
+  // Shown columns in order (#357); the listing brings the data of optional columns only while they are on.
+  const builtinColumns = useMemo(() => builtinDocColumns(defs), [defs]);
+  const [listed, setListed] = useState(false);
+  // The server's copy of the choice is asked for once the first listing is in (this browser's copy decides that one).
+  const docColumns = useDocColumns(project.id, builtinColumns, listed);
+  const includes = includesFor(docColumns.keys).join(",");
+  const { data: contents, error, reload } = useLoad(
+    () => documentsApi.contents(project.id, folderId, includes ? includes.split(",") : []),
+    [project.id, folderId, includes],
+  );
+  useEffect(() => {
+    if (contents) setListed(true);
+  }, [contents]);
   const { data: approvals, reload: reloadApprovals } = useLoad(
     () => documentsApi.folderApprovals(project.id, folderId),
     [project.id, folderId],
@@ -111,6 +141,12 @@ export function DocsPage() {
     [project.id, folderId],
   );
   const approvalByVersion = new Map(approvals?.map((x) => [x.versionId, x]));
+  // Markups / Issues columns (#355): their own request per folder, only while one of them is on.
+  const countsOn = needsMarkupCounts(docColumns.keys);
+  const { data: markupCounts } = useLoad(
+    () => (countsOn ? documentsApi.folderMarkupCounts(project.id, folderId) : Promise.resolve([])),
+    [project.id, folderId, contents, countsOn],
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [selected, setSelected] = useState<string | null>(searchParams.get("file"));
   const [versionHistoryFile, setVersionHistoryFile] = useState<string | null>(null);
@@ -195,7 +231,7 @@ export function DocsPage() {
   }, [treeWidth, treeCollapsed]);
 
   // Dokümanlar in the menu opens the last folder next time (per project, this browser).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (folder?.id === folderId) rememberDocsFolder(project.id, fid ?? null);
   }, [folder, folderId, fid, project.id]);
   useEffect(() => {
@@ -268,6 +304,21 @@ export function DocsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [folderId]);
 
+  // The open file panel is in the address (?file=), so coming back (from the viewer, a link) opens it again.
+  useEffect(() => {
+    if ((searchParams.get("file") ?? null) === (selected ?? null)) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (selected) next.set("file", selected);
+        else next.delete("file");
+        return next;
+      },
+      { replace: true },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
+
   useEffect(() => {
     if (!search) {
       setSearchResult(null);
@@ -339,53 +390,150 @@ export function DocsPage() {
     setSelected(null);
   }
 
-  const visibleFiles = useMemo(() => {
-    const active = Object.entries(filters).filter(([, v]) => v.trim());
-    const all = contents?.files ?? [];
-    if (!active.length) return all;
-    return all.filter((f) =>
-      active.every(([key, value]) => {
-        if (key === "__name") return foldTr(f.name).includes(foldTr(value));
-        if (key === "__description") return foldTr(f.description ?? "").includes(foldTr(value));
-        const def = defs.find((d) => d.name === key);
-        const v = f.attributes[key] ?? "";
-        return def?.type === "list" ? v === value : foldTr(v).includes(foldTr(value));
+  // Column registry (doc-columns.ts): every optional column of this folder, and the values they show.
+  const allColumns = useMemo(
+    () =>
+      buildDocColumns(t as unknown as (key: string, opts?: Record<string, unknown>) => string, {
+        defs,
+        nameFields: docColumns.config?.nameFields ?? [],
+        antetKeys: docColumns.config?.antetKeys ?? [],
+        antetLabel: (k) => label("antetField", k),
       }),
-    );
-  }, [contents, filters, defs]);
+    [t, label, defs, docColumns.config],
+  );
+  const cellCtx = useMemo<DocCellContext>(() => {
+    const approvalMap = new Map(approvals?.map((x) => [x.versionId, x]));
+    const classes = new Map((securityClasses ?? []).map((c) => [c.code, c]));
+    const counts = new Map((markupCounts ?? []).map((c) => [c.fileId, c]));
+    return {
+      folderState: folder?.state ? (folder.stateLabel ?? label("folderState", folder.state)) : null,
+      folderPath: (folder?.path ?? []).map((p) => p.name).concat(folder ? [folder.name] : []).join(" / "),
+      approval: (id) => approvalMap.get(id),
+      securityClass: (code) => (code ? classes.get(code) : undefined),
+      cdeStatus: (st) => t(`cde:statuses.${st}` as "cde:statuses.returned"),
+      derivative: (st) => t(`derivative.status.${st}`, { defaultValue: st }),
+      approvalStatus: (a) => a.label ?? label("approvalStatus", a.status),
+      yes: t("columns.yes"),
+      no: t("columns.no"),
+      inherited: t("columns.inherited"),
+      formatDate,
+      formatSize,
+      markupCounts: (id) => counts.get(id),
+    };
+  }, [approvals, securityClasses, folder, label, t, markupCounts]);
+  const columnByKey = useMemo(() => new Map(allColumns.map((c) => [c.key, c])), [allColumns]);
+  const shownColumns = useMemo(
+    () => docColumns.keys.map((k) => columnByKey.get(k)).filter((c): c is DocColumn => !!c),
+    [docColumns.keys, columnByKey],
+  );
+  const columnKeys = ["check", "name", ...shownColumns.map((c) => c.key)];
+
+  // Filtering and sorting by a registry column read the column values; otherwise a late answer (approvals,
+  // security classes, the column list) does not filter or sort a large folder again.
+  const filtering = Object.values(filters).some((v) => v.trim());
+  const visibleFiles = useMemo(
+    () => (filtering ? filterDocFiles(contents?.files ?? [], filters, allColumns, cellCtx) : (contents?.files ?? [])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [contents, filters, filtering ? allColumns : null, filtering ? cellCtx : null],
+  );
   const [sort, setSort] = useState<DocsSort>({ key: "name", dir: "asc" });
-  const sortedFiles = useMemo(() => sortFiles(visibleFiles, sort), [visibleFiles, sort]);
+  const registrySort = !BUILTIN_SORT_KEYS.has(sort.key) && !sort.key.startsWith("attr:");
+  const sortedFiles = useMemo(() => {
+    if (!registrySort) return sortFiles(visibleFiles, sort);
+    const bySort = new Map(allColumns.filter((c) => c.sortKey).map((c) => [c.sortKey!, c]));
+    return sortFiles(visibleFiles, sort, (f, key) => bySort.get(key)?.value(f, cellCtx) ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleFiles, sort, registrySort ? allColumns : null, registrySort ? cellCtx : null]);
   const sortedFolders = useMemo(() => sortFolders(contents?.folders ?? [], sort), [contents, sort]);
-  const { width: colWidth, resize: resizeColumn, shown: colShown, toggle: toggleColumn, reset: resetColumns } = useColumnWidths();
-  const allColumnKeys = [
-    "check",
-    "name",
-    "description",
-    "version",
-    ...defs.map((d) => `attr:${d.id}`),
-    "size",
-    "user",
-    "date",
-    "approval",
-    "status",
-  ];
-  const columnKeys = allColumnKeys.filter(colShown);
-  const chooserColumns = [
-    { key: "description", label: t("common:fields.description") },
-    { key: "version", label: t("columns.version") },
-    ...defs.map((d) => ({ key: `attr:${d.id}`, label: d.name })),
-    { key: "size", label: t("common:fields.size") },
-    { key: "user", label: t("page.columns.lastUploader") },
-    { key: "date", label: t("common:fields.date") },
-    { key: "approval", label: t("page.columns.approval") },
-    { key: "status", label: t("common:fields.status") },
-  ];
+  const { width: rawWidth, resize: resizeColumn, resetWidths } = useColumnWidths();
+  const colWidth = (key: string) => rawWidth(key, columnByKey.get(key)?.width);
   const headerProps = (key: string) => ({
     sort,
     onSort: (k: SortKey) => setSort((s) => nextSort(s, k)),
     width: colWidth(key),
     onResize: (w: number | null) => resizeColumn(key, w),
   });
+  /** A file row's cell of a shown column; the columns of before #357 keep their own controls. */
+  function fileCell(c: DocColumn, f: FileDto) {
+    const stop = (e: { stopPropagation(): void }) => e.stopPropagation();
+    switch (c.key) {
+      case "description":
+        return (
+          <td key={c.key} onClick={stop}>
+            <DescriptionCell
+              value={f.description}
+              canEdit={canEdit}
+              onSave={async (description) => {
+                await documentsApi.updateFile(project.id, f.id, { description });
+                reload();
+              }}
+            />
+          </td>
+        );
+      case "version":
+        return (
+          <td key={c.key} onClick={stop}>
+            <button
+              type="button"
+              className="version-link"
+              title={t("page.openVersionHistory", { name: f.name })}
+              onClick={() => {
+                setSelected(null);
+                setVersionHistoryFile(f.id);
+              }}
+            >
+              V{f.currentVersion}
+            </button>
+            <CodeChips suitability={f.latest.suitabilityCode} revision={f.latest.revisionCode} />
+          </td>
+        );
+      case "size":
+        return <td key={c.key} className="muted">{formatSize(f.latest.size)}</td>;
+      case "user":
+        return <td key={c.key} className="muted">{f.latest.uploadedByName}</td>;
+      case "date":
+        return <td key={c.key} className="muted">{formatDate(f.latest.uploadedAt)}</td>;
+      case "approval":
+        return (
+          <td key={c.key}>
+            <ApprovalBadge projectId={project.id} approval={approvalByVersion.get(f.latest.id)} />
+          </td>
+        );
+      case "status":
+        return (
+          <td key={c.key}>
+            {/* Status in this column for files and folders alike; "Aç" is in the row menu. */}
+            <CdeStatusBadge status={f.cdeStatus} />
+            {f.cdeStatus ? " " : null}
+            {!f.cdeStatus && !showsDerivative(f) && folder?.state && <span className="badge info">{folder.stateLabel ?? label("folderState", folder.state)}</span>}
+            <DerivativeBadge file={f} projectId={project.id} showOpen={false} />
+            {/* ISO 19650-5 security class (#279): shown when above the project's base class. */}
+            <SecurityClassBadge item={f} classes={securityClasses} />
+          </td>
+        );
+      default:
+        if (c.key.startsWith("attr:"))
+          return (
+            <td key={c.key} className="small">
+              {columnText(c, f, cellCtx)}
+            </td>
+          );
+        return (
+          <td key={c.key}>
+            <DocColumnCell column={c} file={f} ctx={cellCtx} projectId={project.id} />
+          </td>
+        );
+    }
+  }
+
+  async function exportExcel() {
+    try {
+      const name = folder?.name ?? project.code;
+      await documentsApi.exportList(project.id, docsExportTable(name, t("common:fields.name"), shownColumns, sortedFiles, cellCtx));
+    } catch (e) {
+      showToast({ message: (e as Error).message, tone: "error" });
+    }
+  }
 
   const level = folder?.myLevel ?? "none";
   const canManage = can(level, "manage");
@@ -556,7 +704,7 @@ export function DocsPage() {
   async function onRowMenu(key: string, f: FileDto) {
     if (key === "details") setSelected(f.id);
     else if (key === "open") navigate(viewerPath(project.id, f.name, f.latest.id));
-    else if (key === "model") navigate(`/projects/${project.id}/viewer?v=${f.latest.id}`);
+    else if (key === "model") navigate(ifcViewerPath(project.id, f.latest.id, f.folderId));
     else if (key === "download") window.location.href = documentsApi.downloadUrl(project.id, f.latest.id);
     else if (key === "share") setShare({ files: [shareFile(f)], mode: "external" });
     else if (key === "versions") {
@@ -916,7 +1064,32 @@ export function DocsPage() {
             {phone ? null : t("searchPanel.button")}
             {badgeCount > 0 && <span className="badge info">{badgeCount}</span>}
           </button>
-          {!phone && <ColumnChooser columns={chooserColumns} shown={colShown} onToggle={(key) => toggleColumn(key)} onReset={resetColumns} resetLabel={t("columnsChooser.reset")} />}
+          {!phone && !search && (
+            <DocsColumnChooser
+              columns={allColumns}
+              keys={docColumns.keys}
+              onChange={docColumns.setKeys}
+              onReset={() => void docColumns.reset()}
+              onResetWidths={resetWidths}
+              canSetDefault={docColumns.canSetDefault}
+              hasProjectDefault={docColumns.hasProjectDefault}
+              source={docColumns.source}
+              onSaveDefault={docColumns.saveDefault}
+              onClearDefault={docColumns.clearDefault}
+            />
+          )}
+          {!phone && !search && (
+            <button
+              type="button"
+              data-testid="docs-export-excel"
+              title={t("columnsChooser.exportHint")}
+              disabled={!contents?.files.length}
+              onClick={() => void exportExcel()}
+            >
+              <Icon name="download" size={16} />
+              <span className="column-chooser-label">{t("columnsChooser.export")}</span>
+            </button>
+          )}
           {canUpload && (
             <>
               <div className="upload-menu">
@@ -1089,47 +1262,30 @@ export function DocsPage() {
                       }
                     />
                   </th>
-                  {(
-                    [
-                      ["name", t("common:fields.name"), "name", "sticky-col sticky-name"],
-                      ["description", t("common:fields.description"), "description"],
-                      ["version", t("columns.version"), "version"],
-                    ] as const
-                  )
-                    .filter(([key]) => colShown(key))
-                    .map(([key, text, sortKey, className]) => (
-                    <ColumnHeader
-                      key={key}
-                      label={text}
-                      sortKey={sortKey}
-                      className={className}
-                      {...headerProps(key)}
-                    />
+                  <ColumnHeader label={t("common:fields.name")} sortKey="name" className="sticky-col sticky-name" {...headerProps("name")} />
+                  {shownColumns.map((c) => (
+                    <ColumnHeader key={c.key} label={c.label} title={c.title} sortKey={c.sortKey} dataTour={c.dataTour} {...headerProps(c.key)} />
                   ))}
-                  {defs.filter((d) => colShown(`attr:${d.id}`)).map((d) => (
-                    <ColumnHeader
-                      key={d.id}
-                      label={`${d.name}${d.required ? " *" : ""}`}
-                      title={d.inherited ? t("page.attributeInherited") : t("page.attributeOwn")}
-                      sortKey={`attr:${d.name}`}
-                      {...headerProps(`attr:${d.id}`)}
-                    />
-                  ))}
-                  {colShown("size") && <ColumnHeader label={t("common:fields.size")} sortKey="size" {...headerProps("size")} />}
-                  {colShown("user") && <ColumnHeader label={t("page.columns.lastUploader")} sortKey="user" {...headerProps("user")} />}
-                  {colShown("date") && <ColumnHeader label={t("common:fields.date")} sortKey="date" dataTour="docs-date" {...headerProps("date")} />}
-                  {colShown("approval") && <ColumnHeader label={t("page.columns.approval")} dataTour="docs-approval" {...headerProps("approval")} />}
-                  {colShown("status") && <ColumnHeader label={t("common:fields.status")} {...headerProps("status")} />}
                 </tr>
-                {showFilters && <FilterRow defs={defs} filters={filters} onChange={setFilters} shown={colShown} />}
+                {showFilters && (
+                  <FilterRow
+                    columns={shownColumns.map((c) => ({
+                      key: c.key,
+                      filterKey: filterKeyOf(c),
+                      kind: c.filter?.kind,
+                      options: c.filter?.kind === "list" ? filterOptions(c, contents?.files ?? [], cellCtx) : undefined,
+                    }))}
+                    filters={filters}
+                    onChange={setFilters}
+                  />
+                )}
               </thead>
               <tbody>
                 {sortedFolders.map((f) => (
                   <FolderRow
                     key={f.id}
                     folder={f}
-                    shown={colShown}
-                    defs={defs}
+                    keys={columnKeys}
                     checked={checked.has(`folder:${f.id}`)}
                     onToggle={() => toggle(`folder:${f.id}`)}
                     onOpen={() => navigate(`/projects/${project.id}/files/${f.id}`)}
@@ -1186,15 +1342,14 @@ export function DocsPage() {
                         )}
                       </span>
                     </td>
-                    {colShown("description") && (
-                      <td className="muted small">
-                        {v.descendantCount ? t("page.virtual.noteWithSub", { count: v.descendantCount }) : t("page.virtual.note")}
-                      </td>
-                    )}
-                    {columnKeys.filter((k) => k !== "check" && k !== "name" && k !== "description" && k !== "status").length > 0 && (
-                      <td colSpan={columnKeys.filter((k) => k !== "check" && k !== "name" && k !== "description" && k !== "status").length} />
-                    )}
-                    {colShown("status") && <td>{v.state && <span className="badge">{v.stateLabel ?? label("folderState", v.state)}</span>}</td>}
+                    {spanCells(columnKeys.slice(2), {
+                      description: (
+                        <td key="description" className="muted small">
+                          {v.descendantCount ? t("page.virtual.noteWithSub", { count: v.descendantCount }) : t("page.virtual.note")}
+                        </td>
+                      ),
+                      status: <td key="status">{v.state && <span className="badge">{v.stateLabel ?? label("folderState", v.state)}</span>}</td>,
+                    })}
                   </tr>
                 ))}
                 {sortedFiles.map((f) => (
@@ -1237,52 +1392,7 @@ export function DocsPage() {
                         </button>
                       </span>
                     </td>
-                    {colShown("description") && <td onClick={(e) => e.stopPropagation()}>
-                      <DescriptionCell
-                        value={f.description}
-                        canEdit={canEdit}
-                        onSave={async (description) => {
-                          await documentsApi.updateFile(project.id, f.id, { description });
-                          reload();
-                        }}
-                      />
-                    </td>}
-                    {colShown("version") && <td onClick={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        className="version-link"
-                        title={t("page.openVersionHistory", { name: f.name })}
-                        onClick={() => {
-                          setSelected(null);
-                          setVersionHistoryFile(f.id);
-                        }}
-                      >
-                        V{f.currentVersion}
-                      </button>
-                      <CodeChips suitability={f.latest.suitabilityCode} revision={f.latest.revisionCode} />
-                    </td>}
-                    {defs.filter((d) => colShown(`attr:${d.id}`)).map((d) => (
-                      <td key={d.id} className="small">
-                        {f.attributes[d.name] ?? ""}
-                      </td>
-                    ))}
-                    {colShown("size") && <td className="muted">{formatSize(f.latest.size)}</td>}
-                    {colShown("user") && <td className="muted">{f.latest.uploadedByName}</td>}
-                    {colShown("date") && <td className="muted">{formatDate(f.latest.uploadedAt)}</td>}
-                    {colShown("approval") && <td>
-                      <ApprovalBadge projectId={project.id} approval={approvalByVersion.get(f.latest.id)} />
-                    </td>}
-                    {colShown("status") && <td>
-                      {/* Status in this column for files and folders alike; "Aç" is in the row menu. */}
-                      <CdeStatusBadge status={f.cdeStatus} />
-                      {f.cdeStatus ? " " : null}
-                      {!f.cdeStatus && !showsDerivative(f) && folder?.state && (
-                        <span className="badge info">{folder.stateLabel ?? label("folderState", folder.state)}</span>
-                      )}
-                      <DerivativeBadge file={f} projectId={project.id} showOpen={false} />
-                      {/* ISO 19650-5 security class (#279): shown when above the project's base class. */}
-                      <SecurityClassBadge item={f} classes={securityClasses} />
-                    </td>}
+                    {shownColumns.map((c) => fileCell(c, f))}
                   </tr>
                 ))}
                 {contents && !contents.folders.length && !contents.files.length && !contents.virtualFolders?.length && (

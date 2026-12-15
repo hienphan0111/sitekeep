@@ -28,7 +28,10 @@
     "uploadGone": "The uploaded package is no longer available. Upload it again.",
     "fileWithoutFolder": "{{name}}: its folder is not in the package; the file was left out.",
     "hashDiffers": "{{path}}: the bytes differ from the SHA-256 recorded at upload in the source (already reported by the export); restored as they are.",
-    "transitionsOff": "The source project enforced the ISO 19650 state transitions. The transition table is not part of the package: set it up in Project Settings → CDE, then turn enforcement on again."
+    "transitionsOff": "The source project enforced the ISO 19650 state transitions. The transition table is not part of the package: set it up in Project Settings → CDE, then turn enforcement on again.",
+    "worksNotRestored": "Works (RFI, submittals, meetings, correspondence, actions) are kept in the package as records (works.json); they were not restored.",
+    "moduleNotRestored": "The {{module}} module's data ({{folder}}, {{schema}}) is kept in the package as open-format files; it was not restored.",
+    "moduleFailedInPackage": "The {{module}} module's data could not be exported into this package ({{folder}}EXPORT-FAILED.txt)."
   },
   "notifications": {
     "exportReady": "Project export ready",
@@ -36,7 +39,9 @@
     "exportFailed": "Project export failed",
     "importReady": "Project restored",
     "importReadyBody": "The project {{code}} was restored. People without an account here: {{unknown}}.",
-    "importFailed": "Project restore failed"
+    "importFailed": "Project restore failed",
+    "exportReadyModuleFailures": "Project export ready, with module data missing",
+    "exportReadyModuleFailuresBody": "{{files}} files ({{versions}} versions) and {{issues}} issues. The data of {{failed}} module(s) could not be exported: see manifest.json and Project Settings → Export, and create the export again."
   },
   "readme": {
     "title": "SiteKeep full project export",
@@ -59,6 +64,10 @@
     "supersessions": "ISO 19650 supersession links between versions",
     "issues": "issues as BCF 3.0",
     "audit": "the project's audit log (without IP addresses and user agents)",
-    "check": "Check the package: sha256sum -c SHA256SUMS (macOS: shasum -a 256 -c SHA256SUMS)."
+    "check": "Check the package: sha256sum -c SHA256SUMS (macOS: shasum -a 256 -c SHA256SUMS).",
+    "works": "works: RFI, submittals and packages, meetings and actions, correspondence, generic works",
+    "modules": "Module data (Enterprise modules, open formats; each folder has its own README.txt or index):",
+    "module": "{{module}} module ({{schema}})",
+    "moduleFailed": "{{module}} module: NOT EXPORTED ({{error}}); see EXPORT-FAILED.txt"
   }
 }

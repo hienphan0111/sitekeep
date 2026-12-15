@@ -11,6 +11,8 @@
  *   api_tokens, oauth_tokens, oauth_codes, oauth_refresh_tokens
  *                         expired credentials (always)
  *   invitations           invitations not accepted whose expiry or revocation is more than 30 days ago (always)
+ *   feedback              closed in-app feedback (done, closed) whose last change is older than
+ *                         feedbackRetentionMonths (default 24), with its images
  *   personal_exports      personal data export ZIPs older than PERSONAL_EXPORT_KEEP_DAYS (always)
  *
  * Every category that deleted something gets a disposal_log row (the "disposal record", exported as
@@ -31,6 +33,7 @@ import { purgeExpiredTrash } from "../modules/documents/trash-retention.js";
 import { auditPersonalCutoff, privacyState, refreshPrivacyState } from "./settings.js";
 import { cleanupOutboundLog } from "./outbound.js";
 import { PERSONAL_EXPORT_JOB, removeExpiredPersonalExports } from "./subject/export.js";
+import { feedbackCutoff, purgeClosedFeedback } from "../feedback/service.js";
 import { endedSessionsWhere, readSignInSecurity } from "../auth/sign-in-security.js";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -118,6 +121,13 @@ export async function runRetention(db: Db, storage: Storage, now = new Date()): 
       const basis = `trashPurgeDays=${days}`;
       add({ category: "trash_files", count: r.files, oldest: r.oldest, newest: r.newest, basis, method: "delete+storage", details: { versions: r.versions, removedObjects: r.removedObjects, skipped: r.skipped } });
       add({ category: "trash_folders", count: r.folders, oldest: r.oldest, newest: r.newest, basis, method: "delete" });
+    });
+
+  if (settings.feedbackRetentionMonths)
+    await step("feedback", async () => {
+      const months = settings.feedbackRetentionMonths!;
+      const r = await purgeClosedFeedback(db, storage, feedbackCutoff(now, months));
+      add({ category: "feedback", count: r.count, oldest: r.oldest, newest: r.newest, basis: `feedbackRetentionMonths=${months}`, method: "delete+storage", details: { images: r.images } });
     });
 
   // Expired credentials: always.

@@ -32,6 +32,7 @@ routes over HTTP; the API contracts they share stay in the core:
 | `server/routes/`, `service.ts`, `flow.ts`, `library.ts` | Templates, forms, attachments, issues, workflow, template library |
 | `server/pdf*.ts` | PDF field detection, writing to PDF, page layout (worker), PDF export |
 | `server/capabilities.ts` | `field.forms`, `field.externalForms` |
+| `shared/progress.ts`, `server/progress.ts`, `server/routes/progress.ts` | Progress forms: item mapping, entries of an approved form, revoke approval ([below](#progress-forms-field-0120)) |
 | `server/schema-tables.ts` | `form_templates`, `form_pdf_sources`, `form_template_versions`, `forms`, `form_attachments`, `form_issue_links` |
 | `web/` | Forms page, form filling, PDF template page, "+ New" form dialog, offline drafts |
 | `migrations/0000_forms` | Own journal `drizzle.__drizzle_migrations_field`; idempotent, from the core's 0012, 0020, 0021 |
@@ -57,6 +58,8 @@ shared types (`packages/shared`), the contracts above. Strings are in the module
 | "+ New" → Form | `field.newFormDialog` |
 | PDF fonts | SDK `pdfFontBytes()` |
 | Project templates: the template's `forms` | `field.templateApply` ([below](#project-templates)) |
+| Programme progress from approved forms | asks for `planning.progress` (Planning 0.8.0); without it nothing is sent |
+| Bridges: a form template's released records read-only in another project | `bridgeKinds: [field.forms]` (SDK 0.34.0), routes `/projects/:pid/bridges/:bid/forms…` with `openBridge`; web `bridgeKinds` → `BridgedForms` ([bridges](../features/PROJECT_BRIDGES.md#form-records)) |
 
 ## Project templates
 
@@ -122,12 +125,36 @@ assignee.
 sent when the connection returns; each step (create, photo, save, submit) carries an Idempotency-Key, so a resend
 never makes a second form. "+ Yeni → Form" offers the templates kept on the device when offline.
 
+## Progress forms (Field 0.12.0)
+
+A template can be a **progress form** (Formlar → Şablonlar → İlerleme, project administrator; audit
+`form.template_progress`): its items say which activity (activity code; a text item, or a choice such as
+`A1020 – Boru döşeme` whose code is the part before the dash), where (chainage from and to, `km` or number items),
+how much (a number item; its unit, or a text / choice unit item) and when (a date item, else the form date). With a
+table item, each row is one entry, so one daily report carries several activities and sections. The mapping is
+checked against the template's current version (`progressMappingProblems`) and stored on the template
+(`form_templates.progress`, migration `0003_form_progress`).
+
+When such a form is **approved** (closed by an administrator, or the workflow's final approval), its entries go to
+the programme through the `planning.progress` capability: Planning stores them under the form, rolls up the
+activities' actual quantity, % complete and actual dates, and draws them on the time–distance diagram
+([details](../features/TIME_DISTANCE.md#progress-entries)). Drafts and submitted forms send nothing. Field never
+imports Planning code; the capability type is kept locally until the SDK 0.34.0 type is used.
+
+**Revoke Approval** (closed forms, project administrator, with a reason; `POST /projects/:pid/forms/:fid/revoke-approval`)
+sends the form back to its author as a draft, removes its entries from the programme and notifies the author and
+assignee (audit `form.approval_revoked`). Correcting it and approving again writes the new values once: every write
+replaces all of the form's entries. A failed write never blocks the approval (`form.progress_failed`); approving
+again retries. Each write is audited as `form.progress_synced` (written, removed, rows skipped for a missing code,
+quantity or date, and the entries Planning keeps but does not count).
+
 ## Tests
 
 | Location | What |
 |---|---|
-| `sitekeep-field`: `npm test` | Boundary check, PDF field ID unit test (test copies instead of the SDK) |
-| `apps/server/test/modules/field/` | Forms API, PDF templates, field detection, writing to PDF, workflow, project template forms (`template-apply.test.ts`, skipped while the installed version has no handler); weather, company columns, issue links both ways, form photos and offline creation (`forms-p2.test.ts`) |
+| `sitekeep-field`: `npm test` | Boundary check, PDF field ID unit test (test copies instead of the SDK), progress form mapping and entries (`test/progress.test.ts`) |
+| `apps/server/test/modules/planning/progress-api.test.ts` | Progress forms end to end: approve, revoke, approve again (with Planning 0.8.0) |
+| `apps/server/test/modules/field/` | Forms API, PDF templates, field detection, writing to PDF, workflow, project template forms (`template-apply.test.ts`, skipped while the installed version has no handler); weather, company columns, issue links both ways, form photos and offline creation (`forms-p2.test.ts`); form records through a bridge (`bridge-forms.test.ts`, skipped while the installed version has no bridge kind) |
 | Cross-cutting tests (AI, MCP, reports, hub, developer tools) | Form steps with `hasField` (`test/helpers/modules.ts`) |
 | `e2e/specs/` | form scenarios |
 

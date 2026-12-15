@@ -5,7 +5,8 @@ import { intlLocale } from "../../shared/lib/format";
 import { Icon } from "../../shared/ui/Icon";
 import { documentsApi } from "./api";
 
-export type SortKey = "name" | "description" | "version" | "size" | "user" | "date" | `attr:${string}`;
+/** Built-in keys, `attr:<name>`, or the key of a registry column (doc-columns.ts) sorted by its value. */
+export type SortKey = string;
 export interface DocsSort {
   key: SortKey;
   dir: "asc" | "desc";
@@ -38,9 +39,10 @@ function readLocal<T>(key: string, fallback: T): T {
 }
 
 /**
- * Column widths the user dragged and the columns the user switched off. Remembered per user on the server
- * (users.prefs, so they follow the person to another browser); this browser keeps a copy so the list does not
- * jump while the server's answer is on its way, and when the server cannot be reached.
+ * Column widths the user dragged. Remembered per user on the server (users.prefs, so they follow the person
+ * to another browser); this browser keeps a copy so the list does not jump while the server's answer is on
+ * its way, and when the server cannot be reached. Which columns are shown, and in which order, is chosen per
+ * project since #357 (useDocColumns); the hidden list kept here is what the chooser started from then.
  */
 export function useColumnWidths() {
   const [widths, setWidths] = useState<Record<string, number>>(() => readLocal(WIDTHS_KEY, {}));
@@ -77,7 +79,7 @@ export function useColumnWidths() {
     }, 800);
     return () => clearTimeout(timer);
   }, [widths, hidden]);
-  const width = (key: string) => widths[key] ?? DEFAULT_WIDTHS[key] ?? ATTRIBUTE_WIDTH;
+  const width = (key: string, fallback?: number) => widths[key] ?? DEFAULT_WIDTHS[key] ?? fallback ?? ATTRIBUTE_WIDTH;
   const resize = (key: string, w: number | null) =>
     setWidths((prev) => {
       const next = { ...prev };
@@ -95,7 +97,9 @@ export function useColumnWidths() {
     setWidths({});
     setHidden([]);
   };
-  return { width, resize, shown, toggle, reset, hidden };
+  /** Widths only: the shown columns stay as chosen. */
+  const resetWidths = () => setWidths({});
+  return { width, resize, shown, toggle, reset, resetWidths, hidden };
 }
 
 let collatorCache: { locale: string; collator: Intl.Collator } | null = null;
@@ -107,7 +111,7 @@ function collator(): Intl.Collator {
   return collatorCache.collator;
 }
 
-function fileValue(f: FileDto, key: SortKey): string | number {
+function fileValue(f: FileDto, key: SortKey, other?: (f: FileDto, key: string) => string | number | null): string | number {
   switch (key) {
     case "name":
       return f.name;
@@ -122,7 +126,8 @@ function fileValue(f: FileDto, key: SortKey): string | number {
     case "date":
       return Date.parse(f.latest.uploadedAt) || 0;
     default:
-      return f.attributes[key.slice(5)] ?? "";
+      if (key.startsWith("attr:")) return f.attributes[key.slice(5)] ?? "";
+      return other?.(f, key) ?? "";
   }
 }
 
@@ -131,11 +136,14 @@ function compare(a: string | number, b: string | number): number {
   return collator().compare(String(a), String(b));
 }
 
-export function sortFiles(files: FileDto[], sort: DocsSort): FileDto[] {
+/** `other`: the value of a registry column (doc-columns.ts) for keys that are not built in. */
+export function sortFiles(files: FileDto[], sort: DocsSort, other?: (f: FileDto, key: string) => string | number | null): FileDto[] {
   const sign = sort.dir === "asc" ? 1 : -1;
+  // Each file's value once (a 2,000-file folder would otherwise compute it ~22,000 times per sort).
+  const values = new Map(files.map((f) => [f.id, fileValue(f, sort.key, other)]));
   return [...files].sort((a, b) => {
-    const va = fileValue(a, sort.key);
-    const vb = fileValue(b, sort.key);
+    const va = values.get(a.id)!;
+    const vb = values.get(b.id)!;
     // Empty values stay at the bottom whichever way the column is sorted.
     const empty = (v: string | number) => v === "";
     if (empty(va) !== empty(vb)) return empty(va) ? 1 : -1;

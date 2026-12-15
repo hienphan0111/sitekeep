@@ -7,9 +7,10 @@ import { logClassAccess, requireClassAllows } from "../../core/security/security
 import { canDownloadFile } from "../../modules/documents/files.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { can, MARKUP_STAMPS, splitExtension, type IssueFormLinkDto, type IssueLinkDto, type IssueLinkKind, type MarkupDto, type VersionInfoDto } from "@sitekeep/shared";
+import { can, MARKUP_STAMPS, splitExtension, type FileMarkupCountsDto, type IssueFormLinkDto, type IssueLinkDto, type IssueLinkKind, type MarkupDto, type VersionInfoDto } from "@sitekeep/shared";
 import type { AppDeps } from "../../app/deps.js";
-import { isUuid, projectAccess, userNames, type AuthUser } from "../../core/security/access.js";
+import { FolderTree, isUuid, projectAccess, userNames, type AuthUser } from "../../core/security/access.js";
+import { fileMarkupIssueCounts } from "../markup-counts.js";
 import { audit } from "../../core/platform/audit.js";
 import type { Db } from "../../db/index.js";
 import { fileMarkups, issueLinks, issues } from "../../db/schema.js";
@@ -126,6 +127,25 @@ export async function markupRoutes(api: FastifyInstance, deps: AppDeps) {
       canDownload: canDownloadFile(tree, a, file),
       canMarkup: can(perm.level, "markup"),
     };
+  });
+
+  /**
+   * Markup and issue counts of the files of a folder (#355, the Documents list's columns), for the
+   * files the caller may see there (same rule as the folder's contents). One statement per folder.
+   */
+  api.get<{ Params: { pid: string; fid: string } }>("/projects/:pid/folders/:fid/markup-counts", async (req): Promise<FileMarkupCountsDto[]> => {
+    const a = await projectAccess(db, req.params.pid, req.user!);
+    const fid = req.params.fid;
+    if (!isUuid(fid)) throw notFound(msg("documents:entities.folder"));
+    const tree = await FolderTree.load(db, a.project.id);
+    if (!tree.visible(a.principal, fid)) throw notFound(msg("documents:entities.folder"));
+    const perm = tree.permission(a.principal, fid);
+    if (perm.level === "none") return [];
+    const viewAll = can(perm.level, "view");
+    const rows = await fileMarkupIssueCounts(db, { projectId: a.project.id, userId: a.user.id, folderId: fid });
+    return rows
+      .filter((r) => (viewAll || r.createdBy === a.user.id) && !tree.fileRestricted(a.principal, r, "hideFromOthers"))
+      .map((r) => ({ fileId: r.fileId, versionId: r.versionId, markupCount: r.markupCount, draftMarkupCount: r.draftMarkupCount, issueCount: r.issueCount, openIssueCount: r.openIssueCount }));
   });
 
   /** Published markups of a version plus the caller's drafts. */

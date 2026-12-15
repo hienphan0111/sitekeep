@@ -5,7 +5,9 @@
 .vw-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .vw-crumb-title { display: flex; flex-direction: column; min-width: 0; max-width: min(640px, 62vw); }
 .vw-crumbs { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
-.vw-crumbs > span { direction: ltr; unicode-bidi: plaintext; }
+/* rtl on the nav puts the ellipsis on the left (the root end of a long path); the one isolated ltr span keeps
+   the folders in reading order: Proje Dosyaları / Gönderim formları. */
+.vw-crumbs > span { direction: ltr; unicode-bidi: isolate; }
 .vw-crumbs a { color: inherit; }
 .vw > .vw-body > .viewer { flex: 1; min-height: 0; height: auto; }
 .vw-title { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(520px, 60vw); }

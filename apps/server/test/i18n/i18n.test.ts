@@ -74,11 +74,23 @@ describe("server translation files", () => {
     try {
       fs.writeFileSync(
         path.join(dir, "a.ts"),
-        ['export const A = "Kayıt güncellendi";', 'export const B = "İnceleme"; // i18n-ok: name stored as data', 'export const C = "Güncel"; // i18n-ok'].join("\n"),
+        [
+          'export const A = "Kayıt güncellendi";',
+          'export const B = "İnceleme"; // i18n-ok: name stored as data',
+          'export const C = "Güncel"; // i18n-ok',
+          // Turkish words without a Turkish letter (a fallback attribute name in English projects).
+          'export const D = { name: "Revizyon", label: "Revizyon Tablosu" };',
+          'export const E = ["revision", "Revision", "rev no"];',
+        ].join("\n"),
       );
       fs.writeFileSync(path.join(dir, "b.ts"), ['// i18n-ok-file: prompt library', 'export const P = "Özetle";'].join("\n"));
       const r = (findServerTexts as (d: string) => { problems: string[]; marked: string[] })(dir);
-      expect(r.problems).toEqual(['a.ts:1  "Kayıt güncellendi"', 'a.ts:3  i18n-ok without a reason ("i18n-ok: <reason>")']);
+      expect(r.problems).toEqual([
+        'a.ts:1  "Kayıt güncellendi"',
+        'a.ts:3  i18n-ok without a reason ("i18n-ok: <reason>")',
+        'a.ts:4  "Revizyon"',
+        'a.ts:4  "Revizyon Tablosu"',
+      ]);
       expect(r.marked).toEqual(['a.ts:2  "İnceleme"  (name stored as data)', "b.ts  whole file  (prompt library)"]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

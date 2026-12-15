@@ -8,8 +8,9 @@ import { LoadingIndicator } from "../../../shared/ui/LoadingIndicator";
 
 /**
  * Proje Ayarları → Üyeler → Companies on the project (docs/features/COMPANIES.md): the only companies
- * the project's pickers offer. A project administrator adds one from the companies they can see and
- * takes one off while nothing in the project uses it.
+ * the project's pickers offer. A project administrator adds one they may pick here
+ * (GET /projects/:pid/company-candidates: never another customer's companies), or a company by its
+ * name, and takes one off while nothing in the project uses it.
  */
 export function ProjectCompaniesSection({
   companies,
@@ -27,8 +28,13 @@ export function ProjectCompaniesSection({
   const { t } = useTranslation(["projectSettings", "common"]);
   const { confirm } = useAsk();
   const project = useProject();
-  const { data: registry } = useLoad(() => api.companies().catch(() => [] as CompanyDto[]), []);
+  const { data: registry, reload: reloadCandidates } = useLoad(
+    () => api.companyCandidates(project.id).then((r) => r.candidates, () => [] as Pick<CompanyDto, "id" | "name" | "code">[]),
+    [project.id],
+  );
   const [pick, setPick] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newCode, setNewCode] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const onProject = new Set(companies.map((c) => c.id));
   const candidates = (registry ?? []).filter((c) => !onProject.has(c.id));
@@ -46,6 +52,7 @@ export function ProjectCompaniesSection({
     try {
       await fn();
       onChanged();
+      reloadCandidates();
     } catch (e) {
       setMsg((e as Error).message);
     }
@@ -127,6 +134,37 @@ export function ProjectCompaniesSection({
           {t("common:actions.add")}
         </button>
       </div>
+      <div className="row wrap" style={{ marginTop: 8 }}>
+        <input
+          style={{ flex: 1, minWidth: 200 }}
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          placeholder={t("companies.create.name")}
+          aria-label={t("companies.create.name")}
+          maxLength={200}
+        />
+        <input
+          style={{ width: 120 }}
+          value={newCode}
+          onChange={(e) => setNewCode(e.target.value)}
+          placeholder={t("companies.create.code")}
+          aria-label={t("companies.create.code")}
+          maxLength={8}
+        />
+        <button
+          disabled={!newName.trim()}
+          onClick={() =>
+            void act(async () => {
+              await api.addProjectCompanyByName(project.id, newName.trim(), newCode);
+              setNewName("");
+              setNewCode("");
+            })
+          }
+        >
+          {t("companies.create.action")}
+        </button>
+      </div>
+      <p className="muted small">{t("companies.create.hint")}</p>
       {msg && <p className="error">{msg}</p>}
     </section>
   );

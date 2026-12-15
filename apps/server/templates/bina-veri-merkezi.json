@@ -1,6 +1,6 @@
 {
   "format": "7d-cde/project-template@2",
-  "name": { "tr": "Bina (veri merkezi tipi)", "en": "Building (data-centre type)" },
+  "name": { "tr": "Veri Merkezi", "en": "Data Centre" },
   "description": {
     "tr": "Örnek veri merkezi yapısı (demo): ISO 19650 durum klasörleri, çalışma alanında (01-WIP) disiplin klasörleri, Data Center kodlama sistemi ve Yüklenici → Tasarımcı → Müşavir → İdare onay sırası. Firma kodları örnektir.",
     "en": "Sample data-centre structure (demo): ISO 19650 state folders, discipline folders in the work area (01-WIP), a data-centre naming system and the Contractor → Designer → Consultant → Client approval order. Company codes are examples. Folder names are Turkish."

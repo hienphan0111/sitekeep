@@ -200,6 +200,16 @@ describe("Field 0.10.0 (#207 P2)", () => {
     ]);
   });
 
+  it("tells the person an issue opened from an item is assigned to (issue.assigned), not the one who opened it", async () => {
+    const it = item(gsr.schema, "Gelen Malzemeler");
+    const adminId = (await admin.get("/auth/me")).body.id as string;
+    const r = await murat.post(`/projects/${pid}/forms/${formId}/items/${it.id}/issue`, { title: "Demir eksik geldi", assigneeUserId: adminId, dueDate: "2026-12-20" });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    const mine = (await admin.get("/notifications")).body.filter((n: any) => n.kind === "issue.assigned");
+    expect(mine).toEqual([expect.objectContaining({ link: `/projects/${pid}/issues/${r.body.issueId}`, title: expect.stringContaining("Demir eksik geldi") })]);
+    expect((await murat.get("/notifications")).body.some((n: any) => n.kind === "issue.assigned")).toBe(false);
+  });
+
   it("shows form photos in the Fotoğraflar gallery with tags for the form's people", async () => {
     const photoItem = item(gsr.schema, "Günün Fotoğrafları");
     const up = await murat.upload(`/projects/${pid}/forms/${formId}/attachments`, { itemId: photoItem.id }, { name: "saha.jpg", data: JPEG });

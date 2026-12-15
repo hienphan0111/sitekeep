@@ -433,3 +433,26 @@ describe("the privacy notice (docs/features/PRIVACY_NOTICE.md)", () => {
     expect((await lastAudit("privacy.notice_accepted"))!.details).toEqual({ version: 1, via: "oidc" });
   });
 });
+
+describe("single sign-on domain rules with an OpenID Connect provider (docs/features/SSO.md)", () => {
+  it("refuses turning the provider off or dropping the domain while a required rule uses it", async () => {
+    await addProvider({ allowedDomains: ["site.example"] });
+    expect((await call("PUT", "/admin/sso-domains", { cookie: admin, payload: [{ domain: "site.example", provider: "oidc:keycloak", required: true }] })).status).toBe(200);
+    const off = await call("PUT", "/admin/oidc-providers/keycloak", { cookie: admin, payload: { ...provider({ enabled: false, allowedDomains: ["site.example"] }), clientSecret: undefined } });
+    expect(off.status).toBe(400);
+    expect(off.body.message).toContain("site.example");
+    const dropped = await call("PUT", "/admin/oidc-providers/keycloak", { cookie: admin, payload: { ...provider({ allowedDomains: ["other.example"] }), clientSecret: undefined } });
+    expect(dropped.status).toBe(400);
+    expect((await call("PUT", "/admin/oidc-providers/keycloak", { cookie: admin, payload: { ...provider({ name: "Renamed", allowedDomains: ["site.example"] }), clientSecret: undefined } })).status).toBe(200);
+  });
+
+  it("a provider blocked by the privacy kill switch: no required answer, no lock-out", async () => {
+    await addProvider({ allowedDomains: ["site.example"] });
+    await call("PUT", "/admin/sso-domains", { cookie: admin, payload: [{ domain: "site.example", provider: "oidc:keycloak", required: true }] });
+    expect((await call("GET", "/auth/sso/route?email=ayse@site.example")).body).toMatchObject({ provider: "oidc:keycloak", required: true });
+    expect((await call("POST", "/auth/login", { payload: { email: "ayse@site.example", password: PW } })).status).toBe(403);
+    expect((await call("PUT", "/admin/privacy/connections/oidc:keycloak", { cookie: admin, payload: { enabled: false } })).status).toBe(200);
+    expect((await call("GET", "/auth/sso/route?email=ayse@site.example")).body).toEqual({ provider: null });
+    expect((await call("POST", "/auth/login", { payload: { email: "ayse@site.example", password: PW } })).status).toBe(200);
+  });
+});

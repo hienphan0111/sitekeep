@@ -386,6 +386,7 @@
     "truncated": "Liste ilk {{n}} elemanla sınırlandı; sayılar tüm elemanları kapsar."
   },
   "viewer": {
+    "motor": { "label": "Görüntüleme motoru", "ifc": "IFC (OpenBIM)", "autodesk": "Autodesk" },
     "errors": {
       "init": "Görüntüleyici başlatılamadı: {{error}}",
       "view": "Görünüm uygulanamadı: {{error}}",
@@ -396,6 +397,9 @@
     },
     "status": {
       "loadingModel": "Model yükleniyor…",
+      "loadStage": { "downloading": "İndiriliyor", "reading": "Okunuyor", "drawing": "Çiziliyor" },
+      "loadBytes": "{{loaded}} / {{total}} MB",
+      "loadBytesUnknown": "{{loaded}} MB",
       "comparing": "Karşılaştırma hesaplanıyor…",
       "pickPin": "Sorunun konumu için modelde bir noktaya tıklayın (Esc: vazgeç)"
     },
@@ -417,7 +421,50 @@
     "askHint": "Modele soru sorun: liste, sayı, m², rapor",
     "emptyWide": "Soldan bir veya birden fazla model seçin.",
     "emptyNarrow": "Modeller düğmesinden bir veya birden fazla model seçin.",
-    "compareHint": "Bu dosyanın iki versiyonunu karşılaştır"
+    "compareHint": "Bu dosyanın iki versiyonunu karşılaştır",
+    "list": {
+      "searchPlaceholder": "Model veya klasör ara",
+      "searchLabel": "Modellerde ara",
+      "statusLabel": "Durum",
+      "status": {
+        "hazir": "Hazır",
+        "isleniyor": "İşleniyor",
+        "hata": "Hata"
+      },
+      "filters": "Filtreler",
+      "filtersCount": "Filtreler ({{n}})",
+      "typeLabel": "Dosya türü",
+      "disciplineLabel": "Disiplin",
+      "folderLabel": "Klasör",
+      "allFolders": "Tüm klasörler",
+      "dateLabel": "Yüklenme tarihi",
+      "dateFrom": "Yüklenme tarihi, başlangıç",
+      "dateTo": "Yüklenme tarihi, bitiş",
+      "shown": "{{shown}} / {{total}} model",
+      "clear": "Temizle",
+      "all": "Tümü",
+      "none": "Hiçbiri",
+      "allHint": "Listede görünen hazır modellerin hepsini aç",
+      "noneHint": "Listede görünen modelleri kapat",
+      "noMatch": "Aramaya veya filtrelere uyan model yok.",
+      "folderToggle": "{{folder}} klasöründeki modellerin hepsi",
+      "bulkTitle": "{{n}} model birlikte açılsın mı?",
+      "bulkBody": "{{n}} model indirilip birlikte çizilecek. Bu biraz sürebilir ve tarayıcıyı yavaşlatabilir.",
+      "bulkConfirm": "{{n}} Modeli Aç",
+      "loadFailed": "Yüklenemedi",
+      "loadFailedTitle": "Model yüklenemedi",
+      "loadMissing": "Model artık yok",
+      "retry": "Tekrar Dene",
+      "retryHint": "Modeli yeniden yükle",
+      "closeModel": "Modeli kapat",
+      "gone_one": "Silinen veya taşınan {{count}} model kapatıldı.",
+      "gone_other": "Silinen veya taşınan {{count}} model kapatıldı.",
+      "failedNoReason": "Dönüşüm başarısız oldu.",
+      "reconvertHint": "Yeniden dönüştür",
+      "reconvertQueued": "Dönüştürme sıraya alındı.",
+      "back": "← {{folder}}",
+      "backHint": "Dokümanlar'da bu klasöre dön"
+    }
   },
   "newIssue": {
     "title": "Yeni Sorun",

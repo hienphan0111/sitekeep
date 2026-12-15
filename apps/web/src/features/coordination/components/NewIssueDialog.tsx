@@ -63,12 +63,27 @@ interface PickedDoc {
   name: string;
 }
 
-export function NewIssueDialog({ onClose, onCreated, initialPhotos }: { onClose(): void; onCreated(issue: IssueDto): void; /** "Fotoğraftan Sorun": the photo just taken. */ initialPhotos?: string[] }) {
+export function NewIssueDialog({
+  onClose,
+  onCreated,
+  initialPhotos,
+  initialTitle = "",
+  onBack,
+}: {
+  onClose(): void;
+  onCreated(issue: IssueDto): void;
+  /** "Fotoğraftan Sorun": the photo just taken. */
+  initialPhotos?: string[];
+  /** "+ Yeni": the title read from the typed sentence. */
+  initialTitle?: string;
+  /** "+ Yeni": back to the record type choice. */
+  onBack?(): void;
+}) {
   const { t } = useTranslation(["coordination", "common"]);
   const label = useLabel();
   const project = useProject();
   const { data: members } = useLoad(() => api.members(project.id), [project.id]);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState("");
   const [type, setType] = useState(useDefaultIssueType());
   const [priority, setPriority] = useState<IssuePriority>("normal");
@@ -221,6 +236,11 @@ export function NewIssueDialog({ onClose, onCreated, initialPhotos }: { onClose(
         <p className="muted small">{t("issues.form.hint")}</p>
         {error && <p className="error">{error}</p>}
         <div className="dialog-actions">
+          {onBack && (
+            <button type="button" onClick={onBack}>
+              {t("common:actions.back")}
+            </button>
+          )}
           <button type="button" onClick={onClose}>{t("common:actions.cancel")}</button>
           <button type="submit" className="primary" disabled={!title.trim() || busy}>
             {t("common:actions.create")}

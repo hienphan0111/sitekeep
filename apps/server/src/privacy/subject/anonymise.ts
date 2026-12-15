@@ -20,6 +20,7 @@ import { eraseAuditPersonal } from "../../audit/personal.js";
 import { DEFAULT_LANGUAGE, tFor } from "../../i18n/index.js";
 import { refreshSeats } from "../../license/state.js";
 import { removeExpiredPersonalExports } from "./export.js";
+import { anonymiseFeedback } from "../../feedback/service.js";
 
 /** Stored instead of a password hash: no password verifies against it (core/security/auth.ts). */
 export const ANONYMISED_PASSWORD_HASH = "!anonymised";
@@ -115,8 +116,10 @@ export async function anonymiseUser(db: Db, storage: Storage, subjectId: string,
     return { tokens: tokenRows.length, invitations: revoked.length, outboundRows: outbound.length, importedAuthor: imported.length };
   });
   await removeExpiredPersonalExports(db, storage, null, u.id);
+  // In-app feedback stays under the pseudonym; its images (a screenshot shows the name) and browser details go.
+  const feedbackImages = await anonymiseFeedback(db, storage, u.id);
   await refreshSeats(db);
-  const result: AnonymiseResultDto = { id: u.id, name, removed: { ...removed, auditPersonal: auditPersonalRemoved } };
+  const result: AnonymiseResultDto = { id: u.id, name, removed: { ...removed, auditPersonal: auditPersonalRemoved, feedbackImages } };
   // Never the old name or address: only what was removed.
   await audit(db, { userId: by.userId, action: "user.anonymised", targetType: "user", targetId: u.id, details: { pseudonym: name, removed: result.removed } });
   return result;

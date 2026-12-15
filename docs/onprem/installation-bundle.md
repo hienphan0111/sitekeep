@@ -160,7 +160,8 @@ top bar (administrators only). It is **off by default**, because the server send
 number and nothing else (no installation ID, no counts). **Check for updates** on the same page asks once, even while the daily check
 is off. Both go through the [Privacy Centre](../features/PRIVACY.md) (connection `updates`: it can be switched off, and the kill switch
 stops it). In a closed network, `SITEKEEP_UPDATE_URL` in `/opt/sitekeep/.env` can point to an internal mirror of that GitHub reply, or leave it off
-and watch the releases page yourself. A development build (no `SITEKEEP_VERSION`) never claims an update. When a release is
+and watch the releases page yourself. A build that is not a release (no `SITEKEEP_VERSION`, or a `git describe` such as `v1.0.1-12-g9a4c553`, shown as
+"1.0.1+9a4c553 (<build day>)") never claims an update. When a release is
 announced, update with `sudo sitekeep upgrade <bundle directory>` (§4).
 
 ## 5. Smoke test

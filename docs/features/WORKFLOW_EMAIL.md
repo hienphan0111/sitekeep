@@ -10,7 +10,7 @@ by e-mail as well as in the notification list, when the installation has SMTP (A
 
 | Type | Kinds |
 |---|---|
-| `assigned` | `review.assigned` (review start, next step, reassignment), `work.assigned` (new item, assignee change, next workflow step), `work.sent` (the addressed companies' people), `form.assigned` (a form assigned to fill in or to approve, Field) |
+| `assigned` | `review.assigned` (review start, next step, reassignment), `work.assigned` (new item, assignee change, next workflow step; RFIs, technical approvals, actions are work items), `work.sent` (the addressed companies' people), `form.assigned` (a form assigned to fill in or to approve, Field), `issue.assigned` (new issue with a person assigned, reassignment, bulk reassignment, an issue raised from a form item in Field) |
 | `due_soon` | `review.due_soon`, `work.due_soon` (one day before the step's due date), `form.due_soon` (a form assigned to the person, one day before its due date) |
 | `overdue` | `review.overdue`, `work.overdue` (assignees still to answer, and the starter), `form.overdue` (an assigned form past its due date) |
 | `outcome` | `review.completed`, `review.returned`, `cde.returned`, `work.decided`, `meeting.minutes` (meeting minutes published to the participants, Manage) |
@@ -23,7 +23,16 @@ Reminders keep their de-duplication (`workflow_reminders`: once per instance, st
 kind. One notification gives one mail per person. Not mailed: the actor who caused the event (`actorId`), disabled and
 pending users. Other notification kinds stay in-app only.
 
-Each mail has the title, the project code (subject prefix and a line), the due date (when there is one), the direct
+An issue is mailed only when the assigned person changes (`coordination/issue-assigned.ts`): editing other fields, or
+assigning it to yourself, sends nothing. A bulk edit that gives one person several issues sends that person one
+notification and one mail listing them (up to ten numbers), linked to the issue list filtered to them. Issues assigned
+to a company or role only are not mailed. Issues written by imports (BCF, Autodesk sync in Connect) are never mailed:
+the import writes them directly, without these notifications. An issue linked to Autodesk ACC (Connect capability
+`connect.externalLinks`: synced from or pushed to ACC) is not mailed on reassignment either: ACC mails its own people;
+the in-app notification stays. Without Connect nothing counts as linked.
+
+Each mail has the title, the project code and name (subject prefix and a line), for the `assigned` type who assigned it
+(`work.sent`: who sent it), the due date (when there is one), the direct
 link (`/projects/<id>/reviews/<id>`, `.../works/<id>`) under `CDE_PUBLIC_URL` (else `CDE_WEB_URL`), and a footer
 about the settings. Texts are `workflow:mail.*` and the notification texts, rendered in the person's profile
 language (default language when unset).
@@ -55,4 +64,4 @@ immediate mail. Digest, company and project rules, webhook channels and template
 
 ## Tests
 
-`apps/server/test/workflow/notification-mail.test.ts`, `e2e/specs/email-notifications.spec.ts`.
+`apps/server/test/workflow/notification-mail.test.ts`, `apps/server/test/coordination/issue-assignment-mail.test.ts`, `e2e/specs/email-notifications.spec.ts`.

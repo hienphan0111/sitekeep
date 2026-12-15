@@ -75,3 +75,14 @@ export function projectNavItems(): ProjectNavItem[] {
   projectNav();
   return built!.items;
 }
+
+/**
+ * Whether an entry is in the caller's project menu: system-admin and admin-only entries for those people, minus the
+ * entries the project hides (Menü ve İzinler). No entry hides itself until its integration is set up: Forma Eşitleme,
+ * where the ACC connection is set up, is there for project administrators whenever Connect is on.
+ */
+export function navEntryVisible(item: ProjectNavItem, who: { isProjectAdmin: boolean; isSystemAdmin: boolean; hidden: readonly string[] }): boolean {
+  if (item.systemAdmin && !who.isSystemAdmin) return false;
+  if (who.hidden.includes(item.to)) return false;
+  return !item.adminOnly || who.isProjectAdmin;
+}

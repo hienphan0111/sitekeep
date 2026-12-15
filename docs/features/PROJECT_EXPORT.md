@@ -54,10 +54,12 @@ files/<folders>/<name>   the bytes of every version in the folder structure
 members.json             companies, members, roles and task teams
 reviews.json             reviews, their workflow and steps, the reviewed versions and every reviewer's mark
 transmittals.json        transmittals with their linked versions, events and receipts
+works.json               every other work: RFI, submittals and packages, meetings and actions, correspondence, generic works
 supersessions.json       ISO 19650 supersession links between versions (ISO-12)
 issues/issues-0001.bcfzip  the issues as BCF 3.0, 500 per package
 audit/audit-log.csv      the project's audit log, as the audit log CSV download (without IP addresses and user agents)
 audit/audit-log.json     the same rows as a JSON array
+modules/<id>/…           each installed module's records in its own format (below: Module parts)
 ```
 
 ### manifest.json
@@ -69,8 +71,9 @@ audit/audit-log.json     the same rows as a JSON array
 | `project` | `id`, `code`, `name` in the source |
 | `exportedBy` | The person (`id`, `email`, `name`) |
 | `scope` | `full` or `visible` (above) |
-| `counts` | `folders`, `files`, `versions`, `bytes`, `issues`, `reviews`, `transmittals`, `members`, `roles`, `auditRows`, `problems` (versions missing from the storage or not matching their stored SHA-256) |
-| `contents` | Paths of the parts (`project`, `folders`, `files`, `members`, `reviews`, `transmittals`, `supersessions`, `issues` (a list), `auditCsv`, `auditJson`) |
+| `counts` | `folders`, `files`, `versions`, `bytes`, `issues`, `reviews`, `transmittals`, `members`, `roles`, `auditRows`, `problems` (versions missing from the storage or not matching their stored SHA-256), `works`, `modules` (module parts written), `moduleFailures` (module parts that failed) |
+| `contents` | Paths of the parts (`project`, `folders`, `files`, `members`, `reviews`, `transmittals`, `supersessions`, `issues` (a list), `auditCsv`, `auditJson`, `works`) |
+| `modules` | One entry per module part: `id`, `schema` (the module's own format, e.g. `sitekeep.field-export/1`), `version` (the module package), `folder` (`modules/<id>/`), `status` (`ok` or `failed`), `error`, `entries`, `bytes`, `counts`, `index` (the module's index file) |
 | `checksums` | `{ path, size, sha256 }` of every entry except `manifest.json` and `SHA256SUMS` |
 
 `SHA256SUMS` lists every entry except itself, including `manifest.json`; so the manifest is covered by
@@ -124,6 +127,14 @@ code, isLead }` (a task team stands for a company and has a short code).
 `links` (`kind`: `file_version`, `review`, `issue`, `work`; `targetId`; `role`; `path` of a linked
 version in the ZIP), `events` and `receipts`.
 
+`works` (works.json): every work the person can see that is not a transmittal, in the same shape as a
+transmittal plus `category` (`rfi`, `submittal`, `submittal_package`, `meeting`, `action`,
+`correspondence`, …), `typeKey`, `data` (the type's fields), `parentWorkId` (a meeting's actions, a
+package's submittals), `updatedAt`, `workflow` (the approval steps and every answer, as for reviews)
+and `revisions` (each revision's attachments, with the `path` of an attached version in the ZIP; a
+version not in the export keeps its id without a path). Manage's registers (RFI, submittals, meetings,
+correspondence) are works, so they are here and not in a module folder.
+
 `supersessions`: `{ versionId, supersededVersionId, reviewId, createdAt }`: `versionId` replaced
 `supersededVersionId` ([supersession](CDE_STATES.md#supersession-iso-12)); only pairs whose both
 versions are in the export.
@@ -143,6 +154,84 @@ A header file's `Reference` is the `versionId` of the model version in files.jso
    container).
 4. Import `issues/*.bcfzip` with any BCF 3.0 importer; resolve `Reference` through the `versionId`s.
 5. Match people by e-mail (members.json, `uploadedByEmail`, the BCF authors).
+
+## Module parts
+
+An installed module adds its own records under `modules/<id>/` (SDK 0.34.0 `projectExport`, see
+[modules](../modules/README.md#project-export-parts-sdk-0340)). Each folder has its own format and
+version (manifest `modules[].schema`), an `index.json` and a `README.txt`; its entries are in
+`SHA256SUMS` and the manifest's checksum list like every other entry, and the Export tab's preview lists
+each module with its record count and the bytes of the stored objects it copies (counted in the size
+check). Every loaded module takes part, also one whose licence lapsed: the data belongs to the client. A
+module without an export part is simply absent from `modules`.
+
+The scope is the core's: `full` holds all of a module's records; `visible` what the person sees on the
+module's screens, and anything tied to a file or folder follows the core's folder permissions and task
+team WIP rule (a reference to a version that is not in the package keeps its id with `path: null`).
+
+**When a module fails.** If a module cannot assemble its part, its folder holds only `EXPORT-FAILED.txt`
+(the reason), `modules[].status` is `failed` with the `error`, `counts.moduleFailures` counts it, the
+README says so, and the ready notification says that the export is incomplete. The rest of the package is
+complete and verifiable. An error while an entry is being written (a database or storage error midway)
+fails the whole export with the module's name in the message, as a missing core part would.
+
+### Field (`modules/field/`, `sitekeep.field-export/1`)
+
+```
+index.json                        counts, every template and form with its folder
+templates/<CODE>/template.json    the template with every version (schema JSON), numbering, repeat schedule, approval flow
+templates/<CODE>/source-<id>.pdf  the client's own PDF of a PDF template
+templates/<CODE>/forms.csv        one row per form, one column per item (photos and files as package paths)
+forms/<NUMBER>/form.json          values, people, location, file references, issue links, attachments, the approval history
+forms/<NUMBER>/form.pdf           the form's PDF as "PDF" prints it (a placeholder PDF names the reason when it cannot be drawn)
+forms/<NUMBER>/attachments/…      photos and signatures as uploaded
+weather.json                      the weather setting and the fetched days of daily reports
+pdf-problems.json                 forms whose PDF could not be drawn (only when there are any)
+```
+
+Every member reads every form, so a `visible` export holds every form.
+
+### Planning (`modules/planning/`, `sitekeep.planning-export/1`)
+
+```
+index.json                       counts, every programme (series) and version with its paths
+resources.json                   the resource library
+print-templates.json             header / footer templates of the schedule PDFs
+series/<NAME>/series.json        what P6 / MS Project cannot carry: settings (calendar, near-critical
+                                 threshold, milestone types, KPI dates), chainage and location of activities
+                                 with their source, translated names, duration basis, activity codes,
+                                 Schedule of Payments, delay notifications, monthly reports, 4D link rules
+                                 and activity links (files, issues, IFC elements by GlobalId, works)
+series/<NAME>/v<N>/schedule.xer  the version as Primavera P6 XER (the module's own exporter)
+series/<NAME>/v<N>/schedule.xml  the version as MS Project XML (MSPDI)
+series/<NAME>/v<N>/version.json  the version as stored: baseline flag, data date, activities, dependencies, assignments
+progress-entries.json            site progress entries (approved Field forms, progress table and P6 XER imports,
+                                 manual entries) per series and activity code, the imports (kind, provider and data
+                                 date of an XER: Planning 0.8.1) and the saved column mapping
+                                 (Planning 0.8.0; `{ available: false }` from older versions)
+```
+
+Every member reads the programmes; a `visible` export leaves out 4D links and link rules pointing at a
+file, folder or model version the person cannot see.
+
+### Platform (`modules/platform/`, `sitekeep.platform-export/1`)
+
+```
+index.json                            counts, every dashboard with its folder
+dashboards/<NAME>/dashboard.json      name, description, owner, sharing, version, queries (each with its CSV and any error), scheduled e-mails (rule, time zone, people and roles, texts, opt-outs, next run; Platform 0.7.0)
+dashboards/<NAME>/dashboard.html      the dashboard page
+dashboards/<NAME>/versions.json       every saved version
+dashboards/<NAME>/data/<query>.csv    each query's rows, run as the person who exported (the datasets' own permissions)
+delegations.json                      approval delegations covering the project
+```
+
+`visible`: the dashboards the person sees in Raporlar (their own and those shared with them); `full`: all.
+The CSV data is always what the exporter may see.
+
+### Not yet in the package
+
+Cost (contracts, progress payments, quantities and take-off), Coordinate (clash tests, parameter
+changes), Connect (sync mappings) and AI have no export part yet; their records stay in the installation.
 
 ## Restore
 
@@ -172,8 +261,9 @@ the report.
 | Supersession links | Between restored versions |
 | Issues | Through the BCF import: fields, comments, viewpoints, snapshots, the model links remapped to the restored versions, authors and assignees matched by e-mail among the members |
 
-Not restored, but kept in the package as records: reviews and their approval steps, transmittals and the
-audit log (the new project's audit log starts with the restore, `project.imported`; a hash-chained log
+Not restored, but kept in the package as records: reviews and their approval steps, transmittals, the
+other works (works.json), every module folder (`modules/…`: Field forms, Planning programmes, Platform
+dashboards; the report lists each one, and a part that failed in the source) and the audit log (the new project's audit log starts with the restore, `project.imported`; a hash-chained log
 cannot be replayed). Issue numbers are given anew in the order of the source numbers. Viewer
 derivatives, previews and search text are rebuilt in the background as after an upload.
 
@@ -233,6 +323,13 @@ and `apps/web/src/features/projects/components/RestoreProjectDialog.tsx`.
   WIP rule, members by e-mail, unknown people reported and not created, skipped permissions, the issue,
   `project.imported`), only system administrators, a code in use refused, a tampered file and an
   unlisted entry refused before anything is written.
+- `apps/server/test/portability/module-export.test.ts` — module parts: the preview's module estimates
+  and bytes, entries under `modules/<id>/` in SHA256SUMS and the manifest, `full` vs `visible` scope, a
+  streamed 2 500-row CSV, a stored object copied, works.json, a failing part flagged (EXPORT-FAILED.txt,
+  `moduleFailures`, the notification) while the rest stays valid, an error while writing failing the
+  export, an unsafe path refused, the restore report's warnings.
+- Module parts: `apps/server/test/modules/{field,planning,platform}/project-export.test.ts` (kept in each
+  module's `core-tests/server/`, copied here when the module version is pinned).
 - e2e `e2e/specs/project-export.spec.ts` — the Export tab: scope and estimate, the export built in the
   background, the download and its contents, the notification; Restore Project with the downloaded ZIP
   and opening the new project.

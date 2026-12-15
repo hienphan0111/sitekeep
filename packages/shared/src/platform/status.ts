@@ -7,9 +7,10 @@ export interface AdminStatusDto {
   checkedAt: string;
   /**
    * `version`: the running release (SITEKEEP_VERSION), null for a development build — the same rule
-   * as Yönetim → Yeni Sürümler (#206: one presentation). `commit`: the build's commit when known.
+   * as Yönetim → Yeni Sürümler (#206: one presentation). `commit`: the build's commit when known. `label`: how the
+   * build names itself ("1.0.1", "1.0.1+9a4c553 (2026-12-09)" for a build of main; null without a version).
    */
-  app: { ok: boolean; version: string | null; commit: string | null; node: string; uptimeSeconds: number };
+  app: { ok: boolean; version: string | null; commit: string | null; label?: string | null; node: string; uptimeSeconds: number };
   database: { ok: boolean; kind: string };
   cpu: { usedRatio: number } | null;
   disk: { path: string; totalBytes: number; freeBytes: number; usedRatio: number } | null;

@@ -109,6 +109,7 @@ function ShortcutsDialog({ inProject, onClose }: { inProject: boolean; onClose()
     { keys: ["?"], label: t("shortcuts.list") },
     { keys: ["N"], label: t("shortcuts.new") },
     { keys: ["/"], label: t("shortcuts.topSearch") },
+    { keys: ["B"], label: t("shortcuts.feedback") },
     ...(inProject
       ? [
           { keys: [searchShortcutLabel()], label: t("shortcuts.projectSearch") },

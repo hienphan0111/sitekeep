@@ -1,6 +1,6 @@
 # Reports: lists for every area (Community), dashboards with live refresh (Enterprise)
 
-Date: 10.10.2026, split 16.11.2026 (issue #82 §2) · Community code: `apps/server/src/reports/` (datasets, engine,
+Date: 10.10.2026, split 16.11.2026 (issue #82 §2), widget dashboards 07.12.2026 (Platform 0.8.0) · Community code: `apps/server/src/reports/` (datasets, engine,
 stamps, catalog, lists), `apps/web/src/features/reports/pages/Reports.tsx`, `packages/cde-tools/src/tools/report.ts` ·
 Enterprise code: the Platform module (`sitekeep-platform`: `server/`, `shared/report-frame.ts`, `web/`), [platform](../modules/platform.md)
 
@@ -11,13 +11,14 @@ Enterprise code: the Platform module (`sitekeep-platform`: `server/`, `shared/re
 | Datasets | Every dataset below, registered by the core and by installed modules, with each dataset's own permission rule | Same |
 | "Raporlar" page | **Lists**: one fixed list per dataset, grouped by area (Documents, Issues, Works, Reviews …), the caller's rows only, up to 5,000; area and list in the URL (`?module=…&dataset=…`) | **Dashboards** tab first, Lists second |
 | Export | **CSV** per list (`GET /projects/:pid/reports/datasets/:name/csv`: every field, localised headers and value labels, `;` separated, UTF-8 BOM; audited as `report.exported`) | Plus PDF snapshot of a dashboard |
+| Scheduled e-mails | — | A saved dashboard e-mailed daily / weekly / monthly to members and roles: a PDF per recipient with **their** data, and a link (§9) |
 | "Rapor" button on module pages | Opens that area's lists | Opens the builder scoped to the module |
 | Queries | `POST /reports/query`, `GET /reports/stamp`, `GET /reports/catalog` (no templates, `aiAvailable: false`) | The catalog also carries templates, example prompts, `aiAvailable` |
-| Saved dashboards, sharing, versions, templates, AI builder, "Repair with AI", live refresh of dashboards | — | Sections 1–8 below |
+| Saved dashboards, sharing, versions, templates, AI builder, "Repair with AI", live refresh of dashboards, the widget editor | — | Sections 1–10 below |
 | MCP | `cde_report_datasets`, `cde_report_run` with `queries` | Also `cde_reports_list`, `cde_report_save`, `cde_report_run` by dashboard / template name |
 
 Datasets with a required scope (`model_elements`: one IFC model) have no fixed list (`scoped` in the catalog).
-Sections 1–8 describe the dashboards (Enterprise); the datasets (§2), permissions and change stamps (§4, server)
+Sections 1–10 describe the dashboards (Enterprise); the datasets (§2), permissions and change stamps (§4, server)
 are the core's and serve the lists too.
 
 The user's question: *"The AI should be able to produce reports for each module; saved report formats should refresh
@@ -47,7 +48,7 @@ as the data is updated."* This document describes how both needs are met, the li
 
 | Module (Report button) | Datasets | Ready-made templates |
 |---|---|---|
-| Documents | `files`, `versions` | Document Upload Activity (weekly) |
+| Documents | `files`, `versions`, `markups` | Document Upload Activity (weekly) |
 | Issues | `issues` | Issue Status (company and priority), Overdue Items |
 | All Work | `works` | Open Work (ball in court) |
 | Correspondence | `correspondence` | Correspondence Status (awaiting reply, overdue, by company, monthly incoming/outgoing) |
@@ -71,7 +72,10 @@ dataset they cannot use (e.g. `activity` is for the manager only).
 ### Key fields
 
 Every dataset's fields carry localised labels; the localised equivalents (`values`) of code-valued fields go both to the AI and to the
-dashboard (localised display in charts and tables). Short list:
+dashboard (localised display in charts and tables). An empty value reads as the general "Not set" / "Belirtilmemiş"; a field that
+says who is responsible (assignee, assignee / responsible company, ball in court, to company) declares `blank: UNASSIGNED` in its
+dataset, so a chart bar or table cell without an assignee reads "Unassigned" / "Atanmamış" (SDK 0.35.0, `blank` in the field catalog,
+`reportBlankLabels`). Short list:
 
 - **works / correspondence / rfis / submittals / actions / transmittals** (common): `number`, `title`, `status` (code) and
   `statusLabel`, `isOpen`, `fromCompany`, `toCompany`, `toCompanies`, `ballInCourt` (**ball in court**), `dueDate`,
@@ -97,6 +101,13 @@ dashboard (localised display in charts and tables). Short list:
   `daysOpen`.
 - **doc_comparisons**: counts of changed pages/lines, `antetChanges` (title block changes), revision warnings (`warningCount`, `warnings`).
 - **spec_registers**: section, type, discipline and page per item.
+- **files**: besides the file and current-version fields, `markupCount` (visible markups on the current version),
+  `issueCount` and `openIssueCount` (issues linked to the current version or to those markups; open = status not `closed`) (#355).
+- **markups** (#355): one row per markup on every version of the files the user can see: `file`, `fileId`, `folderPath`,
+  `folderState`, `version`, `isLatest`, `page`, `shapeCount`, `author`, `authorCompany`, `createdAt`, `updatedAt`, `status` (`draft` / `published`),
+  `fromReview` (made in a review and released to the file), `issueCount`, `openIssueCount` (issues linked to the markup).
+- **issues**: `file` and `folderPath` of the linked file(s) (linked to a version or to a markup), comma-separated; only files the
+  user can see, through markups they can see (#355).
 
 ### Permissions (visibility)
 
@@ -111,6 +122,7 @@ dashboard (localised display in charts and tables). Short list:
 | doc_comparisons | Users who can see the files of both versions |
 | spec_registers | Users who can see the specification file |
 | files, versions, models | Folder permission (view, or their own files with upload-only) |
+| markups | Folder permission as for `files`; a draft only for its author; a markup made in a review only once released to the file |
 | activity | Project managers only |
 
 A shared dashboard shows each viewer **only as much as their own permissions allow**.
@@ -162,7 +174,7 @@ Interpretation: before the modules were added, the prompt was ~3,300–3,550 tok
 - **Statement-level** (FOR EACH STATEMENT) `INSERT / UPDATE / DELETE` triggers on every table the report datasets
   depend on; transition tables are used to find the project of the affected rows, and the project × scope counter is
   incremented **once per statement**.
-- Scopes: `files` (files, file_versions, folders, folder_grants), `issues`, `activity` (audit_log), `members`,
+- Scopes: `files` (files, file_versions, folders, folder_grants, file_markups), `issues` (issues, issue_links), `activity` (audit_log), `members`,
   `works` (works, work_types, work_revisions, work_receipts), `workflow` (workflow_instances, workflow_actions), `reviews`
   (reviews, review_files), `forms` (forms, form_templates), `locations` (locations, location_links), `schedule`
   (schedules, schedule_activities), `coordination` (model_sets, clash_tests, clashes, clash_groups, clash_runs),
@@ -185,7 +197,7 @@ Interpretation: before the modules were added, the prompt was ~3,300–3,550 tok
 - New data goes to the sandboxed iframe via **postMessage**; the dashboard does not reload, and the charts are redrawn in place
   (no flicker, scroll position is kept).
 - Saved dashboards are **not snapshots**: always current records and the latest versions (such as model_elements).
-  For a frozen copy, use **"Take Snapshot (PDF)"** (the browser's print → save as PDF).
+  For a frozen copy, use **"Take Snapshot (PDF)"** (the browser's print → save as PDF), or a scheduled e-mail (§9).
 - For unsaved drafts there is also `GET /reports/stamp?datasets=a,b`.
 
 ## 5. Validity of saved queries and "Repair with AI"
@@ -248,7 +260,132 @@ link to the dashboard. On the first attempt (when the file tools were also offer
 requests the file tools are no longer offered. Minor flaw: the query ID ("awaiting") appeared once in English in
 the answer.
 
-## 9. Tests
+## 9. Scheduled e-mails (Enterprise, Platform 0.7.0)
+
+Issue #207. A dashboard is e-mailed on a schedule to people who are not looking at it. Platform module:
+`server/schedules/` (API, scheduler, runner, PDF), `shared/report-schedule.ts` (rules, next run), `web/components/ScheduleDialog.tsx`.
+
+**Who manages it.** The dashboard's owner or a project administrator (the people who may edit it): **"Schedule e-mail"**
+on the dashboard page opens the list of its schedules (edit, pause / resume, delete, **"Send test to me"**, next run, last
+run status) and the form. A dashboard may have several schedules.
+
+**A schedule.** Frequency **daily**, **weekly** on a weekday or **monthly** on a day (31 = the month's last day in shorter
+months), a **time of day** and a **time zone** (the form starts with the browser's zone; the API requires one; schedules
+made before 0.7.0 have none and use `REPORT_TZ`). Recipients: **project members who can open the dashboard** (its sharing)
+and/or **project roles** (their members at sending time). No free-text addresses: there is no safe pattern for outside
+addresses in the codebase, and the PDF is computed from a member's permissions. Optional subject (prefixed with the
+project code) and message, same for every recipient. Active on / off. Sent within 15 minutes after the time (the round's
+interval). Wall-clock time is kept across daylight-saving changes: a time in the skipped hour moves forward by the gap,
+a time that happens twice is sent at the first.
+
+**How it runs.**
+
+1. The core's reminder round (every 15 minutes, `workflow/reminders.ts` → the module's `reminders`) calls
+   `scheduleRound`: each active schedule whose `next_run_at` has come is claimed with an `UPDATE … WHERE next_run_at =
+   <old>` (two servers never both take it), moves to its next occurrence, gets a `report_schedule_runs` row and a job
+   on the core's **job queue** (`platform_report_schedule`, bulk lane; tests: `platform_report_schedule_test`,
+   interactive lane). A server that was down sends a missed occurrence once.
+2. The job resolves the recipients **now**: the named people and the role members, once each. Skipped and noted on the
+   run: people who **stopped** the e-mail (`opted_out`), are **deactivated** or have a pending invitation (`inactive`),
+   **left the project** (`not_member`) or can **no longer open the dashboard** (`no_access`).
+3. **Per recipient**, with that person's own project access (`projectAccess` for their user: roles, company, admin
+   flag), it runs the dashboard's queries (`createReportContext`, `runQueries`: each dataset's own visibility rule, as when
+   they open the dashboard) in the person's profile language, renders the PDF from those results and sends the e-mail.
+   Results are never shared between people. Only the rendered PDF bytes are reused when two people's results, labels
+   and language are identical (same data → same bytes). Grouping people by "same access" was rejected: several datasets
+   depend on the person themselves (creator, assignee, initiator, own uploads).
+4. The PDF (A4 landscape, pdf-lib with the core's Liberation Sans) has the dashboard name, project, time of the data
+   and one table per query: localised column labels, up to 8 columns and 200 rows ("the first 200 of N rows"), or the
+   query's message (e.g. "open to project administrators only"). The dashboard's own charts are drawn by the browser;
+   the e-mail links to the live dashboard for them. The PDF names neither the recipient nor the sender.
+5. The e-mail (text, in the recipient's language): greeting, what the PDF is, "only the data you may see", the message,
+   the link to the dashboard and the **stop link** (`/projects/:pid/reports/:id?unsubscribe=<schedule>`). It goes through
+   the core's SMTP and the outbound registry (connection `smtp`, details `kind: report`, schedule, run, dashboard; no
+   address, no content), like the digests. Nothing is sent while SMTP is not set up or is off in the Privacy Centre.
+
+**Failures and status.** A recipient whose mail the server refused, or whose PDF failed, is retried; people already sent
+to are not mailed again. At most **3 attempts** (retries 5 and 30 minutes later, as jobs with `runAfter`). "No SMTP"
+and "reports off in the project" are not retried. The run row keeps the status (`queued`, `running`, `retrying`,
+`sent`, `partial`, `failed`, `skipped`), the attempts, an error code and the outcome per recipient; the dialog shows
+the last run with the names and reasons. Runs older than 180 days are deleted.
+
+**Opting out.** The stop link opens the dashboard with a banner: "Stop these e-mails" / "Receive them again"
+(`POST` / `DELETE …/schedules/:sid/opt-out`, only for a recipient of that schedule, directly or through a role;
+`GET …/schedules/mine`). The owner's list shows who stopped it. A test is always sent to its requester.
+
+**Audit.** `report.schedule_created`, `report.schedule_changed` (which fields, not the texts), `report.schedule_deleted`,
+`report.schedule_opted_out` / `report.schedule_opted_in`, and `report.schedule_sent` for **every attempt**: the schedule's
+creator (a test: its requester), the dashboard, schedule and run, trigger, attempt, status, the recipients sent to and
+those skipped or failed with the reason. No subject, message, data or address.
+
+**API** (`/projects/:pid/reports/:id/schedules`): `GET` (schedules, members who can open the dashboard, roles, default
+zone), `POST`, `PATCH /:sid`, `DELETE /:sid`, `POST /:sid/test`, `GET /mine`, `POST|DELETE /:sid/opt-out`.
+
+**Tables** (module migrations `0003_report_schedules`, `0004_report_schedule_runs`): `report_schedules` (+ `weekday`,
+`month_day`, `send_time`, `time_zone`, `role_ids`, `subject`, `message`, `next_run_at`), `report_schedule_runs`,
+`report_schedule_opt_outs`. 0.6.0 schedules keep their meaning (weekly = Monday, monthly = the 1st, 07:00).
+
+Limits: the PDF holds tables, not the charts; 200 rows and 8 columns per query; the queries run once per recipient, so
+a schedule to many people on a large project takes a while (background, bulk lane).
+
+## 10. Widget dashboards and the visual editor (Enterprise, Platform 0.8.0)
+
+A dashboard is either **custom HTML** (as before: the AI builder, the HTML editor, MCP) or a **widget layout**: a
+list of widgets the person puts together in the editor without AI. Both kinds open, refresh, print, e-mail, export and
+travel through bridges the same way, because a layout is compiled into the same `html` + `queries` on save.
+
+**Model** (module `shared/layout.ts`, zod, shared by server and web):
+
+```
+{ version: 1, widgets: [ { id, type, title?, query, options, layout: { w } } ] }
+```
+
+- `type`: `kpi`, `bar`, `line`, `pie`, `donut`, `table`, `text` (a text widget has no query).
+- `query`: an ordinary query spec (dataset, fields, filters, groupBy with `day`/`week`/`month` buckets, metrics, sort,
+  limit); checked against the dataset like any saved query. The widget's `id` is the query id.
+- `options` per type: KPI (value: rows / sum / avg / min / max / first / last of a field, format, suffix, colour or
+  warn / danger thresholds, note); charts (category, value series, stacked, horizontal, area, format, colours,
+  series names); pie and donut (label, value, centre text); table (columns with header and format, shown rows,
+  empty text); text (plain text, tone). Unknown keys are refused (`strict`), colours are `var(--…)` or hex only.
+- `layout.w`: width in a 12-column grid (narrow screens stack the widgets).
+- `version` is a literal: a later model gets `version: 2` and a converter; the server refuses versions it does not know.
+
+**Storage** (module migration `0005_dashboard_layout`): a nullable `layout jsonb` on `dashboards` and
+`dashboard_versions`; `NULL` is a custom HTML dashboard, so existing dashboards are untouched. The server validates the
+layout and compiles it (`compileLayout`) into html that uses only the frame's `CDE.*` helpers (one `CDE.onData`
+script; text is escaped, never HTML) and the queries; headers and metric names come from the dataset catalog in the
+saver's language. Frame, CSP, live refresh, broken-query messages, theming and print are therefore unchanged.
+
+**API.** `POST /reports` with `layout`, or with nothing (the "Blank" button: an empty layout), or with a widget
+template, creates a widget dashboard; with `html` / `queries` or an HTML template, custom HTML. `PATCH` with `layout`
+saves a new version and recompiles; `layout: null` or `html` without a layout makes it custom HTML (the compiled html
+stays as its starting point); `queries` alone ("Repair with AI") are put into the widgets with those ids. Versions and
+restore keep the layout. An invalid layout answers 400 with each problem.
+
+**Editor** (Dashboard → Düzenle): add a widget by type, open it to change type, title, width and data; duplicate,
+delete, move up / down or drag. Tables: columns (add, remove, reorder, rename the header, number / percent / size /
+date format), or a summary (group by + values). Charts and KPIs: group by (dates by day / week / month), value
+(count / sum / average / min / max), series, stacked, horizontal. Filters offer only the operators that fit the
+field's type, with value pickers for codes (the dataset's labels), yes / no and dates (today, ±7 / 30 days, a date).
+Sort and row limit. The preview on the left runs the compiled queries while editing (after a short pause). The AI
+box stays: what the AI writes is custom HTML (the editor says so before converting). "Gelişmiş" shows the layout JSON
+(apply, or convert to custom HTML). A later step can let the AI emit widgets: the model and the API already take a
+`layout`.
+
+**Templates.** Converted to widgets: Issue Status, Overdue Items, Document Upload Activity, Model Element Breakdown,
+Correspondence Status, RFIs, Submittal Register, Meetings and Actions, Reviews, Forms, 5D Cost, Clashes, Document
+Comparisons, Open Work. Kept as HTML (they compute in JavaScript what a query cannot: ageing bands, a
+response-time histogram, the S-curve): Issue Ageing, RFI Response Time, Schedule.
+
+**Elsewhere.** The project export writes `layout` into `dashboard.json` and `versions.json`; the scheduled e-mail's
+PDF titles each table with its widget's title and uses the table widget's columns and headers; bridges and MCP read
+the compiled html and queries (`cde_report_save` with html saves custom HTML).
+
+**Limits.** 40 widgets, 20 with data (the query limit), table rows shown ≤ 1,000, text ≤ 5,000 characters. The PDF
+still shows tables only. Compiled html is larger than hand-written (about a third for the templates) but within the
+prompt and storage caps.
+
+## 11. Tests
 
 - Community, `apps/server/test/reports/`: `reports.test.ts` (query engine, registry, file / issue / activity
   permissions, catalog without builder parts, CSV lists, stamps, no dashboard routes without the module),
@@ -258,4 +395,12 @@ the answer.
   (frame, model client, sharing, versions, AI builder with a fake model), `report-modules.test.ts` (router and
   prompt cap, templates on seeded data, dashboard live refresh, broken-field message and repair, MCP by name, Ask routing).
 - The module's own unit tests: `sitekeep-platform/test` (router, repair, draft ids, frame).
-- e2e: `e2e/specs/reports.spec.ts` (Community lists and CSV; the blank-dashboard journey needs `platform`).
+- e2e: `e2e/specs/reports.spec.ts` (Community lists and CSV; the blank-dashboard journey and building a widget table
+  with an extra column without AI need `platform`).
+- Scheduled e-mails: `apps/server/test/modules/platform/report-schedules.test.ts` (Platform ≥ 0.7.0: per-recipient PDFs
+  and permissions, shared rendering, language, stop link, skips, opt-out, retries, audit, test send, pause, month end)
+  and the module's `test/schedule.test.ts` (next run across zones, DST and month ends; recipients; retries; the e-mail).
+- Widget dashboards: `apps/server/test/modules/platform/layout-dashboards.test.ts` (Platform ≥ 0.8.0: blank layout,
+  compile, invalid layouts, versions and restore, repair into a widget, templates, export, PDF headers, conversion to
+  custom HTML) and the module's `test/layout.test.ts` (schema, compiled html run on a stub runtime, editor helpers,
+  every template).

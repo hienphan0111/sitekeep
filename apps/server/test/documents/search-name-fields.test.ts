@@ -75,7 +75,7 @@ const STANDARD = {
   name: "Proje kodlaması",
   delimiter: "-",
   fields: [
-    { name: "Proje", type: "list", values: [{ code: "S02", description: "Natoyolu" }] },
+    { name: "Proje", type: "list", values: [{ code: "S02", description: "Yeşilvadi" }] },
     {
       name: "Disiplin",
       type: "list",

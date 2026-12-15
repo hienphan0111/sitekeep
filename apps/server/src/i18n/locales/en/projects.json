@@ -18,6 +18,7 @@
     "companyNotFound": "One of the selected companies was not found.",
     "companyNotInProject": "The company is not on this Project. A project administrator adds companies to the Project.",
     "companyInUse": "The company is still used in this Project (members, roles, permissions or records).",
+    "companyCodeTaken": "The code {{code}} is already used by another company. Choose another code or leave it empty.",
     "adminOnly": "You must be a system administrator.",
     "templateNameTaken": "A template named \"{{name}}\" already exists in the library.",
     "menuHidden": "This section is turned off for your role in this project. Ask a project administrator for access.",

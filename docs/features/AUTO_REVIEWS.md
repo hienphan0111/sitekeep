@@ -1,6 +1,6 @@
 # Folder naming mode and automatic review rules
 
-Issue #213 (Forma parity for DIKIMEVI-NATOYOLU). Core, Community.
+Issue #213 (Forma parity for KUZEYKENT-YESILVADI). Core, Community.
 
 ## 1. Folder naming mode: "no naming standard"
 

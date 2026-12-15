@@ -67,6 +67,9 @@ button:hover:not(:disabled), .btn:hover { background: var(--surface-2); border-c
 button:active:not(:disabled) { background: var(--surface-3); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.primary, .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+/* Beats the generic button:hover above (light surface): touch screens keep :hover after a tap, and white
+   text on that light background vanished from the tapped primary button. */
+button.primary:hover:not(:disabled), button.primary:active:not(:disabled), .btn.primary:hover { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 /* Touch screens keep :hover after a tap; the darker colour would stick to the tapped button. */
 @media (hover: hover) {
   button.primary:hover:not(:disabled), .btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
@@ -134,6 +137,8 @@ label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2);
 @media (max-width: 900px) {
   table.phone-cards, table.phone-cards > tbody { display: block; width: auto; }
   table.phone-cards > thead { display: none; }
+  /* A caption in a block table shrinks to its longest word (one word per line); give it the full width. */
+  table.phone-cards > caption { display: block; }
   table.phone-cards > tbody > tr {
     display: block; margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
   }
@@ -238,6 +243,12 @@ label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2);
 .topbar a:hover { color: #fff; text-decoration: none; }
 .brand { display: flex; align-items: center; gap: 9px; padding-right: 4px; color: #fff !important; font-size: 15px; font-weight: 700; }
 .brand-mark { display: block; flex-shrink: 0; }
+/* On dark backgrounds the mark's archive layer uses the lighter navy of sitekeep-mark-dark.svg. */
+.topbar, .login-showcase, [data-theme="dark"] {
+  --brand-mark-top: #4a7db8;
+  --brand-mark-left: #2e5a8a;
+  --brand-mark-right: #1f3a5f;
+}
 /* SiteKeep wordmark (docs/brand/README.md): "Site" in the text colour, "Keep" in amber. */
 .brand-name { display: inline; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
 .brand-name-keep { color: var(--brand-keep, #d9861c); }
@@ -570,7 +581,9 @@ button.topbar-link { border: 0; background: transparent; color: var(--topbar-mut
 
 /* Page header */
 .page-header { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
-.page-header > div:first-child { flex: 1; min-width: 0; }
+/* The title block keeps at least 260 px: when the actions do not fit beside it they wrap below it instead of
+   squeezing the title and description to one word per line (phones, long English/Turkish button labels). */
+.page-header > div:first-child { flex: 1 1 260px; min-width: 0; }
 .page-header h1 { margin: 0 0 4px; }
 .page-header p { max-width: 760px; margin: 0; color: var(--muted); font-size: 13px; }
 
@@ -705,6 +718,10 @@ tr:hover .project-delete { opacity: 1; }
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
 .badge.danger { background: var(--danger-soft); color: var(--danger); }
 .badge.info { background: var(--primary-soft); color: var(--primary); }
+/* "Geometri %77 tam" of converted models (ModelGeometryBadge): beside the version line, help cursor for the tooltip. */
+.geometry-badge { cursor: help; }
+.model-item .geometry-badge { margin-left: 4px; }
+.geometry-note { margin-top: 6px; }
 .status { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9aa3ae; }
 .status.ok::before { background: #1f9d55; }
@@ -896,6 +913,13 @@ mark { background: #fff1a8; color: inherit; border-radius: 2px; padding: 0 1px; 
   background: var(--surface-3); color: var(--primary); font-size: 12px; font-weight: 650;
 }
 .version-link:hover:not(:disabled) { border-color: #b7cee8; background: var(--primary-soft); }
+/* Markup and issue counts of a file in the documents list (#355): icon + number, details in the tooltip. */
+.feedback-chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border-radius: 999px;
+  background: var(--surface-3); color: var(--primary); font-size: 12px; font-weight: 650; text-decoration: none;
+}
+.feedback-chip:hover { background: var(--primary-soft); }
+.feedback-chip.muted { color: var(--muted); }
 /* ISO 19650 suitability / revision chips (features/documents/components/cde/CodeChips.tsx). */
 .code-chips { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
 .code-chip { padding: 1px 6px; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; }
@@ -965,6 +989,14 @@ mark { background: #fff1a8; color: inherit; border-radius: 2px; padding: 0 1px; 
 
 /* Viewer */
 .viewer { display: grid; grid-template-columns: 300px 1fr 320px; height: 100%; }
+/* Model Görüntüleyici with the Autodesk Viewer module: "IFC (OpenBIM)" / "Autodesk" tabs above the open viewer. */
+.model-motors { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.model-motor-tabs { flex: 0 0 auto; padding: 0 8px; overflow-x: auto; background: var(--surface); }
+.model-motor-tabs a { flex: 0 0 auto; white-space: nowrap; }
+.model-motor-body { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; }
+/* Each tab's viewer fills the body; the one behind the other tab keeps its size (no resize on return) but is not seen. */
+.model-motor-pane { height: 100%; min-height: 0; }
+.model-motor-pane.is-behind { position: absolute; inset: 0; visibility: hidden; pointer-events: none; z-index: -1; }
 .viewer.no-right { grid-template-columns: 300px 1fr; }
 .panel { background: var(--surface); overflow: auto; padding: 12px; }
 .panel.left { border-right: 1px solid var(--border); }
@@ -985,12 +1017,44 @@ mark { background: #fff1a8; color: inherit; border-radius: 2px; padding: 0 1px; 
   }
 }
 .viewer-status { position: absolute; bottom: 10px; left: 10px; z-index: 5; background: var(--surface); padding: 4px 10px; border-radius: 6px; box-shadow: var(--shadow); font-size: 12px; }
+.viewer-load { min-width: 220px; max-width: min(360px, calc(100vw - 40px)); padding: 2px 0; }
+.viewer-load + .viewer-load { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 6px; }
+.viewer-load-text { display: flex; flex-direction: column; gap: 1px; }
+.viewer-load-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-load-bar { height: 4px; margin-top: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.viewer-load-bar > span { display: block; height: 100%; background: var(--primary); transition: width 0.2s ease-out; }
 .props-group { margin-bottom: 10px; }
 .props-group h4 { margin: 8px 0 4px; font-size: 12px; color: var(--primary); }
 .props-table td { padding: 3px 6px; font-size: 12px; border-bottom: 1px solid var(--border); word-break: break-word; }
 .props-table td:first-child { color: var(--muted); width: 45%; }
 .model-item { display: flex; gap: 8px; align-items: flex-start; padding: 6px 4px; border-bottom: 1px solid var(--border); }
 .model-item input { width: auto; margin-top: 3px; }
+/* Model list of the IFC viewer (ModelListPanel): search, filter chips, folder groups, row actions. */
+.viewer-back { display: inline-block; margin: 2px 0 6px; font-weight: 600; }
+.model-list-tools { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.model-list-search { width: 100%; }
+.model-list-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.model-list-chips .chip.small { min-height: 24px; padding: 0 8px; font-size: 12px; }
+.model-list-more { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+.model-list-field { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.model-list-field select { width: 100%; }
+.model-list-dates { display: flex; gap: 4px; align-items: center; }
+.model-list-dates input { flex: 1; min-width: 0; }
+.model-list-bar { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.model-list-bar .spacer { flex: 1; }
+.model-group { margin-bottom: 8px; }
+.model-group-head { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.model-group-head input { width: auto; margin: 0; }
+.model-group-name { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-item-actions { margin-left: auto; display: flex; gap: 2px; align-items: flex-start; flex-shrink: 0; }
+.model-item.load-failed { background: var(--danger-soft); }
+.viewer-load-error { display: flex; align-items: center; gap: 6px; max-width: min(420px, calc(100vw - 40px)); }
+.viewer-load-error > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-load-error + .viewer-load-error, .viewer-load + .viewer-load-error { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+@media (max-width: 900px) {
+  .viewer .panel.left.sheet-open .model-group-head { top: 52px; }
+  .model-list-chips .chip.small { min-height: 32px; }
+}
 
 /* Notifications bell */
 .bell { position: relative; }
@@ -1289,6 +1353,9 @@ button.link-button { border: 0; background: transparent; padding: 0; color: var(
 .login-google:hover { border-color: #9ea8b4; background: #f9fafb; text-decoration: none; }
 .login-google svg { width: 19px; height: 19px; }
 .login-providers { display: flex; flex-direction: column; gap: 10px; }
+.login-sso { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid #cfe3de; border-radius: 8px; background: #f3faf8; color: #17202e; }
+.letterhead-logo { display: flex; align-items: center; justify-content: center; height: 80px; margin-top: 4px; padding: 8px; border: 1px dashed var(--border); border-radius: 8px; background: #fff; }
+.letterhead-logo img { max-width: 100%; max-height: 64px; object-fit: contain; }
 .oidc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
 .login-divider {
   display: flex;
@@ -1470,10 +1537,8 @@ button.tpl-alt, label.tpl-alt { align-items: center; justify-content: flex-start
 .tpl-alt-icon { display: grid; flex: 0 0 auto; width: 36px; height: 36px; place-items: center; border-radius: 8px; background: var(--surface-3); color: var(--text-2); }
 .selected .tpl-alt-icon { background: var(--surface); color: var(--primary); }
 .tpl-alt-text { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 13px; }
-.tpl-alt-text .muted { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 900px) {
-  .tpl-alt-text .muted { white-space: normal; text-overflow: unset; }
-}
+/* The hint says what the choice does: it wraps instead of being cut off (long in Turkish). */
+.tpl-alt-text .muted { font-size: 12px; overflow-wrap: break-word; }
 .tpl-alt .btn { flex: 0 0 auto; pointer-events: none; }
 label.tpl-alt:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -2061,6 +2126,8 @@ button.work-group-btn:active:not(:disabled) .work-group-count { color: var(--pri
 .page-head { margin-bottom: 14px; }
 .today-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .today-card h2 { display: flex; align-items: center; gap: 8px; }
+.today-card-head { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.today-card-head h2 { margin: 0; }
 .today-group + .today-group { margin-top: 12px; }
 .today-group h3 { margin: 0 0 4px; font-size: 13px; }
 .today-rows, .today-changes { list-style: none; margin: 0; padding: 0; }
@@ -2338,6 +2405,8 @@ button.qty-toggle { text-decoration: none; font-weight: 600; text-align: left; }
 .bridge-form-wide { grid-column: 1 / -1; }
 .bridge-in { border-top: 1px solid var(--border); padding-top: 6px; }
 .bridge-comments { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.bridge-options { border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px 8px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.bridge-options legend { font-size: 0.85em; padding: 0 4px; }
 /* Offline mode (#207; offline/OfflineIndicator.tsx, offline/SyncPage.tsx). */
 .offline-badge { display: inline-flex; align-items: center; gap: 6px; }
 .offline-dot { width: 8px; height: 8px; border-radius: 50%; background: #f2a33a; flex-shrink: 0; }
@@ -2407,6 +2476,20 @@ button.qty-toggle { text-decoration: none; font-weight: 600; text-align: left; }
 .column-chooser-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; min-width: 220px; max-height: 60vh; overflow: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow, 0 6px 24px rgba(0, 0, 0, 0.18)); }
 .column-chooser-item { display: flex; gap: 8px; align-items: center; margin: 0; padding: 4px 0; font-weight: normal; cursor: pointer; }
 .column-chooser-menu > button { align-self: flex-start; margin-top: 4px; }
+/* Dokümanlar column chooser (#357): search, the shown columns in order (drag or arrows), groups. */
+.docs-column-chooser { min-width: 300px; max-width: 360px; max-height: 70vh; }
+.docs-column-search { margin-bottom: 6px; }
+.docs-column-group { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 8px 0 2px; }
+.docs-column-hint { margin: 0 0 4px; }
+.docs-column-order { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.docs-column-order li { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); cursor: grab; }
+.docs-column-order li.dragging { opacity: 0.5; }
+.docs-column-order li.drop-before { box-shadow: 0 -2px 0 var(--primary); }
+.docs-column-order li button { padding: 0 6px; min-height: 0; }
+.docs-column-grip { color: var(--muted); font-size: 0.8rem; letter-spacing: -2px; }
+.docs-column-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docs-column-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.doc-sha { padding: 0 4px; min-height: 0; font-size: 0.8rem; }
 .works-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 8px; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary-soft); }
 .works-bulk select, .works-bulk input[type="date"] { width: auto; min-width: 150px; }
 /* Review page (#207; features/reviews/components/ReviewWorkspace.tsx): files side by side. */
@@ -2437,7 +2520,8 @@ button.qty-toggle { text-decoration: none; font-weight: 600; text-align: left; }
 }
 @media print { .security-watermark span { opacity: 0.3; } }
 /* Model viewer (#207 P2): tree / search / saved views panel, 2D/3D split, clash list, compare legend. */
-.viewer-tool-panel .vt-panel { top: 54px; left: 10px; right: auto; z-index: 7; max-height: calc(100% - 64px); }
+/* Below the tool bar, however many rows it wraps to (--viewer-hud-bottom, set by Viewer.tsx). */
+.viewer-tool-panel .vt-panel { top: calc(var(--viewer-hud-bottom, 44px) + 10px); left: 10px; right: auto; z-index: 7; max-height: calc(100% - var(--viewer-hud-bottom, 44px) - 20px); }
 .viewer-tool-panel .viewer-share-btn { position: absolute; left: 22px; bottom: 20px; z-index: 8; }
 .viewer.split-on { grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr) 320px; }
 .viewer.split-on.no-right { grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); }

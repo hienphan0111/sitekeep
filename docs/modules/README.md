@@ -12,18 +12,19 @@ published as a versioned package and pulled into the application at a pinned ver
 
 | Module | Repository | Package | Version in this repository | Status |
 |---|---|---|---|---|
-| **Cost**: contracts, progress payments (hakediş), quantity take-off (metraj), 2D take-off, 5D, Suggest Items | [sitekeep-cost](https://github.com/sitekeephq/sitekeep-cost) (private) | `@sitekeephq/sitekeep-ee-cost` | `0.10.0` | Separate repository, GitHub Packages. [Details](cost.md) |
-| **Field**: form templates, forms, approval workflow, form PDFs | [sitekeep-field](https://github.com/sitekeephq/sitekeep-field) (private) | `@sitekeephq/sitekeep-ee-field` | `0.11.0` | Separate repository, GitHub Packages. [Details](field.md) |
+| **Cost**: contracts, progress payments (hakediş), quantity take-off (metraj), 2D take-off, 5D, Suggest Items | [sitekeep-cost](https://github.com/sitekeephq/sitekeep-cost) (private) | `@sitekeephq/sitekeep-ee-cost` | `0.10.1` | Separate repository, GitHub Packages. [Details](cost.md) |
+| **Field**: form templates, forms, approval workflow, form PDFs | [sitekeep-field](https://github.com/sitekeephq/sitekeep-field) (private) | `@sitekeephq/sitekeep-ee-field` | `0.12.0` | Separate repository, GitHub Packages. [Details](field.md) |
 | **Coordinate**: clash tests, parameter change | [sitekeep-coordinate](https://github.com/sitekeephq/sitekeep-coordinate) (private) | `@sitekeephq/sitekeep-ee-coordinate` | `0.8.0` | Separate repository, GitHub Packages. [Details](coordinate.md) |
-| **Planning**: Schedule (P6, MS Project, Excel), CPM and authoring, time–distance view, resources, payments schedule, KPIs, versions, 4D | [sitekeep-planning](https://github.com/sitekeephq/sitekeep-planning) (private) | `@sitekeephq/sitekeep-ee-planning` | `0.7.0` | Separate repository, GitHub Packages. [Details](planning.md) |
+| **Planning**: Schedule (P6, MS Project, Excel), CPM and authoring, time–distance view, resources, payments schedule, KPIs, versions, 4D | [sitekeep-planning](https://github.com/sitekeephq/sitekeep-planning) (private) | `@sitekeephq/sitekeep-ee-planning` | `0.8.1` | Separate repository, GitHub Packages. [Details](planning.md) |
 | **AI**: providers, Ask the project, task queue, MCP | [sitekeep-ai](https://github.com/sitekeephq/sitekeep-ai) (private) | `@sitekeephq/sitekeep-ee-ai` | `0.6.2` | Separate repository, GitHub Packages. [Details](ai.md) |
 | **Manage**: RFI, submittals, meetings, correspondence tools, Drop and save | [sitekeep-manage](https://github.com/sitekeephq/sitekeep-manage) (private) | `@sitekeephq/sitekeep-ee-manage` | `0.8.0` | Separate repository; the Works engine is in the core. [Details](manage.md) |
-| **Connect**: Autodesk Forma / ACC sync and file import, Office editing in the browser (WOPI) | [sitekeep-connect](https://github.com/sitekeephq/sitekeep-connect) (private) | `@sitekeephq/sitekeep-ee-connect` | `0.9.0` | Separate repository; Office conversion is in the core. [Details](connect.md) |
-| **Platform**: report dashboards (builder with AI, templates, HTML editor; dashboard frame and charts; sharing, versions, PDF snapshots); approval delegation (vekâlet) | [sitekeep-platform](https://github.com/sitekeephq/sitekeep-platform) (private) | `@sitekeephq/sitekeep-ee-platform` | `0.6.0` | Separate repository; the report datasets, queries, fixed lists and CSV are in the core. [Details](platform.md) |
+| **Connect**: Autodesk Forma / ACC sync and file import, Office editing in the browser (WOPI) | [sitekeep-connect](https://github.com/sitekeephq/sitekeep-connect) (private) | `@sitekeephq/sitekeep-ee-connect` | `0.13.0` | Separate repository; Office conversion is in the core. [Details](connect.md) |
+| **Autodesk Viewer**: the Autodesk APS Viewer with extensions (IoT, railway environment, phasing, Revit systems, Excel, viewer in viewer, room locator) for files in ACC, opened from Dokümanlar, through the project's ACC connection | [sitekeep-autodesk-viewer](https://github.com/sitekeephq/sitekeep-autodesk-viewer) (private) | `@sitekeephq/sitekeep-ee-autodesk-viewer` | `0.4.0` | Separate repository, GitHub Packages; needs Connect. [Details](autodesk-viewer.md) |
+| **Platform**: report dashboards (builder with AI, templates, HTML editor; dashboard frame and charts; sharing, versions, PDF snapshots); approval delegation (vekâlet) | [sitekeep-platform](https://github.com/sitekeephq/sitekeep-platform) (private) | `@sitekeephq/sitekeep-ee-platform` | `0.8.1` | Separate repository; the report datasets, queries, fixed lists and CSV are in the core. [Details](platform.md) |
 
 | Package | Source | Version |
 |---|---|---|
-| `@sitekeephq/sitekeep-sdk` | this repository, `packages/sdk` | `0.28.0` |
+| `@sitekeephq/sitekeep-sdk` | this repository, `packages/sdk` | `0.35.0` |
 
 The version rows are kept in line with `apps/server/package.json` and `apps/web/package.json` (`module-boundary.test.ts` requires pinned versions).
 
@@ -148,6 +149,123 @@ the person's choice, project default applied; the actor, disabled and pending us
 `text(language)` for the title and body. A throw is logged and never breaks the workflow. A channel registered by a
 module that is off is not called. The channel makes its own outbound calls through `moduleOutboundFetch` with a
 connection declared by `registerPrivacyConnection`.
+
+### Project export parts (SDK 0.34.0)
+
+`projectExport` adds the module's records to the full [project export](../features/PROJECT_EXPORT.md#module-parts)
+under `modules/<id>/`:
+
+```ts
+export default defineServerModule({
+  id: "field",
+  projectExport: {
+    schema: "sitekeep.field-export/1",          // the folder's own format; bump when a field changes meaning
+    version: "1.4.0",                           // the module package (manifest modules[].version)
+    async estimate(ctx) { return { items, bytes, counts } },   // the Export tab's preview and the size check
+    async contribute(ctx, out) {
+      out.json("index.json", async () => ({ … })); out.index("index.json");
+      out.csv("templates/FWK/forms.csv", header, async function* () { … });
+      out.storageFile("forms/FWK-001/attachments/001-photo.png", storageKey, { size });
+      out.count("forms", n);
+    },
+  },
+});
+```
+
+`ctx` holds `db`, `storage`, `access` (the requester), `scope` (`full` for a system administrator, `visible`
+for a project administrator: apply the module's own visibility rules), `canSeeFolder(id)` (folder
+permissions and the task team WIP rule, as for the core's files), `versionPath(versionId)` (the path of a
+file version in the package, or null), `lang` and `generatedAt`. Entries are produced one after the other
+as the ZIP is written: build each inside its function and stream large ones (`lines`, `csv`, `stream`,
+`storageFile`); `csv` writes the core's CSV (BOM, `;`, CRLF, formula guard). A throw in `contribute`
+leaves only `modules/<id>/EXPORT-FAILED.txt` and marks the part `failed`; a throw while an entry is being
+written fails the export. Invalid or duplicate paths are refused. `count` may be called while entries are
+written (the manifest is written last). Every loaded module is asked, also one whose licence lapsed.
+
+### A person's own Autodesk sign-in; files in ACC (SDK 0.31.0, 0.32.0)
+
+Capability `connect.autodesk` (server, Connect 0.11.0) gives another module a person's **own**, read-only Autodesk
+sign-in (`data:read viewables:read`), so it shows only what that person may see in ACC; Connect keeps the tokens
+(encrypted, refreshed) and owns the one APS callback:
+
+```ts
+const acc = capability("connect.autodesk");          // undefined without Connect
+await acc.status(deps, userId);                       // { configured, signedIn, defaultRegion }
+await acc.userToken(deps, userId);                    // { accessToken, expiresAt, scopes } | null
+await acc.signIn(deps, reply, { userId, projectId, returnTo: "/projects/<id>/viewer?motor=autodesk" }); // { authorizeUrl }
+await acc.signOut(deps, userId);
+await acc.fileOrigin(db, projectId, fileId, versionId); // ACC hub, project, item, version, region | null
+await acc.fileAccState?.(db, projectId, fileId, versionId); // SDK 0.32.0: { origin, push, mapping }
+// Connect 0.12.0 (not in the SDK's type yet: check they exist):
+await acc.projectConnections?.(deps, projectId);      // [{ id, state: ready|needs_reauth|no_token, accProjectName, region }]
+await acc.connectionToken?.(deps, projectId, connectionId); // { accessToken, expiresAt, region }; server-side only
+// Connect 0.13.0: fileAccState of many file versions in a fixed number of queries, keyed by version id.
+await acc.filesAccState?.(db, projectId, [{ fileId, versionId }]); // Map<versionId, { origin, push, mapping }>
+```
+
+Since Connect 0.12.0 `fileOrigin` also names the connection (`connectionId`) the import or push went through, and the
+Autodesk Viewer (0.3.0) reads ACC with that connection on the server (its derivative proxy) instead of a person's own
+sign-in; the connection token must never be sent to a browser. The per-person members stay for viewer 0.2.x.
+
+`fileAccState` (SDK 0.32.0, optional) tells where a version stands in ACC: its origin (imported, linked or pushed by a
+folder mapping), the latest push of this very version with its status and error, and the mapping (SiteKeep → ACC)
+that covers the file's folder, with whether it sends the folder's ISO 19650 state. It only reads; nothing queues a
+push or a translation. `OpenButton` takes `localViewFailed` (SDK 0.32.0): the core's own model conversion of the
+version failed (for example a Revit release rvt-rs cannot read), so ACC's derivative is the way to view it.
+
+Web capability `autodeskViewer.file` (Autodesk Viewer module): `OpenButton` ({ projectId, fileId, versionId }) in the
+file drawer's actions. It asks its module whether the file came from ACC and renders nothing otherwise.
+
+### Approved quantities to the programme (SDK 0.34.0)
+
+Capability `planning.progress` (Planning 0.8.0): `replaceSource(db, { projectId, source: "form", sourceId, sourceRef,
+userId, entries })` replaces every progress entry of one record (a Field form) with `entries`
+(`PlanningProgressEntry`: activity code, date, chainage from–to in km, quantity, unit; none removes them) and rolls the
+programme up again: actual quantity, % complete against the planned quantity, actual start and finish
+([time–distance](../features/TIME_DISTANCE.md#progress-entries)). It is idempotent, so approving a form again never
+counts twice. Field 0.12.0 calls it when a progress form is approved and when its approval is revoked; without Planning
+nothing is sent. Field and Planning both carry the type locally, so they build against older SDKs; no minimum SDK
+version is needed.
+
+### Bridge kinds: sharing into another project (SDK 0.34.0)
+
+A module offers more things a project administrator may share read-only into another project through a
+[bridge](../features/PROJECT_BRIDGES.md#module-kinds-sdk-0340): `ServerModule.bridgeKinds` (`BridgeKindProvider`: `kind`,
+`label`, optional multiple-choice `options`, `sources`, `describe`) and `WebModule.bridgeKinds` (`{ kind, View }`). The
+core makes, lists, revokes and audits the bridge; the module serves the reading routes under
+`/projects/:pid/bridges/:bid/…`, opening the bridge with `openBridge(db, { projectId, bridgeId, user, kind })` (404
+unless it is active, of that kind, its module on, its maker still an administrator of the source) and reading only the
+bridged record with the returned `maker` access; `auditBridgeAccess` writes each read in both projects with
+`via: "bridge"`. Platform: `platform.dashboard`; Field: `field.forms` (their first releases on SDK 0.34.0). SDK 0.34.0 exports `openBridge`,
+`auditBridgeAccess` and the types `OpenBridge`, `BridgeKindProvider`, `BridgeKindOption`, `BridgeKindContext`,
+`BridgeKindRecord` (server) and `WebBridgeKind` (web); a module needs `>=0.34.0`.
+
+### What an empty report value reads as (SDK 0.35.0)
+
+A dataset field may carry `blank` (a message or text; `UNASSIGNED` from the core is the shared "Unassigned" / "Atanmamış"): what an
+empty value of that field reads as in report charts and tables. It is in the field catalog (`ReportFieldDto.blank`, in the reader's
+language) and `reportBlankLabels(datasets, names)` (shared) collects it per field for the dashboard frame. Without it the report
+shows its general "Not set" / "Belirtilmemiş". Optional: a module that sets nothing needs no minimum SDK version; one that reads
+`blank` or calls `reportBlankLabels` needs `>=0.35.0`.
+
+### Model Görüntüleyici's tabs (SDK 0.33.0)
+
+Web capability `autodeskViewer.tab` (Autodesk Viewer module 0.2.0): `ViewerTab` ({ projectId }). With it, Model
+Görüntüleyici (`/projects/:pid/viewer`) shows two tabs, "IFC (OpenBIM)" (the core's viewer) and "Autodesk"; without it
+the page is the IFC viewer alone. The open tab is in the address (`?motor=ifc|autodesk`); without `motor` an address of
+one viewer opens it (`v`, `issue`, `clash`… → IFC; `urn` → Autodesk), else the person's last tab (browser storage,
+per user), else IFC. Only the open tab is mounted, so switching frees the other viewer (WebGL, frame, listeners). A tab
+keeps its own state in the address and leaves the other parameters alone. `modelViewerPath(projectId, motor,
+params)` (web SDK) gives a tab's address; the old `/projects/:pid/autodesk-viewer?…` redirects to
+`viewer?motor=autodesk&…`.
+
+### Records linked to an outside system (SDK 0.30.0)
+
+Capability `connect.externalLinks` (Connect 0.9.2): `linkedIds(db, nativeType, ids)` returns the ids of the SiteKeep
+records (`"issue"`, `"work"`, …) that have a link to Autodesk ACC (`external_entity_links`). The core sends no
+assignment e-mail for such issues (in-app only; ACC mails its people); without Connect nothing is linked. `notify()`
+takes `mail: false` for an in-app-only notification (no e-mail, no notification channel).
+`NotificationEvent` also carries `projectName` and `actorName` (who assigned or sent it).
 
 ### Field hints and decimal inputs (SDK 0.28.0)
 
@@ -303,6 +421,7 @@ the consumer hides the feature; the provider may not be installed.
 | `ai.tasks` (server) | AI | Today: open "Today's Summary" task | No task |
 | `ai.ui` (web) | AI | Ask panel, "Send to AI", Administration and project AI settings | Buttons and tabs hidden |
 | `planning.schedules` (server) | Planning | Cost: schedule activities, data date, 4D links and planner permission in 5D; "Today" labels | Cost is not linked to activities, planner = project manager; no labels |
+| `planning.progress` (server) | Planning | Field: approved quantities of progress forms (approve, revoke, approve again) | Forms are approved as before; no quantities reach a programme |
 | `planning.fourD` (web) | Planning | The viewer's 4D panel (`?takvim=1`) | 4D button hidden |
 | `coordinate.modelSets` (server) | Coordinate | Editing / deleting model sets | No check (no tests) |
 | `coordinate.linkTargets` (server) | Coordinate | Issue ↔ clash group link | 404 |
@@ -310,6 +429,9 @@ the consumer hides the feature; the provider may not be installed.
 | `coordinate.clashTests` (web) | Coordinate | Coordination: Clash Tests tab | Tab hidden |
 | `coordinate.viewerClash` (web) | Coordinate | The viewer's clash mode | `?clash=` is ignored |
 | `coordinate.paramFile` (web) | Coordinate | File drawer parameter button / badge | Hidden |
+| `connect.autodesk` (server) | Connect | Autodesk Viewer: ACC origin of a file and (Connect 0.12.0, not yet in the SDK type) the project's ACC connection and its server-side token (`projectConnections`, `connectionToken`); the per-person sign-in members stay for viewer 0.2.x | The viewer page asks for Connect |
+| `autodeskViewer.file` (web) | Autodesk Viewer | File drawer: "Autodesk'te aç" for files whose copy is in ACC | Hidden |
+| `autodeskViewer.tab` (web) | Autodesk Viewer | Model Görüntüleyici: the "Autodesk" tab next to "IFC (OpenBIM)" | No tabs: the IFC viewer alone |
 | `field.forms` (server) | Field | "Today", hub labels, locations, two report datasets, Fotoğraflar (form photos), the issue page (linked forms) | Form rows and counts empty; no form photos, no linked forms |
 | `field.externalForms` (server) | Field | Forma Sync: Autodesk forms | Forms are not synced |
 | `field.newFormDialog` (web) | Field | Works "+ New" → Form | Option hidden |
@@ -319,6 +441,7 @@ the consumer hides the feature; the provider may not be installed.
 | `platform.reports` (web) | Platform | "Raporlar" Dashboards tab, "Rapor" shortcuts open the builder, "Save as report" in Modele Sor | Fixed lists only; shortcuts open the module's lists; button hidden |
 | `manage.templateApply` (server) | Manage | Project from a template (format v2): the template's `rfi`, `submittals`, `meetings` ([project templates](../features/PROJECT_TEMPLATES.md#module-hook)) | The part is skipped and reported (`module_not_installed`, or `unsupported` for a version without the handler) |
 | `field.templateApply` (server) | Field | Project from a template (format v2): the template's `forms` | As above |
+| Bridge kinds (`ServerModule.bridgeKinds`, `WebModule.bridgeKinds`; SDK 0.34.0) | Platform (`platform.dashboard`), Field (`field.forms`) | "Köprüler": what may be shared, the lists, the target's read-only view | The kind is not offered; its bridges are not listed in the target and answer 404 (they come back with the module) |
 
 New capability: add the type to `sdk/capabilities.ts`, the providing module registers it, and the consumer requests it with `capability(...)`
 / `webCapability(...)`.
@@ -411,7 +534,7 @@ repository** (Read).
 | Package | Repositories that need to read it |
 |---|---|
 | `bim-viewer` | `7d-cde` and module repositories that use the viewer types (`sitekeep-coordinate`, `sitekeep-planning` …) |
-| `sitekeep-sdk` | `sitekeep-cost`, `sitekeep-field`, `sitekeep-coordinate`, `sitekeep-planning`, `sitekeep-ai`, `sitekeep-manage`, `sitekeep-connect`, `sitekeep-platform` (and later module repositories) |
+| `sitekeep-sdk` | `sitekeep-cost`, `sitekeep-field`, `sitekeep-coordinate`, `sitekeep-planning`, `sitekeep-ai`, `sitekeep-manage`, `sitekeep-connect`, `sitekeep-platform`, `sitekeep-autodesk-viewer` (and later module repositories) |
 | `sitekeep-ee-cost` | `7d-cde` |
 | `sitekeep-ee-field` | `7d-cde` |
 | `sitekeep-ee-coordinate` | `7d-cde` |
@@ -420,6 +543,7 @@ repository** (Read).
 | `sitekeep-ee-manage` | `7d-cde` |
 | `sitekeep-ee-connect` | `7d-cde` |
 | `sitekeep-ee-platform` | `7d-cde` |
+| `sitekeep-ee-autodesk-viewer` | `7d-cde` |
 
 Developer machines and the production server use a personal token with `read:packages` (`NODE_AUTH_TOKEN`, `.npmrc`).
 

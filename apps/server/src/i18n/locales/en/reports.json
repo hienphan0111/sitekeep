@@ -1,5 +1,8 @@
 {
   "datasets": {
+    "blank": {
+      "unassigned": "Unassigned"
+    },
     "files": {
       "label": "Files",
       "description": "Files in the folders you can view (one row per file, with the current version).",
@@ -17,13 +20,18 @@
         "uploadedAt": "Last Upload Date",
         "createdBy": "First Uploaded By",
         "createdAt": "First Upload Date",
-        "securityClass": "Security Class"
+        "securityClass": "Security Class",
+        "markupCount": "Markup Count",
+        "issueCount": "Issue Count",
+        "openIssueCount": "Open Issue Count"
       },
       "hints": {
         "extension": "lower case, without the dot: pdf, ifc, dwg",
         "folderPath": "without the root folder, separated by ' / '",
         "size": "size of the current version",
-        "securityClass": "ISO 19650-5 security class (the file's own or the one from its folder)."
+        "securityClass": "ISO 19650-5 security class (the file's own or the one from its folder).",
+        "markupCount": "visible markups on the current version (published and your own drafts)",
+        "issueCount": "issues linked to the current version or to its markups"
       },
       "dynamicDescription": "File attributes, e.g. attributes.Status, attributes.Revision, attributes.Discipline"
     },
@@ -45,6 +53,35 @@
         "derivativeStatus": "Model Conversion Status"
       }
     },
+    "markups": {
+      "label": "Markups",
+      "description": "Markups on the files you can view (one row per markup, all versions). Drafts are visible only to their author; markups made in a review and not released are left out.",
+      "fields": {
+        "id": "Markup ID",
+        "fileId": "File ID",
+        "file": "File Name",
+        "folderPath": "Folder Path",
+        "folderState": "ISO 19650 State",
+        "version": "Version No.",
+        "isLatest": "Is Current Version",
+        "page": "Page",
+        "shapeCount": "Shape Count",
+        "author": "Author",
+        "authorCompany": "Author's Company",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "status": "Status",
+        "fromReview": "From a Review",
+        "issueCount": "Linked Issue Count",
+        "openIssueCount": "Linked Open Issue Count"
+      },
+      "hints": {
+        "isLatest": "the markup is on the file's current version",
+        "status": "draft or published",
+        "fromReview": "made in a review and released to the file",
+        "shapeCount": "number of shapes in the markup: clouds, arrows, texts, measurements"
+      }
+    },
     "issues": {
       "label": "Issues",
       "description": "Issues in the project (one row per issue).",
@@ -63,14 +100,18 @@
         "createdAt": "Created",
         "updatedAt": "Updated",
         "overdue": "Is Overdue",
-        "daysOverdue": "Delay (days)"
+        "daysOverdue": "Delay (days)",
+        "file": "Linked File",
+        "folderPath": "Linked File's Folder Path"
       },
       "hints": {
         "isOpen": "true unless the status is 'closed'",
         "assigneeCompany": "the assigned company or the assignee's company",
         "dueDate": "YYYY-MM-DD",
         "overdue": "due date before today and the issue is not closed",
-        "daysOverdue": "days past the due date; otherwise null"
+        "daysOverdue": "days past the due date; otherwise null",
+        "file": "the file(s) the issue is linked to, comma-separated; only files you can see",
+        "folderPath": "without the root folder, separated by ' / '"
       }
     },
     "activity": {
@@ -467,6 +508,30 @@
     "direction": {
       "gelen": "Incoming",
       "giden": "Outgoing"
+    },
+    "specDiscipline": {
+      "MIM": "Architecture",
+      "INS": "Civil / Structural",
+      "GEO": "Geotechnical",
+      "MEK": "Mechanical",
+      "ELK": "Electrical",
+      "ALT": "Infrastructure",
+      "PEY": "Landscape",
+      "GNL": "General"
+    },
+    "specKind": {
+      "MOS": "Material Approval Submittal",
+      "NUM": "Sample",
+      "UCZ": "Shop Drawing",
+      "YB": "Method Statement",
+      "IP": "Schedule",
+      "ISG": "Health and Safety",
+      "TR": "Technical Report / Calculation",
+      "PMR": "Periodic Inspection",
+      "KS": "Quality / Test",
+      "IKOF": "Works Inspection Approval Form",
+      "BAS": "Submittal for Information",
+      "MKF": "Site Material Acceptance"
     }
   },
   "errors": {

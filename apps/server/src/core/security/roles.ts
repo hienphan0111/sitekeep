@@ -131,7 +131,8 @@ export function explainFolderAccess(tree: FolderTree, who: AccessSubject, folder
       subjectId: g.subjectId,
       level: g.level,
       folderId: g.folderId,
-      folderName: tree.get(g.folderId).name,
+      // The built-in folders in the reader's language ("Project Files", not the stored "Proje Dosyaları").
+      folderName: tree.displayName(g.folderId),
       inherited: g.folderId !== folderId,
       decisive,
     });
@@ -142,7 +143,7 @@ export function explainFolderAccess(tree: FolderTree, who: AccessSubject, folder
       subjectId: outside.teamId,
       level: "none",
       folderId: outside.ownedFolderId,
-      folderName: tree.get(outside.ownedFolderId).name,
+      folderName: tree.displayName(outside.ownedFolderId),
       inherited: outside.ownedFolderId !== folderId,
       decisive: perm.level === "none",
     });

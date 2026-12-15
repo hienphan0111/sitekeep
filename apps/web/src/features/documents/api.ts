@@ -1,4 +1,5 @@
 import type {
+  FileMarkupCountsDto,
   QuickFileDto,
   QuickFileList,
   AttributeDefinition,
@@ -12,6 +13,8 @@ import type {
   FileDto,
   FileVersionDto,
   DocumentsViewPrefs,
+  DocumentsColumnsDto,
+  DocsExportInput,
   FolderDto,
   FolderSearchHitDto,
   FolderSettingsDto,
@@ -130,8 +133,9 @@ export interface DocIntelSuggestResult {
 export const documentsApi = {
   folder: (projectId: string, folderId: string, signal?: AbortSignal) =>
     get<FolderWithPath>(`/projects/${projectId}/folders/${folderId}`, { signal }),
-  contents: (projectId: string, folderId: string, signal?: AbortSignal) =>
-    get<FolderContents>(`/projects/${projectId}/folders/${folderId}/contents`, { signal }),
+  /** `include`: extra data for optional list columns (#357), fetched only while such a column is on. */
+  contents: (projectId: string, folderId: string, include: readonly string[] = [], signal?: AbortSignal) =>
+    get<FolderContents>(`/projects/${projectId}/folders/${folderId}/contents${include.length ? `?include=${include.join(",")}` : ""}`, { signal }),
   externalSources: (projectId: string, signal?: AbortSignal) =>
     get<ExternalDocumentSource[]>(`/projects/${projectId}/external-documents/sources`, { signal }),
   externalContents: (projectId: string, sourceId: string, parentId?: string | null, signal?: AbortSignal) => {
@@ -146,6 +150,34 @@ export const documentsApi = {
       `/projects/${projectId}/folders/search?q=${encodeURIComponent(q)}${opts.upload ? "&upload=1" : ""}${opts.limit ? `&limit=${opts.limit}` : ""}`,
       { signal },
     ),
+  /** List columns (#357): the caller's choice for the project, the project default and the dynamic column sources. */
+  columnsConfig: (projectId: string, signal?: AbortSignal) => get<DocumentsColumnsDto>(`/projects/${projectId}/documents-columns`, { signal }),
+  saveColumns: (projectId: string, columns: string[]) => put<{ columns: string[] }>(`/projects/${projectId}/documents-columns`, { columns }),
+  forgetColumns: (projectId: string) => del(`/projects/${projectId}/documents-columns`),
+  saveDefaultColumns: (projectId: string, columns: string[]) =>
+    put<{ projectDefault: string[] }>(`/projects/${projectId}/documents-columns/default`, { columns }),
+  clearDefaultColumns: (projectId: string) => del(`/projects/${projectId}/documents-columns/default`),
+  /** Downloads the list as shown (columns in order) as .xlsx. */
+  exportList: async (projectId: string, input: DocsExportInput) => {
+    const response = await fetch(`/api/v1/projects/${projectId}/documents/export`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!response.ok) {
+      const data = safeJson(await response.text()) as { message?: string } | null;
+      throw new ApiError(response.status, data?.message ?? `HTTP ${response.status}`, data);
+    }
+    const href = URL.createObjectURL(await response.blob());
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.download = `${input.name || "documents"}.xlsx`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 10_000);
+  },
   viewPrefs: (signal?: AbortSignal) => get<DocumentsViewPrefs>("/me/documents-view", { signal }),
   saveViewPrefs: (prefs: DocumentsViewPrefs) => put<DocumentsViewPrefs>("/me/documents-view", prefs),
   materializeFolder: (projectId: string, folderId: string, path: string[]) =>
@@ -311,6 +343,9 @@ export const documentsApi = {
     del<{ folders: number; files: number; removedObjects: number }>(
       `/projects/${projectId}/trash/folders/${folderId}`,
     ),
+  /** Markup and issue counts of the folder's files (#355, the list's Markups / Issues columns). */
+  folderMarkupCounts: (projectId: string, folderId: string, signal?: AbortSignal) =>
+    get<FileMarkupCountsDto[]>(`/projects/${projectId}/folders/${folderId}/markup-counts`, { signal }),
   folderApprovals: (projectId: string, folderId: string, signal?: AbortSignal) =>
     get<VersionApprovalDto[]>(`/projects/${projectId}/folders/${folderId}/approvals`, { signal }),
   fileApprovals: (projectId: string, fileId: string, signal?: AbortSignal) =>

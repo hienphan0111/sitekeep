@@ -23,7 +23,7 @@ Path: project menu **Administration → System Status** (`/projects/:id/sistem-d
 | In place | What | Real? |
 |---|---|---|
 | `GET /api/v1/admin/status` | health, disk `statfs`, memory, `jobs` count, kill switch | yes; `STATUS_DEMO=0` in production |
-| Summary line, Health → Application | the backup sentence comes from `backup.scheduled`, like the Automatic Backup card; the version is the release (`SITEKEEP_VERSION`) or "Development build (commit)" (`SITEKEEP_SOURCE_COMMIT`; `deploy/deploy.sh` passes both), the same as New Versions, whose second line is the latest *published* release | yes (#206) |
+| Summary line, Health → Application | the backup sentence comes from `backup.scheduled`, like the Automatic Backup card; the version is the build's label, the same as the About page: the release ("1.0.1", `SITEKEEP_VERSION`), a build of main as the latest release, its commit and build day ("1.0.1+9a4c553 (2026-12-09)": `deploy/deploy.sh` passes the `git describe` as `SITEKEEP_VERSION`, `SOURCE_COMMIT` and `BUILD_DATE`), or "Development build (commit)" only for a build without a version (`npm run dev`), the same as New Versions, whose second line is the latest *published* release | yes (#206) |
 | Database row | engine only (no invented size) | yes |
 | `STATUS_DEMO=1` (development) | 16 GB / 500 GB, PostgreSQL 17, nightly backup at 02:00, queue 3/1/47 | no; to hide the Mac's disk |
 | Cards | Health, Resources, Job Queue, Automatic Backup, Maintenance, Recent Errors, External Connections | yes (shell) |

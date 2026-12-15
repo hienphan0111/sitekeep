@@ -5,6 +5,7 @@ import { webModules } from "../modules";
 import { ProjectShell } from "../layout/ProjectShell";
 import { Shell } from "../layout/Shell";
 import { LegacyProjectRedirect } from "./LegacyProjectRedirect";
+import { autodeskViewerRedirect } from "../../features/coordination/model-motor";
 // The offline queue page is in the main bundle: it must open without the network (a lazy chunk may not be cached).
 import { SyncPage } from "../../offline/SyncPage";
 // Every page is its own chunk (pages.tsx): a direct URL loads the shell and that page only.
@@ -122,6 +123,8 @@ export function AppRoutes({ user }: { user: UserDto | null }) {
           <Route path="assets" element={<AssetsPage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="viewer" element={<ViewerPage />} />
+          {/* The old "Autodesk Görüntüleyici" page: Model Görüntüleyici's Autodesk tab, the opened file kept. */}
+          <Route path="autodesk-viewer" element={<AutodeskViewerRedirect />} />
           <Route path="coordination" element={<Navigate to="sets" replace />} />
           <Route path="coordination/:section" element={<CoordinationPage />} />
           <Route path="coordination/:section/:id" element={<CoordinationPage />} />
@@ -139,6 +142,12 @@ export function AppRoutes({ user }: { user: UserDto | null }) {
 }
 
 /** The old PDF viewer address (/view/:versionId): the same view at /open/:versionId?as=pdf, query kept. */
+function AutodeskViewerRedirect() {
+  const { pid } = useParams();
+  const { search, hash } = useLocation();
+  return <Navigate replace to={`/projects/${pid}/${autodeskViewerRedirect(search)}${hash}`} />;
+}
+
 function LegacyViewRedirect() {
   const { pid, versionId } = useParams();
   const { search } = useLocation();

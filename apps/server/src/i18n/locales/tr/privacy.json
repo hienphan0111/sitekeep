@@ -151,14 +151,12 @@
       "oauth_codes": "Süresi dolmuş OAuth yetkilendirme kodları",
       "oauth_refresh_tokens": "Süresi dolmuş OAuth yenileme anahtarları",
       "invitations": "Kabul edilmemiş davetler (süresi dolmuş ya da geri alınmış)",
-      "personal_exports": "Kişisel veri dışa aktarımları (ZIP)"
+      "personal_exports": "Kişisel veri dışa aktarımları (ZIP)",
+      "feedback": "Kapatılmış geri bildirimler (Tamamlandı, Kapatıldı) ve görselleri"
     }
   },
   "feedback": {
-    "notifyTitle": "Geri bildirim: {{name}}",
-    "tooMany": "Bir saat içinde çok fazla geri bildirim gönderildi. Biraz sonra tekrar deneyin.",
     "tooManyPages": "Çok fazla sayfa gönderildi.",
-    "adminOnly": "Geri bildirimleri ve kullanım ölçümünü yalnız sistem yöneticileri görebilir.",
-    "entity": "Geri bildirim"
+    "adminOnly": "Kullanım ölçümünü yalnız sistem yöneticileri görebilir."
   }
 }

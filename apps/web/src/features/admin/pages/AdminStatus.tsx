@@ -265,7 +265,7 @@ function StatusCards({
 
   return (
     <div className="stack">
-      <div className="card">
+      <div className="card" data-tour="status-summary">
         <div className="row wrap" style={{ gap: 12 }}>
           <div style={{ flex: "1 1 280px" }}>
             <h2 style={{ margin: "0 0 4px" }}>{t("systemStatus.title")}</h2>
@@ -281,7 +281,7 @@ function StatusCards({
 
       <UpdatesPanel />
 
-      <div className="card">
+      <div className="card" data-tour="status-health">
         <h2>{t("systemStatus.health.title")}</h2>
         <table className="phone-cards">
           <tbody>
@@ -382,7 +382,7 @@ function StatusCards({
 
       <CapacityCard />
 
-      <div className="card">
+      <div className="card" data-tour="status-queue">
         <div className="row wrap" style={{ gap: 12 }}>
           <div style={{ flex: "1 1 280px" }}>
             <h2 style={{ margin: "0 0 4px" }}>{t("systemStatus.queue.title")}</h2>
@@ -412,7 +412,7 @@ function StatusCards({
 
       <FailedJobsCard onChanged={onJobsChanged} />
 
-      <div className="card">
+      <div className="card" data-tour="status-backup">
         <div className="row wrap" style={{ gap: 12 }}>
           <div style={{ flex: "1 1 280px" }}>
             <h2 style={{ margin: "0 0 4px" }}>{t("systemStatus.backup.title")}</h2>
@@ -467,7 +467,7 @@ function StatusCards({
         </div>
       </div>
 
-      <div className="card">
+      <div className="card" data-tour="status-maintenance">
         <div className="row wrap" style={{ gap: 12 }}>
           <div style={{ flex: "1 1 280px" }}>
             <h2 style={{ margin: "0 0 4px" }}>{t("systemStatus.maintenance.title")}</h2>
@@ -493,7 +493,7 @@ function StatusCards({
         </div>
       </div>
 
-      <div className="card">
+      <div className="card" data-tour="status-errors">
         <div className="row wrap" style={{ gap: 12 }}>
           <div style={{ flex: "1 1 280px" }}>
             <h2 style={{ margin: "0 0 4px" }}>{t("systemStatus.recentErrors.title")}</h2>

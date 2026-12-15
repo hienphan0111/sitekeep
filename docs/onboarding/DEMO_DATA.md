@@ -10,7 +10,7 @@ transmittal, issue, form) was copied.
 |---|---|---|---|---|
 | `PKF-DEMO` | PKF IBB-Raylı Sistem Daire Başkanlığı (M10) | 2,278 → 2,278 | 12,409 → 4,003 | 0.322 |
 | `MBE-DEMO` | MBE METRO PROJESİ (M7) | 5,793 → 3,887 | 36,732 → 4,001 | 0.109 |
-| `DNM-DEMO` | Dikimevi–Natoyolu Metro (A1 Ankaray extension) | 1,410 → 1,410 | 1,887 → 1,887 | 1.000 |
+| `DNM-DEMO` | Kuzeykent–Yeşilvadi Metro (fictional line extension) | 1,410 → 1,410 | 1,887 → 1,887 | 1.000 |
 | `RLW-DEMO` | Railway_ISO19650 | not set up | — | — |
 
 The Railway_ISO19650 project has 1,776 folders but **no files, naming standard, reviews or issues** (an empty template).
@@ -101,7 +101,7 @@ Review and issue names start with `DEMO-001 …`; their descriptions are "SiteKe
 | Duration | 8 min 14 s | 13 min 30 s (resumed run) | 2 min 45 s |
 
 Real (Forma) figures: PKF 733 reviews (330 open, 399 closed, 4 cancelled), 17 issues (13 overdue);
-MBE 2,049 reviews (594 open, 1,318 closed, 137 cancelled), 249 issues (10 overdue). Dikimevi has no reviews, issues
+MBE 2,049 reviews (594 open, 1,318 closed, 137 cancelled), 249 issues (10 overdue). Kuzeykent has no reviews, issues
 or workflow templates; the two templates in DNM-DEMO (Designer → Contractor 7 days; Contractor → Consultant 15 days →
 Client 30 days) and the distributions are **assumptions**.
 

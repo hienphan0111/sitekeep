@@ -30,6 +30,8 @@ export interface StoreyRow {
 export interface ToolsState {
   nav: NavMode;
   walkSpeed: number;
+  /** Wheel / pinch zoom sensitivity (0.25–2, default 1). */
+  zoomSensitivity: number;
   pointerLocked: boolean;
   storeys: StoreyRow[] | null;
   storeysLoading: boolean;
@@ -45,6 +47,9 @@ export interface ToolsState {
   xray: boolean;
   hasSelection: boolean;
   hidden: boolean;
+  /** Approximate geometry of converted models (ViewerEngine.setApproximate): how it is shown and how many. */
+  approxMode: ApproxMode;
+  approxCount: number;
   helpOpen: boolean;
   /** Short status line ("Bir yüze çift tıklayın"…), null when idle. */
   hint: string | null;
@@ -53,11 +58,19 @@ export interface ToolsState {
 export interface ViewerToolsOptions {
   /** Storeys from the server's element index (name + IFC elevation); null when not available. */
   serverStoreys?: (versionId: string) => Promise<StoreyInfo[] | null>;
-  /** "F" / Sığdır. */
+  /** "F" / Sığdır without a selection (with one, F frames the selection). */
   onFit?: () => void;
 }
 
 const XRAY_OPACITY = 0.12;
+
+/** "Yaklaşık geometri": shown as drawn (default), coloured with the legend, or hidden. */
+export type ApproxMode = "show" | "highlight" | "hide";
+export const APPROX_MODES: readonly ApproxMode[] = ["show", "highlight", "hide"];
+/** Colour of approximate elements in "Vurgula": a translucent sand, apart from the selection, comparison and 4D colours. */
+export const APPROX_COLOR = "#c2a878";
+export const APPROX_OPACITY = 0.55;
+const APPROX_STYLE = "approx-geometry";
 
 export class ViewerTools implements ViewpointExtrasSource {
   readonly sections: SectionTool;
@@ -72,6 +85,12 @@ export class ViewerTools implements ViewpointExtrasSource {
   private storeyIndex: number | null = null;
   private xray = false;
   private hidden = false;
+  private approxMode: ApproxMode = "show";
+  private approxCount = 0;
+  /** What "Gizle" hid, shown again when the mode changes. */
+  private approxHidden: OBC.ModelIdMap | null = null;
+  private approxRun: Promise<void> = Promise.resolve();
+  private readonly offApprox: () => void;
   private helpOpen = false;
   private hint: string | null = null;
   private down: { x: number; y: number; type: string } | null = null;
@@ -96,6 +115,7 @@ export class ViewerTools implements ViewpointExtrasSource {
     window.addEventListener("keydown", this.onKeyDown);
     engine.highlighter.events.select!.onHighlight.add(this.onSelection);
     engine.highlighter.events.select!.onClear.add(this.onSelection);
+    this.offApprox = engine.onApproximateChange(() => void this.applyApprox());
     this.snapshot = this.buildState();
   }
 
@@ -124,6 +144,7 @@ export class ViewerTools implements ViewpointExtrasSource {
     return {
       nav: this.nav,
       walkSpeed: this.walk.speed,
+      zoomSensitivity: this.engine.zoomSensitivity,
       pointerLocked: this.walk.pointerLocked,
       storeys: this.storeys?.list ?? null,
       storeysLoading: this.storeysLoading,
@@ -139,6 +160,8 @@ export class ViewerTools implements ViewpointExtrasSource {
       xray: this.xray,
       hasSelection: this.selectionCount() > 0,
       hidden: this.hidden,
+      approxMode: this.approxMode,
+      approxCount: this.approxCount,
       helpOpen: this.helpOpen,
       hint: this.hint,
     };
@@ -168,6 +191,8 @@ export class ViewerTools implements ViewpointExtrasSource {
       case "nav:plan":
         return this.setNav("plan");
       case "fit":
+        // "Seçime odaklan" when something is selected, else the whole model.
+        if (this.selectionCount() > 0 && (await this.engine.focusSelection())) return;
         this.options.onFit?.();
         return;
       case "section:plane":
@@ -242,6 +267,11 @@ export class ViewerTools implements ViewpointExtrasSource {
 
   setWalkSpeed(speed: number) {
     this.walk.setSpeed(speed);
+  }
+
+  setZoomSensitivity(value: number) {
+    this.engine.setZoomSensitivity(value);
+    this.emit();
   }
 
   setJoystick(input: MoveInput) {
@@ -436,6 +466,49 @@ export class ViewerTools implements ViewpointExtrasSource {
   async showAll() {
     if (this.engine.fragments.list.size) await this.engine.components.get(OBC.Hider).set(true);
     this.hidden = false;
+    // "Tümünü göster" shows what the person hid; approximate elements hidden with their own switch stay hidden.
+    this.approxHidden = null;
+    if (this.approxMode === "hide") await this.applyApprox();
+    this.engine.fragments.core.update(true);
+    this.emit();
+  }
+
+  // ---- Approximate geometry
+
+  /** "Yaklaşık geometri: Göster / Vurgula / Gizle" for the elements the host marked (ViewerEngine.setApproximate). */
+  async setApproxMode(mode: ApproxMode) {
+    this.approxMode = mode;
+    await this.applyApprox();
+  }
+
+  /** Applies the mode to the marked elements of the loaded models, one run after the other. */
+  private applyApprox(): Promise<void> {
+    this.approxRun = this.approxRun.then(() => this.applyApproxNow()).catch(() => undefined);
+    return this.approxRun;
+  }
+
+  private async applyApproxNow() {
+    if (this.disposed) return;
+    const hl = this.engine.highlighter;
+    if (hl.styles.has(APPROX_STYLE) && hl.selection[APPROX_STYLE]) await hl.clear(APPROX_STYLE);
+    const hider = this.engine.components.get(OBC.Hider);
+    if (this.approxHidden) {
+      const shown = Object.fromEntries(Object.entries(this.approxHidden).filter(([id]) => this.engine.fragments.list.has(id)));
+      if (Object.keys(shown).length) await hider.set(true, shown);
+      this.approxHidden = null;
+    }
+    this.approxCount = this.engine.approximateCount();
+    const items = this.approxCount && this.approxMode !== "show" ? await this.engine.approximateItems() : {};
+    if (Object.keys(items).length) {
+      if (this.approxMode === "highlight") {
+        if (!hl.styles.has(APPROX_STYLE))
+          hl.styles.set(APPROX_STYLE, { color: new THREE.Color(APPROX_COLOR), opacity: APPROX_OPACITY, transparent: true, renderedFaces: 0 as const });
+        await hl.highlightByID(APPROX_STYLE, items, true, false);
+      } else {
+        await hider.set(false, items);
+        this.approxHidden = items;
+      }
+    }
     this.engine.fragments.core.update(true);
     this.emit();
   }
@@ -555,7 +628,10 @@ export class ViewerTools implements ViewpointExtrasSource {
     void this.dropIn(e.clientX, e.clientY);
   };
 
-  /** Double-click on a floor in Yörünge / Plan: start walking there at eye height. */
+  /**
+   * Double-click in Yörünge / Plan: on a floor, start walking there at eye height; on anything
+   * else (a wall, a column, a pipe) frame the element the click selected.
+   */
   private async dropIn(clientX: number, clientY: number) {
     const hit = await this.engine.fragments.raycast({
       camera: this.engine.world.camera.three,
@@ -563,12 +639,17 @@ export class ViewerTools implements ViewpointExtrasSource {
       dom: this.canvas,
     });
     if (!hit) return;
-    if (hit.normal && Math.abs(hit.normal.y) < 0.6) return; // a wall, not a floor
+    if (hit.normal && Math.abs(hit.normal.y) < 0.6) {
+      if (this.nav === "orbit") await this.engine.focusSelection();
+      return;
+    }
     await this.setNav("walk", { walkAt: new THREE.Vector3(hit.point.x, hit.point.y + EYE_HEIGHT, hit.point.z) });
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
     if (isTypingTarget(e.target) || e.repeat) return;
+    // Not while the viewer is paused behind another tab of its page.
+    if (this.engine.paused) return;
     // Only when the viewer page is in front (no dialog open).
     if (document.querySelector("[role='dialog']")) return;
     if (e.key === "Enter" && this.measure.active === "area") {
@@ -589,6 +670,7 @@ export class ViewerTools implements ViewpointExtrasSource {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.offApprox();
     this.walk.dispose();
     this.listeners.clear();
     const canvas = this.engine.world.renderer?.three.domElement;

@@ -239,7 +239,7 @@ function revisionTable(lines: Line[]): { rows: RevisionRow[]; headerLines: Set<n
         const revCell = segs
           .filter((s) => Math.abs(center(s).x - revX) <= Math.max(25, revSeg.x1 - revSeg.x0) || (s.x0 <= revX && s.x1 >= revX))
           .sort((a, b) => Math.abs(center(a).x - revX) - Math.abs(center(b).x - revX))[0];
-        const rev = revCell ? normalizeRevision(revCell.text.split(/\s+/)[0]!) : null;
+        const rev = revCell ? revisionValue(revCell.text.split(/\s+/)[0]!) : null;
         if (!revCell || !rev) {
           misses++;
           continue;
@@ -394,7 +394,7 @@ export function analyzePage(page: WorkerPage, pageCount: number, lang: string = 
   // The latest revision-table row stands in for a missing Rev field.
   const latest = table.rows[table.rows.length - 1];
   if (latest && !fields.some((f) => f.key === "revision")) {
-    fields.push({ key: "revision", label: "Revizyon Tablosu", value: latest.rev, confidence: 0.75, source: "table", page: page.n });
+    fields.push({ key: "revision", label: tFor(lang)("docintel:antet.revisionTable"), value: latest.rev, confidence: 0.75, source: "table", page: page.n });
   }
 
   const codes = findCodes(lines, region);
@@ -423,8 +423,17 @@ export function antetNote(a: Pick<AntetResult, "hasText" | "kind" | "fields" | "
   return undefined;
 }
 
+/**
+ * A revision as printed: an ISO 19650 UK NA work-in-progress code keeps its minor part ("P01.03",
+ * which normalizeRevision reads as P01), so the upload dialog can take it over; others normalised.
+ */
+function revisionValue(value: string): string | null {
+  const v = value.trim().toUpperCase();
+  return /^[PC]\d{2,3}\.\d{2,3}$/.test(v) ? v : normalizeRevision(value);
+}
+
 function normalizeValue(key: AntetFieldKey, value: string): string {
-  if (key === "revision") return normalizeRevision(value) ?? value;
+  if (key === "revision") return revisionValue(value) ?? value;
   if (key === "date") return parseDate(value) ?? value;
   return value.replace(/\s+/g, " ").trim();
 }

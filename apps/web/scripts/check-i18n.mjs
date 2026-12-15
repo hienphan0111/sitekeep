@@ -27,7 +27,9 @@ const SKIP_NODES = new Set([
   "TSLiteralType",
   "TSEnumDeclaration",
 ]);
-const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;
+// A Turkish letter, or a common Turkish word written without one ("Revizyon" slipped through as a
+// fallback attribute name in English projects).
+const TURKISH = /[çğıöşüÇĞİÖŞÜ]|\b(?:Revizyon|Tablosu|Pafta|Antet|Firma|Firmalar|Uygunluk|Tarih|Konu|Durum|Onay|Belge|Dosya|Klasor|Yazi|Proje|Kaydet|Ekle|Tamam|Evet|Hayir|Taslak|Teslim|Sayfa|Gelen|Giden)\b/;
 /** A word a reader sees: 2+ letters, one of them lowercase (so "PDF", "CDE" pass). */
 const WORD = /\p{L}*\p{Ll}\p{L}*/u;
 const hasWord = (text) => text.split(/[^\p{L}]+/u).some((w) => w.length >= 2 && WORD.test(w));

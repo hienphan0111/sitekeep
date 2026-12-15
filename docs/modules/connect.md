@@ -6,7 +6,19 @@ SiteKeep Connect contains the enterprise connections:
 - two-way sync from 0.7.0: folder mappings in either direction, issues / comments / new RFIs written to ACC, conflict
   rules, and the **Connect to ACC / Forma** step of the new-project wizard ([Forma Sync → Two-way](../features/FORMA_SYNC.md#two-way-sync-connect-070)),
 - editing office files in the browser (WOPI for ONLYOFFICE / Collabora),
-- Revit `.rvt` models in the model viewer, converted on the server without Autodesk (from 0.5.0).
+- Revit `.rvt` models in the model viewer, converted on the server without Autodesk (from 0.5.0),
+- from 0.11.0 the capability `connect.autodesk` for the [Autodesk Viewer](autodesk-viewer.md) module: a person's own
+  read-only Autodesk sign-in (`data:read viewables:read`, table `autodesk_user_tokens`, migration `0003`) and where a
+  SiteKeep file version stands in ACC (imported, pushed, the mapping that would push it); from 0.12.0 also the
+  project's ACC connection for the viewer (`projectConnections`, `connectionToken`: the connection's token for the
+  viewer's server-side derivative proxy, never sent to a browser). The viewer (0.3.0) no longer uses the per-person
+  sign-in; it and its table stay for older viewer releases. From 0.13.0 `filesAccState` (the viewer's model list, in
+  bulk),
+- from 0.13.0 "Dokümanları ACC ile eşitle": the project's Dokümanlar ↔ ACC Project Files, both ways, same folders, in
+  one step on the connect form or the Forma Eşitleme page ([Forma Sync → Documents mirror](../features/FORMA_SYNC.md#documents-mirror-connect-0130);
+  migration `0004_connect_documents_mirror`); from 0.13.1 also in the new-project wizard's ACC step (on by default,
+  same texts and defaults as the connect form; made when the project is created; the per-folder mappings only when it is
+  turned off).
 
 Product description: SiteKeep editions and modules §2, §3.2.
 Feature documents: [Forma Sync](../features/FORMA_SYNC.md).
@@ -15,7 +27,7 @@ Feature documents: [Forma Sync](../features/FORMA_SYNC.md).
 |---|---|
 | Repository | [sitekeephq/sitekeep-connect](https://github.com/sitekeephq/sitekeep-connect) (private); local clone `~/Desktop/7dimensions/sitekeep-connect` |
 | Package | `@sitekeephq/sitekeep-ee-connect` (GitHub Packages) |
-| Version in this repository | `0.7.0` (`apps/server/package.json`, `apps/web/package.json`) |
+| Version in this repository | `0.13.1` (`apps/server/package.json`, `apps/web/package.json`) |
 | SDK used | `@sitekeephq/sitekeep-sdk` `>=0.23.0 <1.0.0` (0.7.0: wizard step, retryable jobs, `cdeStateOf`, `issueComments`) |
 | ID | `connect` (`SITEKEEP_MODULES`) |
 
@@ -63,16 +75,31 @@ converter (`server/model/rvt.ts`) runs [rvt-rs](https://github.com/DrunkOnJava/r
 separate process, nothing leaves the server:
 
 1. `rvt-ifc <file> -o <temp.ifc> --diagnostics <temp.json>`; the program is found at `SITEKEEP_RVT_IFC_PATH`,
-   `/usr/local/bin/rvt-ifc` or on `PATH`. The Docker image installs a pinned release (Dockerfile stage `rvtrs`;
+   `/usr/local/bin/rvt-ifc` or on `PATH`. The Docker image installs a pinned release of our fork
+   [sitekeephq/rvt-rs](https://github.com/sitekeephq/rvt-rs) (upstream plus our fixes; Dockerfile stage `rvtrs`;
    not in Community images).
 2. Placeholder objects without geometry of their own (RPC trees, people: generic objects whose body is only a
    bounding box) keep their element but lose the box, which would otherwise hide the building (`hidden`).
 3. The diagnostics give the Revit release, its support level in rvt-rs and the elements drawn as boxes
    (`approximated`); the file panel shows them.
-4. Limits (0.5.1): the converter runs under `ulimit -v` (`SITEKEEP_RVT_MEMORY_MB`, default 2048; the app and the
+4. Limits (0.5.1): the converter runs under `ulimit -v` (`SITEKEEP_RVT_MEMORY_MB`; the app and the
    database share the server); `--allow-partial` opens a model with a part larger than the reader's limits
    (256 MB per stream) marked "incomplete"; an export without any element is refused with a message instead of
    an empty model.
+5. Since 0.10.0 (sitekeep-internal#322): unset, the memory cap is a quarter of the server's memory between 2048 and
+   4096 MB (16 GB server: 4096). A model with a part over the stream limit is read a second time with
+   `--large-model`; if that does not fit (memory, time) the first, incomplete model is kept when it has elements.
+   The "no element" and memory messages tell people to export the model to IFC in Revit and upload that.
+   Each conversion reports its time and the converter's peak memory (Linux), kept on the version
+   (`ifcSummary.source.durationMs` / `peakMemoryMb`, `ifcSummary.conversion`) and shown in the file panel.
+6. Since 0.13.2 void-only elements (`SavedMeshRefusal` = `no_saved_mesh`: tunnel and shaft voids, cutting boxes)
+   lose their solid box too. Since 0.13.3 `ModelFormat.geometry` (`rvtGeometry`) tells per element of the element
+   index how rvt-rs drew it ("exact", "hidden" or a reason: `box`, `beam_box`, `beam_section`, `wall_extent`),
+   from the properties rvt-rs writes in `RvtElementRecordGeometry`; the core marks those elements in the viewer
+   ("Yaklaşık geometri: Göster / Vurgula / Gizle") and shows "Geometri %… tam" per version
+   ([model formats → approximate geometry](../features/MODEL_FORMATS.md#how-it-works)). The `approximated` count of
+   step 3 stays as it was; it also counts floors whose outline was read (on Autodesk's 2024 Core Interior sample
+   392 of 970 elements, where the per-element count finds none approximate).
 
 Trial on 56 real project files (18.11.2026, Revit 2027, 1–354 MB): every file converted in 2–79 s,
 at most 1.06 GB of memory; structure (columns, beams) and MEP pipes come with real shapes, architecture partly

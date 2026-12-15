@@ -11,7 +11,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 3. Licence texts of the npm packages
 4. NOTICE files of the npm packages
 
-## 1. npm packages (334)
+## 1. npm packages (351)
 
 | Package | Version | Licence | Source |
 |---|---|---|---|
@@ -73,11 +73,12 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | @napi-rs/canvas-win32-arm64-msvc | 1.0.10 | MIT | https://www.npmjs.com/package/@napi-rs/canvas-win32-arm64-msvc |
 | @napi-rs/canvas-win32-x64-msvc | 1.0.10 | MIT | https://www.npmjs.com/package/@napi-rs/canvas-win32-x64-msvc |
 | @nodable/entities | 3.1.0 | MIT | https://github.com/nodable/val-parsers |
+| @node-saml/node-saml | 5.2.0 | MIT | https://github.com/node-saml/node-saml |
 | @pdf-lib/fontkit | 1.1.1 | MIT | https://github.com/Hopding/fontkit |
 | @pdf-lib/standard-fonts | 1.0.0 | MIT | https://github.com/Hopding/standard-fonts |
 | @pdf-lib/upng | 1.0.1 | MIT | https://github.com/Hopding/upng |
 | @pinojs/redact | 0.4.0 | MIT | https://github.com/pinojs/redact |
-| @sitekeephq/bim-viewer | 0.8.0 | AGPL-3.0-only | https://github.com/sitekeephq/sitekeep/tree/main/packages/bim-viewer |
+| @sitekeephq/bim-viewer | 0.13.0 | AGPL-3.0-only | https://github.com/sitekeephq/sitekeep/tree/main/packages/bim-viewer |
 | @smithy/core | 3.41.1 | Apache-2.0 | https://github.com/smithy-lang/smithy-typescript/tree/HEAD/packages/core |
 | @smithy/credential-provider-imds | 4.5.2 | Apache-2.0 | https://github.com/smithy-lang/smithy-typescript/tree/HEAD/packages/credential-provider-imds |
 | @smithy/fetch-http-handler | 5.8.1 | Apache-2.0 | https://github.com/smithy-lang/smithy-typescript/tree/HEAD/packages/fetch-http-handler |
@@ -88,13 +89,19 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | @tanstack/react-query | 5.104.3 | MIT | https://github.com/TanStack/query/tree/HEAD/packages/react-query |
 | @tesseract.js-data/eng | 1.0.0 | MIT | https://github.com/naptha/tessdata |
 | @tesseract.js-data/tur | 1.0.0 | MIT | https://github.com/naptha/tessdata |
-| @thatopen/components | 3.4.9 | MIT | https://github.com/ThatOpen/engine_components/tree/main/packages/components |
-| @thatopen/components-front | 3.4.5 | MIT | https://github.com/ThatOpen/engine_components/tree/main/packages/components-front |
-| @thatopen/fragments | 3.4.8 | MIT | https://github.com/ThatOpen/engine_fragment/tree/HEAD/packages/fragments |
+| @thatopen/components | 3.6.1 | MIT | https://github.com/ThatOpen/engine_components/tree/main/packages/components |
+| @thatopen/components-front | 3.6.2 | MIT | https://github.com/ThatOpen/engine_components/tree/main/packages/components-front |
+| @thatopen/fragments | 3.6.2 | MIT | https://github.com/ThatOpen/engine_fragment/tree/HEAD/packages/fragments |
 | @tweenjs/tween.js | 23.1.3 | MIT | https://github.com/tweenjs/tween.js |
+| @types/node | 26.6.5 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/node |
+| @types/qs | 6.15.1 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/qs |
 | @types/stats.js | 0.17.4 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/stats.js |
 | @types/three | 0.186.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/three |
 | @types/webxr | 0.5.24 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/webxr |
+| @types/xml-encryption | 1.2.4 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/xml-encryption |
+| @types/xml2js | 0.4.14 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/HEAD/types/xml2js |
+| @xmldom/is-dom-node | 1.0.1 | MIT | https://github.com/xmldom/is-dom-node |
+| @xmldom/xmldom | 0.8.15 | MIT | https://github.com/xmldom/xmldom |
 | abstract-logging | 2.0.1 | MIT | https://github.com/jsumners/abstract-logging |
 | accepts | 2.0.0 | MIT | https://github.com/jshttp/accepts |
 | agent-base | 7.1.4 | MIT | https://github.com/TooTallNate/proxy-agents/tree/HEAD/packages/agent-base |
@@ -128,7 +135,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | cookie-signature | 1.2.2 | MIT | https://github.com/visionmedia/node-cookie-signature |
 | core-util-is | 1.0.3 | MIT | https://github.com/isaacs/core-util-is |
 | cors | 2.8.6 | MIT | https://github.com/expressjs/cors |
-| cross-spawn | 7.0.6 | MIT | https://github.com/moxystudio/node-cross-spawn |
+| cross-spawn | 7.1.2 | MIT | https://github.com/moxystudio/node-cross-spawn |
 | data-uri-to-buffer | 4.0.1 | MIT | https://github.com/TooTallNate/node-data-uri-to-buffer |
 | debug | 4.4.3 | MIT | https://github.com/debug-js/debug |
 | depd | 2.0.0 | MIT | https://github.com/dougwilson/nodejs-depd |
@@ -178,7 +185,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | gcp-metadata | 9.2.3 | Apache-2.0 | https://github.com/googleapis/google-cloud-node/tree/HEAD/core/packages/gcp-metadata |
 | get-intrinsic | 1.3.0 | MIT | https://github.com/ljharb/get-intrinsic |
 | get-proto | 1.0.1 | MIT | https://github.com/ljharb/get-proto |
-| glob | 14.0.4 | BlueOak-1.0.0 | https://github.com/isaacs/node-glob |
+| glob | 14.0.7 | BlueOak-1.0.0 | https://github.com/isaacs/node-glob |
 | google-auth-library | 11.3.4 | Apache-2.0 | https://github.com/googleapis/google-cloud-node/tree/HEAD/core/packages/google-auth-library-nodejs |
 | google-logging-utils | 2.2.0 | Apache-2.0 | https://github.com/googleapis/google-cloud-node/tree/HEAD/core/packages/logging-utils |
 | gopd | 1.2.0 | MIT | https://github.com/ljharb/gopd |
@@ -222,7 +229,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | mime | 3.0.0 | MIT | https://github.com/broofa/mime |
 | mime-db | 1.54.0 | MIT | https://github.com/jshttp/mime-db |
 | mime-types | 3.0.2 | MIT | https://github.com/jshttp/mime-types |
-| minimatch | 11.0.8 | BlueOak-1.0.0 | https://github.com/isaacs/minimatch |
+| minimatch | 11.0.13 | BlueOak-1.0.0 | https://github.com/isaacs/minimatch |
 | minipass | 7.1.3 | BlueOak-1.0.0 | https://github.com/isaacs/minipass |
 | ms | 2.1.3 | MIT | https://github.com/vercel/ms |
 | mtx-decompressor | 1.8.0 | MPL-2.0 | https://github.com/ChristopherVR/mtx-decompressor |
@@ -293,6 +300,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | safe-regex2 | 5.1.2 | MIT | https://github.com/fastify/safe-regex2 |
 | safe-stable-stringify | 2.5.0 | MIT | https://github.com/BridgeAR/safe-stable-stringify |
 | safer-buffer | 2.1.2 | MIT | https://github.com/ChALkeR/safer-buffer |
+| sax | 1.6.1 | BlueOak-1.0.0 | https://github.com/isaacs/sax-js |
 | scheduler | 0.23.2 | MIT | https://github.com/facebook/react/tree/HEAD/packages/scheduler |
 | secure-json-parse | 4.1.0 | BSD-3-Clause | https://github.com/fastify/secure-json-parse |
 | semver | 7.8.5 | ISC | https://github.com/npm/node-semver |
@@ -327,6 +335,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | tslib | 2.3.0 | 0BSD | https://github.com/Microsoft/tslib |
 | tslib | 2.9.1 | 0BSD | https://github.com/Microsoft/tslib |
 | type-is | 2.1.0 | MIT | https://github.com/jshttp/type-is |
+| undici-types | 8.9.0 | MIT | https://github.com/nodejs/undici |
 | unpipe | 1.0.0 | MIT | https://github.com/stream-utils/unpipe |
 | use-sync-external-store | 1.7.0 | MIT | https://github.com/react/react/tree/HEAD/packages/use-sync-external-store |
 | util-deprecate | 1.0.2 | MIT | https://github.com/TooTallNate/util-deprecate |
@@ -339,7 +348,15 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | which | 2.0.2 | ISC | https://github.com/isaacs/node-which |
 | wrappy | 1.0.2 | ISC | https://github.com/npm/wrappy |
 | xlsx | 0.20.3 | Apache-2.0 | https://git.sheetjs.com/SheetJS/sheetjs |
+| xml-crypto | 6.4.0 | MIT | https://github.com/node-saml/xml-crypto |
+| xml-encryption | 3.1.0 | MIT | https://github.com/auth0/node-xml-encryption |
 | xml-naming | 0.3.0 | MIT | https://github.com/NaturalIntelligence/xml-naming |
+| xml2js | 0.6.2 | MIT | https://github.com/Leonidas-from-XIV/node-xml2js |
+| xmlbuilder | 11.0.1 | MIT | https://github.com/oozcitak/xmlbuilder-js |
+| xmlbuilder | 15.1.1 | MIT | https://github.com/oozcitak/xmlbuilder-js |
+| xpath | 0.0.32 | MIT | https://github.com/goto100/xpath |
+| xpath | 0.0.33 | MIT | https://github.com/goto100/xpath |
+| xpath | 0.0.35 | MIT | https://github.com/goto100/xpath |
 | xtend | 4.0.2 | MIT | https://github.com/Raynos/xtend |
 | xxhash-wasm | 1.1.0 | MIT | https://github.com/jungomi/xxhash-wasm |
 | yauzl | 3.4.0 | MIT | https://github.com/thejoshwolfe/yauzl |
@@ -568,7 +585,7 @@ The image is based on the official `node:22-bookworm-slim` image (Debian GNU/Lin
 
 Packages with the same licence text share one copy of it; each package's copyright lines are listed with it.
 
-### 3.1 MIT (100 packages)
+### 3.1 MIT (104 packages)
 
 - @babel/runtime@7.29.10: Copyright (c) 2014-present Sebastian McKenzie and other contributors
 - @fastify/accept-negotiator@2.1.0: Copyright (c) 2022-present The Fastify team <https://github.com/fastify/fastify#team>
@@ -666,8 +683,12 @@ Packages with the same licence text share one copy of it; each package's copyrig
 - tiny-inflate@1.0.3: Copyright (c) 2015-present Devon Govett
 - toad-cache@3.7.4: Copyright (c) 2023 Igor Savin
 - toidentifier@1.0.1: Copyright (c) 2016 Douglas Christopher Wilson <doug@somethingdoug.com>
+- undici-types@8.9.0: Copyright (c) Matteo Collina and Undici contributors
 - use-sync-external-store@1.7.0: Copyright (c) Meta Platforms, Inc. and affiliates.
 - xml-naming@0.3.0: Copyright (c) 2026 Natural Intelligence
+- xpath@0.0.32: Copyright (c) 2018 Cameron McCormack
+- xpath@0.0.33: Copyright (c) 2018 Cameron McCormack
+- xpath@0.0.35: Copyright (c) 2018 Cameron McCormack
 - yocto-queue@0.1.0: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 - zod@4.6.7: Copyright (c) 2025 Colin McDonnell
 
@@ -694,7 +715,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 3.2 MIT (48 packages)
+### 3.2 MIT (51 packages)
 
 - @kurkle/color@0.3.4: Copyright (c) 2018-2024 Jukka Kurkela
 - ajv@8.20.0: Copyright (c) 2015-2021 Evgeny Poberezkin
@@ -703,7 +724,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - base64-js@1.5.1: Copyright (c) 2014 Jameson Little
 - bmp-js@0.1.0: Copyright (c) 2014 @丝刀口
 - chart.js@4.4.1: Copyright (c) 2014-2022 Chart.js Contributors
-- cross-spawn@7.0.6: Copyright (c) 2018 Made With MOXY Lda <hello@moxy.studio>
+- cross-spawn@7.1.2: Copyright (c) 2018 Made With MOXY Lda <hello@moxy.studio>
 - dequal@2.0.3: Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
 - duplexify@4.1.3: Copyright (c) 2014 Mathias Buus
 - ee-first@1.1.1: Copyright (c) 2014 Jonathan Ong me@jongleberry.com
@@ -741,6 +762,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - stream-shift@1.0.3: Copyright (c) 2016 Mathias Buus
 - web-streams-polyfill@3.3.3: Copyright (c) 2024 Mattias Buelens; Copyright (c) 2016 Diwank Singh Tomer
 - whatwg-url@5.0.0: Copyright (c) 2015–2016 Sebastian Mayr
+- xml-encryption@3.1.0: Copyright (c) 2015 Auth0, Inc. <support@auth0.com> (http://auth0.com)
+- xmlbuilder@11.0.1: Copyright (c) 2013 Ozgur Ozcitak
+- xmlbuilder@15.1.1: Copyright (c) 2013 Ozgur Ozcitak
 - xtend@4.0.2: Copyright (c) 2012-2014 Raynos.
 - yauzl@3.4.0: Copyright (c) 2014 Josh Wolfe
 - yazl@3.3.1: Copyright (c) 2014 Josh Wolfe
@@ -755,7 +779,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 3.3 MIT (37 packages)
+### 3.3 MIT (38 packages)
 
 - accepts@2.0.0: Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>; Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
 - agent-base@7.1.4: Copyright (c) 2013 Nathan Rajlich <nathan@tootallnate.net>
@@ -794,6 +818,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 - type-is@2.1.0: Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>; Copyright (c) 2014-2015 Douglas Christopher Wilson <doug@somethingdoug.com>
 - unpipe@1.0.0: Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
 - vary@1.1.2: Copyright (c) 2014-2017 Douglas Christopher Wilson
+- xml-crypto@6.4.0: Copyright (c) Yaron Naveh <yaronn01@gmail.com>
 
 ```text
 (The MIT License)
@@ -1045,8 +1070,10 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    limitations under the License.
 ```
 
-### 3.5 MIT (13 packages)
+### 3.5 MIT (16 packages)
 
+- @node-saml/node-saml@5.2.0: Copyright (c) 2012 Henri Bergius; Copyright (c) 2011 Michael Bosworth
+- @xmldom/xmldom@0.8.15: Copyright 2019 - present Christopher J. Brody and other contributors, as listed in: https://github.com/xmldom/xmldom/graphs/contributors; Copyright 2012 - 2017 @jindw <jindw@xidea.org> and other contributors, as listed in: https://github.com/jindw/xmldom/graphs/contributors
 - fast-querystring@1.1.2: Copyright (c) 2022 Yagiz Nizipli
 - function-bind@1.1.2: Copyright (c) 2013 Raynos.
 - iconv-lite@0.7.3: Copyright (c) 2011 Alexander Shtuchkin
@@ -1060,31 +1087,29 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - loglevel@1.9.2: Copyright (c) 2013 Tim Perry
 - rfdc@1.4.1: Copyright 2019 "David Mark Clements <david.mark.clements@gmail.com>"
 - setimmediate@1.0.5: Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, and Domenic Denicola
+- xml2js@0.6.2: Copyright 2010, 2011, 2012, 2013. All rights reserved.
 
 ```text
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
 conditions:
 
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ### 3.6 Apache-2.0 (9 packages)
@@ -1303,7 +1328,39 @@ DEALINGS IN THE SOFTWARE.
    limitations under the License.
 ```
 
-### 3.7 ISC (7 packages)
+### 3.7 MIT (7 packages)
+
+- @types/node@26.6.5: Copyright (c) Microsoft Corporation.
+- @types/qs@6.15.1: Copyright (c) Microsoft Corporation.
+- @types/stats.js@0.17.4: Copyright (c) Microsoft Corporation.
+- @types/three@0.186.0: Copyright (c) Microsoft Corporation.
+- @types/webxr@0.5.24: Copyright (c) Microsoft Corporation.
+- @types/xml-encryption@1.2.4: Copyright (c) Microsoft Corporation.
+- @types/xml2js@0.4.14: Copyright (c) Microsoft Corporation.
+
+```text
+    MIT License
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+```
+
+### 3.8 ISC (7 packages)
 
 - inherits@2.0.4: Copyright (c) Isaac Z. Schlueter
 - isexe@2.0.0: Copyright (c) Isaac Z. Schlueter and Contributors
@@ -1329,7 +1386,72 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### 3.8 Apache-2.0 (3 packages)
+### 3.9 BlueOak-1.0.0 (4 packages)
+
+- @isaacs/nonrecursive-glob-match@1.1.0
+- minipass@7.1.3
+- path-scurry@3.0.0
+- sax@1.6.1
+
+```text
+# Blue Oak Model License
+
+Version 1.0.0
+
+## Purpose
+
+This license gives everyone as much permission to work with
+this software as possible, while protecting contributors
+from liability.
+
+## Acceptance
+
+In order to receive this license, you must agree to its
+rules.  The rules of this license are both obligations
+under that agreement and conditions to your license.
+You must not do anything with this software that triggers
+a rule that you cannot or will not follow.
+
+## Copyright
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe that contributor's
+copyright in it.
+
+## Notices
+
+You must ensure that everyone who gets a copy of
+any part of this software from you, with or without
+changes, also gets the text of this license or a link to
+<https://blueoakcouncil.org/license/1.0.0>.
+
+## Excuse
+
+If anyone notifies you in writing that you have not
+complied with [Notices](#notices), you can keep your
+license by taking all practical steps to comply within 30
+days after the notice.  If you do not do so, your license
+ends immediately.
+
+## Patent
+
+Each contributor licenses you to do everything with this
+software that would otherwise infringe any patent claims
+they can license or become able to license.
+
+## Reliability
+
+No contributor can revoke this license.
+
+## No Liability
+
+***As far as the law allows, this software comes as is,
+without any warranty or condition, and no contributor
+will be liable to anyone for any damages related to this
+software or this license, under any kind of legal claim.***
+```
+
+### 3.10 Apache-2.0 (3 packages)
 
 - @aws-sdk/core@3.981.2: Copyright 2018 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 - @dimforge/rapier3d-compat@0.12.0: Copyright 2020 Dimforge EURL
@@ -1535,98 +1657,6 @@ Apache License
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
-```
-
-### 3.9 BlueOak-1.0.0 (3 packages)
-
-- @isaacs/nonrecursive-glob-match@1.1.0
-- minipass@7.1.3
-- path-scurry@3.0.0
-
-```text
-# Blue Oak Model License
-
-Version 1.0.0
-
-## Purpose
-
-This license gives everyone as much permission to work with
-this software as possible, while protecting contributors
-from liability.
-
-## Acceptance
-
-In order to receive this license, you must agree to its
-rules.  The rules of this license are both obligations
-under that agreement and conditions to your license.
-You must not do anything with this software that triggers
-a rule that you cannot or will not follow.
-
-## Copyright
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe that contributor's
-copyright in it.
-
-## Notices
-
-You must ensure that everyone who gets a copy of
-any part of this software from you, with or without
-changes, also gets the text of this license or a link to
-<https://blueoakcouncil.org/license/1.0.0>.
-
-## Excuse
-
-If anyone notifies you in writing that you have not
-complied with [Notices](#notices), you can keep your
-license by taking all practical steps to comply within 30
-days after the notice.  If you do not do so, your license
-ends immediately.
-
-## Patent
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe any patent claims
-they can license or become able to license.
-
-## Reliability
-
-No contributor can revoke this license.
-
-## No Liability
-
-***As far as the law allows, this software comes as is,
-without any warranty or condition, and no contributor
-will be liable to anyone for any damages related to this
-software or this license, under any kind of legal claim.***
-```
-
-### 3.10 MIT (3 packages)
-
-- @types/stats.js@0.17.4: Copyright (c) Microsoft Corporation.
-- @types/three@0.186.0: Copyright (c) Microsoft Corporation.
-- @types/webxr@0.5.24: Copyright (c) Microsoft Corporation.
-
-```text
-    MIT License
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
 ```
 
 ### 3.11 MIT (3 packages)
@@ -2978,6 +3008,32 @@ THE SOFTWARE.
 
 ### 3.26 MIT (1 package)
 
+- @xmldom/is-dom-node@1.0.1: Copyright (c) 2023 Chris Barth
+
+```text
+# MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### 3.27 MIT (1 package)
+
 - balanced-match@4.0.4
 
 ```text
@@ -3006,7 +3062,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.27 MIT (1 package)
+### 3.28 MIT (1 package)
 
 - bowser@2.15.1: Copyright 2015, Dustin Diaz (the "Original Author")
 
@@ -3050,7 +3106,7 @@ programs and associated documentation files created by the
 Original Author, when distributed with the Software.
 ```
 
-### 3.28 MIT (1 package)
+### 3.29 MIT (1 package)
 
 - brace-expansion@5.0.13
 
@@ -3080,7 +3136,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.29 BSD-3-Clause (1 package)
+### 3.30 BSD-3-Clause (1 package)
 
 - buffer-equal-constant-time@1.0.1: Copyright (c) 2013, GoInstant Inc., a salesforce.com company
 
@@ -3098,7 +3154,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.30 MIT (1 package)
+### 3.31 MIT (1 package)
 
 - core-util-is@1.0.3
 
@@ -3124,7 +3180,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 ```
 
-### 3.31 Apache-2.0 (1 package)
+### 3.32 Apache-2.0 (1 package)
 
 - echarts@6.1.0
 
@@ -3348,9 +3404,9 @@ The following files embed [d3.js](https://github.com/d3/d3) BSD 3-Clause:
 See `/licenses/LICENSE-d3` for details of the license.
 ```
 
-### 3.32 BlueOak-1.0.0 (1 package)
+### 3.33 BlueOak-1.0.0 (1 package)
 
-- glob@14.0.4
+- glob@14.0.7
 
 ```text
 All packages under `src/` are licensed according to the terms in
@@ -3418,7 +3474,7 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
 ```
 
-### 3.33 Apache-2.0 (1 package)
+### 3.34 Apache-2.0 (1 package)
 
 - idb-keyval@6.3.0: Copyright 2016, Jake Archibald
 
@@ -3436,7 +3492,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### 3.34 MIT (1 package)
+### 3.35 MIT (1 package)
 
 - is-url@1.2.4
 
@@ -3462,7 +3518,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### 3.35 BSD-2-Clause (1 package)
+### 3.36 BSD-2-Clause (1 package)
 
 - json-schema-typed@8.0.2
 
@@ -3526,7 +3582,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.36 MIT (1 package)
+### 3.37 MIT (1 package)
 
 - jszip@3.10.1: Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
 
@@ -4181,7 +4237,7 @@ copy of the Program in return for a fee.
                      END OF TERMS AND CONDITIONS
 ```
 
-### 3.37 MIT (1 package)
+### 3.38 MIT (1 package)
 
 - lie@3.3.0
 
@@ -4195,7 +4251,7 @@ The above copyright notice and this permission notice shall be included in all c
 **THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
 ```
 
-### 3.38 BSD-3-Clause (1 package)
+### 3.39 BSD-3-Clause (1 package)
 
 - light-my-request@6.6.0: Copyright (c) 2017 The Fastify Team; Copyright (c) 2012-2017, Project contributors; Copyright (c) 2012-2014, Walmart
 
@@ -4231,9 +4287,9 @@ The complete list of contributors can be found at:
 - https://github.com/fastify/light-my-request/graphs/contributors
 ```
 
-### 3.39 BlueOak-1.0.0 (1 package)
+### 3.40 BlueOak-1.0.0 (1 package)
 
-- minimatch@11.0.8
+- minimatch@11.0.13
 
 ```text
 # Blue Oak Model License
@@ -4293,7 +4349,7 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim._**
 ```
 
-### 3.40 MIT-0 (1 package)
+### 3.41 MIT-0 (1 package)
 
 MIT No Attribution (MIT-0) does not require keeping the copyright notice or the licence text; the package is listed for completeness.
 
@@ -4316,7 +4372,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.41 MIT (1 package)
+### 3.42 MIT (1 package)
 
 - pend@1.2.0: Copyright (c) 2014 Andrew Kelley
 
@@ -4344,7 +4400,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.42 ISC (1 package)
+### 3.43 ISC (1 package)
 
 - pg-int8@1.0.1: Copyright © 2017, Charmander <~@charmander.me>
 
@@ -4362,7 +4418,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### 3.43 MIT (1 package)
+### 3.44 MIT (1 package)
 
 - pino-std-serializers@7.1.0
 
@@ -4376,7 +4432,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 3.44 MIT (1 package)
+### 3.45 MIT (1 package)
 
 - process-nextick-args@2.0.1
 
@@ -4402,7 +4458,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.**
 ```
 
-### 3.45 BSD-3-Clause (1 package)
+### 3.46 BSD-3-Clause (1 package)
 
 - qs@6.17.1: Copyright (c) 2014, Nathan LaFreniere and other [contributors](https://github.com/ljharb/qs/graphs/contributors)
 
@@ -4437,7 +4493,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.46 MIT (1 package)
+### 3.47 MIT (1 package)
 
 - retry@0.13.1: Copyright (c) 2011:
 
@@ -4464,7 +4520,7 @@ Felix Geisendörfer (felix@debuggable.com)
  THE SOFTWARE.
 ```
 
-### 3.47 BSD-3-Clause (1 package)
+### 3.48 BSD-3-Clause (1 package)
 
 - secure-json-parse@4.1.0: Copyright (c) 2019, Sideway Inc, and project contributors; Copyright (c) 2019-present The Fastify team
 
@@ -4488,7 +4544,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.48 MIT (1 package)
+### 3.49 MIT (1 package)
 
 - string.prototype.codepointat@0.2.1
 
@@ -4515,7 +4571,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 3.49 BSD-2-Clause (1 package)
+### 3.50 BSD-2-Clause (1 package)
 
 - webidl-conversions@3.0.1: Copyright (c) 2014, Domenic Denicola
 
@@ -4533,7 +4589,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.50 MIT (1 package)
+### 3.51 MIT (1 package)
 
 - zlibjs@0.3.1
 
@@ -4568,7 +4624,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
  */
 ```
 
-### 3.51 BSD-3-Clause (1 package)
+### 3.52 BSD-3-Clause (1 package)
 
 - zrender@6.1.0: Copyright (c) 2017, Baidu Inc.
 
@@ -4614,9 +4670,9 @@ These packages declare their licence in package.json only; the standard text of 
 - @pdf-lib/fontkit@1.1.1: MIT, Andrew Dillon <andrew.dillon.j@gmail.com>
 - @tesseract.js-data/eng@1.0.0: MIT, Balearica <admin@scribeocr.com>
 - @tesseract.js-data/tur@1.0.0: MIT, Balearica <admin@scribeocr.com>
-- @thatopen/components@3.4.9: MIT, That Open Company
-- @thatopen/components-front@3.4.5: MIT, That Open Company
-- @thatopen/fragments@3.4.8: MIT, That Open Company
+- @thatopen/components@3.6.1: MIT, That Open Company
+- @thatopen/components-front@3.6.2: MIT, That Open Company
+- @thatopen/fragments@3.6.2: MIT, That Open Company
 - abstract-logging@2.0.1: MIT, James Sumners <james.sumners@gmail.com>
 - data-uri-to-buffer@4.0.1: MIT, Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)
 - drizzle-orm@0.45.4: Apache-2.0, Drizzle Team

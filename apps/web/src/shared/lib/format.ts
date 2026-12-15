@@ -53,7 +53,8 @@ export function formatDay(ymd: string): string {
  */
 export function formatDate(iso: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return formatDay(iso);
-  return new Date(iso).toLocaleString(intlLocale(), { dateStyle: "short", timeStyle: "short" });
+  // Two-digit fields spelled out: "short" styles drop the leading zero in some engines ("9:05").
+  return new Date(iso).toLocaleString(intlLocale(), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 /** A moment's calendar day in the interface language, without the time ("18/11/2026", "18.11.2026"). */

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ifcViewerPath } from "../../coordination/model-motor";
 import { Trans, useTranslation } from "react-i18next";
 import { LocationLinkField } from "../../../shared/ui/LocationSelect";
 import { Link } from "react-router-dom";
@@ -12,6 +13,7 @@ import { AntetPanel } from "./AntetPanel";
 import { ApprovalBadge } from "./ApprovalBadge";
 import { AttributeInput } from "../../../shared/ui/AttributeInput";
 import { FileTransferDialog } from "./FileTransferDialog";
+import { ModelGeometryNote } from "./ModelGeometryBadge";
 import { WhoCanSeeDialog } from "./WhoCanSeeDialog";
 import { webCapability } from "../../../sdk";
 import { FileCdeChips, FileCdePanel, VersionCdeNote } from "./cde/FileCdeSlots";
@@ -73,6 +75,10 @@ export function FileDrawer({
   // Browser editing (WOPI, Connect module): "Düzenle" and "X düzenliyor"; reloads when the editor saved.
   // The installed modules never change while the app runs, so the hook order is stable.
   const connect = webCapability("connect.ui");
+  // A file whose copy is in ACC opens on the Autodesk tab of Model Görüntüleyici ("Autodesk'te aç", Autodesk Viewer
+  // module, APS Viewer through the project's ACC connection); the button hides itself otherwise. IFC and converted Revit files open on the IFC tab ("Modelde Aç", ?v=…), which stays the
+  // default when both work; the Autodesk button leads when SiteKeep's own conversion failed.
+  const autodeskViewer = webCapability("autodeskViewer.file");
   const useFileOffice = connect?.useFileOffice ?? (() => null);
   const office = useFileOffice(projectId, file, () => {
     reload();
@@ -176,6 +182,14 @@ export function FileDrawer({
               </Link>
             )}
             {file && connect && <connect.OfficeEditButton projectId={projectId} fileId={file.id} office={office} />}
+            {file && autodeskViewer && (
+              <autodeskViewer.OpenButton
+                projectId={projectId}
+                fileId={file.id}
+                versionId={file.latest.id}
+                localViewFailed={viewer.kind === "ifc" && file.latest.derivativeStatus === "failed"}
+              />
+            )}
             {docCompareKind(file.extension) && file.versions.length > 1 && (
               <Link
                 className="btn"
@@ -186,14 +200,14 @@ export function FileDrawer({
               </Link>
             )}
             {file.latest.derivativeStatus === "ready" && (
-              <Link className="btn" to={`/projects/${projectId}/viewer?v=${file.latest.id}`}>
+              <Link className="btn" to={ifcViewerPath(projectId, file.latest.id, file.folderId)}>
                 {t("drawer.actions.openInModel")}
               </Link>
             )}
             {file.latest.derivativeStatus === "ready" && file.versions.filter((v) => v.derivativeStatus === "ready").length > 1 && (
               <Link
                 className="btn"
-                to={`/projects/${projectId}/viewer?v=${file.latest.id}&cmp=${file.versions.find((v) => v.id !== file.latest.id && v.derivativeStatus === "ready")!.id},${file.latest.id}`}
+                to={ifcViewerPath(projectId, file.latest.id, file.folderId, { cmp: `${file.versions.find((v) => v.id !== file.latest.id && v.derivativeStatus === "ready")!.id},${file.latest.id}` })}
               >
                 {t("drawer.actions.compareVersion")}
               </Link>
@@ -283,6 +297,12 @@ export function FileDrawer({
           </div>
           {connect && <connect.OfficeLockNote office={office} />}
 
+          {viewer.kind === "ifc" && file.latest.derivativeStatus === "failed" && file.latest.derivativeError && (
+            <div className="card" style={{ padding: 12 }} data-testid="conversion-error">
+              <h3>{t("drawer.ifc.failedHeading")}</h3>
+              <p className="small error" style={{ margin: 0 }}>{file.latest.derivativeError}</p>
+            </div>
+          )}
           {file.latest.ifcSummary && (
             <div className="card" style={{ padding: 12 }}>
               <h3>{t("drawer.ifc.heading")}</h3>
@@ -299,6 +319,10 @@ export function FileDrawer({
                 />
               </div>
               {file.latest.ifcSummary.source && <ModelSourceNote source={file.latest.ifcSummary.source} />}
+              {file.latest.ifcSummary.source && file.latest.derivativeStatus === "ready" && (
+                <ModelGeometryNote projectId={projectId} versionId={file.latest.id} summary={file.latest.ifcSummary} />
+              )}
+              {file.latest.ifcSummary.conversion && <ConversionTimingNote timing={file.latest.ifcSummary.conversion} />}
               <div className="row wrap small" style={{ marginTop: 6 }}>
                 {Object.entries(file.latest.ifcSummary.byClass)
                   .sort((a, b) => b[1] - a[1])
@@ -481,7 +505,7 @@ export function FileDrawer({
                       )}
                       {v.derivativeStatus === "ready" && (
                         <div>
-                          <Link className="small" to={`/projects/${projectId}/viewer?v=${v.id}`}>
+                          <Link className="small" to={ifcViewerPath(projectId, v.id, file.folderId)}>
                             {t("drawer.history.model")}
                           </Link>
                         </div>
@@ -532,10 +556,29 @@ export function FileDrawer({
   );
 }
 
+/** "Conversion took 9 min 30 s · peak memory 1830 MB · waited 12 s in the queue" (sitekeep-internal#322). */
+function ConversionTimingNote({ timing }: { timing: NonNullable<IfcSummary["conversion"]> }) {
+  const { t } = useTranslation("documents");
+  const time = (ms: number) => {
+    const total = Math.round(ms / 1000);
+    return total >= 60 ? t("drawer.ifc.minutes", { m: Math.floor(total / 60), s: total % 60 }) : t("drawer.ifc.seconds", { s: total });
+  };
+  const parts = [t("drawer.ifc.took", { time: time(timing.totalMs) })];
+  if (timing.peakMemoryMb != null) parts.push(t("drawer.ifc.peakMemory", { mb: timing.peakMemoryMb }));
+  if (timing.queuedMs != null && timing.queuedMs >= 1000) parts.push(t("drawer.ifc.waited", { time: time(timing.queuedMs) }));
+  return (
+    <div className="small muted" data-testid="model-conversion-timing">
+      {parts.join(" · ")}
+    </div>
+  );
+}
+
 /** "Converted from Revit 2024 (rvt-rs 0.25.0)": a model a module converted to IFC (docs/features/MODEL_FORMATS.md). */
 function ModelSourceNote({ source }: { source: NonNullable<IfcSummary["source"]> }) {
   const { t } = useTranslation("documents");
-  const approximate = (source.approximated ?? 0) > 0;
+  // The per-element count once there (model/geometry.ts); the converter's own box count before.
+  const approximated = source.geometry ? source.geometry.approximate : (source.approximated ?? 0);
+  const approximate = approximated > 0;
   return (
     <div className="small muted" style={{ marginTop: 4 }} data-testid="model-source">
       {t("drawer.ifc.converted", {
@@ -543,7 +586,7 @@ function ModelSourceNote({ source }: { source: NonNullable<IfcSummary["source"]>
         version: source.sourceVersion ? ` ${source.sourceVersion}` : "",
         tool: source.tool,
       })}
-      {approximate && <> · {t("drawer.ifc.approximated", { count: source.approximated })}</>}
+      {approximate && <> · {t("drawer.ifc.approximated", { count: approximated })}</>}
       {source.support === "experimental" && <> · {t("drawer.ifc.experimental")}</>}
       {source.support === "incomplete" && <> · {t("drawer.ifc.incomplete")}</>}
     </div>

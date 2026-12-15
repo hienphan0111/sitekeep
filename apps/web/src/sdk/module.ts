@@ -6,7 +6,7 @@
 import type { ComponentType, ReactNode } from "react";
 import type { IconName } from "../shared/ui/Icon";
 import type { ShellKey } from "../app/navigation/nav";
-import { registerModelExtension } from "@sitekeep/shared";
+import { registerModelExtension, type BridgeDto } from "@sitekeep/shared";
 import { provideWebCapability, type WebCapabilities } from "./capabilities";
 
 export interface WebModule {
@@ -26,6 +26,19 @@ export interface WebModule {
    * keeps goes to the server in the request's `extensions[id]` (ServerModule.projectSetup, same id).
    */
   projectSetupSteps?: ProjectSetupStep[];
+  /**
+   * How the target project shows the module's bridge kinds (SDK 0.34.0, ServerModule.bridgeKinds, same `kind`):
+   * "Köprüler" → "Shared Into This Project" mounts `View` when a bridge of the kind is opened. The view reads only
+   * the module's routes under `/projects/:projectId/bridges/:bridge.id/…` and offers nothing that changes data.
+   */
+  bridgeKinds?: WebBridgeKind[];
+}
+
+/** The read-only view of a module's bridge kind in the target project. */
+export interface WebBridgeKind {
+  /** "platform.dashboard", "field.forms". */
+  kind: string;
+  View: ComponentType<{ projectId: string; bridge: BridgeDto }>;
 }
 
 /** What the wizard tells a module's step about the project being set up. */

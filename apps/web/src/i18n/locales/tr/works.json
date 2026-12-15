@@ -343,7 +343,13 @@
     "delivery": {
       "heading": "Gönderim:",
       "referencePlaceholder": "Gönderim no (KEP vb.)",
-      "reference": "Gönderim no: {{reference}}"
+      "reference": "Gönderim no: {{reference}}",
+      "channels": {
+        "cde": "CDE içi",
+        "elden": "elden",
+        "eposta": "e-posta",
+        "kep": "KEP"
+      }
     },
     "thread": {
       "title_one": "Yazışma Zinciri ({{count}})",
@@ -416,7 +422,7 @@
       "address": "Adres",
       "ccEmails": "CC E-postalar (virgülle)",
       "signerName": "Ad Soyad",
-      "signerTitleTr": "Ünvan (Türkçe)",
+      "signerTitleTr": "Ünvan ({{language}})",
       "signerTitle": "Ünvan",
       "referenceTextLong": "İlgi Metni (serbest; ilgi bağlantıları ayrıca a), b)… diye basılır)",
       "referenceText": "İlgi Metni",
@@ -456,16 +462,16 @@
     "options": {
       "singleLanguage": "— (tek dil)"
     },
-    "languageHint": "Türkçe metin ana metindir; başlık Türkçe konudur. Diğer diller \"Çeviriler\" bölümüne girilir, boş bırakılan alanda Türkçe metin basılır.",
+    "languageHint": "{{language}} metin ana metindir; başlık {{language}} konudur. Basılacak diğer diller \"Çeviriler\" bölümüne girilir, boş bırakılan alanda ana metin basılır.",
     "fillFromCompanyHint": "{{company}} bilgileriyle doldur",
     "noCounterpart": "Karşı firma seçili değil",
     "ccPlaceholder": "proje@firma.com, arsiv@firma.com",
     "formattingHint": "Boş satır yeni paragraf, \"- \" ile başlayan satır madde, **kalın** kalın yazı olur.",
-    "turkishOnly": "Yazı yalnızca Türkçe. Çeviri için \"Genel\" bölümünde yazı dilini veya ikinci dili seçin.",
+    "turkishOnly": "Yazı yalnızca {{language}}. Çeviri için \"Genel\" bölümünde ikinci dili seçin.",
     "status": {
       "translating": "Çevriliyor…"
     },
-    "translationHint": "Boş bırakılan alanda Türkçe metin basılır. Gönderimden önce konu (ve Türkçe içerik varsa içerik) çevirisi zorunludur."
+    "translationHint": "Boş bırakılan alanda ana metin basılır. Gönderimden önce konu (ve ana metinde içerik varsa içerik) çevirisi zorunludur."
   },
   "build": {
     "badges": {

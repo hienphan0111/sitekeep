@@ -13,7 +13,7 @@ It follows ISO 19650 and implements the buildingSMART OpenCDE and BCF standards.
 | Edition | What it is |
 |---|---|
 | **SiteKeep Community** | This repository, free under the [AGPL-3.0](LICENSE): documents, folder permissions, versions, naming standards, review workflows, ISO 19650 rules and audit log, drawing sheets, comparison and markup, issues and BCF, model viewer, transmittals and correspondence, report lists with CSV export, OpenCDE APIs. No licence, no limits. |
-| **SiteKeep Enterprise** | Community plus paid modules: Cost, Field, Coordinate, Planning, AI, Manage, Connect, Platform ([modules](docs/modules/README.md)). Licensed per installation; the modules are not in this repository. |
+| **SiteKeep Enterprise** | Community plus paid modules: Cost, Field, Coordinate, Planning, AI, Manage, Connect, Platform, Autodesk Viewer ([modules](docs/modules/README.md)). Licensed per installation; the modules are not in this repository. |
 
 The user interface is available in English and Turkish.
 

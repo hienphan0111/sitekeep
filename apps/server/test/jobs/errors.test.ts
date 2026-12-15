@@ -49,6 +49,21 @@ describe("classifyJobError", () => {
     ["ENOTFOUND", new Error("getaddrinfo ENOTFOUND developer.api.autodesk.com"), "transient"],
     ["EAI_AGAIN", new Error("getaddrinfo EAI_AGAIN host"), "transient"],
     ["socket hang up", new Error("socket hang up"), "transient"],
+    // sitekeep-internal#322: Google Cloud Storage while the VM's network was down.
+    [
+      "GCS token from the metadata server",
+      new Error(
+        "Could not refresh access token: request to http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token?scopes=x failed, reason: connect ENETUNREACH 169.254.169.254:80",
+      ),
+      "transient",
+    ],
+    ["ENETUNREACH", withCode("ENETUNREACH"), "transient"],
+    ["EHOSTUNREACH", new Error("connect EHOSTUNREACH 10.0.0.1:443"), "transient"],
+    ["ECONNREFUSED", new Error("connect ECONNREFUSED 127.0.0.1:5432"), "transient"],
+    ["GCS ApiError 503", Object.assign(new Error("We encountered an internal error. Please try again."), { code: 503 }), "transient"],
+    ["gaxios response 429", Object.assign(new Error("Too many"), { response: { status: 429 } }), "transient"],
+    ["GCS ApiError 404", Object.assign(new Error("No such object: bucket/key"), { code: 404 }), "permanent"],
+    ["GCS ApiError 403", Object.assign(new Error("Forbidden"), { code: 403 }), "permanent"],
     ["status 429", withStatus(429), "transient"],
     ["status 502", withStatus(502), "transient"],
     ["status 503", withStatus(503), "transient"],

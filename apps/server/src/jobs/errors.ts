@@ -80,7 +80,11 @@ export const MAX_JOB_ATTEMPTS = 3;
 /** Wait before run 2 and run 3. */
 export const JOB_RETRY_BACKOFF_MS: readonly number[] = [60_000, 5 * 60_000];
 
-const NETWORK_CODES = /\b(ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN)\b|fetch failed|socket hang up/i;
+// Network failures, and the storage's credentials that could not be renewed: on Google Cloud the access token
+// comes from the VM's metadata server (169.254.169.254), which is unreachable while the VM's network is down
+// (sitekeep-internal#322: "Could not refresh access token: … connect ENETUNREACH 169.254.169.254:80").
+const NETWORK_CODES =
+  /\b(ECONNRESET|ECONNREFUSED|ECONNABORTED|ETIMEDOUT|ESOCKETTIMEDOUT|ENOTFOUND|EAI_AGAIN|ENETUNREACH|ENETDOWN|EHOSTUNREACH|EHOSTDOWN|EPIPE)\b|fetch failed|socket hang up|Could not refresh access token|computeMetadata|169\.254\.169\.254|metadata\.google\.internal/i;
 const NEVER_RETRY = /\b(ENOSPC|EDQUOT)\b|no space left/i;
 const TRANSIENT_STATUS = new Set([429, 502, 503, 504]);
 const STATUS_TEXT = /\b(?:HTTP|status(?: code)?)[\s:=]*(429|502|503|504)\b|\b(429|502|503|504)\s+(?:Too Many Requests|Bad Gateway|Service Unavailable|Gateway Time-?out)|\b(?:Too Many Requests|Bad Gateway|Service Unavailable|Gateway Time-?out)\b/i;
@@ -96,8 +100,8 @@ function chain(err: unknown): unknown[] {
 }
 
 /**
- * Transient = the same job may succeed a little later: network failures and HTTP 429/502/503/504 from an
- * outbound call. Everything else (unreadable or unsupported file, validation, other 4xx, full disk, timeouts of
+ * Transient = the same job may succeed a little later: network failures (also the storage's access token that
+ * could not be renewed) and HTTP 429/502/503/504 from an outbound call or the object storage. Everything else (unreadable or unsupported file, validation, other 4xx, full disk, timeouts of
  * our own conversion) is permanent: running it again gives the same result.
  */
 export function classifyJobError(err: unknown): "transient" | "permanent" {
@@ -106,9 +110,11 @@ export function classifyJobError(err: unknown): "transient" | "permanent" {
   if (texts.some((s) => NEVER_RETRY.test(s))) return "permanent";
   if (parts.some((p) => isIfcReaderError(p))) return "permanent";
   for (const p of parts) {
-    if (typeof p !== "object") continue;
-    const o = p as { status?: unknown; statusCode?: unknown };
-    const status = Number(o.status ?? o.statusCode);
+    if (typeof p !== "object" || p === null) continue;
+    // Object storage clients put the HTTP status in `code` (Google Cloud Storage ApiError: code 503) or in
+    // `response.status` (gaxios); a numeric `code` is never a Node error code.
+    const o = p as { status?: unknown; statusCode?: unknown; code?: unknown; response?: { status?: unknown } };
+    const status = Number(o.status ?? o.statusCode ?? (typeof o.code === "number" ? o.code : undefined) ?? o.response?.status);
     if (Number.isInteger(status) && status >= 400) return TRANSIENT_STATUS.has(status) ? "transient" : "permanent";
   }
   return texts.some((s) => NETWORK_CODES.test(s) || STATUS_TEXT.test(s)) ? "transient" : "permanent";

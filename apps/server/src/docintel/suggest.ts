@@ -406,14 +406,17 @@ export function suggestAttributes(input: SuggestInput): SuggestedAttribute[] {
     if (checkAttributeValue(def, value)) continue;
     out.push({ name: def.name, value, confidence: round2(confidence), explanation, freeForm: false });
   }
-  // The revision is worth keeping even without a definition (it is not part of the name).
+  // The revision is worth keeping even without a definition (it is not part of the name): under the
+  // revision attribute the file already has ("Revizyon" in older Turkish projects), else the name in
+  // the reader's language ("Revision" / "Revizyon"), never a fixed Turkish one.
   if (rev?.value && !input.attributeDefs.some((d) => isRevisionAttribute(d.name))) {
     const c = rev.candidates.find((x) => x.source === rev.source);
+    const name = Object.keys(input.currentAttributes ?? {}).find(isRevisionAttribute) ?? t("docintel:suggest.revisionAttributeName");
     out.push({
-      name: "Revizyon",
+      name,
       value: rev.value,
       confidence: rev.confidence,
-      explanation: t("docintel:suggest.freeForm", { text: revisionExplanation(t, rev.source, c?.raw ?? rev.value, "Revizyon", rev.value) }),
+      explanation: t("docintel:suggest.freeForm", { text: revisionExplanation(t, rev.source, c?.raw ?? rev.value, name, rev.value) }),
       freeForm: true,
     });
   }
