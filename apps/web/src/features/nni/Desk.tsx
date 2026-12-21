@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLoad } from "../../app/context/project";
 import { api, formatDate } from "../../shared/api/api";
@@ -25,10 +25,14 @@ type Answer = {
 function Assistant({ pid }: { pid: string }) {
   const { t } = useTranslation("works", { keyPrefix: "nni" });
   const { user } = useAuth();
+  const [params] = useSearchParams();
+  // Revit can suggest a provider. Never import a prompt or submit from a link.
+  const suggested = choices.find(item => item === params.get("assistant"));
   const url = `/projects/${pid}/document-assistant`;
   const storageKey = `nni-provider:${user?.id}:${pid}`;
   const providers = useLoad(() => get<Providers>(url + "/providers"), [url, user?.id]);
   const [choice, setChoice] = useState<Provider | undefined>(() => {
+    if (suggested) return suggested;
     try { return choices.find(item => item === localStorage.getItem(storageKey)); }
     catch { return undefined; }
   });
@@ -68,7 +72,7 @@ function Assistant({ pid }: { pid: string }) {
         onChange={e => change(e.target.value as Provider)}>
         {choices.map(item => <option key={item} value={item}>{t(item)}</option>)}
       </select>
-      <input type="search" id="nni-question" value={question} disabled={busy} minLength={2} maxLength={160}
+      <input type="search" autoFocus={!!suggested} id="nni-question" value={question} disabled={busy} minLength={2} maxLength={160}
         placeholder={t("prompt")} onChange={e => { setQuestion(e.target.value); clear(); }} />
       <button className="primary" disabled={busy || unavailable || question.trim().length < 2}>
         {busy ? t("waiting") : t(cloud ? "previewButton" : "askButton")}

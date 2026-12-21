@@ -1,4 +1,6 @@
 using NniCde;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Net;
 using System.Text;
 
@@ -23,6 +25,26 @@ var current = new Item {name="A.ifc", latest=new Item {id=Guid.NewGuid().ToStrin
 Check(Plan.Expected(new[]{current},"A.ifc") == current.latest.id);
 Check(Plan.Expected(new[]{current},"B.ifc") == "new");
 try { Plan.Expected(new[]{current},"a.ifc"); throw new Exception("Case collision"); } catch (InvalidDataException) {}
+if(args.Length==1 && args[0]=="--artifacts") {
+    var root=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../bin/Release"));
+    foreach(var year in new[]{2022,2024,2025,2026,2027}) {
+        var dir=Path.Combine(root,year.ToString());
+        var dll=Directory.GetFiles(dir,"NniCde.dll",SearchOption.AllDirectories).Single();
+        using var pe=new PEReader(File.OpenRead(dll));
+        var md=pe.GetMetadataReader();
+        var refs=md.AssemblyReferences.Select(md.GetAssemblyReference)
+            .Where(a=>md.GetString(a.Name) is "RevitAPI" or "RevitAPIUI").ToArray();
+        Check(refs.Length==2 && refs.All(a=>a.Version.Major==year-2000));
+        var types=md.TypeDefinitions.Select(md.GetTypeDefinition)
+            .Where(t=>md.GetString(t.Namespace)=="NniCde").ToDictionary(t=>md.GetString(t.Name));
+        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","Submit","Assistant"}) {
+            var t=types[name];
+            Check(t.Attributes.HasFlag(System.Reflection.TypeAttributes.Public));
+            if(name!="Publisher") Check(md.GetString(md.GetTypeDefinition((TypeDefinitionHandle)t.BaseType).Name)=="Command");
+        }
+        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + seven commands");
+    }
+}
 var handler = new Capture();
 using var client = new HttpClient(handler);
 using var file = new MemoryStream(Encoding.UTF8.GetBytes("ISO-10303-21;"));
