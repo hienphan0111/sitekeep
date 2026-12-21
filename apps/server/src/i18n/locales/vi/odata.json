@@ -1,0 +1,11 @@
+{
+  "entities": {
+    "feed": "Đầu nối dữ liệu",
+    "set": "Tập hợp thực thể"
+  },
+  "errors": {
+    "filter": "Bộ lọc không được hiểu. Ví dụ: ProjectId eq '…' và Status eq 'open'.",
+    "unknownProperty": "Không có tài sản có tên {{name}}.",
+    "paging": "$top và $skip phải là số không hoặc số nguyên dương."
+  }
+}

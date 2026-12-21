@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "request": "Thay đổi yêu cầu"
+  },
+  "errors": {
+    "changedMeanwhile": "Yêu cầu thay đổi trong khi chờ đợi; làm mới trang."
+  },
+  "warnings": {
+    "noElements": "Không có phần tử nào khớp với lựa chọn hoặc truy vấn.",
+    "unknownSelected_one": "{{count}} phần tử được chọn không có trong phiên bản này; bỏ qua ({{list}}).",
+    "unknownSelected_other": "{{count}} phần tử được chọn không có trong phiên bản này; bỏ qua ({{list}}).",
+    "newProperty_one": "“{{field}}” không tồn tại trong mô hình; nó sẽ được thêm vào phần tử {{count}} như một thuộc tính mới.",
+    "newProperty_other": "“{{field}}” không tồn tại trong mô hình; nó sẽ được thêm vào {{count}} yếu tố như một thuộc tính mới."
+  },
+  "guard": {
+    "classMissing": "Lớp “{{name}}” không tồn tại trong mô hình.",
+    "storeyMissing": "Tầng “{{name}}” không tồn tại trong mô hình.",
+    "propertyMissing": "Tài sản “{{name}}” không tồn tại trong mô hình.",
+    "valueMissing": "Giá trị “{{value}}” không có trong câu cũng như trong mô hình.",
+    "inventedProperty": "Tài sản “{{name}}” không tồn tại trong mô hình (tài sản được phát minh).",
+    "noBoolean": "Câu này không chứa giá trị có/không cho “{{name}}”.",
+    "newValueMissing": "Giá trị mới “{{value}}” không có trong câu.",
+    "noScope": "Không rõ yếu tố nào sẽ thay đổi (không có lớp, tầng hoặc điều kiện).",
+    "notJson": "Câu trả lời không phải là JSON.",
+    "answer": "câu trả lời"
+  },
+  "jobs": {
+    "timeout": "Thay đổi tham số vượt quá giới hạn thời gian.",
+    "workerExit": "Quá trình này kết thúc với mã {{code}}."
+  },
+  "notifications": {
+    "pending": "Tham số Thay đổi đang chờ phê duyệt: {{code}} {{title}}",
+    "approved": "Thay đổi thông số được phê duyệt: {{code}} {{title}}",
+    "rejected": "Thay đổi tham số bị từ chối: {{code}} {{title}}",
+    "authoring": "Tham số Thay đổi được áp dụng trong Revit: {{code}} {{title}}",
+    "verified": "Thay đổi tham số được xác minh trong V {{version}}: {{title}}"
+  }
+}

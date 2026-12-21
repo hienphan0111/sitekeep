@@ -1,15 +1,27 @@
 {
   "title": "Đánh dấu",
+  "toggle": "✎ đánh dấu",
   "panel": "Đánh dấu",
   "actions": {
+    "pin": "📍 đánh dấu pin",
+    "draw": "✎ vẽ trên chế độ xem",
     "save": "Lưu",
     "cancel": "Hủy",
     "undo": "Hoàn tác",
+    "show": "Hiển thị điểm nhìn",
+    "closeMarkup": "Đóng đánh dấu",
+    "reopen": "Mở lại",
     "share": "Chia sẻ với dự án",
+    "makePrivate": "Đặt riêng tư",
     "delete": "Xóa",
-    "send": "Gửi"
+    "toIssue": "Tạo vấn đề",
+    "carryOver": "Thực hiện qua",
+    "send": "Gửi",
+    "back": "← tất cả các Markups",
+    "closePanel": "Đóng Markups"
   },
   "kind": {
+    "pin": "Ghim",
     "drawing": "Bản vẽ"
   },
   "status": {
@@ -17,7 +29,12 @@
     "closed": "Đã đóng"
   },
   "visibility": {
+    "private": "Riêng",
     "project": "Dự án"
+  },
+  "visibilityHint": {
+    "private": "Chỉ có bạn mới thấy nó.",
+    "project": "Mọi người có thể nhìn thấy những mô hình này đều thấy nó."
   },
   "fields": {
     "title": "Tiêu đề",
@@ -27,8 +44,34 @@
     "priority": "Ưu tiên"
   },
   "colour": "Màu {{colour}}",
+  "untitled": "(chưa có tiêu đề)",
+  "empty": "Không có dấu hiệu trên các mô hình này được nêu ra.",
+  "noModels": "Mở một mô hình để xem đánh dấu của nó.",
+  "noPermission": "Bạn không có quyền đánh dấu trong các thư mục của các mô hình này.",
+  "older": "Từ các phiên bản cũ hơn",
+  "olderHint": "Được thực hiện trên một phiên bản trước đó của các mô hình này. Mang theo một cái để tiếp tục làm việc với nó ở đây; một pin tìm thấy nguyên tố của nó một lần nữa bởi GlobalId.",
   "olderBadge": "V{{version}}",
+  "olderDetail": "Đánh dấu này thuộc về phiên bản {{version}}. Quan điểm của nó được hiển thị dưới dạng hình ảnh; mang nó qua để mở nó trên mô hình hiện tại.",
+  "carried": "Mang theo từ một phiên bản cũ hơn.",
+  "anchorMissing": "Yếu tố của pin này không có trong phiên bản này; pin vẫn ở vị trí cũ.",
+  "pickPin": "Nhấp vào một điểm trong mô hình để đánh dấu (Esc: cancel).",
+  "drawHint": "Vẽ trên chế độ xem; bản vẽ được lưu bằng máy ảnh.",
+  "hidden": "Bản vẽ thuộc về điểm nhìn đã lưu; nó đã được ẩn khi góc nhìn di chuyển.",
+  "saveTitle": "Lưu dưới dạng đánh dấu",
+  "saving": "Đang chụp lại quan điểm…",
+  "meta": "{{author}} · {{date}}",
+  "versionMeta": "{{file}} · V{{version}}",
+  "issueBadge": "Phát hành #{{number}}",
   "issueTitle": "Tạo vấn đề từ đánh dấu",
+  "issueHint": "Vấn đề được đánh dấu quan điểm, hình ảnh và pin của đánh dấu này, và đưa chúng vào BCF xuất dữ liệu. Một đánh dấu riêng được chia sẻ với dự án.",
+  "issueCreated": "Vấn đề #{{number}} tạo ra.",
+  "openIssue": "Mở vấn đề",
   "comments": "Ý kiến",
-  "noComments": "Chưa có ý kiến."
+  "commentCount_one": "{{count}} bình luận",
+  "commentCount_other": "{{count}} bình luận",
+  "noComments": "Chưa có ý kiến.",
+  "commentPlaceholder": "Viết bình luận",
+  "confirmDelete": "Xóa đánh dấu này? Nhận xét của nó cũng bị xóa.",
+  "textPlaceholder": "Văn bản (Enter để thêm)",
+  "shapes": "{{count}} hình dạng"
 }

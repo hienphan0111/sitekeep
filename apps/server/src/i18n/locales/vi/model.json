@@ -1,29 +1,98 @@
 {
+  "errors": {
+    "indexUpgrading": "Chỉ mục mô hình đang được cập nhật (thông tin tầng và tài sản đang được thêm vào). Vui lòng thử lại ngay.",
+    "indexUpgradeFailed": "Không thể chuyển đổi chỉ mục mô hình sang định dạng mới; hãy thử tải lên lại tệp.",
+    "indexPreparing": "Chỉ số mô hình đang được chuẩn bị. Vui lòng thử lại ngay.",
+    "indexFailed": "Không thể tạo chỉ mục mô hình: {{detail}}",
+    "unknownError": "lỗi không rõ",
+    "notIfc": "{{name}} không phải là tệp IFC; chỉ có thể sử dụng phiên bản IFC.",
+    "compareNotReport": "Truy vấn so sánh không thể được lưu dưới dạng báo cáo; hãy sử dụng báo cáo so sánh.",
+    "aiQueryInvalid": "Mô hình không trả về một truy vấn hợp lệ.",
+    "aiQueryRejected": "Mô hình trả về một truy vấn không hợp lệ: {{detail}}",
+    "aiSummaryInvalid": "Mô hình không trả về một bản tóm tắt hợp lệ.",
+    "aiInventedNumbers": "Mô hình đã viết các con số mà nó không được đưa ra; tóm tắt dựa trên quy tắc được hiển thị.",
+    "valueRequired": "Một giá trị được yêu cầu cho ' {{op}} '.",
+    "fieldRequired": "Một trường được yêu cầu cho ' {{op}} '.",
+    "datasetUnavailable": "Tập dữ liệu mô hình chưa sẵn sàng.",
+    "datasetNeedsFile": "model_elements: bộ lọc eq cho fileId (hoặc versionId) là bắt buộc.",
+    "modelNotFound": "Không tìm thấy mô hình.",
+    "indexNotReady": "Chỉ số của mô hình vẫn chưa sẵn sàng.",
+    "modelQueryNotJson": "modelQuery không hợp lệ JSON.",
+    "modelQueryInvalid": "modelQuery không hợp lệ: {{detail}}"
+  },
+  "warnings": {
+    "propertyMissing": "Tài sản “{{field}}” không được tìm thấy trong mô hình này.",
+    "propertyApprox": "Không tìm thấy chính xác “{{field}}”; các thuộc tính có tên tương tự đã được sử dụng: {{keys}}.",
+    "storeyMissing": "Không có tầng có tên “{{storey}}” trong mô hình (các tầng: {{storeys}}).",
+    "oldIndex": "Chỉ mục mô hình ở định dạng cũ; không có thông tin tầng hoặc thuộc tính. Chờ lập chỉ mục lại.",
+    "changeFilterIgnored": "Bộ lọc thay đổi chỉ được sử dụng trong so sánh; nó đã bị bỏ qua.",
+    "tableTruncated": "Bảng này cho thấy {{max}} nhóm đầu tiên ({{count}} nhóm).",
+    "noNumericValue": "Không tìm thấy giá trị số cho “{{field}}”."
+  },
   "answer": {
-    "element": "Cấu kiện"
+    "element": "Cấu kiện",
+    "inChanges": "Trong thay đổi",
+    "inChangesKinds": "Trong những thay đổi ({{kinds}})",
+    "noneFound": "{{prefix}} không {{what}} phù hợp với các điều kiện đã được tìm thấy {{cond}}.",
+    "found": "{{prefix}} {{n}} {{what}} tìm thấy {{cond}}.",
+    "distribution": "Phân phối: {{top}}.",
+    "fromGeometry": "{{n}} phần tử không có thuộc tính {{field}}, vì vậy các giá trị của chúng được tính toán từ hình học mô hình."
   },
   "diff": {
-    "noStorey": "Chưa có tầng"
+    "noStorey": "Chưa có tầng",
+    "added": "{{where}}: {{count}} thêm",
+    "removed": "{{where}}: {{count}} gỡ bỏ",
+    "changed_one": "{{where}}: {{count}} phần tử có thay đổi",
+    "changed_other": "{{where}}: {{count}} nguyên tố có thay đổi",
+    "moved_one": "{{where}}: vị trí của phần tử {{count}} thay đổi",
+    "moved_other": "{{where}}: vị trí của {{count}} nguyên tố thay đổi",
+    "reshaped_one": "{{where}}: hình dạng của phần tử {{count}} đã thay đổi",
+    "reshaped_other": "{{where}}: hình dạng của {{count}} nguyên tố đã thay đổi",
+    "otherChanged_one": "{{where}}: hình học / thuộc tính thay đổi trong phần tử {{count}}",
+    "otherChanged_other": "{{where}}: hình học / thuộc tính thay đổi trong các phần tử {{count}}",
+    "propChanged_one": "{{where}}: {{label}} {{from}} → {{to}} trong phần tử {{count}}",
+    "propChanged_other": "{{where}}: {{label}} {{from}} → {{to}} trong {{count}} nguyên tố",
+    "propMixed_one": "{{where}}: {{label}} thay đổi trong phần tử {{count}} ({{values}} giá trị khác nhau)",
+    "propMixed_other": "{{where}}: {{label}} thay đổi trong các yếu tố {{count}} ({{values}} giá trị khác nhau)"
   },
   "datasets": {
     "modelElements": {
+      "label": "Các yếu tố mô hình (Hỏi Mô hình)",
+      "description": "Các phần tử của mô hình IFC khớp với truy vấn 'Hỏi mô hình'; luôn luôn là phiên bản mới nhất của tệp. Một bộ lọc eq được yêu cầu cho fileId (hoặc versionId) và modelQuery (truy vấn JSON). Thuộc tính có tiền tố 'p.' (p.FireRating).",
       "fields": {
+        "fileId": "ID tệp",
+        "versionId": "Phiên bản ID",
+        "modelQuery": "Truy vấn (JSON)",
         "fileName": "Tệp",
         "version": "Phiên bản",
+        "globalId": "GlobalId",
+        "expressId": "ID nhanh",
+        "class": "Lớp IFC",
         "classLabel": "Lớp",
         "storey": "Tầng",
         "type": "Loại",
         "name": "Tên",
-        "material": "Vật liệu"
+        "material": "Vật liệu",
+        "value": "Số lượng"
+      },
+      "hints": {
+        "value": "Giá trị của tổng số lượng truy vấn (ví dụ NetArea)",
+        "dynamic": "Thuộc tính phần tử (ví dụ: p.FireRating, p.Pset_DoorCommon.FireRaing)"
       }
     }
   },
   "draft": {
+    "defaultTitle": "Truy vấn mô hình",
+    "newestVersion": "Phiên bản mới nhất",
+    "question": "câu hỏi: {{question}}",
     "elements": "Cấu kiện",
     "element": "Cấu kiện",
+    "total": "Tổng số {{unit}}",
+    "by": "Bởi {{fields}}",
     "name": "Tên",
     "class": "Lớp",
     "storey": "Tầng",
-    "type": "Loại"
+    "type": "Loại",
+    "description": "Yêu cầu mô hình: {{query}}"
   }
 }

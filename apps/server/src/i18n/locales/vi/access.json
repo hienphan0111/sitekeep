@@ -2,8 +2,17 @@
   "entities": {
     "member": "Thành viên",
     "folder": "Thư mục",
+    "areaFolder": "Thư mục khu vực",
     "role": "Vai trò",
     "file": "Tệp",
     "company": "Đơn vị"
+  },
+  "errors": {
+    "roleInUseTemplates": "Vai trò “{{name}}” đang được sử dụng: mẫu: {{templates}}. Xóa vai trò khỏi các bước này trước.",
+    "roleInUseRunning_one": "Vai trò “{{name}}” đang được sử dụng: {{count}} đang chạy quy trình làm việc. Xóa vai trò khỏi các bước này trước tiên.",
+    "roleInUseRunning_other": "Vai trò “{{name}}” đang được sử dụng: {{count}} đang chạy quy trình công việc. Loại bỏ vai trò khỏi các bước này trước tiên.",
+    "roleInUseBoth_one": "Vai trò “{{name}}” đang được sử dụng: templates: {{templates}}; {{count}} running workflow. Remove the role from these steps first.",
+    "roleInUseBoth_other": "Vai trò “{{name}}” đang được sử dụng: templates: {{templates}}; {{count}} running workflows. Remove the role from these steps first.",
+    "areaFolderIsRoot": "Khu vực riêng của công ty không thể là thư mục gốc; hãy chọn một thư mục con."
   }
 }

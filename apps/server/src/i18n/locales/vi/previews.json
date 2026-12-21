@@ -1,8 +1,31 @@
 {
+  "errors": {
+    "adminOnly": "Thao tác này yêu cầu quyền Quản trị viên Hệ thống.",
+    "notForFile": "Xem thử này không thể được thực hiện cho tệp này.",
+    "notReady": "Xem trước chưa sẵn sàng ({{status}}).",
+    "noFile": "Thiếu tệp xem trước.",
+    "pdfNotReady": "Xem trước PDF chưa sẵn sàng ({{status}}).",
+    "unsupportedType": "Không thể hiển thị kiểu tệp này trong trình duyệt."
+  },
   "entities": {
-    "preview": "Xem trước"
+    "preview": "Xem trước",
+    "pdfPreview": "Xem thử PDF"
   },
   "status": {
     "none": "Không có"
+  },
+  "converter": {
+    "sofficeHint": "Không có soffice cục bộ trên máy chủ này (tùy chọn, chuyển đổi khu nghỉ mát cuối cùng). Các tệp Office vẫn mở trong trình duyệt. Đối với một tệp PDF chính xác, quản trị viên có thể kết nối ONLYOFFICE, Collabora hoặc Gotenberg theo Administration → Office Integration (docs/features/OFFICE_INTEGRATION.md).",
+    "dwg2dxfHint": "LibreDWG (dwg2dxf) không tìm thấy trên máy chủ. Quản trị viên: cài đặt LibreDWG hoặc cung cấp đường dẫn của nó với CDE_DWG2DWG2DXF_PATH (docs/features/VIEWERS.md).",
+    "timeout": "Việc chuyển đổi đã hết hạn.",
+    "libreofficeFailed": "LibreOffice không thể tạo PDF (mã {{code}}). {{detail}}",
+    "acadrustHint": "sitekeep-dwg (acadrust) không được tìm thấy trên máy chủ, nhưng CDE_DWG_CONVERTER=acadrust yêu cầu nó. Quản trị viên: sử dụng hình ảnh NNI-CDE (bao gồm nó), cung cấp đường dẫn của nó với CDE_ACADRUST_PATH, hoặc đặt CDE_DWG_CONVERTER=libredwg (docs/features/VIEWERS.md).",
+    "dwgFailed": "DWG không thể được chuyển đổi (mã {{code}}). {{detail}}"
+  },
+  "jobs": {
+    "timeout": "Chuẩn bị xem trước đã hết thời gian.",
+    "workerExit": "Quá trình xem trước kết thúc với mã {{code}}.",
+    "dxfFirst": "Xem trước DXF phải được chuẩn bị trước.",
+    "nothingToShow": "Bản vẽ này không có đối tượng để hiển thị."
   }
 }

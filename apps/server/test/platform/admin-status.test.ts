@@ -107,7 +107,7 @@ describe("one running-version presentation (#206)", () => {
       const updates = (await app.inject({ method: "GET", url: "/api/v1/admin/updates", headers: { cookie: admin } })).json();
       const info = (await app.inject({ method: "GET", url: "/api/v1/app-info" })).json();
       const label = "1.0.1+9a4c553 (2026-12-09)";
-      expect(info).toMatchObject({ label, commit: "9a4c553", buildDate: "2026-12-09", sourceUrl: "https://github.com/sitekeephq/sitekeep" });
+      expect(info).toMatchObject({ label, commit: "9a4c553", buildDate: "2026-12-09", sourceUrl: "https://github.com/hienphan0111/sitekeep/tree/vi-iso19650" });
       // Not a release: no release number, never an update offer, but the same label.
       expect(status.app).toMatchObject({ version: null, commit: "9a4c553", label });
       expect(updates.current).toEqual({ version: null, development: true, commit: "9a4c553", label });
@@ -142,21 +142,21 @@ describe("GET /modules", () => {
     const res = await app.inject({ method: "GET", url: "/api/v1/modules", headers: { cookie: member } });
     expect(res.statusCode, res.body).toBe(200);
     expect(res.json().modules).toEqual(moduleIds());
-    expect(res.json().edition).toBe(moduleIds().length ? "SiteKeep Enterprise" : "SiteKeep Community");
+    expect(res.json().edition).toBe(moduleIds().length ? "NNI-CDE Enterprise" : "NNI-CDE Community");
   });
 
   it("tells anyone the product, edition and modules, without signing in (the web app's start)", async () => {
     const res = await app.inject({ method: "GET", url: "/api/v1/app-info" });
     expect(res.statusCode, res.body).toBe(200);
     expect(res.json()).toEqual({
-      product: "SiteKeep",
+      product: "NNI-CDE",
       edition: editionName(),
       modules: moduleIds(),
       version: null,
       label: null,
       commit: null,
       buildDate: null,
-      sourceUrl: "https://github.com/sitekeephq/sitekeep",
+      sourceUrl: "https://github.com/hienphan0111/sitekeep/tree/vi-iso19650",
     });
   });
 
@@ -165,7 +165,7 @@ describe("GET /modules", () => {
     process.env.SITEKEEP_VERSION = "1.2.3";
     try {
       const res = await app.inject({ method: "GET", url: "/api/v1/app-info" });
-      expect(res.json()).toMatchObject({ version: "1.2.3", sourceUrl: "https://github.com/sitekeephq/sitekeep/tree/v1.2.3" });
+      expect(res.json()).toMatchObject({ version: "1.2.3", sourceUrl: "https://github.com/hienphan0111/sitekeep/tree/v1.2.3" });
     } finally {
       if (before === undefined) delete process.env.SITEKEEP_VERSION;
       else process.env.SITEKEEP_VERSION = before;
@@ -181,8 +181,8 @@ describe("GET /modules", () => {
   });
 
   it("names the edition after the installed modules", () => {
-    expect(editionName([])).toBe("SiteKeep Community");
-    expect(editionName(["cost"])).toBe("SiteKeep Enterprise");
+    expect(editionName([])).toBe("NNI-CDE Community");
+    expect(editionName(["cost"])).toBe("NNI-CDE Enterprise");
   });
 });
 

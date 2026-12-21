@@ -1,96 +1,379 @@
 {
   "title": "Quản trị",
+  "adminOnly": "Trang này dành cho quản trị viên hệ thống.",
   "messages": {
     "saved": "Đã lưu."
   },
+  "shared": {
+    "actions": {
+      "testConnection": "Kiểm tra kết nối",
+      "removeKey": "Xóa khóa đã lưu"
+    },
+    "placeholder": {
+      "keyStored": "Một phím được lưu - gõ để thay đổi nó"
+    }
+  },
   "tabs": {
+    "users": "Người dùng và công ty",
+    "ai": "AI và MCP",
+    "office": "Tích hợp văn phòng",
+    "oauth": "Ứng dụng OAuth",
     "privacy": "Trung tâm quyền riêng tư",
     "status": "Trạng thái hệ thống",
     "forma": "Đồng bộ Forma",
+    "license": "Giấy phép",
+    "security": "Bảo mật đăng nhập",
+    "securityLog": "Nhật ký bảo mật",
     "projects": "Dự án",
+    "smtp": "Email (SMTP)",
     "feedback": "Góp ý"
   },
   "users": {
+    "companyOf": "Công ty {{name}}",
+    "pendingHint": "Lời mời chưa được chấp nhận; có sẵn khi được chấp nhận.",
+    "companyChange": {
+      "title": "Thay đổi công ty",
+      "message": "Công ty {{name}} sẽ được đổi thành “{{company}}”. Những gì họ thấy trong các dự án bị ảnh hưởng. Tiếp tục?"
+    },
+    "title": "Người dùng",
     "actions": {
-      "exportCsv": "Xuất CSV"
+      "add": "+ người dùng",
+      "setPassword": "Đặt mật khẩu",
+      "revokeAdmin": "Xóa quyền quản trị viên",
+      "makeAdmin": "Tạo quản trị viên",
+      "endSessions": "Đăng xuất mọi nơi",
+      "resetTwoFactor": "Đặt lại hai yếu tố",
+      "makeAuditor": "Kiểm toán viên",
+      "revokeAuditor": "Xóa quyền kiểm toán viên",
+      "exportCsv": "Xuất CSV",
+      "importCsv": "Nhập CSV"
     },
     "columns": {
-      "systemAdmin": "Quản trị viên hệ thống"
+      "systemAdmin": "Quản trị viên hệ thống",
+      "lastLogin": "Đăng nhập lần cuối"
     },
+    "passwordPrompt": "Mật khẩu mới cho {{name}} (ít nhất 10 ký tự).",
     "pending": "Đã mời",
+    "anonymised": "Xóa và giả mạo",
     "personal": {
+      "open": "Dữ liệu cá nhân",
+      "title": "Dữ liệu cá nhân: {{name}}",
       "emailTitle": "Địa chỉ email",
+      "changeEmail": "Thay đổi Email",
+      "changeEmailPrompt": "Địa chỉ email mới cho {{name}}. Nó không được sử dụng bởi một tài khoản khác.",
+      "emailChanged": "Địa chỉ email đã thay đổi. Các phiên họp của người đó đã kết thúc.",
+      "emailHelp": "Chỉnh sửa địa chỉ kết thúc các phiên của người đó; họ đăng nhập lại với địa chỉ mới. Một tài khoản đăng nhập bằng Google sẽ được đối chiếu theo địa chỉ, vì vậy nó sẽ đăng nhập bằng tài khoản Google của địa chỉ mới.",
+      "exportTitle": "Xuất dữ liệu cá nhân",
+      "exportHelp": "Một ZIP với hồ sơ cá nhân, công ty, thành viên và vai trò của dự án, các vấn đề và nhận xét, công việc và thư từ, các bước xem xét, các hàng nhật ký kiểm toán, các hàng đăng nhập ra ngoài, khóa truy cập (không có giá trị của chúng) và các tệp được tải lên, mỗi tệp dưới dạng JSON và CSV. Chuẩn bị trong nền; giữ trong 7 ngày.",
+      "includeFiles": "Bao gồm nội dung của các tệp tải lên",
+      "export": "Chuẩn bị xuất dữ liệu",
       "download": "Tải xuống",
       "columns": {
+        "requested": "Yêu cầu",
         "status": "Trạng thái",
         "size": "Kích thước"
       },
       "status": {
         "queued": "Đang chờ",
+        "running": "Chuẩn bị",
         "done": "Sẵn sàng",
         "failed": "Thất bại"
       },
-      "anonymiseContinue": "Tiếp tục"
+      "anonymise": "Xóa và giả mạo người dùng",
+      "anonymiseHelp": "Hỗ trợ Điều 17 GDPR và Điều 7 KVKK. Thao tác này không thể hoàn tác. Hệ thống xóa thông tin nhận dạng, thay tên bằng “Người dùng đã xóa #…” và đặt email không hợp lệ. Mật khẩu, phiên, khóa truy cập, tùy chọn, lời mời còn hiệu lực và dữ liệu cá nhân trong nhật ký kiểm toán và kết nối ra ngoài đều bị xóa. Bản ghi của người dùng được giữ dưới bí danh. Tệp không thay đổi. Dữ liệu cá nhân trong nội dung tự do và tệp không tự động bị xóa. Dữ liệu gắn bí danh vẫn là dữ liệu cá nhân và chỉ được giữ theo ngoại lệ Điều 17(3) GDPR hoặc Điều 5(2) KVKK, sau đó xóa khi hết thời hạn lưu.",
+      "anonymiseWarning": "Dữ liệu nhận dạng của {{name}} sẽ bị xóa và lịch sử của họ bị giả mạo. Điều này không thể được hoàn tác và tài khoản không còn có thể đăng nhập.",
+      "anonymiseContinue": "Tiếp tục",
+      "anonymiseType": "Để xác nhận, gõ địa chỉ email của tài khoản: {{email}}",
+      "anonymiseConfirm": "Xóa và giả mạo",
+      "anonymised": "Tài khoản hiện tại là “{{name}}”."
     },
+    "twoFactorBadge": "2FA",
+    "twoFactorOn": "Xác thực hai yếu tố được bật",
+    "endSessionsConfirm": "Tất cả các phiên trình duyệt của {{name}} kết thúc. Mã thông báo truy cập API của họ tiếp tục hoạt động.",
+    "resetTwoFactorConfirm": "Xác thực hai yếu tố của {{name}} bị xóa và các phiên của họ kết thúc. Trường hợp cần thiết, họ thiết lập lại khi đăng nhập tiếp theo. Điều này được ghi lại trong nhật ký kiểm toán.",
+    "auditorBadge": "Kiểm toán viên",
+    "auditorHelp": "Kiểm toán viên chỉ đọc: nhật ký bảo mật, Trung tâm bảo mật và nhật ký kiểm toán của mọi dự án; không thay đổi, không có tệp.",
+    "search": "Tìm kiếm tên hoặc email",
+    "neverSignedIn": "Không bao giờ",
     "filter": {
       "label": "Lọc",
-      "pending": "Đã mời"
+      "company": "Tất cả các công ty",
+      "all": "Mọi người",
+      "admin": "Quản trị",
+      "auditor": "Kiểm toán",
+      "pending": "Đã mời",
+      "twoFactor": "Hai yếu tố trên",
+      "neverSignedIn": "Chưa bao giờ đăng nhập"
+    },
+    "csv": {
+      "title": "Tạo người dùng từ CSV",
+      "hint": "Cột: email, tên, công ty, mật khẩu. Mật khẩu là tạm thời; người đó phải thay đổi nó khi đăng nhập lần đầu tiên. Không có gì được tạo ra cho đến khi bạn nhấn nút.",
+      "action_one": "Tạo {{count}} người dùng",
+      "action_other": "Tạo {{count}} người dùng"
     }
   },
   "companies": {
     "title": "Đơn vị",
+    "help": "Mã ngắn (2-8 chữ cái / chữ số) được sử dụng trong số hạng mục công việc (dưới dạng mã người gửi và người nhận) và là mã công ty trong trình hướng dẫn dự án mới. Nếu nó trống, mã trong số có nguồn gốc từ tên công ty. Địa chỉ và email được đề xuất là chi tiết người nhận trong thư chính thức.",
     "columns": {
+      "shortCode": "Mã ngắn",
+      "address": "Địa chỉ",
       "people": "Nhân sự",
       "projects": "Dự án",
       "actions": "Thao tác"
     },
     "placeholder": {
-      "name": "Tên đơn vị"
+      "name": "Tên đơn vị",
+      "code": "Mã (ví dụ PAS)"
     },
     "projectFilter": {
-      "label": "Dự án"
+      "label": "Dự án",
+      "all": "Tất cả công ty",
+      "none": "Không có dự án"
     },
     "edit": {
-      "name": "Tên đơn vị"
+      "title": "Chỉnh sửa công ty: {{name}}",
+      "label": "Sửa {{name}}",
+      "name": "Tên đơn vị",
+      "codeHelp": "2-8 chữ cái viết hoa hoặc chữ số. Được sử dụng trong số ({Gönderen}, {Alıcı}); còn trống, một mã được thực hiện từ tên."
+    },
+    "gaps": {
+      "noCodeBadge": "Không có mã",
+      "withoutCode_one": "{{count}} công ty không có mã ngắn ({{names}}). Số sử dụng một mã số được làm từ tên của nó; cung cấp cho nó một mã với Edit.",
+      "withoutCode_other": "{{count}} công ty không có mã ngắn ({{names}}). Các con số sử dụng mã được tạo từ tên của họ; cung cấp cho họ một mã với Chỉnh sửa.",
+      "peopleWithoutCompany_one": "{{count}} người sử dụng hoạt động không có công ty và không thể được chọn bởi công ty như một vấn đề, RFI hoặc người nhận thư.",
+      "peopleWithoutCompany_other": "{{count}} người dùng hoạt động không có công ty và không thể được chọn bởi công ty như vấn đề, RFI hoặc người nhận thư."
+    }
+  },
+  "googleDomain": {
+    "title": "Miền được phép",
+    "description": "Khi bật, một người đăng nhập với Google có tên miền trong danh sách và chưa có tài khoản CDE sẽ nhận được tài khoản người dùng thông thường. Họ không trở thành một quản trị viên. Tài khoản bị vô hiệu hóa vẫn không thể đăng nhập.",
+    "options": {
+      "autoCreate": "Tạo người dùng mới tự động"
+    },
+    "empty": "Chưa có tên miền. Ví dụ: 7dimensions.eu",
+    "placeholder": "ví dụ: 7dimensions.eu",
+    "inputLabel": "Miền được phép",
+    "actions": {
+      "addDomain": "Thêm tên miền"
     }
   },
   "newUser": {
+    "title": "Người dùng mới",
+    "capacityWarning": "Với bổ sung này: {{finding}}. {{action}} Chi tiết: Trạng thái hệ thống → Dung lượng.",
     "fields": {
-      "systemAdmin": "Quản trị viên hệ thống"
+      "fullName": "Tên đầy đủ",
+      "initialPassword": "Mật khẩu ban đầu (ít nhất 10 ký tự — người dùng thay đổi mật khẩu trong My Account)",
+      "systemAdmin": "Quản trị viên hệ thống",
+      "auditor": "Kiểm toán viên (chỉ đọc: nhật ký bảo mật, Trung tâm bảo mật, nhật ký kiểm toán)"
     }
   },
   "capacity": {
+    "title": "Công suất",
     "badges": {
-      "needed": "Bắt buộc"
+      "ok": "Phù hợp",
+      "warn": "Chú ý",
+      "danger": "Không đủ",
+      "sampleData": "Dữ liệu mẫu",
+      "estimatedTable": "Bảng ước tính",
+      "thisServer": "Máy chủ này",
+      "needed": "Bắt buộc",
+      "sample": "Mẫu"
+    },
+    "findingNames": {
+      "users": "Người dùng",
+      "memory": "Bộ nhớ",
+      "cpu": "Bộ xử lý",
+      "disk": "Đĩa dữ liệu",
+      "test": "Kiểm tra công suất",
+      "measured": "Đo công suất"
+    },
+    "findingAction": "Phải làm gì",
+    "modes": {
+      "quick": "Kiểm tra nhanh",
+      "load": "Kiểm tra tải đầy đủ"
     },
     "status": {
       "running": "Đang chạy",
       "passed": "Hoàn tất",
+      "limited": "Giới hạn đạt được",
+      "cancelled": "Dừng",
       "failed": "Lỗi",
-      "stepPassed": "Đạt"
+      "stepPassed": "Đạt",
+      "stepLimit": "Giới hạn"
     },
+    "tierWithMax": "{{tier}} (≤ {{max}})",
+    "tierUnbounded": "{{tier}} (500+)",
+    "tierBelow": "dưới tầng nhỏ nhất",
+    "summary": "Máy chủ: {{tier}} · {{registered}} tài khoản đang hoạt động, {{active}} người đã đăng nhập trong 30 ngày qua.",
+    "lastTest": "Thử nghiệm cuối cùng {{date}} · {{mode}}.",
+    "lastTestWithResult": "Thử nghiệm cuối cùng {{date}} · {{mode}} · máy chủ này mang ~ {{concurrent}} đồng thời / ~ {{registered}} người dùng đã đăng ký.",
+    "noTest": "Chưa chạy kiểm tra dung lượng.",
     "actions": {
+      "watchTest": "Xem thử nghiệm",
+      "runTest": "Chạy thử nghiệm trực tiếp",
+      "guide": "Hướng dẫn năng lực",
       "reports": "Báo cáo",
+      "startTest": "Bắt đầu kiểm tra",
+      "stop": "Dừng lại",
+      "downloadReport": "Tải xuống báo cáo",
+      "downloadPackage": "Tải về gói 7D",
+      "newTest": "Thử nghiệm mới",
       "report": "Báo cáo"
     },
+    "test": {
+      "title": "Chạy thử nghiệm trực tiếp",
+      "description": "Máy chủ tự đo lường; kết quả cho thấy có bao nhiêu người nó có thể mang theo và những gì còn thiếu. Các tệp dự án không được chạm vào.",
+      "demoNotice": "Dữ liệu mẫu: công cụ kiểm tra vẫn là một mẫu. Không tải được đặt trên máy chủ; các biểu đồ phát lại một mẫu chạy.",
+      "quickMeta": "1-2 phút · luôn an toàn",
+      "quickText": "Phần cứng, bộ xử lý, đĩa và tốc độ cơ sở dữ liệu, chuyển đổi mẫu IFC, khoảng trống bộ nhớ.",
+      "loadMeta": "10-20 phút · ngoài giờ làm việc",
+      "loadText": "Người dùng ảo tăng từng bước; thử nghiệm dừng lại khi thời gian đáp ứng p95 vượt quá {{p95}} ms, lỗi vượt quá {{errorRate}} hoặc bộ xử lý vượt quá {{cpu}}.",
+      "loadWarning": "Người dùng làm việc trong quá trình thử nghiệm có thể nhận thấy sự chậm chạp. Nếu lưu lượng người dùng thực sự bắt đầu, thử nghiệm sẽ tự dừng lại.",
+      "options": {
+        "afterHours": "Tôi đang ở ngoài giờ làm việc"
+      },
+      "disabledHere": "Tắt trong cài đặt này"
+    },
+    "run": {
+      "progressLabel": "Tiến độ kiểm tra",
+      "result": "Công suất: ~ {{concurrent}} đồng thời · ~ {{registered}} người dùng đã đăng ký",
+      "stopReason": "Dừng lý do: {{reason}}.",
+      "noLimit": "Không có giới hạn nào được vượt quá lên đến bậc thang cao nhất.",
+      "firstStepOver": "Ngay cả bước đầu tiên đã vượt quá giới hạn: {{reason}}.",
+      "findings": {
+        "title": "Khoảng trống và khuyến nghị"
+      },
+      "waiting": "chờ đợi…"
+    },
+    "charts": {
+      "responseTime": "Thời gian đáp ứng (p95)",
+      "virtualUsers": "Người dùng ảo",
+      "requestsPerSecond": "Yêu cầu / s",
+      "cpu": "Bộ xử lý",
+      "chartLabel": "{{title}} biểu đồ",
+      "limitCaption": "Đường gạch ngang: giới hạn {{limit}}",
+      "columns": {
+        "users": "Người dùng",
+        "p95": "p95",
+        "rps": "Yêu cầu / s",
+        "errors": "Lỗi",
+        "cpu": "Bộ xử lý"
+      }
+    },
+    "guide": {
+      "title": "Hướng dẫn năng lực",
+      "intro": "Máy chủ nào là cần thiết cho bao nhiêu người dùng.",
+      "measuredOn": "Các con số được đo trên {{date}}.",
+      "estimated": "Các số liệu là ước tính; chúng sẽ được cập nhật với một phép đo tham chiếu.",
+      "concurrency": "Vào thời điểm cao điểm, {{percent}} người dùng đã đăng ký được cho là làm việc cùng một lúc.",
+      "tiers": {
+        "title": "Bậc"
+      },
+      "columns": {
+        "tier": "Cấp",
+        "registered": "Đăng ký",
+        "concurrent": "Đồng thời",
+        "vcpu": "vCPU",
+        "ram": "RAM",
+        "disk": "Đĩa dữ liệu (SSD)",
+        "database": "Cơ sở dữ liệu"
+      },
+      "perProject": "phụ thuộc vào dự án",
+      "serverSummary": "Máy chủ này: {{cpu}} vCPU · {{ram}} GB RAM · {{os}}.",
+      "serverSummaryDisk": "Máy chủ này: {{cpu}} vCPU · {{ram}} GB RAM · {{total}} đĩa dữ liệu ({{free}} miễn phí) · {{os}}.",
+      "everyTier": {
+        "title": "Ở mọi tầng"
+      },
+      "disk": {
+        "title": "Làm thế nào đĩa được tính",
+        "description": "Đĩa phát triển với khối lượng mô hình, không phải với người dùng: tải lên các tệp × 1.6 (Khung hình và xem trước) + cơ sở dữ liệu + 30% không gian trống. Sao lưu được giữ trên một mục tiêu riêng biệt."
+      },
+      "operations": {
+        "title": "Làm thế nào để chạy nó",
+        "whenToTest": "Chạy kiểm tra dung lượng lúc cài đặt đầu tiên, khi phần cứng thay đổi và sau khi nâng cấp phiên bản chính.",
+        "oldTest": "Một thử nghiệm cũ hơn {{days}} ngày cho thấy màu vàng.",
+        "plan": "Lập kế hoạch phần cứng khi số lượng người dùng đạt 90% giới hạn cấp; một khi giới hạn vượt quá cảnh báo chuyển sang màu đỏ.",
+        "afterHours": "Chạy thử tải đầy đủ ngoài giờ làm việc; Kiểm tra nhanh luôn an toàn.",
+        "disk": "Mở rộng đĩa trước khi nó vượt qua 80%.",
+        "office": "Các chuyển đổi lớn IFC và máy chủ văn phòng cần thêm bộ nhớ; một máy riêng biệt được khuyến nghị cho máy chủ văn phòng."
+      },
+      "meaning": {
+        "title": "Cảnh báo có nghĩa là gì",
+        "ok": "Máy chủ có thể xử lý số lượng người dùng này.",
+        "warn": "Giới hạn gần, bài kiểm tra cũ hoặc đĩa đang đầy. Lên kế hoạch trước.",
+        "danger": "Máy chủ không thể xử lý số lượng người dùng. Áp dụng các hành động hiển thị trên màn hình (RAM, bộ xử lý, đĩa)."
+      }
+    },
     "runs": {
+      "title": "Báo cáo năng lực",
+      "empty": "Chưa có thử nghiệm nào. Bắt đầu với Chạy thử nghiệm trực tiếp.",
       "columns": {
         "test": "Kiểm tra"
-      }
+      },
+      "result": "Công suất ~ {{concurrent}} đồng thời / ~ {{registered}} đăng ký",
+      "footnote": "Các thử nghiệm sẽ bị xóa khi máy chủ khởi động lại; một lịch sử báo cáo vĩnh viễn sẽ đến trong bước sau."
     }
   },
   "systemStatus": {
     "title": "Trạng thái hệ thống",
     "badges": {
+      "ok": "Xanh lá cây",
+      "warn": "Vàng",
+      "danger": "Đỏ",
       "up": "Lên",
       "down": "Xuống",
-      "failed": "Không đạt {{n}}"
+      "valid": "Hợp lệ",
+      "latest": "Mới nhất",
+      "allExternalOff": "Tắt tất cả các kết nối bên ngoài",
+      "externalOn": "Kết nối bên ngoài bật",
+      "queued": "Đang chờ {{n}}",
+      "running": "Đang chạy {{n}}",
+      "failed": "Không đạt {{n}}",
+      "done": "Xong {{n}}"
     },
+    "time": {
+      "ago": "{{time}} trước",
+      "in": "trong {{time}}",
+      "seconds": "{{n}} s",
+      "minutes": "{{n}} phút",
+      "hours": "{{n}} h",
+      "hoursMinutes": "{{h}} giờ {{m}} phút"
+    },
+    "checked": "Kiểm tra lần cuối {{time}}. Không Grafana hoặc SSH cần thiết.",
     "health": {
+      "title": "Sức khỏe",
+      "app": "Ứng dụng",
+      "appDetail": "{{version}} · {{node}} · lên {{uptime}}",
+      "database": "Cơ sở dữ liệu",
+      "databaseDown": "không thể kết nối",
+      "licence": "Giấy phép",
+      "daysLeft_one": "{{count}} ngày còn lại",
+      "daysLeft_other": "{{count}} ngày còn lại",
       "licenceLoading": "Đang tải…"
     },
+    "resources": {
+      "title": "Tài nguyên",
+      "cpu": "Bộ xử lý",
+      "cpuUsage": "{{percent}} đang sử dụng",
+      "memory": "Bộ nhớ",
+      "disk": "Ổ đĩa",
+      "usage": "{{percent}} đã qua sử dụng · {{free}} miễn phí / {{total}}",
+      "process": "Quy trình {{size}}",
+      "unreadable": "không thể đọc",
+      "last24": "24 giờ qua. Máy, không phải nội dung dự án.",
+      "storage": "Lưu trữ tệp"
+    },
     "queue": {
+      "title": "Hàng đợi tác vụ",
+      "description": "Chuyển đổi, xem trước và sao lưu hàng đêm chạy trong hàng đợi này.",
+      "actions": {
+        "view": "Xem công việc"
+      },
+      "spark": "Chờ đợi, 24 giờ qua - hàng đợi đang cạn kiệt",
+      "dialogDescription": "Chuyển đổi, xem trước, xung đột và sao lưu. Một công việc thất bại có thể được xếp hàng một lần nữa.",
       "columns": {
+        "job": "Tác vụ",
         "target": "Đích"
       },
       "status": {
@@ -102,15 +385,77 @@
     },
     "demo": {
       "kinds": {
-        "preview": "Xem trước"
+        "preview": "Xem trước",
+        "clash": "Xung đột",
+        "backup": "Sao lưu hàng đêm"
+      },
+      "targets": {
+        "estimate": "Ước tính.pdf",
+        "facade": "Mặt tiền.dwg",
+        "clash": "Kiến trúc & cơ khí",
+        "localDisk": "Đĩa cục bộ",
+        "meetingNote": "Ghi chú cuộc họp.pdf",
+        "now": "Bây giờ"
       },
       "sources": {
+        "queue": "Hàng đợi",
+        "backup": "Sao lưu",
         "preview": "Xem trước"
+      },
+      "logs": {
+        "ifcStarted": "IFC → Mảnh vỡ bắt đầu: {{file}}",
+        "backupDone": "Sao lưu hàng đêm đã hoàn thành · {{size}} · {{minutes}} phút",
+        "ifcTimeout": "IFC → Mảnh vỡ hết thời gian: {{file}}",
+        "noDwg": "Không có bộ chuyển đổi DWG; {{file}} đang chờ trong hàng đợi"
       }
     },
-    "recentErrors": {
+    "backup": {
+      "title": "Tự động sao lưu",
+      "nightly": "Mỗi đêm lúc 02:00.",
+      "nightlyAt": "Hàng đêm tại {{time}}.",
+      "stale": "Bản sao lưu thành công cuối cùng đã hơn 26 giờ; hãy kiểm tra bản sao lưu hàng đêm của máy chủ.",
+      "hostNote": "Công việc hàng đêm của máy chủ thực hiện sao lưu; các bản sao lưu được lưu giữ trên máy chủ và trong cửa hàng sao lưu.",
+      "lastSuccess": "Sao lưu thành công cuối cùng {{time}}.",
+      "next": "Tiếp theo {{time}}.",
+      "copies_one": "{{count}} bản lưu giữ.",
+      "copies_other": "{{count}} bản được lưu giữ.",
+      "notScheduled": "Lập lịch chưa được bật. Khi mục tiêu và giờ ban đêm được đặt, công việc sao lưu sẽ vào hàng đợi.",
+      "queued": "Sao lưu xếp hàng; nó kết thúc trong vài phút.",
+      "actions": {
+        "viewCopies": "Xem bản sao",
+        "backupNow": "Sao lưu ngay bây giờ",
+        "delete": "Xóa Sao lưu"
+      },
+      "copiesTitle": "Sao lưu",
+      "copiesDescription": "Mỗi bản sao giữ cơ sở dữ liệu, các tệp và Gói Phục hồi. Bản sao mới nhất không thể bị xóa. Chỉ có quản trị viên hệ thống mới xóa một bản sao cũ.",
       "columns": {
-        "source": "Nguồn"
+        "taken": "Lấy"
+      },
+      "minutes": "{{n}} phút",
+      "deleteConfirm": "Xóa bản sao lưu của {{date}}? Điều này không thể được hoàn tác.",
+      "summaryOn": "Tự động sao lưu được lên lịch.",
+      "summaryOff": "Sao lưu tự động không được lên lịch."
+    },
+    "maintenance": {
+      "title": "Bảo trì",
+      "cleaned": "Dẫn xuất bị xóa; các tệp vẫn còn. Xem trước và Fragments được tái tạo khi lần đầu tiên mở.",
+      "description": "Xem trước và Fragments có thể được tái tạo. Các tệp dự án và cơ sở dữ liệu không bị xóa khỏi đây.",
+      "actions": {
+        "clean": "Dọn dẹp các dẫn xuất"
+      },
+      "confirm": "Xem trước và Fragments sẽ bị xóa (khoảng {{size}}). Tải lên các tệp và cơ sở dữ liệu ở lại."
+    },
+    "recentErrors": {
+      "title": "Lỗi gần đây",
+      "description": "Bí mật được che giấu. Không phải nhật ký máy chủ thô; hàng đợi và đường sao lưu.",
+      "actions": {
+        "view": "Xem lỗi"
+      },
+      "dialogDescription": "Khóa, phiên chạy và mã thông báo truy cập không xuất hiện trong các dòng. Các tệp dự án không được mở.",
+      "columns": {
+        "level": "Cấp độ",
+        "source": "Nguồn",
+        "message": "Thông báo"
       },
       "levels": {
         "info": "Thông tin",
@@ -118,104 +463,450 @@
         "error": "Lỗi"
       }
     },
+    "external": {
+      "title": "Kết nối bên ngoài"
+    },
     "failedJobs": {
+      "title": "Việc làm nền bị lỗi",
+      "description": "Chuyển đổi và đồng bộ hóa không hoàn thành, được nhóm theo công việc và lỗi. Lỗi mạng ngắn được thử lại tự động (tối đa 3 lần chạy); những gì được liệt kê ở đây không thành công cho tốt.",
+      "none": "Không có công việc thất bại.",
+      "summary": "{{count}} thất bại trong {{groups}} nhóm.",
       "columns": {
+        "kind": "Tác vụ",
         "error": "Lỗi",
+        "count": "Số lượng",
+        "last": "Thất bại cuối cùng",
         "project": "Dự án",
         "file": "Tệp",
         "created": "Đã tạo",
-        "finished": "Đã kết thúc"
+        "finished": "Đã kết thúc",
+        "attempts": "Nỗ lực"
       },
+      "details": "Hiển thị việc làm",
+      "hide": "Ẩn công việc",
       "retry": "Thử lại",
+      "retryGroup": "Thử lại tất cả",
       "clear": "Xóa hết",
       "clearGroup": "Xóa tất cả",
+      "notRetryable": "Loại công việc này không thể được lặp lại một cách an toàn.",
+      "retried": "{{queued}} xếp hàng một lần nữa, {{skipped}} bỏ qua (đã được chuyển đổi, tệp đi, hoặc không lặp lại).",
+      "cleared": "{{count}} hồ sơ công việc thất bại xóa.",
+      "clearTitle": "Xóa công việc thất bại",
+      "clearConfirm": "{{count}} hồ sơ công việc thất bại sẽ bị xóa. Các tệp ở lại như họ đang có. Điều này được ghi lại trong nhật ký kiểm toán.",
       "previous": "Trước",
+      "page": "Trang {{page}} của {{pages}} ({{total}} việc làm)",
+      "lastFailure": "Lần thất bại cuối cùng {{time}}",
       "kinds": {
-        "version_preview": "Xem trước"
+        "ifc_to_frag": "IFC mô hình chuyển đổi",
+        "ifc_index": "Chỉ mục mô hình",
+        "ifc_locations": "IFC địa điểm",
+        "autodesk_sync": "Autodesk đồng bộ hóa",
+        "autodesk_file_import": "Autodesk tệp nhập dữ liệu",
+        "version_preview": "Xem trước",
+        "version_compare": "So sánh phiên bản",
+        "docintel_extract": "Trích xuất văn bản",
+        "sheets_extract": "Khai thác tấm",
+        "ids_check": "Yêu cầu thông tin kiểm tra",
+        "closeout_archive": "Đóng kho lưu",
+        "project_export": "Dự án xuất dữ liệu",
+        "project_import": "Dự án nhập dữ liệu",
+        "personal_data_export": "Xuất dữ liệu cá nhân"
       }
+    },
+    "storage": {
+      "driver": {
+        "local": "Đĩa cục bộ",
+        "s3": "Lưu trữ đối tượng S3",
+        "gcs": "Lưu trữ đám mây của Google"
+      },
+      "reachable": "có thể tiếp cận ({{ms}} ms)",
+      "unreachable": "không thể truy cập: {{error}}",
+      "cache": "Đọc bộ nhớ cache: {{used}} của {{max}}, {{entries}} tệp ({{hits}} lần xem, {{misses}} bỏ lỡ)"
     }
   },
   "privacy": {
     "tabs": {
-      "summary": "Tổng hợp"
+      "summary": "Tổng hợp",
+      "connections": "Kết nối bên ngoài",
+      "log": "Bản ghi kết nối đi",
+      "retention": "Thời hạn lưu",
+      "notice": "Thông báo bảo mật"
+    },
+    "kill": {
+      "title": "Tắt mọi kết nối bên ngoài",
+      "reopenTitle": "Mở lại kết nối bên ngoài",
+      "actions": {
+        "turnOffAll": "Tắt mọi kết nối bên ngoài",
+        "reopenAll": "Mở lại kết nối bên ngoài",
+        "turnOff": "Tắt",
+        "reopen": "Mở lại"
+      },
+      "confirmOff": "Các kết nối của máy chủ đến mọi địa chỉ bên ngoài mạng sẽ bị cắt: đám mây AI (bao gồm các mô hình đám mây phía sau máy chủ cục bộ), email bên ngoài và máy chủ văn phòng. AI chuyển sang chế độ cục bộ hoàn toàn, hàng đợi máy khách bên ngoài dừng lại và các khóa truy cập và các ứng dụng được kết nối (máy khách MCP, tập lệnh, OAuth) bị treo cho đến khi tắt công tắc; không có gì bị xóa. Trình duyệt đăng nhập tiếp tục hoạt động.",
+      "confirmOn": "Các kết nối bên ngoài sẽ được mở lại; mỗi kết nối trở về thiết lập riêng của nó.",
+      "on": "Bật. Máy chủ chỉ kết nối với các địa chỉ trên mạng cục bộ; AI chạy hoàn toàn cục bộ (các mô hình đám mây đằng sau một máy chủ cục bộ cũng dừng lại), hàng đợi máy khách bên ngoài đã dừng và các khóa truy cập và các ứng dụng được kết nối (MCP, OAuth) bị tạm ngưng. Trình duyệt đăng nhập hoạt động.",
+      "onSince": "Ngày ({{date}}). Máy chủ chỉ kết nối với các địa chỉ trên mạng cục bộ; AI chạy hoàn toàn cục bộ (các mô hình đám mây đằng sau một máy chủ cục bộ cũng dừng lại), hàng đợi máy khách bên ngoài đã dừng và các khóa truy cập và các ứng dụng được kết nối (MCP, OAuth) bị tạm ngưng. Trình duyệt đăng nhập hoạt động.",
+      "onSinceBy": "({{date}}, {{name}}). Máy chủ chỉ kết nối với các địa chỉ trên mạng cục bộ; AI chạy hoàn toàn cục bộ (các mô hình đám mây đằng sau một máy chủ cục bộ cũng dừng lại), hàng đợi máy khách bên ngoài đã dừng và các khóa truy cập và các ứng dụng được kết nối (MCP, OAuth) bị tạm ngưng. Trình duyệt đăng nhập hoạt động.",
+      "off": "Tắt. Khi được bật, máy chủ kết nối với không có địa chỉ bên ngoài mạng và các khóa truy cập và các ứng dụng được kết nối (MCP, OAuth) bị tạm ngưng; mạng cục bộ, danh sách mạng nội bộ và đăng nhập trình duyệt vẫn hoạt động."
     },
     "summary": {
       "fields": {
+        "aiMode": "Chế độ AI",
+        "externalProjects": "Dự án cho phép AI bên ngoài",
+        "database": "Cơ sở dữ liệu",
         "files": "Tệp"
-      }
+      },
+      "selectedMode": "Chế độ đã chọn: {{mode}}; chạy hoàn toàn cục bộ vì các kết nối bên ngoài bị tắt.",
+      "noExternal": "Không có dự án cho phép AI bên ngoài.",
+      "permissionsInvalid": "Các quyền không áp dụng ngay bây giờ: chế độ hệ thống không cho phép các nhà cung cấp bên ngoài."
     },
     "aiModes": {
-      "off": "Tắt"
+      "off": "Tắt",
+      "localOnly": "Đầy đủ địa phương",
+      "allowExternal": "Cho phép nhà cung cấp bên ngoài"
+    },
+    "settings": {
+      "title": "Cài đặt",
+      "options": {
+        "redactLocal": "Mặt nạ cho mô hình địa phương quá",
+        "redactNames": "Tên thành viên dự án mặt nạ",
+        "usageMetrics": "Số liệu sử dụng"
+      },
+      "redactLocalHint": "(dữ liệu cá nhân cũng đi đến mô hình địa phương với trình giữ chỗ)",
+      "redactNamesHint": "(vai trò và công ty được gửi thay vì tên, ví dụ: \"Quản lý dự án (Poyraz)\")",
+      "always": "Trong mọi lời nhắc AI bên ngoài mạng, địa chỉ email, số điện thoại, số ID Thổ Nhĩ Kỳ và IBAN luôn được thay thế bằng trình giữ chỗ. Các bản gốc được đặt lại khi câu trả lời được hiển thị cho bạn; bản đồ được giữ trong bộ nhớ chỉ cho cuộc gọi đó.",
+      "fields": {
+        "retention": "Thời gian lưu trữ nhật ký (ngày)",
+        "lanHosts": "Máy chủ mạng nội bộ",
+        "auditRetention": "Nhật ký kiểm toán Lưu giữ dữ liệu cá nhân (tháng)"
+      },
+      "lanPlaceholder": "ai.company.com\n*.company.local\n100.64.0.0/10",
+      "lanHelp": "Máy chủ trên mạng của bạn mặc dù tên của chúng trông công khai (một tên cho mỗi dòng, \"*.domain\" hoặc phạm vi IPv4). Phạm vi IP riêng và tên nhãn đơn đã là cục bộ. Các mục trong danh sách này được tính là cục bộ: chúng tiếp tục hoạt động trong khi tất cả các kết nối bên ngoài đều tắt và lời nhắc AI cho chúng không bị che giấu.",
+      "auditRetentionHelp": "Địa chỉ IP, chi tiết trình duyệt và địa chỉ email trong nhật ký kiểm toán sẽ bị xóa khi giai đoạn này đã trôi qua ({{min}} – {{max}} tháng). Bản thân các mục nhập vẫn ở lại, và kiểm tra chuỗi vẫn được thông qua.",
+      "usageMetricsHint": "Đếm số trang được mở và trên trang nào mọi người rời khỏi ứng dụng, là tổng số hàng ngày. Không có người, dự án, tên hồ sơ hoặc thời gian trong ngày được lưu giữ; số lượng ở trên máy chủ này. Tắt theo mặc định."
     },
     "location": {
-      "cloud": "Đám mây"
+      "local": "Mạng nội bộ",
+      "external": "Bên ngoài",
+      "inbound": "Trong nước",
+      "cloud": "Đám mây",
+      "localShort": "Cục bộ",
+      "localHint": "Bên trong mạng của bạn (phạm vi IP riêng hoặc danh sách mạng nội bộ)",
+      "externalHint": "Bên ngoài mạng của bạn (đám mây)",
+      "inboundHint": "Máy khách bên ngoài kết nối với CDE; máy phục vụ không kết nối ra ngoài"
     },
     "connections": {
+      "columns": {
+        "connection": "Kết nối",
+        "server": "Máy chủ",
+        "lastUsed": "Lần sử dụng cuối"
+      },
+      "options": {
+        "on": "Bật"
+      },
       "badges": {
+        "on": "Bật",
         "off": "Tắt"
-      }
+      },
+      "stoppedHint": "Không hoạt động trong khi kết nối bên ngoài đang tắt."
     },
     "log": {
+      "chars_one": "{{formatted}} ký tự",
+      "chars_other": "{{formatted}} ký tự",
+      "redacted": "đeo mặt nạ: {{list}}",
       "redactions": {
-        "eposta": "Email"
+        "eposta": "Email",
+        "telefon": "Điện thoại",
+        "tckn": "ID thổ nhĩ kỳ không",
+        "iban": "IBAN",
+        "kisi": "Tên người"
+      },
+      "fields": {
+        "purpose": "Mục đích",
+        "server": "Máy chủ"
+      },
+      "options": {
+        "aiAll": "AI (tất cả)",
+        "onlyBlocked": "Chỉ bị chặn"
       },
       "actions": {
         "downloadCsv": "Tải CSV"
       },
+      "description": "Thời gian, mục đích, máy chủ, kích thước và kết quả của mỗi cuộc gọi bên ngoài được lưu giữ; nội dung không bao giờ được. Mục nhập sẽ bị xóa mỗi ngày sau khi thời gian lưu giữ đã qua.",
       "columns": {
+        "purpose": "Mục đích",
+        "server": "Máy chủ",
+        "outIn": "Ra / vào",
+        "user": "Người dùng",
         "details": "Chi tiết"
       },
       "badges": {
+        "local": "Cục bộ",
+        "external": "Bên ngoài",
+        "blocked": "Bị chặn",
         "ok": "Đồng ý"
-      }
+      },
+      "empty": "Không có mục nhập. Máy phục vụ không thực hiện kết nối ngoài nào khớp với bộ lọc này.",
+      "count": "{{shown}}/{{total}} mục"
     },
     "retention": {
+      "title": "Thời gian lưu giữ",
+      "intro": "Một công việc hàng ngày xóa những gì cũ hơn các giai đoạn này và viết số lượng vào nhật ký kiểm toán và hồ sơ xử lý.",
+      "fields": {
+        "trash": "Thùng rác: xóa cho tốt sau",
+        "auditLog": "Nhật ký kiểm toán: giữ cho",
+        "feedback": "Phản hồi đã đóng: xóa"
+      },
+      "off": "Không bao giờ (tắt)",
+      "unlimited": "Không giới hạn",
       "days_one": "{{count}} ngày",
       "days_other": "{{count}} ngày",
-      "disposalCsv": "Tải CSV"
+      "years_one": "{{count}} năm",
+      "years_other": "{{count}} năm",
+      "trashHelp": "Các tệp và thư mục đã bị xóa lâu hơn thời gian này sẽ bị xóa vĩnh viễn, với các phiên bản và nội dung được lưu trữ của chúng. Các mục vẫn được sử dụng ở nơi khác (ví dụ: trong xét duyệt) ở lại.",
+      "auditLogHelp": "Ít nhất {{min}} năm (ISO 19650 và các hợp đồng thường yêu cầu toàn bộ dự án). Các hàng cũ hơn bị xóa với một điểm kiểm tra, vì vậy việc kiểm tra chuỗi vẫn được thông qua.",
+      "alwaysTitle": "Luôn dọn dẹp",
+      "always": {
+        "outbound": "Các hàng nhật ký kết nối đi sau {{days}} ngày (Tóm tắt → Cài đặt)",
+        "auditPersonal": "Địa chỉ IP, đại lý người dùng và email trong nhật ký kiểm toán sau {{months}} tháng (Tóm tắt → Cài đặt)",
+        "credentials": "Phiên đã hết hạn, khóa API và mã thông báo và mã OAuth",
+        "invitations": "Thư mời không được chấp nhận, 30 ngày sau khi hết hạn hoặc bị thu hồi",
+        "exports": "Xuất dữ liệu cá nhân, 7 ngày sau khi chuẩn bị"
+      },
+      "disposalTitle": "Hồ sơ xử lý",
+      "disposalHelp": "Những gì công việc hàng ngày bị xóa, theo thể loại, với số lượng và khoảng thời gian của các hồ sơ đã xóa (không bao giờ các hồ sơ bản thân). Cơ sở cho các báo cáo tiêu hủy định kỳ (KVKK).",
+      "disposalCsv": "Tải CSV",
+      "months_one": "{{count}} tháng",
+      "months_other": "{{count}} tháng",
+      "feedbackHelp": "Phản hồi đã hoàn thành hoặc Đóng sẽ bị xóa với hình ảnh của nó lâu sau khi thay đổi cuối cùng. Mặc định 24 tháng."
     },
     "notice": {
+      "title": "Thông báo bảo mật",
+      "intro": "Văn bản được hiển thị trên trang đăng nhập và trên trang lời mời, ví dụ: thông báo về quyền riêng tư mà tổ chức của bạn cung cấp với tư cách là người kiểm soát dữ liệu (GDPR Art. 13, KVKK m.10). Viết nó bằng tiếng Anh và tiếng Thổ Nhĩ Kỳ; mỗi trang cho thấy ngôn ngữ mà người đó đã chọn, hoặc trang còn lại khi trống.",
+      "fields": {
+        "enabled": "Hiển thị trên các trang đăng nhập và lời mời",
+        "requireAck": "Yêu cầu “Tôi đã đọc Thông báo Quyền riêng tư” Trước khi đăng nhập",
+        "reask": "Hỏi lại khi văn bản thay đổi",
+        "text_en": "Văn bản (Tiếng Anh)",
+        "text_tr": "Văn bản (tiếng thổ nhĩ Kỳ)"
+      },
       "actions": {
-        "preview": "Xem trước"
-      }
+        "preview": "Xem trước",
+        "hidePreview": "Ẩn xem trước"
+      },
+      "markupHelp": "Đánh dấu ánh sáng: dòng trống giữa các đoạn văn, #tiêu đề, - mục danh sách, ** đậm **, * ý *, [liên kết] (https://…). HTML được hiển thị dưới dạng văn bản.",
+      "version": "Phiên bản {{version}}, được lưu {{date}} bởi {{name}}. Được chấp nhận bởi {{count}} người.",
+      "noVersion": "Chưa lưu văn bản.",
+      "newVersion": "Lưu văn bản đã thay đổi làm cho một phiên bản mới. Văn bản của nó được ghi vào nhật ký kiểm toán.",
+      "newVersionReask": "Lưu văn bản đã thay đổi tạo ra một phiên bản mới; mọi người chấp nhận nó một lần nữa vào lần đăng nhập tiếp theo của họ. Văn bản của nó được ghi vào nhật ký kiểm toán."
+    },
+    "offline": {
+      "title": "Chế độ ngoại tuyến",
+      "description": "Điện thoại và máy tính bảng có thể cài đặt NNI-CDE dưới dạng ứng dụng. Nếu không có kết nối, các trang mà người dùng đã mở vẫn có thể đọc được và các vấn đề mới, thay đổi vấn đề và mục nhập biểu mẫu được giữ trên thiết bị và được gửi khi kết nối trở lại. Những gì được giữ chỉ thuộc về người dùng đã đăng nhập và bị xóa khi đăng xuất. Tắt, các trình duyệt sẽ xóa các tệp ứng dụng, các trang được giữ lại và mọi thứ đang chờ.",
+      "enabled": "Cho phép sử dụng ngoại tuyến"
     }
   },
   "ai": {
+    "mode": {
+      "title": "Chế độ AI",
+      "killSwitch": "Tất cả các kết nối bên ngoài đều tắt (Trung tâm bảo mật): AI chạy hoàn toàn cục bộ và hàng đợi máy khách bên ngoài đã dừng. Chế độ bạn chọn áp dụng khi kết nối được mở lại.",
+      "projectsLimit": "Dự án không thể vượt quá giới hạn này: quản trị viên dự án có thể tắt AI trong Cài đặt dự án → AI hoặc chỉ chọn các nhà cung cấp mà chế độ hệ thống cho phép. Các mô hình bên ngoài chỉ hoạt động trong các dự án cho phép chúng.",
+      "current": "Hiện đang sử dụng: {{option}}",
+      "order": "Thứ tự: mô hình cục bộ → mô hình đám mây → \"Chạy với AI của riêng tôi\" (lỗi). Các tùy chọn có thể được kết hợp."
+    },
     "queue": {
+      "options": {
+        "allowWrite": "Cho phép đọc + ghi mã thông báo truy cập (cần thiết cho hàng đợi tác vụ và các công cụ lưu)",
+        "everyone": "Tất cả người dùng",
+        "projectAdmins": "Quản trị dự án và quản trị hệ thống",
+        "admins": "Chỉ quản trị viên hệ thống",
+        "unlimited": "Không giới hạn"
+      },
+      "fields": {
+        "tokenCreators": "Ai có thể tạo Access Token",
+        "maxTokenDays": "Tuổi thọ truy cập tối đa"
+      },
       "days_one": "{{count}} ngày",
       "days_other": "{{count}} ngày"
+    },
+    "provider": {
+      "embedding": "mô hình tìm kiếm: {{model}}",
+      "actions": {
+        "makeDefault": "Tạo mặc định"
+      }
     }
   },
   "office": {
     "editorNames": {
-      "none": "Tắt"
+      "none": "Tắt",
+      "onlyoffice": "Tài liệu ONLYOFFICE",
+      "collabora": "Cộng tác trực tuyến"
+    },
+    "editorTexts": {
+      "none": "Các tệp Office chỉ mở trong trình xem trình duyệt; để chỉnh sửa, chúng được tải xuống và tải lên lại.",
+      "onlyoffice": "AGPL-3.0. Trình soạn thảo trung thành nhất với các định dạng của Microsoft (docx /xlsx /pptx). Phiên bản miễn phí cho phép tối đa 20 kết nối đồng thời. Cần WOPI_ENABLED = true và JWT.",
+      "collabora": "MPL-2.0, dựa trên LibreOffice. Mạnh mẽ với ODF và các định dạng cũ hơn (doc/xls/ppt). Phiên bản CODE không có giới hạn kết nối nhưng hiển thị cảnh báo khi tải tăng lên."
     },
     "converterNames": {
       "auto": "Tự động",
-      "none": "Tắt"
+      "none": "Tắt",
+      "onlyoffice": "ONLYOFFICE (Dịch vụ chuyển đổi)",
+      "collabora": "Cộng tác (chuyển đổi thành)",
+      "gotenberg": "Gotenberg",
+      "local": "LibreOffice trên Server (soffice)"
+    },
+    "converterTexts": {
+      "auto": "Máy chủ của trình soạn thảo nếu trình soạn thảo được thiết lập; nếu không LibreOffice trên máy chủ này nếu có; nếu không, không có PDF nào được tạo (các tệp vẫn mở trong trình duyệt).",
+      "onlyoffice": "ConvertService API (JWT). ONLYOFFICE tải xuống tệp từ CDE thông qua một địa chỉ sử dụng một lần.",
+      "collabora": "/cool/convert-to/pdf. Cộng tác phải cho phép máy chủ CDE (net.post_allow).",
+      "gotenberg": "MIT cấp phép dịch vụ chuyển đổi nhẹ với LibreOffice (/forms/libreoffice/convert). Nó chỉ chuyển đổi; nó không chỉnh sửa.",
+      "local": "soffice được cài đặt trên máy chủ này. Một phương sách cuối cùng; không còn trong hình ảnh Docker.",
+      "none": "Tắt chuyển đổi. Các tệp Office không có chế độ xem PDF, đánh dấu hoặc so sánh trực quan."
     },
     "overview": {
       "title": "Trạng thái",
-      "off": "Tắt"
+      "testHint": "Thử trình chỉnh sửa và bộ chuyển đổi với các cài đặt đã lưu",
+      "testing": "Thử nghiệm…",
+      "fields": {
+        "browserEditing": "Chỉnh sửa trình duyệt",
+        "officeToPdf": "Văn phòng → PDF"
+      },
+      "editableWithProof_one": "{{count}} định dạng có thể chỉnh sửa · bằng chứng chính hiện tại",
+      "editableWithProof_other": "{{count}} định dạng có thể chỉnh sửa · chứng minh khóa hiện tại",
+      "editableNoProof_one": "{{count}} định dạng có thể chỉnh sửa · không có khóa bằng chứng",
+      "editableNoProof_other": "{{count}} định dạng có thể chỉnh sửa · không có khóa bằng chứng",
+      "off": "Tắt",
+      "converterAuto": "{{label}} (tự động)",
+      "fromEnv": "Mặc định từ các biến môi trường: <code> {{vars}} </code>. Một giá trị được lưu ở đây được ưu tiên."
+    },
+    "wopi": {
+      "title": "Chỉnh sửa trình duyệt (WOPI)",
+      "fields": {
+        "editorUrl": "Địa chỉ trình soạn thảo (như máy phục vụ CDE đã tiếp cận)",
+        "publicUrl": "Địa chỉ được sử dụng bởi trình duyệt (nếu khác)",
+        "wopiBase": "Địa chỉ CDE dưới dạng được nhìn thấy bởi Trình chỉnh sửa",
+        "jwt": "ONLYOFFICE JWT Secret (giống như JWT_SECRET)",
+        "sessionTtl": "Thời lượng phiên biên tập"
+      },
+      "placeholder": {
+        "publicUrl": "ví dụ: https://office.company.com — nếu trống, địa chỉ mà người biên tập báo cáo",
+        "wopiBase": "nếu trống, địa chỉ trình duyệt ({{origin}})"
+      },
+      "options": {
+        "verifyProof": "Xác minh Chữ ký của Yêu cầu WOPI (X-WOPI-Proof, với phím khám phá của trình soạn thảo). Không tắt tính năng này trừ khi đang khắc phục sự cố."
+      },
+      "actions": {
+        "useThis": "Sử dụng địa chỉ này"
+      },
+      "help": "Trình chỉnh sửa đọc tệp từ đây và lưu tệp ở đây (ví dụ: <code> http://app:8080</code> trên mạng Docker). Chuyển đổi ONLYOFFICE cũng sử dụng địa chỉ này.",
+      "hours_one": "{{count}} giờ",
+      "hours_other": "{{count}} giờ",
+      "minutes_one": "{{count}} phút",
+      "minutes_other": "{{count}} phút"
+    },
+    "converter": {
+      "title": "Văn phòng → PDF Converter",
+      "description": "Đối với chế độ xem PDF của tệp văn phòng, đánh dấu, so sánh sửa đổi trực quan và PDF hàng loạt. Tệp chỉ được gửi đến địa chỉ được đặt ở đây.",
+      "fields": {
+        "url": "Chuyển đổi địa chỉ",
+        "gotenbergAuth": "Xác thực cơ bản Gotenberg (tùy chọn, user:password)",
+        "timeout": "Giới hạn thời gian",
+        "maxFile": "Tệp lớn nhất (MB)",
+        "concurrency": "Việc làm đồng thời",
+        "retries": "Số lần thử lại"
+      },
+      "placeholder": {
+        "sameAsEditor": "nếu trống, địa chỉ trình soạn thảo",
+        "stored": "Đã lưu - gõ để thay đổi nó"
+      },
+      "actions": {
+        "removeStored": "Xóa thông tin xác thực đã lưu"
+      }
+    },
+    "actions": {
+      "revert": "Hoàn nguyên"
     }
   },
   "oauth": {
+    "values": {
+      "baseUrl": "Địa chỉ máy chủ (URL nền)",
+      "versions": "Danh sách phiên bản",
+      "auth": "Địa chỉ ủy quyền (URL xác thực)",
+      "token": "Địa chỉ mã thông báo truy cập (URL mã thông báo)",
+      "clientId": "ID khách hàng (client_id)",
+      "redirect": "Chuyển hướng địa chỉ"
+    },
+    "connection": {
+      "title": "Kết nối Chi tiết",
+      "description": "OpenCDE khách hàng (Solibri, IfcOpenShell, BCF tools) đầu tiên yêu cầu địa chỉ máy chủ; họ tìm thấy các địa chỉ khác thông qua /foundation/versions và /foundation/1.1/auth. Một số biểu mẫu yêu cầu mỗi biểu mẫu riêng biệt.",
+      "notConfigured": "Những địa chỉ này được lấy từ địa chỉ của yêu cầu. Trên máy chủ, đặt biến CDE_PUBLIC_URL thành địa chỉ HTTPS mà khách hàng sử dụng (ví dụ: https://cde.company.local)."
+    },
+    "secretNotice": "Sao chép bí mật cho “{{name}}” ngay bây giờ; nó sẽ không được hiển thị lại:",
     "apps": {
+      "title": "Ứng dụng OAuth",
+      "aecPilotHint": "Mục nhập sẵn sàng cho tiện ích bổ sung Revit / Civil 3D: máy khách công cộng, chuyển hướng cục bộ, OpenCDE Giấy phép tài liệu",
+      "description": "Ứng dụng kết nối với sự đồng ý của người dùng và với dự án và thư mục của riêng người dùng. Người dùng có thể xóa quyền truy cập trong Tài khoản của tôi → Ứng dụng được kết nối.",
+      "actions": {
+        "addAecPilot": "Thêm phi công AEC",
+        "add": "+ ứng dụng",
+        "connectionDetails": "Kết nối Chi tiết",
+        "disable": "Vô hiệu hóa",
+        "enable": "Bật",
+        "rotate": "Tái tạo bí mật",
+        "regenerate": "Tái tạo"
+      },
       "columns": {
-        "scopes": "Phân quyền"
+        "app": "Ứng dụng",
+        "clientId": "Mã ứng dụng",
+        "scopes": "Phân quyền",
+        "usage": "Mức sử dụng"
+      },
+      "badges": {
+        "disabled": "Tắt"
+      },
+      "users_one": "{{count}} người dùng",
+      "users_other": "{{count}} người dùng",
+      "lastUsed": "Lần sử dụng cuối {{date}}",
+      "neverUsed": "Không sử dụng",
+      "rotateTitle": "Tái tạo bí mật",
+      "rotateConfirm": "Tạo một bí mật mới cho “{{name}}”? Bí mật cũ ngừng hoạt động ngay lập tức.",
+      "deleteTitle": "Xóa ứng dụng",
+      "deleteConfirm": "Xóa “{{name}}”? Tất cả sự đồng ý của người dùng và thẻ truy cập cũng bị xóa.",
+      "empty": "Không đăng ký."
+    },
+    "info": {
+      "title": "{{name}}: Chi tiết kết nối",
+      "description": "Mẫu kết nối riêng tư Solibri và OpenCDE khách hàng khác yêu cầu các giá trị này.",
+      "secretHint": "Bí mật chỉ được thể hiện khi nó được tạo ra; nếu nó bị mất, hãy tái tạo nó.",
+      "copyAll": {
+        "title": "Sao chép tất cả"
       }
     },
     "dialog": {
+      "editTitle": "Chỉnh sửa ứng dụng",
+      "newTitle": "Ứng dụng OAuth mới",
+      "placeholder": {
+        "name": "ví dụ: văn phòng Solibri",
+        "description": "Hiển thị trên trang đồng ý",
+        "redirects": "http://127.0.0.1/callback\nhttps://app.company.local/oauth/callback"
+      },
       "fields": {
+        "redirects": "Chuyển hướng Địa chỉ (một địa chỉ trên mỗi dòng)",
         "scopes": "Phân quyền"
-      }
+      },
+      "redirectHelp": "Địa chỉ phải khớp chính xác. Đối với các ứng dụng máy tính để bàn, http://127.0.0.1 và http://localhost khớp với bất kỳ cổng nào. Các địa chỉ khác phải sử dụng https.",
+      "scopesHelp": "Đọc và Viết mở API NNI-CDE hiện có. Các quyền BCF và Tài liệu dành cho API OpenCDE."
+    },
+    "tokens": {
+      "title": "Mã thông báo truy cập API"
     }
   },
   "forma": {
     "title": "Đồng bộ Forma",
+    "description": "Autodesk ACC / Forma thư mục và các tệp. Hồ sơ (các vấn đề, xét duyệt) đồng bộ hóa riêng biệt; công cụ tệp chưa tồn tại - màn hình này là một mẫu.",
     "status": {
       "ok": "Đồng ý",
-      "warn": "Cảnh báo"
+      "warn": "Cảnh báo",
+      "paused": "Tạm dừng"
     },
     "fileActions": {
       "new": "Mới",
@@ -223,90 +914,515 @@
       "skipped": "Đã bỏ qua",
       "error": "Lỗi"
     },
+    "syncNow": {
+      "title": "Đồng bộ hóa ngay",
+      "confirm": "Đồng bộ tệp sẽ trông như thể nó đã được xếp hàng. Công cụ chưa tồn tại; không có tệp nào từ ACC xuống.",
+      "queued": "Đồng bộ hóa tệp đã xếp hàng (mẫu)."
+    },
+    "actions": {
+      "queue": "Hàng đợi",
+      "syncNow": "Đồng bộ hóa ngay",
+      "addMapping": "+ thêm bản đồ",
+      "openList": "Mở danh sách"
+    },
+    "badges": {
+      "sample": "Mẫu",
+      "live": "Trực tiếp",
+      "apsConfigured": "Cấu hình APS",
+      "apsMissing": "Thiếu cài đặt APS",
+      "issues": "Số phát hành: {{n}}",
+      "reviews": "Nhận xét: {{n}}",
+      "rfis": "RFI: {{n}}",
+      "forms": "Mẫu: {{n}}",
+      "pending": "Đang chờ xử lý: {{n}}",
+      "lastCopied": "Đã sao chép trong lần chạy cuối: {{n}}"
+    },
+    "connection": {
+      "none": "Không có kết nối",
+      "meta": "{{project}} · hồ sơ mỗi {{minutes}} phút",
+      "hint": "Kết nối dự án ACC theo Cài đặt Dự án → Autodesk."
+    },
+    "metrics": {
+      "lastRecordSync": "Đồng bộ bản ghi cuối cùng",
+      "nextScan": "Quét tiếp theo",
+      "lastFileRun": "Chạy tệp cuối"
+    },
     "mappings": {
+      "title": "Ánh xạ tệp",
       "columns": {
+        "forma": "Forma",
         "cde": "CDE",
+        "direction": "Hướng",
         "lastRun": "Lần chạy cuối"
-      }
+      },
+      "added": "Ánh xạ được thêm vào (mẫu; chưa được lưu)."
     },
     "recent": {
+      "title": "Chuyển nhượng gần đây",
+      "description": "Các tên không khớp sẽ bị bỏ qua; các tệp bị xóa tại nguồn vẫn còn trong CDE. Khi động cơ được kết nối, danh sách này sẽ trở thành `integration_sync_runs`.",
       "columns": {
         "action": "Thao tác"
       }
     },
     "addDialog": {
+      "title": "Thêm ánh xạ",
       "fields": {
+        "formaFolder": "Thư mục Forma",
+        "cdeFolder": "Thư mục CDE",
+        "direction": "Hướng",
         "kinds": "Loại tệp"
-      }
+      },
+      "sampleFolder": "04-Đặc điểm kỹ thuật",
+      "hint": "Không được lưu. Khi Quản lý dữ liệu được kết nối, nó được chọn từ cây thư mục."
     }
   },
   "license": {
+    "title": "Giấy phép",
     "status": {
+      "none": "Không có giấy phép",
+      "not_yet": "Chưa hợp lệ",
       "active": "Đang hoạt động",
-      "read_only": "Chỉ đọc"
+      "expiring": "Sắp hết hạn",
+      "grace": "Hết hạn (Thời gian ân hạn)",
+      "read_only": "Chỉ đọc",
+      "invalid": "Không hợp lệ"
     },
+    "statusText": {
+      "none": "NNI-CDE Cộng đồng: cốt lõi là miễn phí và không giới hạn. Cài đặt giấy phép để bật các mô-đun Doanh nghiệp.",
+      "not_yet": "Giấy phép bắt đầu vào ngày có hiệu lực của nó; cho đến khi đó các mô-đun Enterprise không hoạt động.",
+      "active": "Giấy phép có giá trị.",
+      "expiring": "Giấy phép kết thúc trong {{days}} ngày. Gia hạn nó để giữ cho các mô-đun Enterprise.",
+      "grace": "Giấy phép đã kết thúc. Các mô-đun doanh nghiệp trở thành chỉ đọc trên {{date}} trừ khi nó được gia hạn.",
+      "read_only": "Giấy phép đã kết thúc: Các mô-đun doanh nghiệp chỉ được đọc cho đến khi được gia hạn. Lõi không bị ảnh hưởng.",
+      "invalid": "Không thể sử dụng tệp giấy phép."
+    },
+    "notEnforced": "Kiểm tra giấy phép được tắt khi cài đặt này (SITEKEEP_LICENSE_ENFORCE): các mô-đun theo các gói đã cài đặt.",
+    "clockBehind": "Đồng hồ máy chủ chậm hơn thời gian mới nhất được nhìn thấy; giấy phép được đánh giá theo thời gian đó.",
+    "installationTitle": "Id cài đặt",
+    "installationText": "Gửi id này khi bạn yêu cầu giấy phép; giấy phép được thực hiện cho cài đặt này.",
     "copy": "Sao chép",
     "copied": "Đã sao chép",
+    "detailsTitle": "Chi tiết giấy phép",
     "fields": {
+      "customer": "Khách hàng",
+      "lid": "Số giấy phép",
       "modules": "Mô-đun",
-      "validUntil": "Hiệu lực đến"
+      "seats": "Người dùng",
+      "validUntil": "Hiệu lực đến",
+      "supportUntil": "Cập nhật Cho đến khi",
+      "plan": "Kế hoạch"
     },
+    "seatsOf": "{{used}}/{{seats}} người dùng đang hoạt động",
+    "seatsUnlimited": "{{used}} người dùng hoạt động (không giới hạn)",
+    "perpetual": "Vĩnh viễn",
     "moduleNames": {
       "field": "Trường",
+      "coordinate": "Phối hợp",
+      "planning": "Quy hoạch",
+      "cost": "Chi phí",
       "ai": "AI",
-      "manage": "Quản lý"
+      "manage": "Quản lý",
+      "connect": "Kết nối",
+      "platform": "Nền tảng"
+    },
+    "uploadTitle": "Cài đặt một giấy phép",
+    "replaceTitle": "Thay thế giấy phép",
+    "uploadText": "Chọn tệp giấy phép (license.json) bạn nhận được.",
+    "fileLabel": "Tệp giấy phép",
+    "installed": "Đã cài đặt bản quyền.",
+    "remove": "Xóa giấy phép",
+    "removeTitle": "Tước giấy phép?",
+    "removeText": "Các mô-đun doanh nghiệp tắt; dữ liệu của họ vẫn còn và trở lại với một giấy phép.",
+    "problems": {
+      "format": "Đây không phải là hồ sơ giấy phép NNI-CDE.",
+      "unknown_key": "Giấy phép đã được ký kết với một chìa khóa phiên bản này không biết.",
+      "dev_key_in_production": "Đây là một giấy phép phát triển; nó không hoạt động trên một cài đặt sản xuất.",
+      "signature": "Chữ ký giấy phép không khớp: tệp đã bị thay đổi hoặc bị hỏng.",
+      "payload": "Không thể đọc nội dung giấy phép.",
+      "other_installation": "Giấy phép này thuộc về một cài đặt khác.",
+      "build_after_support": "Phiên bản NNI-CDE này được phát hành sau khi thời gian hỗ trợ kết thúc."
+    },
+    "seatsOver": "{{count}} người dùng hoạt động nhiều hơn giấy phép cho phép: Các mô-đun doanh nghiệp chỉ được đọc cho đến khi tài khoản bị vô hiệu hóa hoặc thêm chỗ ngồi.",
+    "online": {
+      "onlineTitle": "Kích hoạt trực tuyến",
+      "onlineText": "Nhập khóa kích hoạt mà bạn nhận được (SK-XXXX-XXXX-XXXX -XXXX-XXXX). Máy chủ lấy giấy phép và gia hạn nó mỗi đêm; nó chỉ gửi id cài đặt, phiên bản và số lượng người dùng đang hoạt động.",
+      "keyLabel": "Phím kích hoạt",
+      "activate": "Kích hoạt",
+      "activated": "Đã kích hoạt bản quyền.",
+      "trial": "Bắt đầu dùng thử 30 ngày",
+      "trialText": "Cộng với các mô-đun cho 10 người dùng, một lần cho mỗi lần cài đặt.",
+      "checkNow": "Kiểm tra",
+      "checked": "Đã kiểm tra giấy phép.",
+      "lastCheck": "Kiểm tra lần cuối: {{date}}",
+      "lastOk": "Câu trả lời cuối cùng từ dịch vụ cấp phép: {{date}}",
+      "results": {
+        "valid": "nhận được giấy phép",
+        "unchanged": "không thay đổi",
+        "invalid": "bị từ chối",
+        "unreachable": "không thể liên lạc được"
+      },
+      "offlineHint": "Không có internet trên máy chủ này? Thay vào đó, tải lên tệp giấy phép từ cổng thông tin khách hàng bên dưới.",
+      "onlineProblems": {
+        "revoked": "Dịch vụ cấp phép không còn chấp nhận giấy phép này ({{reason}}): Các mô-đun doanh nghiệp chỉ đọc trên {{date}} trừ khi nó được giải quyết.",
+        "offline_too_long": "Giấy phép này phải được kiểm tra trực tuyến và dịch vụ cấp phép đã không đạt được trong hơn 30 ngày: Các mô-đun doanh nghiệp chỉ đọc trên {{date}}."
+      },
+      "plans": {
+        "standard": "Tiêu chuẩn doanh nghiệp",
+        "plus": "Doanh nghiệp Plus",
+        "trial": "Thử nghiệm",
+        "internal": "Nội bộ"
+      }
     }
   },
   "invitations": {
-    "title": "Lời mời"
+    "title": "Lời mời",
+    "description": "Những người không có tài khoản có thể được mời đến một dự án bằng email (Cài đặt dự án → Thành viên và trình hướng dẫn thiết lập). Quản trị hệ thống luôn có thể mời. Tắt theo mặc định: quản trị viên dự án chỉ có thể thêm những người đã có tài khoản.",
+    "projectAdmins": "Quản trị viên dự án có thể mời những người không có tài khoản",
+    "pickerScope": {
+      "title": "Con người và công ty để chọn khi thêm thành viên",
+      "help": "Quản trị viên dự án nào thấy trong Cài đặt dự án → Thành viên → Thêm thành viên. Bất cứ ai khác được thêm vào bằng địa chỉ email chính xác. Phạm vi tương tự áp dụng cho Cài đặt Dự án → Thành viên → Công ty trong Dự án này: công ty của họ và các công ty mà dự án đã sử dụng; với tùy chọn thứ hai cũng là các công ty của các dự án mà họ quản lý; với người cuối cùng, mọi công ty. Quản trị viên hệ thống luôn nhìn thấy mọi người.",
+      "options": {
+        "company": "Chỉ những người của công ty riêng của họ (khuyến khích)",
+        "projects": "Công ty riêng của họ và các thành viên của các dự án mà họ quản lý",
+        "everyone": "Mọi người trên máy chủ (tên và email được hiển thị)"
+      }
+    }
   },
   "security": {
-    "saved": "Đã lưu."
+    "title": "Bảo mật đăng nhập",
+    "description": "Giới hạn cho đăng nhập thất bại, thời gian phiên chạy và xác thực hai yếu tố. Thay đổi được ghi lại trong nhật ký kiểm toán.",
+    "saved": "Đã lưu.",
+    "twoFactor": {
+      "heading": "Xác thực hai yếu tố",
+      "require": "Yêu cầu xác thực hai yếu tố cho",
+      "options": {
+        "off": "Không ai (mỗi người quyết định)",
+        "admins": "Tất cả quản trị hệ thống",
+        "all": "Tất cả người dùng"
+      },
+      "help": "Những người mà nó bao gồm những người chưa thiết lập nó làm như vậy tại lần đăng nhập tiếp theo của họ, trước khi phiên của họ bắt đầu. Các phiên đã mở tiếp tục. Mã thông báo truy cập API và ứng dụng OAuth không bị ảnh hưởng.",
+      "companies": "Cũng yêu cầu nó cho người dân của các công ty này",
+      "companiesHelp": "Khi công ty riêng của người đó, hoặc một công ty mà họ đại diện trong một dự án, nằm trong danh sách.",
+      "projects": "Cũng yêu cầu nó cho các thành viên của các dự án này",
+      "projectsHelp": "Khi người đó là thành viên của một trong những dự án này; ai đó đã thêm sau đó thiết lập nó ở lần đăng nhập tiếp theo của họ.",
+      "add": "Thêm…",
+      "remove": "Xóa {{name}} khỏi danh sách"
+    },
+    "limits": {
+      "heading": "Lỗi đăng nhập và phiên chạy"
+    },
+    "fields": {
+      "failureLimit": "Lỗi thử trên mỗi tài khoản",
+      "ipFailureLimit": "Lỗi thử trên mỗi địa chỉ IP",
+      "failureWindowMinutes": "Cửa sổ thời gian (phút)",
+      "sessionAbsoluteDays": "Chiều dài phiên (ngày)",
+      "sessionIdleHours": "Thời gian chờ (giờ)"
+    },
+    "help": {
+      "failureLimit": "Sau đó, tài khoản bị khóa cho đến khi lỗi cũ nhất rời khỏi cửa sổ (mặc định 10).",
+      "ipFailureLimit": "Trên tất cả các tài khoản; toàn bộ văn phòng có thể chia sẻ một địa chỉ (mặc định là 50).",
+      "failureWindowMinutes": "Lỗi cũ hơn số này không còn được tính (mặc định là 15).",
+      "sessionAbsoluteDays": "Một phiên kết thúc lâu sau khi đăng nhập, tuy nhiên hoạt động (mặc định là 14).",
+      "sessionIdleHours": "Một phiên chạy kết thúc sau khoảng thời gian này mà không cần sử dụng; 0 tắt nó đi (mặc định là 12)."
+    },
+    "unlock": {
+      "heading": "Đăng nhập bị khóa",
+      "description": "Nâng tất cả các khóa hiện tại ngay bây giờ, ví dụ như sau khi một người gõ sai mật khẩu của họ quá thường xuyên.",
+      "action": "Nâng tất cả các khóa",
+      "done": "Tất cả các ổ khóa đã được mở."
+    }
+  },
+  "auditor": {
+    "notice": "Bạn đã đăng nhập với tư cách là kiểm toán viên: bạn có thể đọc nhật ký bảo mật, nhật ký kiểm toán của mọi dự án và Trung tâm bảo mật và tải xuống dưới dạng CSV. Bạn không thể thay đổi bất cứ điều gì."
   },
   "securityLog": {
+    "title": "Nhật ký bảo mật",
+    "description": "Đăng nhập và đăng nhập thất bại, khóa, thay đổi hai yếu tố, người dùng và quyền của họ, thay đổi quyền và cài đặt, kết nối bên ngoài, khóa truy cập và cấp OAuth, xuất nhật ký và cảnh báo bảo mật, trên mọi dự án và dự án bên ngoài, mới nhất trước tiên. Địa chỉ IP và trình duyệt được hiển thị trong khi chúng được lưu giữ (Trung tâm bảo mật → Duy trì).",
+    "allDescription": "Nhật ký kiểm toán của mọi dự án và của hệ thống, mới nhất trước tiên.",
+    "scopes": {
+      "security": "Sự kiện an ninh",
+      "all": "Tất cả sự kiện"
+    },
+    "onlyEntry": "Chỉ có mục {{id}}.",
     "filters": {
       "type": "Loại",
+      "ip": "Địa chỉ IP",
       "project": "Dự án"
+    },
+    "types": {
+      "sign_in": "Đăng nhập",
+      "two_factor": "Xác thực hai yếu tố",
+      "users": "Người dùng",
+      "permissions": "Quyền và vai trò",
+      "settings": "Cài đặt",
+      "connections": "Kết nối bên ngoài",
+      "api_access": "Khóa truy cập và OAuth",
+      "audit": "Nhật ký và lưu giữ",
+      "alerts": "Cảnh báo An ninh"
     },
     "columns": {
       "project": "Dự án"
     }
   },
   "securityAlerts": {
+    "badge": "Cảnh báo An ninh",
+    "person": "Người: {{name}}",
+    "occurrences_one": "Đã xem lại lần {{count}}, lần cuối {{date}}",
+    "occurrences_other": "Đã xem {{count}} lần, cuối cùng {{date}}",
+    "mailed": "Email đã gửi",
+    "notification": "Nếu một cảnh báo có thể là vi phạm dữ liệu cá nhân, GDPR (Điều 33) yêu cầu thông báo cho cơ quan giám sát trong vòng 72 giờ kể từ khi nhận thức được và KVKK (Điều 12) yêu cầu thông tin cho Hội đồng càng sớm càng tốt. Xác nhận hoặc bỏ qua một cảnh báo được ghi lại trong nhật ký kiểm toán.",
+    "actions": {
+      "acknowledge": "Thừa nhận",
+      "dismiss": "Bỏ qua",
+      "showEvent": "Hiện sự kiện"
+    },
+    "history": "Cảnh báo An ninh gần đây",
     "columns": {
       "time": "Thời gian",
+      "alert": "Cảnh báo",
       "person": "Cá nhân",
       "status": "Trạng thái"
     },
     "status": {
-      "open": "Mở"
+      "open": "Mở",
+      "acknowledged": "Thừa nhận",
+      "dismissed": "Đã bỏ qua"
+    },
+    "handledBy": "bởi {{name}}",
+    "rules": {
+      "failed_sign_ins_account": {
+        "title": "Nhiều lần đăng nhập không thành công cho một tài khoản",
+        "body": "{{count}} đăng nhập không thành công cho một tài khoản trong vòng {{minutes}} phút (ngưỡng {{threshold}})."
+      },
+      "failed_sign_ins_global": {
+        "title": "Nhiều đăng nhập thất bại",
+        "body": "{{count}} đăng nhập thất bại khi cài đặt trong vòng {{minutes}} phút (ngưỡng {{threshold}})."
+      },
+      "bulk_download": {
+        "title": "Tải xuống số lượng lớn",
+        "body": "Một người đã tải xuống {{count}} tệp trong vòng {{minutes}} phút (ngưỡng {{threshold}})."
+      },
+      "new_admin": {
+        "title": "Quản trị hệ thống mới",
+        "body": "Một người dùng đã được cấp quyền Quản trị viên Hệ thống."
+      },
+      "kill_switch_off": {
+        "title": "Kết nối bên ngoài Bật lại",
+        "body": "\"Turn Off All External Connections\" (Tắt tất cả kết nối bên ngoài) đã bị tắt: kết nối bên ngoài được cho phép một lần nữa."
+      },
+      "two_factor_off": {
+        "title": "Yêu cầu hai yếu tố tắt",
+        "body": "Xác thực hai yếu tố không còn cần thiết khi đăng nhập."
+      },
+      "audit_chain_broken": {
+        "title": "Kiểm tra chuỗi kiểm toán không thành công",
+        "body": "Việc kiểm tra chuỗi băm của nhật ký kiểm toán hàng ngày không thành công ở mục {{id}} ({{reason}})."
+      }
     },
     "settings": {
+      "title": "Cảnh báo An ninh",
+      "description": "Cảnh báo xuất hiện dưới dạng thẻ ở đầu trang Quản trị cho đến khi quản trị viên hệ thống thừa nhận hoặc loại bỏ chúng. Nhật ký kiểm toán được kiểm tra mỗi phút và chuỗi băm mỗi ngày một lần. Thay đổi được ghi lại trong nhật ký kiểm toán.",
       "rules": "Quy tắc",
-      "email": "Email"
+      "thresholds": "Ngưỡng",
+      "fields": {
+        "failedSignInsAccount": "Đăng nhập không thành công trên mỗi tài khoản",
+        "failedSignInsGlobal": "Tổng số lần đăng nhập thất bại",
+        "failedSignInsWindowMinutes": "Cửa sổ đăng nhập (Phút)",
+        "bulkDownloadFiles": "Tải xuống bởi một người",
+        "bulkDownloadWindowMinutes": "Tải xuống Window (Phút)"
+      },
+      "email": "Email",
+      "emailTo": "Gửi thông báo đến",
+      "emailHelp": "Một địa chỉ mỗi dòng, nhiều nhất là 10. Email đặt tên cảnh báo và chỉ thời gian của nó, không có dữ liệu cá nhân.",
+      "mail": {
+        "ok": "Email có thể được gửi.",
+        "smtp_not_configured": "Không có email được gửi: SMTP không được cấu hình (CDE_SMTP_URL, CDE_SMTP _ FROM).",
+        "smtp_disabled": "Không gửi email: SMTP bị tắt trong Trung tâm Quyền riêng tư."
+      }
     }
   },
   "oidc": {
+    "title": "OpenID Connect đăng nhập",
+    "description": "Đăng nhập với nhà cung cấp danh tính của tổ chức bạn (Entra ID, Keycloak, Okta, Google Workspace, Authentik …). Mỗi nhà cung cấp có một nút trên trang đăng nhập và công tắc riêng trong Trung tâm Quyền riêng tư. Thay đổi được ghi lại trong nhật ký kiểm toán.",
+    "empty": "Chưa có nhà cung cấp.",
+    "off": "tắt",
     "saved": "Đã lưu.",
+    "testOk": "Công trình khám phá: {{issuer}} (ký tên: {{algorithms}}).",
+    "deleteTitle": "Xóa nhà cung cấp",
+    "deleteConfirm": "Xóa {{name}}? Nút đăng nhập của nó biến mất; các tài khoản ở lại.",
+    "secretStored": "Lưu trữ - để trống để giữ nó",
+    "secretNone": "Không ai (khách hàng công cộng với PKCE)",
     "noCompany": "Chưa có đơn vị",
     "actions": {
+      "add": "Thêm nhà cung cấp",
       "test": "Kiểm tra"
+    },
+    "columns": {
+      "provider": "Nhà cung cấp",
+      "issuer": "Nhà phát hành",
+      "accounts": "Tài khoản"
+    },
+    "accounts": {
+      "create": "Được tạo khi đăng nhập lần đầu",
+      "existing": "Hiện tại và chỉ được mời"
+    },
+    "dialog": {
+      "newTitle": "Nhà cung cấp kết nối OpenID mới",
+      "editTitle": "Sửa {{name}}"
+    },
+    "sections": {
+      "button": "Nút đăng nhập",
+      "accounts": "Ai có thể đăng nhập",
+      "claims": "Thuộc tính xác thực",
+      "trust": "Tin tưởng"
+    },
+    "fields": {
+      "id": "Id ngắn",
+      "name": "Tên hiển thị",
+      "issuer": "URL nhà phát hành",
+      "clientId": "Mã ứng dụng",
+      "clientSecret": "Khách hàng bí mật",
+      "scopes": "Phạm vi",
+      "redirectUri": "Chuyển hướng URI (đăng ký tại nhà cung cấp)",
+      "buttonLabel": "Nhãn nút",
+      "buttonColor": "Màu biểu tượng",
+      "allowedDomains": "Miền Email được phép",
+      "defaultCompany": "Công ty tài khoản mới",
+      "emailClaim": "Email yêu cầu bồi thường",
+      "nameClaim": "Tên khiếu nại",
+      "groupsClaim": "Nhóm yêu cầu bồi thường",
+      "adminGroup": "Nhóm quản trị hệ thống"
+    },
+    "placeholder": {
+      "buttonLabel": "Đăng nhập với Contoso",
+      "adminGroup": "Tắt (trống)"
+    },
+    "options": {
+      "enabled": "Nhà cung cấp trên",
+      "createAccounts": "Tạo tài khoản khi đăng nhập lần đầu",
+      "trustUnverifiedEmail": "Tin tưởng địa chỉ email chưa được xác minh",
+      "trustProviderMfa": "Tin tưởng vào Đăng nhập đa yếu tố của nhà cung cấp"
+    },
+    "help": {
+      "id": "Chữ thường, chữ số và dấu gạch nối; được sử dụng trong URI chuyển hướng và không thể thay đổi sau này.",
+      "issuer": "NNI-CDE đọc URL của nhà phát hành theo sau bởi /.well-known/openid-configuration. https:// là bắt buộc (http:// chỉ dành cho localhost).",
+      "redirectUri": "Sau khi lưu, chuyển hướng URI để đăng ký tại nhà cung cấp được hiển thị ở đây.",
+      "allowedDomains": "Được phân cách bằng dấu phẩy; tên miền phụ khớp. Trống rỗng: tên miền bất kỳ.",
+      "createAccounts": "Tắt (khuyến khích): chỉ những người dùng hiện tại và những người có lời mời mở mới có thể đăng nhập. Bật: một người mới trở thành người dùng bình thường.",
+      "adminGroup": "Khi được đặt, các thành viên của nhóm này (trong các nhóm yêu cầu bồi thường) trở thành quản trị viên hệ thống khi đăng nhập. Nó không bao giờ bị lấy đi tự động.",
+      "trustUnverifiedEmail": "Tắt: địa chỉ phải được xác minh bởi nhà cung cấp (email_verified). Bật chỉ cho một nhà cung cấp có địa chỉ mà tổ chức tự gán.",
+      "trustProviderMfa": "Bật: khi nhà cung cấp báo cáo đăng nhập đa yếu tố (amr), NNI-CDE không yêu cầu mã hai yếu tố của riêng mình. Tắt: hai yếu tố áp dụng như sau mật khẩu."
     }
   },
   "saml": {
+    "title": "SAML 2.0 đăng nhập",
+    "description": "Đăng nhập với nhà cung cấp nhận dạng SAML của tổ chức bạn (Entra ID, Okta, Google Workspace, ADFS …). NNI-CDE gửi yêu cầu bằng cách chuyển hướng và yêu cầu xác nhận đã ký; chỉ những người đăng nhập NNI-CDE bắt đầu được chấp nhận. Thay đổi được ghi vào nhật ký kiểm toán.",
+    "deleteTitle": "Xóa nhà cung cấp SAML",
+    "deleteConfirm": "Xóa {{name}}? Nút đăng nhập của nó và các quy tắc miền trỏ vào nó đi; tài khoản ở lại.",
+    "metadataRead": "Đọc siêu dữ liệu: id thực thể, URL đăng nhập và (các) chứng chỉ {{count}} được điền.",
+    "actions": {
+      "add": "Thêm nhà cung cấp SAML",
+      "metadata": "Siêu dữ liệu SP",
+      "readMetadata": "Điền từ siêu dữ liệu"
+    },
+    "columns": {
+      "provider": "Nhà cung cấp",
+      "entityId": "ID thực thể",
+      "domains": "Tên miền"
+    },
+    "dialog": {
+      "newTitle": "Nhà cung cấp nhận dạng SAML mới"
+    },
     "sections": {
+      "idp": "Nhà Cung cấp Danh tính",
       "attributes": "Thuộc tính"
+    },
+    "fields": {
+      "name": "Tên hiển thị",
+      "acsUrl": "Khẳng định URL dịch vụ tiêu dùng (đăng ký tại nhà cung cấp)",
+      "spEntityId": "NNI-CDE ID thực thể và URL siêu dữ liệu",
+      "metadata": "Siêu dữ liệu XML của nhà cung cấp (tùy chọn)",
+      "idpEntityId": "ID thực thể nhà cung cấp (Nhà phát hành)",
+      "idpSsoUrl": "URL đăng nhập của nhà cung cấp (URL SSO)",
+      "idpCertificates": "Ký giấy chứng nhận (PEM)",
+      "buttonLabel": "Nhãn nút",
+      "emailAttribute": "Thuộc tính Email",
+      "nameAttribute": "Tên thuộc tính",
+      "groupsAttribute": "Nhóm thuộc tính"
+    },
+    "help": {
+      "id": "Chữ thường, chữ số và dấu gạch nối; một phần của URL ACS và siêu dữ liệu và không thể thay đổi.",
+      "spUrls": "Sau khi lưu, URL ACS và id thực thể của NNI-CDE để nhập tại nhà cung cấp xuất hiện ở đây; tệp siêu dữ liệu cũng có thể được tải xuống.",
+      "metadata": "Mã số truy cập: “Federation Metadata XML”; Okta: “Identity Provider metadata” NNI-CDE không kết nối với bất kỳ địa chỉ nào; nó chỉ đọc văn bản dán.",
+      "idpCertificates": "Trong quá trình tái đầu tư chứng chỉ, hãy nhập chứng chỉ cũ và mới cùng nhau (tối đa 5).",
+      "allowedDomains": "Bắt buộc. Tách biệt bằng dấu phẩy; tên miền phụ cũng khớp. SAML không có cờ “đã xác minh email”, vì vậy nhà cung cấp chỉ đáng tin cậy cho các tên miền này.",
+      "emailAttribute": "Rỗng: NameID được sử dụng. Mặc định phù hợp với Entra ID; đối với Okta và Google, nhập tên thuộc tính bạn đã ánh xạ (ví dụ: email).",
+      "twoFactor": "Quy tắc hai yếu tố của quản trị viên cũng được áp dụng sau khi đăng nhập SAML."
+    },
+    "publicUrlWarning": "CDE_PUBLIC_URL không được đặt, vì vậy các địa chỉ SAML bên dưới (URL Dịch vụ Người tiêu dùng Khẳng định và id thực thể) được lấy từ địa chỉ trang này đã được mở bằng. Nếu mọi người đến NNI-CDE dưới một địa chỉ khác hoặc proxy thay đổi tiêu đề Máy chủ, đăng nhập không thành công hoặc trỏ nhà cung cấp danh tính vào địa chỉ sai. Đặt CDE_PUBLIC_URL thành địa chỉ HTTPS công cộng và đăng ký các địa chỉ được hiển thị sau đó.",
+    "certificate": {
+      "expires": "Giấy chứng nhận có giá trị đến {{date}}",
+      "expired": "Giấy chứng nhận hết hạn trên {{date}}: đăng nhập thất bại cho đến khi giấy chứng nhận mới của nhà cung cấp được thêm vào",
+      "unreadable": "Không thể đọc chứng nhận"
     }
   },
   "ssoDomains": {
-    "requiredShort": "Bắt buộc"
+    "title": "Tên miền đăng nhập đơn",
+    "description": "Buộc một tên miền email với nhà cung cấp của tổ chức. Trang đăng nhập sẽ gửi các địa chỉ này đến nhà cung cấp đó. Khi “Bắt buộc” được đánh dấu, các địa chỉ này không thể đăng nhập bằng mật khẩu, Google hoặc nhà cung cấp khác, cũng như không chấp nhận lời mời bằng mật khẩu.",
+    "noProviders": "Đầu tiên thêm một OpenID Connect hoặc nhà cung cấp SAML ở trên.",
+    "empty": "Chưa có luật lệ.",
+    "add": "Thêm tên miền",
+    "requiredShort": "Bắt buộc",
+    "help": "Tên miền phụ cũng khớp; quy tắc cụ thể nhất thắng. Tên miền được phép của nhà cung cấp phải bao gồm tên miền. Quản trị viên hệ thống tiếp tục đăng nhập bằng mật khẩu của họ khi nhà cung cấp không thể truy cập được (kính vỡ). Thay đổi được ghi vào nhật ký kiểm toán.",
+    "columns": {
+      "domain": "Tên miền",
+      "provider": "Nhà cung cấp",
+      "required": "SSO bắt buộc"
+    }
   },
   "updates": {
+    "title": "Phiên bản mới",
+    "running": "Đang chạy phiên bản",
     "development": "Bản phát triển",
-    "failed": "Thất bại"
+    "latest": "Phiên bản mới",
+    "unknown": "Chưa biết",
+    "fromGithub": "(từ GitHub)",
+    "fromLicence": "(từ dịch vụ cấp phép)",
+    "lastCheck": "Kiểm tra lần cuối",
+    "never": "Không bao giờ",
+    "succeeded": "Thành công",
+    "failed": "Thất bại",
+    "automatic": "Tự động kiểm tra",
+    "automaticLabel": "Kiểm tra phiên bản mới mỗi ngày một lần",
+    "privacy": "Mỗi ngày một lần NNI-CDE yêu cầu GitHub cho số phát hành mới nhất. Không có gì về cài đặt của bạn được gửi. Quản trị → Privacy Centre liệt kê và có thể ngăn chặn kết nối này.",
+    "check": "Kiểm tra cập nhật",
+    "upToDate": "Bạn đã được cập nhật.",
+    "devBuild": "Build này không phải là bản phát hành, vì vậy không có bản cập nhật nào được cung cấp.",
+    "nothingFound": "Không tìm thấy bản phát hành.",
+    "prompt": {
+      "title": "Tự động kiểm tra phiên bản mới?",
+      "text": "Mỗi ngày một lần NNI-CDE yêu cầu GitHub cho số phát hành mới nhất; không có gì về cài đặt của bạn được gửi. Bạn có thể tắt nó bất cứ lúc nào.",
+      "turnOn": "Bật",
+      "notNow": "Không phải bây giờ"
+    },
+    "available": {
+      "title": "NNI-CDE {{latest}} có sẵn — bạn có {{current}}",
+      "published": "Phát hành {{date}}.",
+      "notes": "Ghi chú phát hành",
+      "how": "Để cập nhật:",
+      "bundle": "Gói cài đặt:",
+      "bundleDir": "thư mục bó mới",
+      "compose": "Docker Compose: đặt phiên bản mới trong.env, sau đó",
+      "docs": "hướng dẫn",
+      "backup": "Thực hiện sao lưu trước khi cập nhật; di chuyển cơ sở dữ liệu chạy tự động khi khởi động."
+    },
+    "release": "Phiên bản {{version}}",
+    "developmentCommit": "Xây dựng phát triển ({{commit}})"
   },
   "projects": {
     "title": "Dự án",
+    "help": "Mỗi dự án trên máy chủ này. Các dự án được lưu trữ chỉ đọc và ẩn khỏi danh sách dự án thông thường; chúng có thể được khôi phục bất cứ lúc nào.",
+    "searchPlaceholder": "Tìm kiếm theo mã hoặc tên",
     "searchLabel": "Tìm dự án",
     "statusLabel": "Hiển thị",
     "status": {
@@ -322,71 +1438,157 @@
       "created": "Đã tạo",
       "actions": "Thao tác"
     },
+    "empty": "Không tìm thấy dự án.",
     "archive": {
-      "action": "Lưu trữ"
+      "title": "Dự án lưu trữ",
+      "message": "Lưu trữ “{{name}}”? Nó trở thành chỉ đọc và biến mất khỏi danh sách dự án. Không có gì bị xóa, và bạn có thể khôi phục lại nó ở đây.",
+      "action": "Lưu trữ",
+      "label": "Lưu trữ {{name}}"
     },
     "unarchive": {
       "title": "Khôi phục dự án",
-      "action": "Khôi phục"
+      "message": "Khôi phục “{{name}}”? Nó trở về danh sách dự án và có thể được chỉnh sửa lại.",
+      "action": "Khôi phục",
+      "label": "Khôi phục {{name}}"
     }
   },
   "templates": {
+    "title": "Thư viện mẫu dự án",
+    "help": "Các mẫu của công ty bạn. Lưu cấu trúc của dự án (thư mục, đặt tên, vai trò, cài đặt; không có tệp hoặc hồ sơ) và bắt đầu các dự án mới từ nó trong Dự án mới.",
     "columns": {
       "name": "Mẫu",
+      "source": "Lưu từ",
+      "contents": "Nội dung",
       "created": "Đã tạo"
     },
+    "counts": "{{folders}} thư mục, {{workflows}} quy trình làm việc",
+    "empty": "Chưa có mẫu. Lưu dự án dưới dạng mẫu.",
     "save": {
+      "open": "Lưu dự án dưới dạng mẫu",
+      "title": "Lưu dự án dưới dạng mẫu",
+      "hint": "Mẫu chỉ giữ cấu trúc: thư mục và quyền, đặt tên, thuộc tính, vai trò, luồng công việc và cài đặt.",
       "project": "Dự án",
       "chooseProject": "Chọn dự án",
-      "description": "Mô tả"
+      "name": "Tên mẫu",
+      "description": "Mô tả",
+      "noFiles": "Tệp, hồ sơ và người dân của {{code}} không được lưu."
+    },
+    "edit": {
+      "title": "Sửa mẫu",
+      "label": "Sửa {{name}}"
+    },
+    "delete": {
+      "title": "Xóa mẫu",
+      "message": "Xóa mẫu “{{name}}”? Các dự án đã được tạo từ nó không bị ảnh hưởng.",
+      "label": "Xóa {{name}}"
     }
   },
   "smtp": {
+    "title": "Email (SMTP)",
+    "intro": "Máy chủ gửi lời mời, cảnh báo bảo mật, thư chính thức và email quy trình làm việc thông qua máy chủ thư này. Một thay đổi được áp dụng cùng một lúc; không cần khởi động lại. Công tắc bật/tắt là kết nối \"SMTP\" trong Trung tâm Quyền riêng tư.",
+    "source": {
+      "fromEnv": "Từ môi trường",
+      "fromSettings": "Đặt ở đây",
+      "none": "Chưa cấu hình"
+    },
+    "lockedNotice": "Các thiết lập này đến từ môi trường (<code> CDE_SMTP_URL </code>, <code> CDE_SM TP_FROM </code>) và được ưu tiên. Xóa các biến trên máy chủ để chỉnh sửa chúng ở đây.",
+    "privacyOff": "Kết nối SMTP bị tắt trong Trung tâm bảo mật <link> </link>: không gửi email.",
     "fields": {
-      "password": "Mật khẩu"
+      "host": "Máy chủ",
+      "port": "Cổng",
+      "security": "An ninh",
+      "auth": "Xác thực",
+      "user": "Tên người dùng",
+      "password": "Mật khẩu",
+      "fromName": "Tên người gửi",
+      "fromAddress": "Địa chỉ người gửi",
+      "replyTo": "Trả lời (tùy chọn)"
     },
     "security": {
-      "none": "Không có"
+      "none": "Không có",
+      "starttls": "STARTTLS",
+      "ssl": "SSL/TLS"
     },
     "auth": {
-      "none": "Không có"
+      "none": "Không có",
+      "password": "Tên người dùng và mật khẩu"
     },
+    "passwordStored": "Mật khẩu đã được lưu và không được hiển thị.",
+    "passwordRemoved": "Mật khẩu sẽ bị xóa khi bạn lưu lại.",
+    "replyToPlaceholder": "Giống như người gửi",
     "actions": {
       "changePassword": "Thay đổi",
       "removePassword": "Gỡ"
     },
+    "saved": "Đã lưu. Các cài đặt mới đang được sử dụng.",
     "test": {
-      "sending": "Đang gửi…"
+      "title": "Gửi một email thử nghiệm",
+      "help": "Gửi một email với các giá trị trên (mật khẩu đã nhập được sử dụng ngay cả trước khi lưu) đến địa chỉ này.",
+      "helpLocked": "Chỉ gửi một email với các cài đặt môi trường đến địa chỉ này.",
+      "placeholder": "bạn@example.com",
+      "send": "Gửi email thử nghiệm",
+      "sending": "Đang gửi…",
+      "ok": "Email thử nghiệm đã được gửi đến {{to}}.",
+      "failed": "Không thể gửi email thử nghiệm: {{error}}"
+    },
+    "placeholder": {
+      "host": "smtp.vn.vn",
+      "fromName": "NNI-CDE",
+      "fromAddress": "trang webkeep@example.com"
     }
   },
   "sharing": {
+    "title": "Liên kết tài liệu ngoài",
+    "description": "Những người không có tài khoản có thể tải xuống các tệp có liên kết hết hạn. Liên kết mang một khóa ngẫu nhiên (chỉ có dấu vân tay của nó được lưu trữ), có thể có mật khẩu và có thể bị thu hồi; mỗi lần tải xuống được ghi vào nhật ký kiểm tra. Tắt để dừng tất cả các liên kết bên ngoài; liên kết đã được gửi rồi thì ngừng hoạt động.",
+    "enabled": "Cho phép liên kết bên ngoài và truyền tải theo liên kết",
+    "maxDays": "Giá trị dài nhất của một liên kết:",
     "days_one": "{{count}} ngày",
     "days_other": "{{count}} ngày"
   },
   "feedback": {
     "title": "Góp ý",
+    "description": "Báo cáo sự cố và đề xuất mọi người gửi bằng nút \"Phản hồi\" ở cạnh phải. Nhấp vào một hàng để xem chi tiết. Người gửi không bao giờ thấy những hồ sơ này; trạng thái và lưu ý ở đây chỉ dành cho nhóm.",
+    "empty": "Chưa có phản hồi. Mọi người có thể gửi nó từ nút \"Phản hồi\" ở cạnh phải, menu tài khoản hoặc bảng Trợ giúp.",
+    "noMatch": "Không có phản hồi nào khớp với các bộ lọc này.",
+    "truncated": "Hiển thị 1000 đầu tiên; thu hẹp các bộ lọc hoặc xuất dữ liệu.",
     "all": "Tất cả",
     "screenshot": "Ảnh chụp màn hình",
     "delete": "Xóa",
+    "deleteTitle": "Xóa {{ref}}?",
+    "deleteText": "Phản hồi và hình ảnh của nó sẽ bị xóa vĩnh viễn.",
     "close": "Đóng",
     "save": "Lưu",
     "openLink": "Mở",
+    "github": "Liên kết vấn đề GitHub",
+    "unknownUser": "Đã xóa người dùng",
     "columns": {
+      "ref": "Ref.",
       "feedback": "Góp ý",
       "date": "Ngày",
+      "user": "Gửi bởi",
       "project": "Dự án",
       "status": "Trạng thái"
     },
     "filters": {
+      "search": "Tìm kiếm: ref., title, text, sender…",
       "kind": "Loại",
       "category": "Danh mục",
       "project": "Dự án",
       "company": "Đơn vị",
+      "from": "Từ ngày",
+      "to": "Đến nay",
       "allKinds": "Tất cả loại",
+      "allCategories": "Tất cả danh mục",
       "allProjects": "Tất cả dự án",
+      "allCompanies": "Tất cả công ty",
       "clear": "Xóa bộ lọc"
     },
+    "counts": {
+      "images_one": "{{count}} ảnh",
+      "images_other": "{{count}} ảnh"
+    },
     "kind": {
+      "problem": "Vấn đề",
       "idea": "Đề xuất"
     },
     "category": {
@@ -398,10 +1600,13 @@
     },
     "status": {
       "new": "Mới",
+      "reviewing": "Đang xem xét",
       "planned": "Theo kế hoạch",
-      "done": "Hoàn tất"
+      "done": "Hoàn tất",
+      "closed": "Đóng / sẽ không làm"
     },
     "context": {
+      "title": "Bối cảnh (trang, phiên bản, trình duyệt)",
       "page": "Trang",
       "project": "Dự án",
       "version": "Phiên bản",
@@ -409,12 +1614,26 @@
       "language": "Ngôn ngữ",
       "screen": "Màn hình · cửa sổ"
     },
-    "excel": "Excel"
+    "githubPlaceholder": "https://github.com/…/issues/123",
+    "excel": "Excel",
+    "note": "Ghi chú nội bộ",
+    "notePlaceholder": "Một lưu ý cho đội: sao chép? phải làm gì …",
+    "noteHint": "Chỉ có quản trị viên hệ thống mới thấy nó.",
+    "saveNote": "Lưu ghi chú"
   },
   "usage": {
+    "title": "Số liệu sử dụng",
+    "period": "Thời gian",
+    "days_one": "{{count}} ngày qua",
+    "days_other": "{{count}} ngày qua",
+    "off": "Số liệu sử dụng bị tắt. Bật chúng trong Privacy Center → Settings.",
+    "empty": "Không tính trong giai đoạn này.",
     "columns": {
       "page": "Trang",
-      "views": "Chế độ xem"
-    }
+      "views": "Chế độ xem",
+      "exits": "Lối ra",
+      "exitRate": "Tỷ lệ thoát"
+    },
+    "note": "Chỉ các mẫu trang và tổng số hàng ngày được giữ; không có người, dự án hoặc hồ sơ. Thoát ra: trang cuối cùng trước khi người đó rời khỏi ứng dụng."
   }
 }

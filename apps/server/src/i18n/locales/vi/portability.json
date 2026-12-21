@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "export": "Dự án xuất dữ liệu",
+    "import": "Dự án khôi phục"
+  },
+  "errors": {
+    "busy": "Một xuất dữ liệu của dự án này đang được xây dựng. Chờ cho đến khi nó được hoàn thành.",
+    "notReady": "Việc xuất dữ liệu chưa sẵn sàng để tải xuống.",
+    "expired": "Thời gian tải xuống của xuất dữ liệu này đã kết thúc và tệp của nó đã bị xóa. Tạo một xuất dữ liệu mới.",
+    "fullExportAdminOnly": "Xuất dữ liệu này được thực hiện bởi một quản trị viên hệ thống và giữ toàn bộ dự án: chỉ có quản trị viên hệ điều hành mới có thể tải xuống hoặc xóa nó.",
+    "importAdminOnly": "Chỉ có quản trị viên hệ thống mới có thể khôi phục dự án: nó tạo ra một dự án mới.",
+    "noFile": "Chọn gói xuất (ZIP) để khôi phục.",
+    "fileTooLarge": "Gói này lớn hơn giới hạn tải lên của bản cài đặt này.",
+    "codeRequired": "Nhập mã dự án cho dự án đã khôi phục."
+  },
+  "import": {
+    "notZip": "Tệp không phải là một gói ZIP có thể đọc được: {{detail}}",
+    "tooManyEntries": "Gói này có hơn {{max}} mục.",
+    "unsafePath": "Gói chứa một tên mục nhập không an toàn: {{name}}",
+    "duplicateEntry": "Gói chứa mục {{name}} hai lần.",
+    "missingEntry": "Gói không đầy đủ: {{name}} bị thiếu.",
+    "unlistedEntry": "Gói chứa {{name}}, mà danh sách tổng kiểm tra của nó không đặt tên.",
+    "partTooLarge": "Phần {{name}} quá lớn để đọc.",
+    "badJson": "Phần {{name}} không hợp lệ JSON.",
+    "badSums": "Danh sách tổng kiểm tra (SHA256SUMS) của gói không hợp lệ hoặc không đồng ý với manifest.json.",
+    "checksumMismatch": "Kiểm tra tổng hợp không phù hợp: {{name}} đã được thay đổi hoặc bị hư hỏng sau khi xuất dữ liệu. Không có gì được khôi phục.",
+    "wrongSchema": "Đây không phải là một dự án xuất dữ liệu NNI-CDE của một phiên bản đã biết ({{schema}}; dự kiến {{expected}}).",
+    "uploadGone": "Gói đã tải lên không còn nữa. Tải lên lại.",
+    "fileWithoutFolder": "{{name}}: thư mục của nó không có trong gói; tệp đã bị bỏ qua.",
+    "hashDiffers": "{{path}}: các byte khác với SHA-256 được ghi lại khi tải lên trong nguồn (đã được báo cáo bởi xuất dữ liệu); được khôi phục như hiện tại.",
+    "transitionsOff": "Dự án nguồn đã thực thi các chuyển đổi trạng thái ISO 19650. Bảng chuyển đổi không phải là một phần của gói: thiết lập nó trong Cài đặt Dự án → CDE, sau đó bật lại thực thi.",
+    "worksNotRestored": "Các công việc (RFI, submittals, các cuộc họp, thư từ, hành động) được lưu giữ trong gói dưới dạng hồ sơ (works.json); chúng không được khôi phục.",
+    "moduleNotRestored": "Dữ liệu của mô-đun {{module}} ({{folder}}, {{schema}}) được giữ trong gói dưới dạng các tệp định dạng mở; nó không được khôi phục.",
+    "moduleFailedInPackage": "Không thể xuất dữ liệu của mô-đun {{module}} vào gói này ({{folder}} EXPORT-FAILED.txt)."
+  },
+  "notifications": {
+    "exportReady": "Dự án xuất dữ liệu đã sẵn sàng",
+    "exportReadyBody": "{{files}} tệp ({{versions}} phiên bản) và {{issues}} vấn đề. Tải xuống từ Cài đặt Dự án → Xuất.",
+    "exportFailed": "Xuất dự án gặp lỗi",
+    "importReady": "Dự án phục hồi",
+    "importReadyBody": "Dự án {{code}} đã được khôi phục. Những người không có tài khoản ở đây: {{unknown}}.",
+    "importFailed": "Lỗi khôi phục dự án",
+    "exportReadyModuleFailures": "Xuất dự án đã sẵn sàng, thiếu dữ liệu mô-đun",
+    "exportReadyModuleFailuresBody": "{{files}} tệp ({{versions}} phiên bản) và {{issues}} vấn đề. Không thể xuất dữ liệu của (các) mô-đun {{failed}}: xem manifest.json và Cài đặt Dự án → Xuất và tạo lại việc xuất."
+  },
+  "readme": {
+    "title": "NNI-CDE xuất dữ liệu dự án đầy đủ",
+    "project": "Dự án: {{code}} {{name}}",
+    "created": "Đã tạo: {{at}} bởi {{user}}",
+    "scopeFull": "Phạm vi: toàn bộ dự án (do một quản trị viên hệ thống xuất dữ liệu).",
+    "scopeVisible": "Phạm vi: những gì người xuất dữ liệu nó có thể nhìn thấy (quyền truy cập thư mục và quy tắc WIP của nhóm thực hiện).",
+    "counts": "{{files}} file, {{versions}} versions, {{bytes}} bytes, {{issues}} issues.",
+    "purpose": "Gói này chứa thông tin của dự án ở định dạng mở (JSON, CSV, BCF 3.0) để có thể khôi phục vào cài đặt NNI-CDE khác hoặc đọc bằng CDE khác. Định dạng: {{schema}}, được mô tả trong tài liệu / tính năng / PROJECT_EXPORT.md của NNI-CDE.",
+    "contents": "Nội dung:",
+    "manifest": "lược đồ phiên bản, dự án, số lượng, danh sách các bộ phận và tổng kiểm tra của mỗi mục nhập",
+    "sums": "SHA-256 của mọi mục nhập (sha256sum -c SHA256SUMS)",
+    "projectJson": "dự án, cài đặt CDE, tiêu chuẩn đặt tên",
+    "folders": "cây thư mục với trạng thái CDE và quyền thư mục",
+    "filesJson": "mỗi tệp với tất cả các phiên bản của nó: mã tài liệu, mã, trạng thái, SHA-256, phê duyệt",
+    "files": "byte của mọi phiên bản trong cấu trúc thư mục (phiên bản cũ hơn là \"name (V2).ext\")",
+    "members": "thành viên, công ty, vai trò và nhóm nhiệm vụ",
+    "reviews": "xét duyệt, các bước quy trình làm việc và đánh dấu của mọi người xét duyệt",
+    "transmittals": "truyền với các tệp, sự kiện và biên lai của họ",
+    "supersessions": "ISO 19650 liên kết chồng giữa các phiên bản",
+    "issues": "vấn đề như BCF 3.0",
+    "audit": "nhật ký kiểm toán của dự án (không có địa chỉ IP và đại lý người dùng)",
+    "check": "Kiểm tra gói: sha256sum -c SHA256SUMS (macOS: shasum -a 256 -c SHA256sumS).",
+    "works": "công việc: RFI, submittals và gói, các cuộc họp và hành động, thư từ, công việc chung",
+    "modules": "Dữ liệu mô-đun (Các mô-đun doanh nghiệp, định dạng mở; mỗi thư mục có README.txt hoặc chỉ mục riêng):",
+    "module": "{{module}} mô-đun ({{schema}})",
+    "moduleFailed": "{{module}} mô-đun: KHÔNG XUẤT KHẨU ({{error}}); xem EXPORT-FAILED.txt"
+  }
+}

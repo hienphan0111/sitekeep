@@ -1,20 +1,206 @@
 {
+  "errors": {
+    "adminOnly": "Thao tác này yêu cầu quyền Quản trị viên Hệ thống.",
+    "invalidDomain": "Nhập miền hợp lệ: {{domain}}",
+    "codeInUse": "Mã “{{code}}” được sử dụng bởi công ty “{{company}}”.",
+    "companyExists": "Một công ty tên là “{{name}}” đã tồn tại.",
+    "invalidEmail": "Nhập địa chỉ email hợp lệ.",
+    "selfLockout": "Bạn không thể xóa quyền quản trị viên của riêng bạn hoặc vô hiệu hóa tài khoản của riêng bạn.",
+    "loadTestOff": "Kiểm tra tải đầy đủ được tắt trên cài đặt này (CAPACITY_LOAD_TEST=0).",
+    "reportWhileRunning": "Báo cáo có sẵn sau khi thử nghiệm kết thúc.",
+    "runActive": "Một thử nghiệm năng lực đã được chạy.",
+    "adminOrAuditorOnly": "Trang này yêu cầu quyền Quản trị viên Hệ thống hoặc Kiểm toán viên."
+  },
   "entities": {
-    "company": "Đơn vị"
+    "user": "Người dùng",
+    "capacityRun": "Kiểm tra công suất",
+    "company": "Đơn vị",
+    "securityAlert": "Cảnh báo an ninh"
   },
   "capacity": {
     "stage": {
-      "done": "Hoàn tất"
+      "starting": "Bắt đầu",
+      "done": "Hoàn tất",
+      "stopped": "Dừng",
+      "error": "Lỗi: {{message}}",
+      "hardware": "Đọc phần cứng",
+      "cpu": "Đo CPU",
+      "disk": "Đo tốc độ đĩa",
+      "database": "Đo cơ sở dữ liệu",
+      "ifc": "Chuyển đổi một mẫu IFC",
+      "memory": "Tính khoảng trống bộ nhớ",
+      "users_one": "{{count}} người dùng ảo",
+      "users_other": "{{count}} người dùng ảo",
+      "limitReached": "Đạt đến giới hạn"
+    },
+    "check": {
+      "hardware": "Phần cứng",
+      "cpu": "CPU",
+      "disk": "Ổ đĩa",
+      "database": "Cơ sở dữ liệu",
+      "ifc": "IFC chuyển đổi",
+      "memory": "Khoảng trống bộ nhớ"
+    },
+    "value": {
+      "hardware": "{{cpus}} vCPU · RAM {{ram}} GB",
+      "hardwareDisk": "{{cpus}} vCPU · RAM {{ram}} GB · Đĩa {{disk}} GB",
+      "cpu": "lõi đơn 1.0 × · {{cores}} lõi {{factor, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} ×",
+      "disk": "viết 412 MB / s · đọc 1.1 GB / s · fsync 0.9 ms",
+      "database": "p50 0,6 ms · p95 2,1 ms",
+      "ifc": "mẫu mô hình {{seconds}} s",
+      "memory": "{{gb}} GB vẫn miễn phí (đối với IFC và văn phòng)"
+    },
+    "stop": {
+      "p95": "Thời gian đáp ứng p95 > {{ms}} ms",
+      "p99": "Thời gian đáp ứng p99 > {{ms}} ms",
+      "errorRate": "Tỷ lệ lỗi > {{pct}}%",
+      "cpu": "CPU > {{pct}}%",
+      "freeMemory": "RAM miễn phí <{{pct}}%"
     },
     "report": {
+      "percent": "{{value}}%",
+      "level": {
+        "ok": "Đủ",
+        "warn": "Chú ý",
+        "danger": "Không đủ"
+      },
       "status": {
         "running": "Đang chạy",
         "passed": "Hoàn tất",
+        "limited": "Đạt đến giới hạn",
+        "cancelled": "Dừng",
         "failed": "Lỗi"
       },
+      "chartLabel": "Thời gian đáp ứng mỗi bước",
+      "chartLimit": "giới hạn {{ms}} ms",
+      "chartUsers": "người dùng ảo",
+      "modeQuick": "Kiểm tra nhanh",
+      "modeLoad": "Kiểm tra tải đầy đủ",
+      "pageTitle": "NNI-CDE báo cáo năng lực",
+      "heading": "Báo cáo năng lực · {{mode}}",
+      "demoTitle": "Dữ liệu mẫu.",
+      "demoText": "Báo cáo này được tạo ra bởi công cụ kiểm tra mẫu; không có tải nào được đưa lên máy chủ và không có gì được đo.",
       "result": "Kết quả",
+      "resultBig": "~ {{concurrent}} đồng thời · ~ ~ {{registered}} người dùng đã đăng ký",
+      "resultNoteStopped": "Đã đăng ký = đồng thời / {{ratio}} ({{pct}} người dùng đã đăng ký tại cùng một thời điểm trong giờ cao điểm). Lý do dừng: {{reason}}.",
+      "resultNoteNoLimit": "Đã đăng ký = đồng thời / {{ratio}} ({{pct}} người dùng đã đăng ký tại cùng một thời điểm trong giờ cao điểm). Không có giới hạn nào vượt quá bước trên cùng.",
+      "server": "Máy chủ",
+      "cpu": "CPU",
+      "memory": "Bộ nhớ",
+      "dataDisk": "Đĩa dữ liệu",
+      "diskValue": "{{total}} GB · {{free}} GB miễn phí",
+      "diskUnreadable": "không thể đọc",
+      "os": "Hệ điều hành",
+      "users": "Người dùng",
+      "usersValue": "{{registered}} đăng ký · {{active}} hoạt động (30 ngày)",
+      "findings": "Khoảng trống và khuyến nghị",
       "colStatus": "Trạng thái",
-      "stepPassed": "Đạt"
+      "colTopic": "Chủ đề",
+      "colAction": "Phải làm gì",
+      "measurements": "Thước đo",
+      "steps": "Tải các bước",
+      "colUsers": "Người dùng",
+      "colRps": "Yêu cầu/s",
+      "colError": "Lỗi",
+      "colCpu": "CPU",
+      "colRam": "RAM",
+      "stepPassed": "Đạt",
+      "stepLimit": "giới hạn",
+      "limits": "Giới hạn: p95 {{p95}} ms, p99 {{p99}} ms, lỗi {{error}}, CPU {{cpu}}, RAM miễn phí {{ram}}.",
+      "tiers": "Bảng công suất",
+      "colTier": "Cấp",
+      "colRegistered": "Đăng ký",
+      "colConcurrent": "Đồng thời",
+      "colDisk": "Đĩa dữ liệu",
+      "measuredAt": "Bảng đo trên {{date}}.",
+      "estimated": "Các số liệu trong bảng là ước tính; một phép đo tham chiếu đang chờ xử lý.",
+      "concurrencyRatio": "Tỷ lệ đồng thời {{pct}}."
+    }
+  },
+  "license": {
+    "adminOnly": "Chỉ có quản trị viên hệ thống quản lý giấy phép.",
+    "fileRequired": "Chọn một tệp giấy phép.",
+    "problems": {
+      "format": "Đây không phải là hồ sơ giấy phép NNI-CDE.",
+      "unknown_key": "Giấy phép đã được ký kết với một chìa khóa phiên bản này không biết. Cập nhật NNI-CDE hoặc yêu cầu một giấy phép mới.",
+      "dev_key_in_production": "Đây là một giấy phép phát triển; nó không hoạt động trên một cài đặt sản xuất.",
+      "signature": "Chữ ký giấy phép không khớp: tệp đã bị thay đổi hoặc bị hỏng.",
+      "payload": "Không thể đọc nội dung giấy phép.",
+      "other_installation": "Giấy phép này thuộc về một cài đặt khác. Gửi id của cài đặt này khi bạn yêu cầu giấy phép.",
+      "build_after_support": "Phiên bản NNI-CDE này đã được phát hành sau khi thời gian hỗ trợ của bạn kết thúc. Quay lại phiên bản trước đó hoặc gia hạn hỗ trợ."
+    },
+    "online": {
+      "keyRequired": "Nhập khóa kích hoạt.",
+      "unreachable": "Không thể truy cập dịch vụ cấp phép. Kiểm tra truy cập internet của máy chủ và kết nối \"Kích hoạt Lecce\" trong Trung tâm Quyền riêng tư hoặc tải lên tệp giấy phép.",
+      "reasons": {
+        "key_format": "Đây không phải là khóa kích hoạt. Trông giống như SK-XXXX-XXXX-XXXX.",
+        "not_found": "Khóa kích hoạt này không được biết. Kiểm tra nó, hoặc hỏi 7Dimensions.",
+        "revoked": "Giấy phép này đã bị hủy bỏ.",
+        "expired": "Giấy phép này đã hết hạn. Gia hạn đăng ký trước.",
+        "bound_to_other_installation": "Khóa này đã được kích hoạt trên một cài đặt khác. Để di chuyển nó, hãy hỏi 7Dimensions.",
+        "trial_used": "Cài đặt này đã có bản dùng thử.",
+        "not_online": "Giấy phép này không được kích hoạt trực tuyến; tải lên một tệp giấy phép mới để gia hạn nó.",
+        "rejected": "Dịch vụ cấp phép từ chối yêu cầu."
+      }
+    }
+  },
+  "securityAlerts": {
+    "rules": {
+      "failed_sign_ins_account": {
+        "title": "Nhiều lần đăng nhập không thành công cho một tài khoản",
+        "body": "{{count}} đăng nhập không thành công cho một tài khoản trong vòng {{minutes}} phút (ngưỡng {{threshold}})."
+      },
+      "failed_sign_ins_global": {
+        "title": "Nhiều đăng nhập thất bại",
+        "body": "{{count}} đăng nhập thất bại khi cài đặt trong vòng {{minutes}} phút (ngưỡng {{threshold}})."
+      },
+      "bulk_download": {
+        "title": "Tải xuống số lượng lớn",
+        "body": "Một người đã tải xuống {{count}} tệp trong vòng {{minutes}} phút (ngưỡng {{threshold}})."
+      },
+      "new_admin": {
+        "title": "Quản trị hệ thống mới",
+        "body": "Một người dùng đã được cấp quyền Quản trị viên Hệ thống."
+      },
+      "kill_switch_off": {
+        "title": "Kết nối bên ngoài Bật lại",
+        "body": "\"Turn Off All External Connections\" (Tắt tất cả kết nối bên ngoài) đã bị tắt: kết nối bên ngoài được cho phép một lần nữa."
+      },
+      "two_factor_off": {
+        "title": "Yêu cầu hai yếu tố tắt",
+        "body": "Xác thực hai yếu tố không còn cần thiết khi đăng nhập."
+      },
+      "audit_chain_broken": {
+        "title": "Kiểm tra chuỗi kiểm toán không thành công",
+        "body": "Việc kiểm tra chuỗi băm nhật ký kiểm toán hàng ngày không thành công ở hàng {{id}} ({{reason}})."
+      }
+    },
+    "mail": {
+      "subject": "[ NNI-CDE ] Cảnh báo an ninh: {{title}}",
+      "body": "NNI-CDE phát cảnh báo bảo mật.\n\n{{title}}\n{{body}}\nThời điểm (UTC) {{time}}\n\nXem chi tiết, người liên quan và địa chỉ IP tại Quản trị → Nhật ký bảo mật. Thư này không chứa dữ liệu cá nhân.\n\nNếu có khả năng xảy ra vi phạm dữ liệu cá nhân, Điều 33 GDPR yêu cầu thông báo cho cơ quan giám sát trong 72 giờ kể từ khi phát hiện. Điều 12 KVKK cũng yêu cầu thông báo kịp thời cho hội đồng.\n"
+    }
+  },
+  "updates": {
+    "adminOnly": "Chỉ có quản trị viên hệ thống quản lý kiểm tra cập nhật.",
+    "invalid": "Không có gì để thay đổi: gửi được kích hoạt và / hoặc promptDismissed.",
+    "unreachable": "Không thể tìm nạp số phát hành mới nhất. Hãy kiểm tra kết nối mạng và thử lại."
+  },
+  "smtp": {
+    "errors": {
+      "host": "Nhập tên máy chủ hoặc địa chỉ IP hợp lệ (không dấu cách, không sơ đồ).",
+      "port": "Cổng phải là một số từ 1 đến 65535.",
+      "control": "Ngắt dòng và ký tự điều khiển không được phép ở đây.",
+      "fromAddress": "Nhập địa chỉ email người gửi hợp lệ.",
+      "replyTo": "Nhập địa chỉ email Trả lời hợp lệ hoặc để trống.",
+      "testTo": "Nhập địa chỉ email hợp lệ cho bài kiểm tra.",
+      "locked": "Cài đặt email đến từ môi trường (CDE_SMTP_URL, CDE_SMTP _ FROM) và không thể thay đổi ở đây.",
+      "notConfigured": "Chưa cấu hình email.",
+      "timeout": "Máy chủ không trả lời trong vòng 15 giây.",
+      "testRateLimited": "Quá nhiều email thử nghiệm. Thử lại sau {{seconds}} giây."
+    },
+    "test": {
+      "subject": "NNI-CDE kiểm tra email",
+      "body": "Thư thử nghiệm từ NNI-CDE qua {{host}}.\n\nNếu bạn đọc được thư này, cấu hình gửi thư đã hoạt động. Không cần trả lời."
     }
   }
 }

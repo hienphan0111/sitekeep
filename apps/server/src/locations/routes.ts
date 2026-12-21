@@ -410,6 +410,13 @@ export interface CsvLocationRow {
 }
 
 const HEADER_ALIASES: Record<string, keyof Omit<CsvLocationRow, "line">> = {
+  ma: "code",
+  ten: "name",
+  loai: "type",
+  macha: "parentCode",
+  kmbatdau: "kmStart",
+  kmketthuc: "kmEnd",
+  thutu: "sortOrder",
   kod: "code",
   code: "code",
   ad: "name",
@@ -440,7 +447,9 @@ const HEADER_ALIASES: Record<string, keyof Omit<CsvLocationRow, "line">> = {
 
 function headerKey(h: string): string {
   return foldTr(h)
-    .replace(/[çğıöşü]/g, (c) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" })[c] ?? c)
+    .normalize("NFD")
+    .replace(/đ/g, "d")
+    .replace(/ı/g, "i")
     .replace(/[^a-z0-9]/g, "");
 }
 

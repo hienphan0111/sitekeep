@@ -1,9 +1,52 @@
 {
   "entities": {
     "project": "Dự án",
+    "userCreateFirst": "Người dùng (quản trị viên hệ thống phải tạo người dùng trước)",
     "role": "Vai trò",
     "member": "Thành viên",
-    "template": "Mẫu"
+    "template": "Mẫu",
+    "namedFolder": "Thư mục {{name}}"
+  },
+  "errors": {
+    "createAdminOnly": "Bạn phải là quản trị viên hệ thống để tạo Dự án.",
+    "deleteAdminOnly": "Bạn phải là một quản trị hệ thống để xóa một Dự án.",
+    "cannotRemoveSelf": "Bạn không thể tự xóa mình khỏi Dự án.",
+    "codeTaken": "Mã dự án “{{code}}” đã được sử dụng.",
+    "templateRequired": "templateId hoặc template là bắt buộc.",
+    "invalidFolderName": "Tên thư mục không hợp lệ: “{{name}}”.",
+    "roleNotInTemplate": "Vai trò “{{key}}” không nằm trong bản mẫu.",
+    "companyNotFound": "Không tìm thấy một trong những công ty được chọn.",
+    "companyNotInProject": "Công ty không nằm trong Dự án này. Một quản trị viên dự án thêm các công ty vào Dự án.",
+    "companyInUse": "Công ty vẫn được sử dụng trong Dự án này (thành viên, vai trò, quyền hoặc hồ sơ).",
+    "companyCodeTaken": "Mã {{code}} đã được sử dụng bởi một công ty khác. Chọn mã khác hoặc để trống.",
+    "adminOnly": "Bạn phải là người quản trị hệ thống.",
+    "templateNameTaken": "Một mẫu có tên “{{name}}” đã tồn tại trong thư viện.",
+    "menuHidden": "Phần này được tắt cho vai trò của bạn trong dự án này. Hãy hỏi quản trị viên dự án để có quyền truy cập.",
+    "menuReadOnly": "Vai trò của bạn chỉ có thể xem phần này. Yêu cầu quản trị viên dự án thực hiện thay đổi.",
+    "menuAlwaysOn": "Ngày nay, Tài liệu, Địa điểm và cài đặt không thể bị ẩn hoặc hạn chế.",
+    "menuUnknownRole": "Vai trò trong bảng quyền không có trong dự án này. Tải lại trang và thử lại."
+  },
+  "warnings": {
+    "rolesWithoutCompany": "Chưa gán đơn vị cho các vai trò {{roles}}. Kiểm tra lại quyền thư mục và người xét duyệt sau khi tạo dự án.",
+    "attributeRuleWithoutCompany": "Bước “{{step}}” trong “{{workflow}}” chưa có đơn vị nên đã bỏ qua quy tắc phân công theo thuộc tính.",
+    "stepWithoutCompany": "Chưa gán đơn vị cho bước “{{step}}” trong quy trình “{{workflow}}”. Quản trị viên dự án sẽ nhận bước này.",
+    "copyFolderMissing": "Quy trình “{{workflow}}” thiếu thư mục đích “{{folder}}” trong mẫu. Thư mục đích sẽ để trống."
+  },
+  "export": {
+    "name": "{{name}} (mẫu)",
+    "description": "Cấu trúc của Dự án {{code}}; xuất dữ liệu trên {{date}}. Không chứa tệp hoặc hồ sơ.",
+    "skippedGrants_one": "{{count}} quyền thư mục dựa trên người không được bao gồm trong Mẫu (Mẫu chỉ có vai trò của công ty).",
+    "skippedGrants_other": "{{count}} quyền thư mục dựa trên người không được bao gồm trong Mẫu (Mẫu chỉ có vai trò của công ty).",
+    "droppedAssignees_one": "{{count}} phân công luồng công việc dựa trên người hoặc nhóm không được bao gồm trong Mẫu.",
+    "droppedAssignees_other": "{{count}} bài tập luồng công việc dựa trên nhóm hoặc người không được bao gồm trong Mẫu.",
+    "lostCopyFolders_one": "Không tìm thấy thư mục đích sao chép của quy trình làm việc {{count}}; thư mục đích trống trong Mẫu.",
+    "lostCopyFolders_other": "Không tìm thấy thư mục đích sao chép của {{count}} luồng công việc; thư mục đích trống trong Template."
+  },
+  "parts": {
+    "transmittalMissing": "Dự án không có loại công việc truyền qua; cài đặt truyền qua không được áp dụng.",
+    "numberingRefused": "Mẫu số không được áp dụng: {{problem}}",
+    "transmittalAttributes": "Các cột của trang bìa truyền được cố định; danh sách thuộc tính của mẫu không được áp dụng.",
+    "issueFields": "Các trường tùy chỉnh phát hành được giữ với các cài đặt dự án; các vấn đề chưa có trường tùy chỉnh."
   },
   "seed": {
     "rootFolder": "Hồ sơ dự án",
@@ -13,11 +56,5 @@
       "published": "03-PUBLISHED (Đã phát hành)",
       "archived": "04-ARCHIVED (Lưu trữ)"
     }
-  },
-  "warnings": {
-    "rolesWithoutCompany": "Chưa gán đơn vị cho các vai trò {{roles}}. Kiểm tra lại quyền thư mục và người xét duyệt sau khi tạo dự án.",
-    "attributeRuleWithoutCompany": "Bước “{{step}}” trong “{{workflow}}” chưa có đơn vị nên đã bỏ qua quy tắc phân công theo thuộc tính.",
-    "stepWithoutCompany": "Chưa gán đơn vị cho bước “{{step}}” trong quy trình “{{workflow}}”. Quản trị viên dự án sẽ nhận bước này.",
-    "copyFolderMissing": "Quy trình “{{workflow}}” thiếu thư mục đích “{{folder}}” trong mẫu. Thư mục đích sẽ để trống."
   }
 }

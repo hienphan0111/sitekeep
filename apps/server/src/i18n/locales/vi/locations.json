@@ -1,7 +1,36 @@
 {
   "entities": {
     "location": "Vị trí",
+    "job": "Tác vụ",
     "issue": "Vấn đề",
+    "form": "Biểu mẫu",
     "file": "Tệp"
+  },
+  "errors": {
+    "kmStartAfterEnd": "Lý trình bắt đầu không được lớn hơn lý trình kết thúc.",
+    "moveUnderItself": "Không thể chuyển vị trí vào bên dưới chính nó.",
+    "linkedRecords_one": "Có {{count}} bản ghi liên kết với vị trí này hoặc các vị trí con. Bạn vẫn muốn xóa?",
+    "linkedRecords_other": "Có {{count}} bản ghi liên kết với vị trí này hoặc các vị trí con. Bạn vẫn muốn xóa?",
+    "csvErrors_one": "Tệp CSV có {{count}} lỗi. Dữ liệu vẫn được giữ nguyên.",
+    "csvErrors_other": "Tệp CSV có {{count}} lỗi. Dữ liệu vẫn được giữ nguyên.",
+    "parentCodesUnresolved": "Không thể xác định mã cha do quan hệ vòng.",
+    "ifcOnly": "Chỉ có thể tạo vị trí từ tệp IFC.",
+    "locationOrTargetRequired": "locationId hoặc targetId là bắt buộc.",
+    "issueLinkForbidden": "Chỉ người tạo, người được giao hoặc quản trị viên dự án mới có thể đổi vị trí của vấn đề.",
+    "formLinkForbidden": "Chỉ người lập biểu mẫu hoặc quản trị viên dự án mới có thể đổi vị trí của biểu mẫu."
+  },
+  "csv": {
+    "parentNotFound": "Không tìm thấy mã cha “{{code}}”.",
+    "ownParent": "Vị trí không thể là cấp cha của chính nó.",
+    "parentCycle": "Quan hệ giữa các vị trí tạo thành vòng tại mã “{{code}}”.",
+    "empty": "Tệp CSV trống.",
+    "noNameColumn": "Thiếu cột Tên trong dòng tiêu đề CSV.",
+    "nameEmpty": "Tên không được để trống.",
+    "nameTooLong": "Tên có thể có tối đa 200 ký tự.",
+    "codeTooLong": "Mã có thể có tối đa 40 ký tự.",
+    "duplicateCode": "Mã “{{code}}” xuất hiện hai lần trong tệp.",
+    "kmStartAfterEnd": "Lý trình bắt đầu lớn hơn lý trình kết thúc.",
+    "orderNotInteger": "Thứ tự phải là số nguyên. Giá trị đã nhập là “{{value}}”.",
+    "noDataRows": "CSV không có hàng dữ liệu."
   }
 }

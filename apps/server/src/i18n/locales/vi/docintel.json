@@ -1,14 +1,54 @@
 {
+  "entities": {
+    "register": "Đăng ký"
+  },
+  "errors": {
+    "pdfTimeout": "Đọc tệp PDF đã hết thời gian.",
+    "pdfPassword": "PDF được bảo vệ bằng mật khẩu.",
+    "pdfInvalid": "Không phải là PDF hợp lệ.",
+    "pdfWorkerExit": "Trình đọc PDF đã thoát với mã {{code}}.",
+    "folderIdRequired": "folderId là bắt buộc.",
+    "multipartExpected": "Mong đợi multipart/form-data.",
+    "tooManyFiles_one": "Tối đa {{count}} hồ sơ.",
+    "tooManyFiles_other": "Tối đa {{count}} hồ sơ.",
+    "invalidFileName": "Tên tệp không hợp lệ.",
+    "tooBigForAntet": "Khung tên không đọc được: tệp lớn hơn giới hạn {{mb}} MB.",
+    "noFile": "Không có tệp nào được gửi.",
+    "antetPdfOnly": "Khung tên chỉ được đọc từ các tệp PDF.",
+    "antetNotRead": "Khung tên của phiên bản này chưa được đọc.",
+    "aiUnavailable": "AI không có sẵn trong dự án này.",
+    "specPdfOnly": "Phân tích đặc điểm kỹ thuật chỉ hoạt động trên các tệp PDF.",
+    "registerEditDenied": "Chỉ người tạo, người có quyền chỉnh sửa trên thư mục hoặc quản trị viên dự án mới có thể thay đổi thanh ghi này.",
+    "duplicateItemIds": "Số mục được nhân đôi.",
+    "badFormat": "định dạng phải là csv, xlsx hoặc json."
+  },
   "antet": {
-    "revisionTable": "bảng sửa đổi"
+    "revisionTable": "bảng sửa đổi",
+    "noPages": "PDF không có trang.",
+    "noText": "Không có lớp văn bản; đây có thể là một tệp PDF được quét (OCR chưa có sẵn).",
+    "notFound": "Không tìm thấy khung tên; trang trông giống như văn bản thuần túy."
+  },
+  "revision": {
+    "sameContent": "Nội dung của V {{version}} giống hệt với V {{previous}}; cùng một tệp đã được tải lên một lần nữa.",
+    "sameRevisionChanged": "Nội dung thay đổi nhưng bản sửa đổi thì không ({{revision}}); V {{previous}} cũng là {{previousRevision}}.",
+    "backwards": "Việc sửa đổi đã đi ngược lại: V {{previous}} {{previousRevision}}, V {{version}} {{revision}}.",
+    "tableMismatch": "Bản sửa đổi trong khung tên ({{antet}}) không khớp với hàng cuối cùng của bảng sửa đổi ({{table}}).",
+    "nameMismatch": "Bản sửa đổi trong tên tệp ({{name}}) không khớp với bản sửa đổi trong khung tên ({{revision}}).",
+    "attributeMismatch": "Thuộc tính sửa đổi là {{attribute}} nhưng {{revision}} đã được đọc trong tài liệu."
   },
   "columns": {
     "no": "Số",
+    "sectionCode": "Mã mục",
+    "sectionTitle": "Tiêu đề phần",
     "page": "Trang",
     "type": "Loại",
+    "typeName": "Tên loại",
     "discipline": "Bộ môn",
     "description": "Mô tả",
-    "confidence": "Độ tin cậy"
+    "excerpt": "Văn bản đặc điểm kỹ thuật",
+    "confidence": "Độ tin cậy",
+    "keywords": "Từ khóa",
+    "untyped": "Chưa xác định"
   },
   "export": {
     "fileSuffix": "Hồ sơ trình duyệt",
@@ -16,10 +56,52 @@
   },
   "register": {
     "types": {
-      "ip": "Tiến độ"
-    }
+      "mos": "Phê duyệt tài liệu (bảng dữ liệu / catalogue)",
+      "num": "Mẫu",
+      "ucz": "Cửa hàng / bản vẽ thi công",
+      "yb": "Tuyên bố phương pháp",
+      "ip": "Tiến độ",
+      "isg": "Tài liệu sức khỏe và an toàn",
+      "tr": "Báo cáo kỹ thuật / tính toán",
+      "pmr": "Kiểm tra định kỳ",
+      "ks": "Báo cáo thử nghiệm / chứng chỉ",
+      "ikof": "Phê duyệt công trình",
+      "bas": "Nộp thông tin",
+      "mkf": "Chấp nhận tài liệu trang web",
+      "untyped": "Hồ sơ trình duyệt"
+    },
+    "noAmbiguousItems": "Không có mục nào mơ hồ."
   },
   "suggest": {
-    "revisionAttributeName": "Lần sửa đổi"
+    "fromAntetLabel": "Khung tên ' {{label}}: {{text}} ' → {{field}} {{value}}",
+    "fromAntetDocCode": "Mã tài liệu ' {{code}} ' trong khung tên → {{field}} {{value}}",
+    "fromAntet": "Khung tên ' {{text}} ' → {{field}} {{value}}",
+    "fromAntetCode": "Mã ' {{code}} ' trong khung tên → {{field}} {{value}}",
+    "fromFileName": "Tên tệp ' {{text}} ' → {{field}} {{value}}",
+    "fromFolder": "Thư mục ' {{folder}} ' → {{field}} {{value}}",
+    "fromCurrentName": "Từ tên tệp hiện tại → {{field}} {{value}}",
+    "labelsTurkish": "Nhãn khung tên là tiếng Thổ Nhĩ Kỳ → {{field}} {{value}}",
+    "labelsEnglish": "Nhãn khung tên là tiếng Anh → {{field}} {{value}}",
+    "singleValue": "Chỉ cho phép giá trị → {{field}} {{value}}",
+    "fromAntetText": "Khung tên ' {{label}}: {{text}} ' → {{field}}",
+    "noEvidence": "{{field}}: không tìm thấy khớp trong khung tên, tên tệp hay thư mục.",
+    "otherCandidate": "{{text}} (ứng cử viên khác: {{value}})",
+    "undetermined": "Các lĩnh vực không thể xác định được: {{fields}}.",
+    "fromRevisionTableRow": "Sửa đổi hàng bảng {{rev}} → {{name}} {{value}}",
+    "freeForm": "{{text}} (thuộc tính dạng tự do)",
+    "revisionFromAntet": "Khung tên ' {{raw}} ' → {{name}} {{value}}",
+    "revisionFromTable": "Bảng sửa đổi ' {{raw}} ' → {{name}} {{value}}",
+    "revisionFromFileName": "Tên tệp ' {{raw}} ' → {{name}} {{value}}",
+    "revisionAttributeName": "Lần sửa đổi",
+    "revisionFromAttribute": "Thuộc tính ' {{raw}} ' → {{name}} {{value}}"
+  },
+  "ai": {
+    "noAmbiguousFields": "Không có trường mơ hồ.",
+    "unreadable": "Không thể đọc câu trả lời AI: {{error}}",
+    "notAllowed": "AI đã đề xuất một giá trị không được phép ({{field}}: {{value}}); đề xuất đã bị từ chối.",
+    "noChoice": "AI đã không chọn giá trị cho các trường không rõ ràng.",
+    "chosen": "Được AI lựa chọn → {{field}} {{value}}",
+    "chosenWithCandidates": "AI chọn → {{field}} {{value}} (ứng viên: {{candidates}})",
+    "nameInvalid": "Với đề xuất AI, tên không đáp ứng tiêu chuẩn: {{errors}}"
   }
 }

@@ -701,7 +701,7 @@
     },
     "offline": {
       "title": "Offline Mode",
-      "description": "Phones and tablets can install SiteKeep as an app. Without a connection, the pages a user already opened stay readable, and new issues, issue changes and form entries are kept on the device and sent when the connection returns. What is kept belongs to the signed-in user only and is deleted on sign-out. Turned off, browsers remove the app files, the kept pages and anything waiting.",
+      "description": "Phones and tablets can install NNI-CDE as an app. Without a connection, the pages a user already opened stay readable, and new issues, issue changes and form entries are kept on the device and sent when the connection returns. What is kept belongs to the signed-in user only and is deleted on sign-out. Turned off, browsers remove the app files, the kept pages and anything waiting.",
       "enabled": "Allow Offline Use"
     }
   },
@@ -894,7 +894,7 @@
         "scopes": "Permissions"
       },
       "redirectHelp": "Addresses must match exactly. For desktop applications, http://127.0.0.1 and http://localhost match any port. Other addresses must use https.",
-      "scopesHelp": "Read and Write open the existing SiteKeep API. The BCF and Documents permissions are for the OpenCDE APIs."
+      "scopesHelp": "Read and Write open the existing NNI-CDE API. The BCF and Documents permissions are for the OpenCDE APIs."
     },
     "tokens": {
       "title": "API access tokens"
@@ -988,7 +988,7 @@
       "invalid": "Invalid"
     },
     "statusText": {
-      "none": "SiteKeep Community: the core is free and not limited. Install a licence to turn on Enterprise modules.",
+      "none": "NNI-CDE Community: the core is free and not limited. Install a licence to turn on Enterprise modules.",
       "not_yet": "The licence starts on its validity date; until then Enterprise modules stay off.",
       "active": "The licence is valid.",
       "expiring": "The licence ends in {{days}} days. Renew it to keep the Enterprise modules.",
@@ -1040,7 +1040,7 @@
       "signature": "The licence signature does not match: the file was changed or damaged.",
       "payload": "The licence content cannot be read.",
       "other_installation": "This licence belongs to another installation.",
-      "build_after_support": "This SiteKeep version was released after the support period ended."
+      "build_after_support": "This NNI-CDE version was released after the support period ended."
     },
     "seatsOver": "{{count}} more active users than the licence allows: Enterprise modules are read-only until accounts are disabled or seats are added.",
     "online": {
@@ -1305,18 +1305,18 @@
     },
     "help": {
       "id": "Lower-case letters, digits and hyphens; used in the redirect URI and cannot be changed later.",
-      "issuer": "SiteKeep reads the issuer URL followed by /.well-known/openid-configuration. https:// is required (http:// only for localhost).",
+      "issuer": "NNI-CDE reads the issuer URL followed by /.well-known/openid-configuration. https:// is required (http:// only for localhost).",
       "redirectUri": "After saving, the redirect URI to register at the provider is shown here.",
       "allowedDomains": "Separated by commas; subdomains match. Empty: any domain.",
       "createAccounts": "Off (recommended): only existing users and people with an open invitation can sign in. On: a new person becomes a normal user.",
       "adminGroup": "When set, members of this group (in the groups claim) become system administrators at sign-in. It is never taken away automatically.",
       "trustUnverifiedEmail": "Off: the address must be verified by the provider (email_verified). Turn on only for a provider whose addresses the organisation itself assigns.",
-      "trustProviderMfa": "On: when the provider reports a multi-factor sign-in (amr), SiteKeep does not ask for its own two-factor code. Off: two-factor applies as after a password."
+      "trustProviderMfa": "On: when the provider reports a multi-factor sign-in (amr), NNI-CDE does not ask for its own two-factor code. Off: two-factor applies as after a password."
     }
   },
   "saml": {
     "title": "SAML 2.0 Sign-in",
-    "description": "Sign in with your organisation's SAML identity provider (Entra ID, Okta, Google Workspace, ADFS …). SiteKeep sends the request by redirect and requires a signed assertion; only sign-ins SiteKeep started are accepted. Changes are written to the audit log.",
+    "description": "Sign in with your organisation's SAML identity provider (Entra ID, Okta, Google Workspace, ADFS …). NNI-CDE sends the request by redirect and requires a signed assertion; only sign-ins NNI-CDE started are accepted. Changes are written to the audit log.",
     "deleteTitle": "Delete SAML Provider",
     "deleteConfirm": "Delete {{name}}? Its sign-in button and the domain rules pointing at it go; accounts stay.",
     "metadataRead": "Metadata read: entity id, sign-on URL and {{count}} certificate(s) filled in.",
@@ -1340,7 +1340,7 @@
     "fields": {
       "name": "Display Name",
       "acsUrl": "Assertion Consumer Service URL (register at the provider)",
-      "spEntityId": "SiteKeep Entity ID and Metadata URL",
+      "spEntityId": "NNI-CDE Entity ID and Metadata URL",
       "metadata": "Provider Metadata XML (optional)",
       "idpEntityId": "Provider Entity ID (Issuer)",
       "idpSsoUrl": "Provider Sign-on URL (SSO URL)",
@@ -1352,14 +1352,14 @@
     },
     "help": {
       "id": "Lower-case letters, digits and hyphens; part of the ACS and metadata URLs and cannot be changed.",
-      "spUrls": "After saving, the ACS URL and SiteKeep's entity id to enter at the provider appear here; the metadata file can be downloaded too.",
-      "metadata": "Entra ID: “Federation Metadata XML”; Okta: “Identity Provider metadata”. SiteKeep does not connect to any address; it only reads the pasted text.",
+      "spUrls": "After saving, the ACS URL and NNI-CDE's entity id to enter at the provider appear here; the metadata file can be downloaded too.",
+      "metadata": "Entra ID: “Federation Metadata XML”; Okta: “Identity Provider metadata”. NNI-CDE does not connect to any address; it only reads the pasted text.",
       "idpCertificates": "During a certificate rollover enter the old and the new one together (at most 5).",
       "allowedDomains": "Required. Separate with commas; subdomains match too. SAML has no “e-mail verified” flag, so the provider is trusted only for these domains.",
       "emailAttribute": "Empty: the NameID is used. The default fits Entra ID; for Okta and Google enter the attribute name you mapped (e.g. email).",
       "twoFactor": "The administrator's two-factor rules apply after a SAML sign-in too."
     },
-    "publicUrlWarning": "CDE_PUBLIC_URL is not set, so the SAML addresses below (Assertion Consumer Service URL and entity id) are taken from the address this page was opened with. If people reach SiteKeep under another address, or a proxy changes the Host header, sign-ins fail or point the identity provider at the wrong address. Set CDE_PUBLIC_URL to the public HTTPS address and register the addresses shown then.",
+    "publicUrlWarning": "CDE_PUBLIC_URL is not set, so the SAML addresses below (Assertion Consumer Service URL and entity id) are taken from the address this page was opened with. If people reach NNI-CDE under another address, or a proxy changes the Host header, sign-ins fail or point the identity provider at the wrong address. Set CDE_PUBLIC_URL to the public HTTPS address and register the addresses shown then.",
     "certificate": {
       "expires": "Certificate valid until {{date}}",
       "expired": "Certificate expired on {{date}}: sign-ins fail until the provider's new certificate is added",
@@ -1394,19 +1394,19 @@
     "failed": "Failed",
     "automatic": "Automatic check",
     "automaticLabel": "Check for new versions once a day",
-    "privacy": "Once a day SiteKeep asks GitHub for the latest release number. Nothing about your installation is sent. Administration → Privacy Centre lists and can stop this connection.",
+    "privacy": "Once a day NNI-CDE asks GitHub for the latest release number. Nothing about your installation is sent. Administration → Privacy Centre lists and can stop this connection.",
     "check": "Check for updates",
     "upToDate": "You are up to date.",
     "devBuild": "This build is not a release, so no update is offered.",
     "nothingFound": "No release was found.",
     "prompt": {
       "title": "Check for new versions automatically?",
-      "text": "Once a day SiteKeep asks GitHub for the latest release number; nothing about your installation is sent. You can turn it off any time.",
+      "text": "Once a day NNI-CDE asks GitHub for the latest release number; nothing about your installation is sent. You can turn it off any time.",
       "turnOn": "Turn on",
       "notNow": "Not now"
     },
     "available": {
-      "title": "SiteKeep {{latest}} is available — you have {{current}}",
+      "title": "NNI-CDE {{latest}} is available — you have {{current}}",
       "published": "Released {{date}}.",
       "notes": "Release notes",
       "how": "To update:",
@@ -1533,7 +1533,7 @@
     },
     "placeholder": {
       "host": "smtp.example.com",
-      "fromName": "SiteKeep",
+      "fromName": "NNI-CDE",
       "fromAddress": "sitekeep@example.com"
     }
   },

@@ -379,7 +379,7 @@ function describe(root, list, inModule = false) {
       licence: exception?.licence ?? declared,
       note: exception?.reason ?? (inModule ? entryFor(MODULE_ACCEPTED, name) : undefined) ?? NO_ATTRIBUTION[declared] ?? "",
       accepted: inModule && !!entryFor(MODULE_ACCEPTED, name),
-      url: name === VIEWER ? `${PUBLIC_REPO}/tree/main/packages/bim-viewer` : platform ? `https://www.npmjs.com/package/${name}` : repositoryUrl(pkg),
+      url: name === VIEWER ? `${PUBLIC_REPO}/tree/vi-iso19650/packages/bim-viewer` : platform ? `https://www.npmjs.com/package/${name}` : repositoryUrl(pkg),
       // The viewer is SiteKeep's own code under SiteKeep's licence (LICENSE): no copy of the AGPL text here.
       licenceFiles: name === VIEWER ? [] : filesMatching(dir, LICENCE_FILE),
       noticeFiles: name === VIEWER ? [] : filesMatching(dir, NOTICE_FILE),
@@ -471,7 +471,7 @@ export function render({ items }, other) {
   out.push("");
   out.push(
     "SiteKeep Community is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only, see `LICENSE`). " +
-      `Source code: ${PUBLIC_REPO}. It includes the third-party software listed below, each under its own licence. ` +
+      `Source code: ${PUBLIC_REPO}/tree/vi-iso19650. It includes the third-party software listed below, each under its own licence. ` +
       "SiteKeep Enterprise modules are licensed commercially by 7Dimensions OÜ; they are not covered by this file " +
       "(each module carries its own THIRD_PARTY_NOTICES.md for the third-party packages it adds).",
   );
@@ -576,7 +576,7 @@ export function renderModule({ name, items }) {
   out.push(
     `${name} is a SiteKeep Enterprise module, licensed commercially by 7Dimensions OÜ (not open source). ` +
       "It runs inside SiteKeep; the third-party software SiteKeep itself ships is listed in SiteKeep's THIRD_PARTY_NOTICES.md " +
-      `(${PUBLIC_REPO}/blob/main/THIRD_PARTY_NOTICES.md). This file lists the third-party packages the module adds: ` +
+      `(${PUBLIC_REPO}/blob/vi-iso19650/THIRD_PARTY_NOTICES.md). This file lists the third-party packages the module adds: ` +
       "its own runtime dependencies (and theirs) that SiteKeep does not already ship, each under its own licence.",
   );
   out.push("");

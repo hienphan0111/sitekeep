@@ -4,32 +4,111 @@
   },
   "mode": {
     "options": {
-      "off": "Tắt"
-    }
+      "off": "Tắt",
+      "localOnly": "Đầy đủ địa phương",
+      "allowExternal": "Cho phép nhà cung cấp bên ngoài"
+    },
+    "badges": {
+      "off": "AI tắt",
+      "localOnly": "Chế độ toàn cục",
+      "allowExternal": "Cho phép nhà cung cấp bên ngoài"
+    },
+    "localOnlyHint": "Cuộc gọi AI không rời khỏi mạng",
+    "allowExternalHint": "Trong các dự án cho phép, dữ liệu có thể được chuyển đến nhà cung cấp đám mây"
   },
   "presets": {
+    "localName": "{{label}} (địa phương)",
+    "custom": {
+      "label": "Tùy chỉnh (Tương thích OpenAI)",
+      "dataLocation": "Trên máy chủ tại địa chỉ bạn nhập."
+    },
     "cost": {
       "low": "Thấp",
       "medium": "Trung bình",
       "high": "Cao"
     }
   },
+  "tasks": {
+    "defaultClient": "Khách hàng AI",
+    "messages": {
+      "working": "{{client}} đang làm việc với nó…",
+      "waiting": "Đang chờ trong ứng dụng AI - hãy nói với ứng dụng khách được kết nối của bạn (Claude, ChatGPT …) “làm các tác vụ NNI-CDE đang chờ xử lý”"
+    }
+  },
+  "provider": {
+    "aria": {
+      "provider": "Nhà cung cấp AI",
+      "model": "Mô hình trả lời"
+    },
+    "project": "Nhà cung cấp dự án",
+    "projectWith": "Nhà cung cấp dự án · {{name}}",
+    "keyNeeded": "{{name}} · cần chìa khóa",
+    "notAllowed": "{{name}} · không được phép",
+    "useOwnKey": "Sử dụng khóa API của riêng bạn"
+  },
+  "ask": {
+    "actions": {
+      "ask": "Hỏi"
+    }
+  },
   "modelAsk": {
+    "title": "Hỏi người mẫu",
+    "compareTitle": "Hỏi về những thay đổi",
     "aria": {
       "model": "Mô hình",
-      "question": "Câu hỏi"
+      "question": "Câu hỏi",
+      "display": "Trưng bày",
+      "remove": "Xóa {{text}}"
+    },
+    "placeholder": "Ví dụ: cửa chống cháy ở tầng 2",
+    "placeholderCompare": "Ví dụ, cánh cửa nào đã thay đổi?",
+    "examples": {
+      "notEi60": "Cửa ra vào không EI60",
+      "slabArea": "Có bao nhiêu m2 tấm?",
+      "wallsByStorey": "Tường theo tầng",
+      "fireDoors": "Cửa chống cháy trên tầng 1"
+    },
+    "compareExamples": {
+      "changedDoors": "Cửa nào đã thay đổi?",
+      "deletedWalls": "Tường đã xóa",
+      "addedByStorey": "Bổ sung theo tầng"
     },
     "messages": {
-      "searching": "Đang tìm…"
+      "searching": "Đang tìm…",
+      "aiWorking": "AI đang phân tích truy vấn … {{seconds}} s",
+      "keywordAnswer": "Trả lời bằng từ khóa; bạn có thể sửa các bộ lọc.",
+      "aiFailed": "(Không thể sử dụng AI: {{error}})",
+      "reportSaved": "Báo cáo bảng điều khiển được lưu (chỉ hiển thị cho bạn).",
+      "more_one": "… và {{count}} yếu tố hơn (tất cả được đánh dấu trong mô hình)",
+      "more_other": "… và {{count}} yếu tố khác (tất cả được đánh dấu trong mô hình)"
+    },
+    "errors": {
+      "waitCurrent": "Chờ truy vấn hiện tại kết thúc.",
+      "tooShort": "Đầu tiên gõ một câu hỏi có ít nhất hai ký tự."
     },
     "badges": {
       "ai": "AI",
+      "quick": "Kết quả nhanh",
       "filter": "Lọc"
     },
+    "cached": "bộ nhớ cache",
+    "allModels": "Tất cả các mô hình mở ({{count}})",
+    "matchCount": "{{n}}/{{total}} nguyên tố",
+    "empty": "Không có bộ lọc: tất cả các yếu tố.",
     "unnamed": "(chưa đặt tên)",
+    "firstElementsHint": "5000 phần tử đầu tiên được chọn",
+    "defaultIssueTitle": "Truy vấn mô hình",
+    "actions": {
+      "addFilter": "+ bộ lọc",
+      "closeBuilder": "Đóng trình tạo",
+      "buildWithoutAi": "Xây dựng một bộ lọc không có AI",
+      "saveReport": "Lưu dưới dạng báo cáo",
+      "createIssue": "Tạo vấn đề"
+    },
     "display": {
       "options": {
         "color": "Màu",
+        "isolate": "Cô lập",
         "none": "Ẩn"
       }
     },
@@ -42,10 +121,26 @@
     }
   },
   "filterBuilder": {
+    "loading": "Đang tải từ vựng mô hình…",
     "aria": {
       "addClass": "Thêm cấp",
+      "addStorey": "Thêm tầng",
+      "changeKind": "Thay đổi kiểu",
       "field": "Trường",
-      "value": "Giá trị"
+      "condition": "Điều kiện",
+      "value": "Giá trị",
+      "groupBy": "Nhóm theo",
+      "total": "Tổng cộng"
+    },
+    "options": {
+      "addClass": "+ Thêm lớp",
+      "addStorey": "+ tầng",
+      "addChange": "+ Thay đổi",
+      "property": "Thuộc tính…",
+      "noGrouping": "Không nhóm",
+      "groupByField": "Bởi {{field}}",
+      "countOnly": "Chỉ đếm",
+      "aggregate": "{{op}} {{field}}"
     },
     "placeholder": "Giá trị"
   }

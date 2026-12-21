@@ -1,16 +1,98 @@
 {
+  "entities": {
+    "form": "Biểu mẫu"
+  },
+  "errors": {
+    "aiUnavailable": "AI không có sẵn: {{reason}}",
+    "assigneeNotMember": "Người được chỉ định không phải là thành viên của dự án.",
+    "editNotAllowed": "Chỉ người đã chuẩn bị mẫu đơn hoặc Quản trị viên Dự án mới có thể thay đổi nó.",
+    "multipartExpected": "cần multipart/form-data.",
+    "noFile": "Không có tệp nào được gửi.",
+    "noRunningWorkflow": "Biểu mẫu không có quy trình công việc phê duyệt đang chạy.",
+    "notInReview": "Mẫu đơn không được xem xét.",
+    "numberFailed": "Không thể tạo số thứ tự biểu mẫu.",
+    "outcomeNotAllowed": "Kết quả này không thể được đưa ra ở bước này.",
+    "workflowTemplateNotFound": "Không tìm thấy mẫu quy trình công việc phê duyệt."
+  },
+  "messages": {
+    "issueDescription": "Biểu mẫu {{number}} – {{template}}\nMục {{item}}\nPhản hồi {{answer}}",
+    "issueDescriptionRow": "Biểu mẫu {{number}} – {{template}}\nMục {{item}} (dòng {{row}})\nPhản hồi {{answer}}",
+    "mergeAlmostSame": "“{{drop}}” gần như giống nhau: gộp nó vào “{{keep}}” và lưu trữ nó.",
+    "mergeSimilar": "“{{drop}}” là tương tự: di chuyển sự khác biệt vào một phiên bản mới của mẫu “{{keep}}” và hợp nhất chúng thành một mẫu.",
+    "records_one": "{{count}} kỷ lục",
+    "records_other": "{{count}} hồ sơ",
+    "reservedByStep": "Bước {{step}}: {{name}}",
+    "root": "gốc"
+  },
+  "notifications": {
+    "approved": "Mẫu {{number}} đã được phê duyệt",
+    "awaitingApproval": "Mẫu {{number}} đang chờ bạn phê duyệt",
+    "infoApproved": "Để biết thông tin: Mẫu {{number}} đã được phê duyệt",
+    "infoReturned": "Để biết thông tin: Mẫu {{number}} trả lại",
+    "returnedForCorrection": "Mẫu {{number}} trả về để sửa chữa",
+    "returnedToYou": "Mẫu {{number}} đã được trả lại cho bạn"
+  },
   "pdf": {
+    "approvalRecords": "Hồ sơ phê duyệt",
+    "deletedLocation": "(đã xóa vị trí)",
+    "errors": {
+      "encrypted": "Không thể sử dụng PDF được mã hóa (bảo vệ bằng mật khẩu). Tải lên một bản sao không được mã hóa.",
+      "notPdf": "Không phải là PDF hợp lệ.",
+      "password": "PDF được bảo vệ bằng mật khẩu.",
+      "timeout": "Đọc tệp PDF đã hết thời gian.",
+      "unreadable": "Không thể đọc tệp PDF.",
+      "workerExit": "Đọc PDF kết thúc với mã {{code}}."
+    },
+    "extraPage": "{{project}} · {{number}} · Trang thêm {{page}} / {{pages}}",
+    "footer": "{{footer}} · NNI-CDE · Trang {{page}} / {{pages}}",
+    "formNo": "Mẫu số: {{number}}",
+    "issues": "Số phát hành: {{refs}}",
+    "messages": {
+      "acroForm_one": "PDF có thể điền: trường {{count}} đã được đọc từ chính PDF.",
+      "acroForm_other": "PDF có thể điền: {{count}} trường đã được đọc từ chính PDF.",
+      "textFound_one": "Trường {{count}} được tìm thấy trong lớp văn bản. Đánh dấu vào các hộp; thêm một trường còn thiếu bằng cách vẽ nó trên trang.",
+      "textFound_other": "{{count}} trường được tìm thấy trong lớp văn bản. Đánh dấu vào các hộp; thêm trường còn thiếu bằng cách vẽ nó trên trang.",
+      "textNone": "Không tìm thấy các trường trong lớp văn bản. Đặt các trường trên trang bằng tay.",
+      "tooManyPages": "PDF có {{count}} trang; chỉ có {{max}} trang đầu tiên được sử dụng làm biểu mẫu."
+    },
     "meta": {
       "date": "Ngày",
-      "location": "Vị trí"
-    }
+      "location": "Vị trí",
+      "preparedBy": "Chuẩn bị bởi",
+      "score": "Điểm số",
+      "submittedBy": "Gửi bởi"
+    },
+    "noImage": "không có ảnh",
+    "percent": "{{value}}%",
+    "photoAppendix": "{{number}} · Phụ lục: Hình ảnh",
+    "photoNote_one": "Tệp đính kèm: {{label}} (ảnh {{count}})",
+    "photoNote_other": "Tệp đính kèm: {{label}} ({{count}} ảnh)",
+    "scanned": "PDF này dường như được quét: nó không có lớp văn bản và không có trường có thể điền. Các trường tìm kiếm tự động cần một mô hình hình hình ảnh (ví dụ: Qwen2.5-VL) hoặc OCR, không được cài đặt trên máy chủ này. Bạn có thể đặt các trường trên trang bằng tay.",
+    "signatures": "Chữ ký",
+    "signed": "{{label}}: Đã ký (xem phần chữ ký)",
+    "stamp": {
+      "filled": "1. điền vào",
+      "step": "{{n}}. {{name}}",
+      "stepUnnamed": "{{n}}. bước",
+      "submitted": "Đã gửi"
+    },
+    "tableContinued": "{{number}} · {{label}} (tiếp tục, hàng {{from}} - {{to}})",
+    "templateLine": "{{number}} · Mẫu {{code}} v {{version}} · {{status}}",
+    "unknownFile": "(tệp)",
+    "visionNote": "Một mô hình hình ảnh (ví dụ: Qwen2.5-VL) có thể được kết nối cho các tệp PDF được quét; không có cài đặt tại thời điểm này."
   },
   "status": {
     "closed": "Đã đóng",
     "draft": "Bản nháp",
-    "inReview": "Đang xét duyệt"
+    "inReview": "Đang xét duyệt",
+    "submitted": "Đã gửi"
+  },
+  "warnings": {
+    "attributeMissing": "Bước {{step}}: Phiếu không có trường “{{field}}”; tự chọn người nhận.",
+    "fieldNotFound": "Bước {{step}}: không tìm thấy trường “{{field}}”."
   },
   "yesNo": {
+    "na": "N/A",
     "no": "Không",
     "yes": "Có"
   }

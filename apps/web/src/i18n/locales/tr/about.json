@@ -1,5 +1,5 @@
 {
-  "title": "SiteKeep Hakkında",
+  "title": "NNI-CDE Hakkında",
   "fields": {
     "product": "Ürün",
     "version": "Sürüm",
@@ -13,14 +13,14 @@
   },
   "source": {
     "heading": "Kaynak Kodu",
-    "description": "SiteKeep özgür yazılımdır: GNU Affero Genel Kamu Lisansı koşullarıyla kullanabilir, inceleyebilir, değiştirebilir ve paylaşabilirsiniz. Kullandığınız sürümün kaynak kodu burada yayımlanır.",
+    "description": "NNI-CDE özgür yazılımdır: GNU Affero Genel Kamu Lisansı koşullarıyla kullanabilir, inceleyebilir, değiştirebilir ve paylaşabilirsiniz. Kullandığınız sürümün kaynak kodu burada yayımlanır.",
     "actions": {
       "open": "Kaynak Kodunu Al"
     }
   },
   "notices": {
     "heading": "Açık Kaynak Lisansları",
-    "description": "SiteKeep başka geliştiricilerin açık kaynak yazılımlarını içerir. Bu yazılımların lisansları ve telif hakkı bildirimleri burada listelenir.",
+    "description": "NNI-CDE başka geliştiricilerin açık kaynak yazılımlarını içerir. Bu yazılımların lisansları ve telif hakkı bildirimleri burada listelenir.",
     "actions": {
       "show": "Açık Kaynak Lisanslarını Göster"
     },
@@ -28,7 +28,7 @@
       "load": "Lisans listesi yüklenemedi."
     }
   },
-  "trademark": "SiteKeep™, 7Dimensions OÜ'nün ticari markasıdır.",
+  "trademark": "NNI-CDE, SiteKeep tabanlı bağımsız bir projedir. SiteKeep™, 7Dimensions OÜ tarafından kullanılan bir ticari markadır.",
   "actions": {
     "trademarkPolicy": "Marka Politikası",
     "backToSignIn": "Girişe Dön",

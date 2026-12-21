@@ -1,16 +1,35 @@
 {
   "title": "Bản vẽ",
+  "description": "Mỗi trang PDF hoặc DWG trong khu vực Chia sẻ và Phát hành tương ứng với một bản vẽ. Hệ thống đọc số hiệu, tên và lần sửa đổi từ khung tên. Bạn có thể nhóm các bản vẽ thành bộ để phát hành.",
+  "count_one": "{{count}} bản vẽ",
+  "count_other": "{{count}} bản vẽ",
+  "noTitle": "Không có tiêu đề",
+  "pageOf": "trang {{page}} của {{count}}",
   "rescan": "Đọc lại",
+  "rescanHint": "Đọc lại bản vẽ trong các thư mục đã chọn tại Cài đặt dự án → CDE.",
+  "rescanQueued_one": "Đã đưa {{count}} tệp vào hàng đợi. Bản vẽ sẽ xuất hiện sau khi xử lý.",
+  "rescanQueued_other": "Đã đưa {{count}} tệp vào hàng đợi. Bản vẽ sẽ xuất hiện sau khi xử lý.",
+  "export": {
+    "xlsx": "Danh mục bản vẽ (Excel)",
+    "csv": "CSV",
+    "zip": "Tải xuống PDF"
+  },
   "filters": {
+    "search": "Tìm theo số hiệu, tiêu đề hoặc tên tệp",
     "discipline": "Bộ môn",
+    "allDisciplines": "Tất cả bộ môn",
     "revision": "Lần sửa đổi",
-    "state": "Trạng thái"
+    "allRevisions": "Tất cả các lần sửa đổi",
+    "state": "Trạng thái",
+    "allStates": "Tất cả trạng thái"
   },
   "view": {
     "label": "Xem",
+    "grid": "Lưới",
     "list": "Danh sách"
   },
   "columns": {
+    "number": "Số bản vẽ",
     "title": "Tiêu đề",
     "discipline": "Bộ môn",
     "revision": "Lần sửa đổi",
@@ -20,49 +39,206 @@
     "file": "Tệp",
     "version": "Phiên bản"
   },
+  "numberSource": {
+    "titleblock": "từ khung tên",
+    "code": "từ mã tài liệu",
+    "filename": "từ tên tệp",
+    "manual": "được nhập bằng tay"
+  },
   "selection": {
-    "all": "Chọn tất cả"
+    "count_one": "{{count}} bản vẽ được chọn",
+    "count_other": "{{count}} bản vẽ được chọn",
+    "all": "Chọn tất cả",
+    "newSet": "Tạo bộ từ các bản vẽ đã chọn",
+    "addTo": "Thêm vào bộ…",
+    "remove": "Gỡ khỏi bộ",
+    "clear": "Xóa lựa chọn"
+  },
+  "empty": {
+    "title": "Chưa có bản vẽ nào",
+    "set": "Không có bản vẽ nào bạn được phép xem trong bộ này",
+    "hint": "Tải tệp PDF hoặc DWG lên thư mục Chia sẻ hoặc Phát hành. Mỗi trang sẽ tạo thành một bản vẽ. Quản trị viên chọn thư mục tại Cài đặt dự án → CDE."
   },
   "sets": {
+    "title": "Bộ bản vẽ",
+    "all": "Tất cả bản vẽ",
+    "new": "Bộ mới",
+    "namePrompt": "Nhập tên bộ bản vẽ, ví dụ “Hồ sơ xin phép” hoặc “Thi công đợt 03”.",
     "create": "Tạo",
-    "rename": "Đổi tên"
+    "created": "Đã tạo bộ bản vẽ {{name}}.",
+    "added_one": "Đã thêm {{count}} bản vẽ vào {{name}}.",
+    "added_other": "Đã thêm {{count}} bản vẽ vào {{name}}.",
+    "removed_one": "Đã gỡ {{count}} bản vẽ khỏi bộ.",
+    "removed_other": "Đã gỡ {{count}} bản vẽ khỏi bộ.",
+    "rename": "Đổi tên",
+    "delete": "Xóa bộ",
+    "deleteConfirm": "Xóa bộ {{name}} và các đợt phát hành của bộ này? Các bản vẽ gốc vẫn được giữ lại.",
+    "none": "Chưa có bộ bản vẽ nào.",
+    "notPublished": "chưa phát hành",
+    "issueShort": "đợt {{no}}",
+    "lastIssue": "Đợt {{no}} phát hành ngày {{date}}",
+    "count_one": "{{count}} bản vẽ",
+    "count_other": "{{count}} bản vẽ",
+    "hidden_one": "{{count}} bản vẽ bạn không có quyền xem",
+    "hidden_other": "{{count}} bản vẽ bạn không có quyền xem"
   },
   "publish": {
+    "action": "Phát hành bộ bản vẽ",
+    "title": "Phát hành {{name}}",
+    "explain_one": "Đợt {{no}} ghi nhận phiên bản hiện tại của {{count}} bản vẽ. Các lần sửa đổi sau không ảnh hưởng đến đợt đã phát hành.",
+    "explain_other": "Đợt {{no}} ghi nhận phiên bản hiện tại của {{count}} bản vẽ. Các lần sửa đổi sau không ảnh hưởng đến đợt đã phát hành.",
     "note": "Ghi chú",
     "confirm": "Phát hành",
-    "issue": "Vấn đề",
-    "date": "Ngày"
+    "done": "Đã phát hành {{name}} đợt {{no}}.",
+    "issues_one": "{{count}} đợt phát hành",
+    "issues_other": "{{count}} đợt phát hành",
+    "issue": "Đợt phát hành",
+    "date": "Ngày",
+    "by": "Người phát hành"
   },
   "detail": {
-    "open": "Mở trong trình xem"
+    "title": "Bản vẽ",
+    "open": "Mở trong trình xem",
+    "edit": "Chỉnh sửa chi tiết bản vẽ",
+    "edited": "Các thông tin đã sửa thủ công sẽ được giữ lại khi đọc lại bản vẽ.",
+    "history": "Lịch sử"
   },
   "settings": {
     "title": "Bản vẽ",
-    "removeFolder": "Gỡ"
+    "description": "Hệ thống tách từng trang PDF hoặc DWG trong các thư mục đã chọn thành bản vẽ và đọc thông tin từ khung tên.",
+    "states": "Thư mục thuộc các trạng thái sau",
+    "folders": "Thư mục bổ sung và các thư mục con",
+    "addFolder": "Thêm thư mục…",
+    "removeFolder": "Gỡ",
+    "saved": "Đã lưu cài đặt bản vẽ. Sử dụng Đọc lại trên trang Bản vẽ cho các bản vẽ đã được tải lên.",
+    "template": "Mẫu khung tên",
+    "templateNone": "Chưa có mẫu. Hệ thống tự nhận diện số hiệu, tiêu đề và lần sửa đổi.",
+    "templateSet": "Đã có mẫu cho khổ giấy {{orientations}}. Hệ thống tự đọc các trường chưa được đánh dấu.",
+    "templateHow": "Để tạo hoặc sửa mẫu, hãy mở một bản vẽ và chọn Mẫu khung tên.",
+    "templateRemove": "Xóa mẫu",
+    "templateRemoved": "Mẫu khung tên đã bị xóa. Sử dụng Đọc lại trên trang Bản vẽ để đọc các bản vẽ mà không cần nó.",
+    "orientations": {
+      "landscape": "ngang",
+      "portrait": "dọc"
+    },
+    "ocr": "Đọc bản vẽ được quét bằng OCR",
+    "ocrHint": "Máy chủ chỉ nhận dạng văn bản tiếng Anh và tiếng Thổ Nhĩ Kỳ trong khung tên của trang quét. Dữ liệu được xử lý tại chỗ. Các giá trị nhận dạng được đánh dấu để kiểm tra.",
+    "ocrInstanceOff": "Máy chủ đã tắt OCR tại Quản trị → Quyền riêng tư.",
+    "confirmAfterReading": "Kiểm tra bản vẽ trước khi đưa vào danh mục",
+    "confirmAfterReadingHint": "Chỉ thêm bản vẽ mới vào danh mục và bộ sau khi đã xác nhận số hiệu và tên."
+  },
+  "ocr": {
+    "badge": "Đọc bằng OCR, cần kiểm tra ({{percent}}%)",
+    "badgeHint": "Hệ thống đọc số hiệu, tiêu đề và lần sửa đổi từ trang quét với độ tin cậy {{percent}}%. Hãy kiểm tra và sửa nếu cần.",
+    "readBy": "Đọc từ",
+    "readByValues": {
+      "text": "văn bản của PDF",
+      "ocr": "trang được quét (OCR)",
+      "none": "không có gì có thể đọc được (trang quét)"
+    },
+    "fromTemplate": "theo mẫu khung tên",
+    "admin": {
+      "title": "Nhận dạng văn bản (OCR) cho bản vẽ được quét",
+      "description": "Máy chủ dùng OCR để đọc khung tên trên bản vẽ quét ({{languages}}, {{dpi}} dpi). Dữ liệu ngôn ngữ đi kèm NNI-CDE. Bạn có thể tắt OCR trong cài đặt bản vẽ của từng dự án.",
+      "enabled": "Bật OCR cho cài đặt này",
+      "disabledByEnv": "Đã tắt trên máy chủ (SITEKEEP_SHEETS_OCR=off)."
+    }
   },
   "template": {
+    "open": "Mẫu khung tên",
+    "title": "Mẫu khung tên",
+    "appliesTo": {
+      "landscape": "Áp dụng cho bản vẽ khổ ngang ở mọi kích thước giấy trong dự án.",
+      "portrait": "Áp dụng cho bản vẽ khổ dọc ở mọi kích thước giấy trong dự án."
+    },
+    "drawRegion": "Vẽ khung tên",
+    "redrawRegion": "Vẽ lại khung tên",
+    "zoom": "Phóng to khung tên",
+    "wholeSheet": "Toàn bộ bản vẽ",
+    "hintRegion": "Kéo một hình chữ nhật xung quanh khung tên.",
+    "hintField": "Kéo một hình chữ nhật xung quanh giá trị {{field}}, hoặc nhập nhãn được in bên cạnh nó.",
+    "noRegion": "Vẽ khung tên trước, sau đó ánh xạ các trường của nó.",
     "field": "Trường",
-    "area": "Diện tích",
+    "area": "Vùng",
+    "label": "Nhãn từ khóa",
+    "draw": "Vẽ",
+    "redraw": "Vẽ lại",
+    "clearArea": "Dọn dẹp khu vực {{field}}",
+    "labelFor": "Nhãn từ khóa của {{field}}",
     "fields": {
+      "number": "Số bản vẽ",
+      "shortNumber": "Không",
       "title": "Tiêu đề",
       "revision": "Lần sửa đổi",
       "discipline": "Bộ môn",
       "date": "Ngày"
     },
-    "clear": "Làm lại"
+    "labelExamples": {
+      "number": "ví dụ: bản vẽ không",
+      "shortNumber": "Ví dụ: ngắn không",
+      "title": "Ví dụ: vẽ tiêu đề",
+      "revision": "ví dụ Rev",
+      "discipline": "Ví dụ: bộ môn",
+      "date": "Ví dụ: ngày"
+    },
+    "fallback": "Các trường không có khu vực hoặc nhãn và các trường không tìm thấy, được đọc tự động.",
+    "test": "Kiểm tra trên trang này",
+    "previewTitle": "Đọc với mẫu này",
+    "saveAndRead": "Lưu và đọc lại",
+    "remove": "Xóa mẫu",
+    "clear": "Làm lại",
+    "saved": "Đã lưu mẫu khung tên. Sử dụng Đọc lại để áp dụng nó cho các bản vẽ đã được tải lên.",
+    "savedReading_one": "Đã lưu mẫu khung tên; {{count}} bản vẽ đang được đọc lại.",
+    "savedReading_other": "Đã lưu mẫu khung tên; {{count}} bản vẽ đang được đọc lại."
   },
+  "thumb": {
+    "unavailable": "Không có ảnh xem trước"
+  },
+  "suitabilityEmpty": "Không đặt mã phù hợp cho phiên bản này",
   "check": {
+    "banner_one": "{{count}} bản vẽ chờ được kiểm tra",
+    "banner_other": "{{count}} bản vẽ chờ được kiểm tra",
+    "bannerHint": "Các bản vẽ sẽ được thêm vào danh sách sau khi số và tên của chúng được xác nhận.",
     "open": "Kiểm tra",
-    "page": "Trang"
+    "title": "Kiểm tra các bản vẽ đã đọc",
+    "hint": "Kiểm tra số hiệu, số rút gọn và tên bản vẽ đọc từ khung tên. Sau khi xác nhận, bản vẽ sẽ xuất hiện trong danh mục, bộ bản vẽ và các đợt phát hành.",
+    "page": "Trang",
+    "number": "Số bản vẽ",
+    "shortNumber": "Số rút gọn",
+    "name": "Tên bản vẽ",
+    "numberOf": "Số hiệu ở trang {{page}}",
+    "shortNumberOf": "Số rút gọn ở trang {{page}}",
+    "nameOf": "Tên bản vẽ ở trang {{page}}",
+    "confirm_one": "Xác nhận {{count}} bản vẽ",
+    "confirm_other": "Xác nhận {{count}} bản vẽ",
+    "noRight": "Cần người có quyền chỉnh sửa thư mục này xác nhận bản vẽ.",
+    "allDone": "Không còn bản vẽ chờ xác nhận."
+  },
+  "merge": {
+    "action": "Hợp nhất PDF",
+    "working_one": "Đang ghép {{count}} trang…",
+    "working_other": "Đang ghép {{count}} trang…",
+    "download_one": "Tải tệp PDF đã ghép ({{count}} trang)",
+    "download_other": "Tải tệp PDF đã ghép ({{count}} trang)",
+    "failed": "Không thể hợp nhất: {{error}}"
   },
   "compare": {
+    "openDialog": "So sánh bộ",
+    "title": "So sánh bộ",
+    "from": "Trước đó",
+    "to": "Sau",
     "run": "So sánh",
+    "current": "{{name}} (bây giờ)",
+    "issue": "{{name}} · đợt {{no}}",
+    "onlyChanges": "Chỉ hiện thay đổi",
+    "none": "Không có sự khác biệt.",
     "changeColumn": "Thay đổi",
     "open": "So sánh phiên bản",
     "change": {
       "added": "Đã thêm",
-      "removed": "Đã tháo dỡ",
-      "changed": "Đã thay đổi"
+      "removed": "Đã gỡ",
+      "changed": "Đã thay đổi",
+      "same": "Giống nhau"
     }
   }
 }

@@ -35,7 +35,7 @@ try {
     }
     Write-Host "Khi máy chủ sẵn sàng, mở http://127.0.0.1:$Port . Nhấn Ctrl+C để dừng."
     & node $server
-    if ($LASTEXITCODE -ne 0) { throw "Không thể chạy SiteKeep. Nếu chưa tạo được tài khoản lần đầu, chạy lại với -KhoiTao." }
+    if ($LASTEXITCODE -ne 0) { throw "Không thể chạy NNI-CDE. Nếu chưa tạo được tài khoản lần đầu, chạy lại với -KhoiTao." }
 } finally {
     foreach ($key in $backup.Keys) {
         if ($null -eq $backup[$key]) { Remove-Item -LiteralPath "Env:$key" -ErrorAction SilentlyContinue }

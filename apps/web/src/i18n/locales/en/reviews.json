@@ -157,7 +157,7 @@
   },
   "external": {
     "number": "ACC No. {{number}}",
-    "readOnly": "Brought from Autodesk ACC ({{status}}); read-only here, its steps are taken in ACC. Nobody is notified or reminded of it in SiteKeep.",
+    "readOnly": "Brought from Autodesk ACC ({{status}}); read-only here, its steps are taken in ACC. Nobody is notified or reminded of it in NNI-CDE.",
     "workflow": "workflow {{name}}",
     "createdBy": "Started by",
     "approvedBy": "Approved by",
@@ -166,10 +166,10 @@
     "steps": "Steps in ACC",
     "by": "By",
     "files": "Files in ACC ({{count}})",
-    "waiting": "Files not in SiteKeep yet: {{count}}. Each is linked when it arrives (Bring from Autodesk or a folder mapping).",
-    "linked": "In SiteKeep",
-    "linkedOther": "In SiteKeep as v{{version}} (this version is not in SiteKeep)",
-    "linkedCopy": "In SiteKeep (approved copy)",
+    "waiting": "Files not in NNI-CDE yet: {{count}}. Each is linked when it arrives (Bring from Autodesk or a folder mapping).",
+    "linked": "In NNI-CDE",
+    "linkedOther": "In NNI-CDE as v{{version}} (this version is not in NNI-CDE)",
+    "linkedCopy": "In NNI-CDE (approved copy)",
     "fileWaiting": "File Awaited"
   },
   "workspace": {

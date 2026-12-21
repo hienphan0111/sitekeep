@@ -15,7 +15,7 @@
  * answer deletes them all. Sign-out, an ended session and offline
  * mode turned off delete every cache (message {type: "clear"}, and the app deletes them itself).
  */
-const VERSION = "v1";
+const VERSION = "v2-nni";
 const SHELL = `sitekeep-shell-${VERSION}`;
 const ASSETS = `sitekeep-assets-${VERSION}`;
 const API = `sitekeep-api-${VERSION}`;

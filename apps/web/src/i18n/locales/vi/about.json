@@ -1,7 +1,37 @@
 {
-  "title": "Giới thiệu SiteKeep",
+  "title": "Giới thiệu NNI-CDE",
   "fields": {
-    "version": "Phiên bản"
+    "product": "Sản phẩm",
+    "version": "Phiên bản",
+    "licence": "Giấy phép"
   },
-  "developmentBuild": "Bản phát triển"
+  "developmentBuild": "Bản phát triển",
+  "developmentCommit": "Bản phát triển ({{commit}})",
+  "licence": {
+    "agpl": "Giấy phép Công cộng GNU Affero phiên bản 3 (AGPL-3.0)",
+    "enterprise": "Các mô-đun Enterprise đã cài đặt sử dụng giấy phép thương mại của 7Dimensions OÜ và nằm ngoài phạm vi của AGPL."
+  },
+  "source": {
+    "heading": "Mã nguồn",
+    "description": "Bạn có thể sử dụng, nghiên cứu, sửa đổi và chia sẻ NNI-CDE theo giấy phép GNU AGPL. Mã nguồn của bản tùy biến được công bố tại liên kết bên dưới.",
+    "actions": {
+      "open": "Xem mã nguồn"
+    }
+  },
+  "notices": {
+    "heading": "Giấy phép mã nguồn mở",
+    "description": "NNI-CDE sử dụng phần mềm mã nguồn mở của các tác giả khác. Xem giấy phép và thông báo bản quyền tại đây.",
+    "actions": {
+      "show": "Xem giấy phép mã nguồn mở"
+    },
+    "errors": {
+      "load": "Không tải được danh sách giấy phép."
+    }
+  },
+  "trademark": "NNI-CDE được phát triển từ SiteKeep, độc lập với dự án gốc. SiteKeep™ là nhãn hiệu của 7Dimensions OÜ.",
+  "actions": {
+    "trademarkPolicy": "Chính sách nhãn hiệu",
+    "backToSignIn": "Quay lại đăng nhập",
+    "backToAbout": "Quay lại giới thiệu"
+  }
 }

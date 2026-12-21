@@ -170,8 +170,8 @@
     "assignedBy": "Assigned by: {{name}}",
     "sentBy": "Sent by: {{name}}",
     "due": "Due date: {{date}}",
-    "open": "Open it in SiteKeep: {{url}}",
-    "footer": "You get this e-mail because of your SiteKeep notification settings. You can turn it off per type under Account > E-mail notifications."
+    "open": "Open it in NNI-CDE: {{url}}",
+    "footer": "You get this e-mail because of your NNI-CDE notification settings. You can turn it off per type under Account > E-mail notifications."
   },
   "delegation": {
     "notificationTitle": "As delegate (on behalf of {{name}}): {{title}}",

@@ -1,10 +1,127 @@
 {
+  "aiPresets": {
+    "ollama": {
+      "dataLocation": "Trên máy chủ này hoặc máy chủ GPU trên mạng; dữ liệu không rời khỏi mạng.",
+      "note": "Lựa chọn an toàn nhất cho KVKK. Các mô hình trọng lượng mở DeepSeek và Qwen chạy cục bộ với Ollama."
+    },
+    "vllm": {
+      "dataLocation": "Trên một máy chủ trên mạng; dữ liệu không rời khỏi mạng.",
+      "note": "Đối với các cuộc gọi công cụ, khởi động máy phục vụ với --enable-auto-tool-choice và một --tool-call-parser thích hợp."
+    },
+    "lmstudio": {
+      "dataLocation": "Trên máy tính này, dữ liệu không rời khỏi mạng."
+    },
+    "deepseek": {
+      "dataLocation": "Trên các máy chủ của DeepSeek tại Cộng hòa Nhân dân Trung Hoa (theo chính sách bảo mật của nó).",
+      "kvkk": "Nội dung dự án được chuyển giao cho các máy chủ bên ngoài Türkiye (KVKK Art. 9): cần có sự đồng ý rõ ràng hoặc một cơ sở chuyển giao hợp lệ khác. Sử dụng mô hình địa phương cho các dự án nhạy cảm. Chỉ sử dụng API đám mây DeepSeek cho các dự án demo hoặc không nhạy cảm; đối với KVKK, tùy chọn an toàn là chạy các mô hình trọng lượng mở DeepSeek / Qwen cục bộ với Ollama.",
+      "note": "Trường reasoning_content không bao giờ trộn vào câu trả lời hoặc JSON. Các tên deepseek-chat / deepseek-reasoner cũ đã bị xóa vào ngày 24.07.2026; ID mô hình có thể được chỉnh sửa. Thẻ deepseek-v4 \":cloud\" của Ollama cũng chạy trong đám mây."
+    },
+    "openai": {
+      "dataLocation": "Trên các máy chủ của OpenAI ở Mỹ; các dự án có dữ liệu cư trú có thể chọn các khu vực như EU (không có khu vực Türkiye).",
+      "kvkk": "Nội dung dự án được chuyển đến các máy chủ bên ngoài Türkiye (KVKK Art. 9): cần có sự đồng ý rõ ràng hoặc một cơ sở chuyển giao hợp lệ khác. Sử dụng mô hình địa phương cho các dự án nhạy cảm."
+    },
+    "gemini": {
+      "dataLocation": "Trên cơ sở hạ tầng toàn cầu của Google (API Gemini không có lựa chọn khu vực); trên tầng miễn phí, lời nhắc có thể được sử dụng để phát triển sản phẩm.",
+      "kvkk": "Nội dung dự án được chuyển giao cho các máy chủ bên ngoài Türkiye (KVKK Art. 9): cần có sự đồng ý rõ ràng hoặc một cơ sở chuyển giao hợp lệ khác. Sử dụng mô hình địa phương cho các dự án nhạy cảm. Chỉ sử dụng tầng trả phí.",
+      "note": "Điểm cuối tương thích OpenAI (beta). Suy nghĩ không thể tắt trong Gemini 3."
+    },
+    "anthropic": {
+      "dataLocation": "Trên các máy chủ của Anthropic (theo mặc định là toàn cầu; tùy chọn chỉ dành cho Hoa Kỳ).",
+      "kvkk": "Nội dung dự án được chuyển đến các máy chủ bên ngoài Türkiye (KVKK Art. 9): cần có sự đồng ý rõ ràng hoặc một cơ sở chuyển giao hợp lệ khác. Sử dụng mô hình địa phương cho các dự án nhạy cảm.",
+      "note": "Không có chế độ JSON; JSON được yêu cầu trong dấu nhắc và được giải nén bởi ứng dụng."
+    },
+    "mistral": {
+      "dataLocation": "Trong các trung tâm dữ liệu của Mistral tại EU / EFTA (được đảm bảo với địa chỉ api.eu.mistral.ai).",
+      "kvkk": "Nội dung dự án được chuyển đến các máy chủ bên ngoài Türkiye (KVKK Art. 9): cần có sự đồng ý rõ ràng hoặc một cơ sở chuyển giao hợp lệ khác. Sử dụng mô hình địa phương cho các dự án nhạy cảm."
+    },
+    "groq": {
+      "dataLocation": "Trên các máy chủ của Groq tại Mỹ (Google Cloud); giữ nguyên mặc định 30 ngày.",
+      "kvkk": "Nội dung dự án được chuyển đến các máy chủ bên ngoài Türkiye (KVKK Art. 9): cần có sự đồng ý rõ ràng hoặc một cơ sở chuyển giao hợp lệ khác. Sử dụng mô hình địa phương cho các dự án nhạy cảm."
+    },
+    "openrouter": {
+      "dataLocation": "Thông qua OpenRouter (Hoa Kỳ) cho nhà cung cấp mô hình được chọn; khu vực phụ thuộc vào mô hình.",
+      "kvkk": "Nội dung dự án được chuyển đến các máy chủ bên ngoài Türkiye (KVKK Art. 9): cần có sự đồng ý rõ ràng hoặc một cơ sở chuyển giao hợp lệ khác. Sử dụng mô hình địa phương cho các dự án nhạy cảm.",
+      "note": "Nhiều mô hình với một khóa; ID mô hình ở định dạng nhà cung cấp / mô hình."
+    },
+    "azure-openai": {
+      "dataLocation": "Trong khu vực Azure bạn chọn; Triển khai toàn cầu có thể xử lý dữ liệu ở bất kỳ khu vực nào, triển khai Data Zone (EU) vẫn ở EU.",
+      "kvkk": "Nếu khu vực nằm ngoài Türkiye, nội dung dự án được chuyển ra nước ngoài (KVKK Art. 9).",
+      "note": "Thay thế địa chỉ bằng tên tài nguyên của bạn và trường mô hình bằng tên triển khai."
+    }
+  },
+  "attributes": {
+    "required": "Yêu cầu nhập “{{name}}”.",
+    "notDefined": "“{{name}}” không phải thuộc tính được định nghĩa cho thư mục này. Quản trị viên dự án đã tắt thuộc tính dạng tự do.",
+    "notAnOption": "“{{value}}” không phải là tùy chọn hợp lệ cho “{{name}}”. Giá trị cho phép: {{options}}.",
+    "date": "“{{name}}” phải là ngày hợp lệ (YYYY-MM-DD), không phải “{{value}}”.",
+    "number": "“{{name}}” phải là một con số, không phải “{{value}}”.",
+    "tooLong": "“{{name}}” có thể nhiều nhất là {{max}} ký tự.",
+    "definition": {
+      "nameEmpty": "Tên thuộc tính không được để trống.",
+      "noOptions": "Danh sách thả xuống phải có ít nhất một tùy chọn.",
+      "emptyOption": "Tùy chọn không thể để trống.",
+      "duplicateOption": "Tùy chọn tương tự được nhập hai lần."
+    }
+  },
   "capacity": {
     "tiers": {
-      "medium": "Trung bình"
+      "trial": "Thử nghiệm",
+      "small": "Nhỏ",
+      "medium": "Trung bình",
+      "large": "Lớn",
+      "enterprise": "Doanh nghiệp"
+    },
+    "tierDatabase": {
+      "trial": "Cùng một máy",
+      "small": "Cùng một máy",
+      "medium": "Cùng một máy, đĩa riêng biệt được đề nghị",
+      "large": "Đĩa riêng; đề nghị máy chủ riêng",
+      "enterprise": "Nghiên cứu sơ bộ: máy chủ cơ sở dữ liệu riêng biệt"
+    },
+    "requirements": {
+      "os64": "Hệ điều hành 64-bit",
+      "network": "Mạng: ít nhất 100 Mbit / s; 1 Gbit / s cho các tệp IFC lớn",
+      "ssd": "Đĩa dữ liệu SSD (không phải đĩa quay)",
+      "backup": "Mục tiêu sao lưu riêng biệt (NAS / SFTP / S3); nó không được tính vào đĩa dữ liệu",
+      "fixedCores": "Lõi chuyên dụng trên một máy ảo; không phải là bộ xử lý “bùng nổ” được chia sẻ"
+    },
+    "findings": {
+      "usersBelowSmallest_one": "{{count}} người dùng · máy chủ không đáp ứng các tầng nhỏ nhất",
+      "usersBelowSmallest_other": "{{count}} người dùng · máy chủ không đáp ứng các tầng nhỏ nhất",
+      "users_one": "{{count}} người dùng · kích thước máy chủ cho {{max}} người dùng",
+      "users_other": "{{count}} người dùng · kích thước máy chủ cho {{max}} người dùng",
+      "overLimit": "Vượt quá giới hạn. {{upgrade}}",
+      "nearLimit": "Tiếp cận giới hạn; lên kế hoạch nâng cấp phần cứng. {{upgrade}}",
+      "ok": "Đồng ý.",
+      "upgrade": "{{tier}} tầng: ít nhất {{vcpu}} vCPU, RAM {{ram}} GB.",
+      "upgradeEnterprise": "Đối với một cài đặt doanh nghiệp, thực hiện một nghiên cứu sơ bộ với 7D.",
+      "memory": "RAM {{ram}} GB · tầng {{tier}} cần {{need}} GB",
+      "memoryOk": "RAM {{ram}} GB",
+      "memoryAction": "Tăng RAM lên ít nhất {{need}} GB.",
+      "cpu": "{{cpu}} vCPU · tầng {{tier}} cần {{need}} vCPU",
+      "cpuOk": "{{cpu}} VTCPU",
+      "cpuAction": "Tăng bộ vi xử lý lên ít nhất {{need}} vCPU.",
+      "disk": "Đĩa dữ liệu {{used}}% đầy",
+      "diskAction": "Phóng to đĩa dữ liệu hoặc dọn dẹp các dẫn xuất trong Bảo trì.",
+      "testMissing": "Chưa chạy kiểm tra dung lượng",
+      "testMissingAction": "Đo bằng Run Live Test.",
+      "testOld_one": "Bài kiểm tra cuối cùng {{count}} ngày trước",
+      "testOld_other": "Bài kiểm tra cuối cùng {{count}} ngày trước",
+      "testOldAction": "Kiểm tra lại lần nữa.",
+      "testRecent": "Bài kiểm tra cuối cùng được cập nhật",
+      "measured": "Đo ~ {{measured}} người dùng đã đăng ký · {{active}} hoạt động",
+      "measuredAction": "Dung lượng đo được không đủ cho người dùng đang hoạt động; nâng cấp phần cứng."
     }
   },
   "chains": {
+    "pattern": {
+      "empty": "Mẫu không thể để trống.",
+      "braces": "Mẫu { } không khớp.",
+      "counter": "Mẫu số phải chứa chính xác một bộ đếm, ví dụ {0000}.",
+      "noCounter": "Một mẫu thư mục không thể chứa bộ đếm.",
+      "dotDot": "Một mẫu thư mục không thể chứa \"…\"."
+    },
+    "partyOutcomeLabel": "{{party}} {{outcome}}",
     "partyPrefix": {
       "designer": "Đơn vị thiết kế",
       "contractor": "Nhà thầu",
@@ -19,23 +136,127 @@
       "rejected": "Từ chối"
     }
   },
+  "companyCode": {
+    "invalid": "Mã công ty phải có 2-8 chữ cái hoặc chữ số (ví dụ PAS)."
+  },
   "documents": {
     "submittalTypes": {
+      "MOS": "Tài liệu phê duyệt Submittal",
+      "NUM": "Mẫu",
+      "UCZ": "Bản vẽ triển khai thi công",
+      "YB": "Tuyên bố phương pháp",
       "IP": "Tiến độ",
-      "ISG": "An toàn và sức khỏe"
+      "ISG": "An toàn và sức khỏe",
+      "TR": "Báo cáo kỹ thuật / Tính toán",
+      "PMR": "Kiểm tra định kỳ",
+      "KS": "Chất lượng / kiểm tra",
+      "IKOF": "Mẫu chấp thuận kiểm tra công trình",
+      "BAS": "Gửi thông tin",
+      "MKF": "Chấp nhận tài liệu trang web"
     },
     "submittalDisciplines": {
+      "MIM": "Kiến trúc",
+      "INS": "Dân dụng / kết cấu",
+      "GEO": "Địa kỹ thuật",
+      "MEK": "Cơ khí",
+      "ELK": "Điện",
+      "ALT": "Cơ sở hạ tầng",
+      "PEY": "Phong cảnh",
       "GNL": "Chung"
+    },
+    "suitability": {
+      "S0": "S0 · Công việc đang tiến hành (WIP)",
+      "S1": "S1 · để phối hợp",
+      "S2": "S2 · để biết thông tin",
+      "S3": "S3 · Để xem xét và bình luận",
+      "S4": "S4 · để phê duyệt",
+      "A": "A · đã được phê duyệt (Phát hành)",
+      "B": "B · được chấp thuận một phần",
+      "A1": "A1 · đã được phê duyệt (Phát hành)",
+      "B1": "B1 · được phê duyệt một phần",
+      "CR": "CR · Theo hồ sơ xây dựng"
     }
   },
   "forms": {
+    "template": {
+      "noSections": "Ít nhất một phần là bắt buộc.",
+      "duplicateSectionId": "Phần ID được sử dụng hai lần: {{id}}.",
+      "emptySectionTitle": "Tiêu đề phần không thể để trống.",
+      "duplicateItemId": "Mục ID được sử dụng hai lần: {{id}}.",
+      "emptyItemLabel": "{{id}}: văn bản mục không thể để trống.",
+      "emptyOptions": "“{{item}}”: danh sách tùy chọn trống.",
+      "duplicateOption": "“{{item}}”: tùy chọn tương tự được viết hai lần.",
+      "failOptionMissing": "“{{item}}”: tùy chọn \"non-compliant\" (không tuân thủ) không có trong danh sách.",
+      "minAboveMax": "“{{item}}”: tối thiểu lớn hơn tối đa.",
+      "noColumns": "“{{item}}”: bảng cần ít nhất một cột.",
+      "duplicateColumnId": "“{{item}}”: cột ID phải là duy nhất.",
+      "emptyColumnLabel": "“{{item}}”: tên cột không thể để trống.",
+      "columnNoOptions": "“{{item}}”: cột “{{column}}” không có lựa chọn.",
+      "scoreSource": "“{{item}}”: điểm chỉ được tính từ các mục Có/Không ({{ref}})."
+    },
+    "values": {
+      "cell": "{{item}} / hàng {{row}} / {{column}}",
+      "notNumber": "“{{label}}” phải là một con số.",
+      "belowMin": "“{{label}}” ít nhất phải là {{min}} {{unit}} (đã nhập {{value}}).",
+      "aboveMax": "“{{label}}” có thể nhiều nhất là {{max}} {{unit}} (đã nhập {{value}}).",
+      "required": "Yêu cầu nhập “{{label}}”.",
+      "yesNo": "Chọn Có, Không hoặc Không áp dụng cho “{{label}}”.",
+      "naNotAllowed": "Không thể chọn \"Not Applicable\" (Không áp dụng được) cho “{{label}}”.",
+      "notText": "“{{label}}” phải là văn bản.",
+      "textTooLong_one": "“{{label}}” có thể có tối đa {{count}} ký tự.",
+      "textTooLong_other": "“{{label}}” có thể nhiều nhất là {{count}} ký tự.",
+      "dateFormat": "“{{label}}” phải là ngày hợp lệ (YYYY-MM-DD).",
+      "date": "“{{label}}” phải là ngày hợp lệ.",
+      "choice": "Chọn tùy chọn hợp lệ cho “{{label}}”.",
+      "multiChoice": "Tùy chọn cho “{{label}}” phải được chọn từ danh sách.",
+      "invalid": "“{{label}}” không hợp lệ.",
+      "tooManyPhotos_one": "Tối đa {{count}} ảnh có thể được thêm vào “{{label}}”.",
+      "tooManyPhotos_other": "Tối đa {{count}} ảnh có thể được thêm vào “{{label}}”.",
+      "tableRows": "Dòng bảng “{{label}}” không hợp lệ.",
+      "tooManyRows_one": "“{{label}}” có thể có tối đa {{count}} hàng.",
+      "tooManyRows_other": "“{{label}}” có thể có tối đa {{count}} hàng."
+    },
+    "numberPattern": {
+      "unknownToken": "Không rõ trường: {{token}}. Có sẵn: {PROJE} {KOD} {YYYY} {YY} {MM} {KONUM} {000}.",
+      "noSequence": "Định dạng số cần chính xác một trường dãy, ví dụ {0000}.",
+      "tooLong_one": "Định dạng số có thể tối đa {{count}} ký tự.",
+      "tooLong_other": "Định dạng số có thể tối đa {{count}} ký tự."
+    },
+    "print": {
+      "km": "km {{value}}",
+      "score": "{{value}}%"
+    },
     "flow": {
+      "opener": "Người mở biểu mẫu",
+      "filler": "1. {{who}} điền vào",
+      "byAttribute": "bởi lĩnh vực {{attribute}}",
+      "toStep": "bước {{step}}",
+      "closes": "đóng",
+      "returnsTo": "trở về bước {{step}}",
       "days_one": "{{count}} ngày",
       "days_other": "{{count}} ngày",
+      "fills": "Điền vào: {{fields}}",
+      "notifyApproved": "Thông báo phê duyệt: {{who}}",
+      "notifyReturned": "Được thông báo khi trở về: {{who}}",
+      "statusNote": "Trạng thái: Đóng khi được phê duyệt; Dự thảo nếu trả lại hoặc từ chối phụ",
       "outcome": {
-        "approved": "Phê duyệt"
+        "approved": "Phê duyệt",
+        "approved_with_comments": "Phê duyệt với bình luận",
+        "info": "Đã ghi nhận",
+        "revise": "Quay lại",
+        "rejected": "Từ chối"
       }
     }
+  },
+  "intake": {
+    "noText": "Không có lớp văn bản; điền vào các trường bằng tay hoặc thêm OCR / một mô hình tầm nhìn."
+  },
+  "letters": {
+    "translationMissing": "{{number}}: Bức thư sẽ được in trong {{language}}; nhập chủ đề và nội dung cho ngôn ngữ này theo bản dịch."
+  },
+  "locations": {
+    "invalidKm": "Giá trị km không hợp lệ",
+    "invalidKmValue": "Giá trị km không hợp lệ: “{{value}}”. Ví dụ: 12+345.6 hoặc 12.3456"
   },
   "modelQuery": {
     "fields": {
@@ -44,56 +265,317 @@
       "type": "Loại",
       "name": "Tên",
       "material": "Vật liệu",
+      "globalId": "GlobalId",
       "change": "Thay đổi"
+    },
+    "chips": {
+      "class": "Lớp: {{value}}",
+      "storey": "Tầng: {{value}}",
+      "filter": "{{field}} {{op}} {{value}}",
+      "filterNoValue": "{{field}} {{op}}",
+      "groupBy": "bởi {{field}}",
+      "aggregate": "{{op}} {{field}}"
+    }
+  },
+  "modules": {
+    "offMessage": "Mô-đun {{module}} bị tắt trong dự án này; các bản ghi mới không thể được tạo. Hồ sơ hiện tại vẫn có thể được mở. Quản trị viên dự án có thể bật mô-đun trong Cài đặt dự án → Mô-đun.",
+    "help": {
+      "correspondence": "Thư chính thức đến và đi, chuỗi trả lời, email đã đăng ký (KEP) và email.",
+      "rfi": "RFI và thanh ghi RFI.",
+      "submittals": "Gửi các mục, gói và đăng ký submittal.",
+      "meetings": "Các cuộc họp, biên bản và hành động.",
+      "transmittals": "Máy phát và trang bìa.",
+      "issues": "Các vấn đề được nêu ra trên trang web và trong mô hình.",
+      "reviews": "Tài liệu xét duyệt và phê duyệt chuỗi.",
+      "forms": "Biểu mẫu trang web, danh sách kiểm tra và mẫu biểu mẫu.",
+      "coordination": "Bộ mô hình, kiểm tra va chạm và kiểm tra yêu cầu thông tin (IDS).",
+      "schedule": "Lịch trình, biểu đồ Gantt và 4D.",
+      "spec": "Một dự thảo nộp đăng ký từ một đặc điểm kỹ thuật PDF.",
+      "reports": "Báo cáo: một danh sách cho mỗi khu vực với xuất CSV; với mô-đun Nền tảng cũng báo cáo bảng điều khiển và mẫu."
+    }
+  },
+  "naming": {
+    "partCount_one": "Tên phải có {{expected}} trường; nó có {{count}} (dấu phân cách “{{delimiter}}”).",
+    "partCount_other": "Tên phải có {{expected}} trường; nó có {{count}} (dấu phân cách “{{delimiter}}”).",
+    "fieldProblem": "{{field}}: {{problem}}",
+    "noMatch": "Tên không theo tiêu chuẩn.",
+    "tooLong": "Tên dài {{length}} ký tự; tối đa {{count}} được phép (không có phần mở rộng).",
+    "field": {
+      "missing": "thiếu",
+      "notAllowed": "“{{value}}” không phải là một trong những giá trị cho phép",
+      "digits": "phải là một số {{digits}} -digit",
+      "minLength_one": "ít nhất {{count}} ký tự",
+      "minLength_other": "ít nhất {{count}} ký tự",
+      "maxLength_one": "tối đa {{count}} ký tự",
+      "maxLength_other": "tối đa {{count}} ký tự",
+      "notForParent": "“{{value}}” không được phép với {{field}} “{{parent}}”",
+      "charset": {
+        "alphanumeric": "chỉ chữ in hoa A-Z và chữ số",
+        "alphabetic": "chỉ chữ in hoa A-Z",
+        "numeric": "chỉ các chữ số"
+      }
+    },
+    "standard": {
+      "nameEmpty": "Tên chuẩn là trống.",
+      "delimiter": "Dấu phân cách phải là một ký tự đơn.",
+      "noFields": "Ít nhất một trường là bắt buộc.",
+      "noNameField": "Tên phải chứa ít nhất một trường.",
+      "fieldNameEmpty": "Tên trường trống.",
+      "duplicateField": "Trường “{{field}}” được xác định hai lần.",
+      "emptyList": "Danh sách giá trị của “{{field}}” trống rỗng.",
+      "codeHasDelimiter": "Mã “{{code}}” trong trường “{{field}}” chứa dấu phân cách.",
+      "codeDelimiterEdge": "Mã “{{code}}” trong trường “{{field}}” không thể bắt đầu hoặc kết thúc bằng dấu phân cách.",
+      "digits": "Số chữ số của “{{field}}” phải là 1-12.",
+      "digitRange": "Số tối thiểu/tối đa của “{{field}}” phải nằm trong khoảng từ 1 đến 12 (tối thiểu ≤ tối đa).",
+      "maxLength": "Chiều dài tối đa của tên phải là số nguyên ít nhất 1.",
+      "dependsOn": "“{{field}}” phụ thuộc vào “{{parent}}”, mà phải là một trường danh sách trước đó của tên.",
+      "parentCodes": "“{{field}}” là các mã không nằm trong “{{parent}}”: {{codes}}.",
+      "charset": "Tập hợp ký tự của “{{field}}” là không rõ."
+    }
+  },
+  "oauth": {
+    "scopeHints": {
+      "bcf": "Có thể đọc và viết các vấn đề, nhận xét và quan điểm thông qua API BCF với quyền của bạn.",
+      "documents": "Có thể tải lên các tệp và phiên bản mới vào một thư mục bạn chọn thông qua API Tài liệu OpenCDE; có thể xem và tải xuống các tài liệu bạn chọn.",
+      "documentsRead": "Chỉ có thể xem và tải xuống các tài liệu bạn chọn thông qua API Tài liệu OpenCDE; không thể tải lên.",
+      "read": "Có thể xem các dự án, thư mục, tệp và hồ sơ của bạn với quyền của bạn.",
+      "write": "Có thể tạo và thay đổi hồ sơ và tải lên các tệp với quyền của bạn."
+    },
+    "clientTypeHints": {
+      "public": "Ứng dụng máy tính để bàn và trình duyệt. Không có bí mật; PKCE (S256) cần thiết.",
+      "confidential": "Các ứng dụng chạy trên máy chủ riêng của họ hoặc có thể giữ bí mật. PKCE tùy chọn."
     }
   },
   "office": {
     "editors": {
-      "none": "Tắt"
+      "none": "Tắt",
+      "onlyoffice": "Tài liệu ONLYOFFICE",
+      "collabora": "Cộng tác trực tuyến"
     },
     "converters": {
       "auto": "Tự động",
-      "none": "Tắt"
+      "none": "Tắt",
+      "onlyoffice": "ONLYOFFICE (Dịch vụ chuyển đổi)",
+      "collabora": "Cộng tác (chuyển đổi thành)",
+      "gotenberg": "Gotenberg",
+      "local": "LibreOffice trên máy chủ (soffice)"
     }
+  },
+  "paramChange": {
+    "lost_one": "Thay đổi tham số trước đó bị thiếu trong phiên bản này: {{title}} (phần tử {{count}})",
+    "lost_other": "Thay đổi tham số trước đó bị thiếu từ phiên bản này: {{title}} ({{count}} phần tử)"
+  },
+  "privacy": {
+    "statement": "Máy chủ này không tự gửi dữ liệu ra ngoài và không thu thập dữ liệu sử dụng sản phẩm (đo từ xa). Dữ liệu chỉ được chuyển đến nhà cung cấp AI bên ngoài cho các dự án mà quản trị viên đã cho phép rõ ràng và chỉ trong khi được phép."
+  },
+  "register": {
+    "typeEmpty": "Loại trống.",
+    "typeUnknown": "Loại không được công nhận: “{{value}}”.",
+    "disciplineEmpty": "Bộ môn trống rỗng.",
+    "disciplineUnknown": "Bộ môn không được công nhận: “{{value}}”.",
+    "descriptionEmpty": "Mô tả trống."
   },
   "roles": {
     "packages": {
       "idare": {
-        "label": "Chủ đầu tư"
+        "label": "Chủ đầu tư",
+        "description": "Xem và đánh dấu mọi thứ được chia sẻ và phát hành; quản lý nội dung được phát hành thông qua các bước phê duyệt."
       },
       "musavir": {
-        "label": "Tư vấn"
+        "label": "Tư vấn",
+        "description": "Xem và đánh dấu nội dung được chia sẻ, phê duyệt trong các bước xem xét; tải xuống nội dung đã phát hành và lưu trữ."
       },
       "tasarimci": {
-        "label": "Đơn vị thiết kế"
+        "label": "Đơn vị thiết kế",
+        "description": "Quản lý khu vực làm việc của riêng mình, gửi để chia sẻ thông qua xét duyệt; tải xuống nội dung đã phát hành."
       },
       "yuklenici": {
-        "label": "Nhà thầu"
+        "label": "Nhà thầu",
+        "description": "Quản lý khu vực riêng của mình, gửi đến chia sẻ (tăng RFIs và gửi); tải nội dung được phát hành."
       }
     },
     "access": {
+      "reason": {
+        "projectAdmin": "quản lý mọi thư mục dưới dạng quản trị viên dự án",
+        "systemAdmin": "quản lý mọi thư mục với tư cách quản trị viên hệ thống",
+        "grant": "{{who}}{{where}}: {{level}}"
+      },
       "via": {
-        "user": "quyền cá nhân"
-      }
+        "user": "quyền cá nhân",
+        "namedCompany": "thông qua công ty “{{name}}”",
+        "company": "thông qua công ty của họ",
+        "namedRole": "thông qua vai trò “{{name}}”",
+        "role": "thông qua một vai trò"
+      },
+      "inheritedFrom": " (thừa kế từ thư mục “{{folder}}”)",
+      "inherited": " (thừa hưởng từ một thư mục mẹ)",
+      "noAccess": "{{name}} không thể xem thư mục này: không có quyền cá nhân, công ty hoặc vai trò.",
+      "head": {
+        "fileUploadOnly": "{{name}} không thể xem tệp này: chỉ có thể tải lên và chỉ thấy các tệp mà họ đã tải lên",
+        "uploadOnly": "{{name}} chỉ có thể tải lên và chỉ thấy các tệp mà họ tải lên",
+        "canSee": "{{name}} có thể nhìn thấy ({{level}})"
+      },
+      "sentence": "{{head}} — {{reasons}}.",
+      "sentenceWithLower_one": "{{head}} — {{reasons}}; cộng với {{count}} sự cho phép thấp hơn.",
+      "sentenceWithLower_other": "{{head}} — {{reasons}}; cộng với {{count}} quyền thấp hơn."
     }
   },
   "sim": {
     "rule": {
+      "storeys": "Tầng: {{value}}",
+      "classes": "Lớp: {{value}}",
+      "nameContains": "Tên chứa “{{value}}”",
+      "equalsCostCode": "{{key}} = mã hàng",
+      "equalsActivityWbs": "{{key}} = hoạt động WBS",
+      "equalsActivityCode": "{{key}} = mã hoạt động",
+      "propertyContains": "{{key}} chứa “{{value}}”",
+      "propertyEquals": "{{key}} = “{{value}}”",
+      "propertyExists": "{{key}} tồn tại",
       "allElements": "mọi cấu kiện"
     }
   },
+  "template": {
+    "unknownDimension": "Mẫu không có kích thước tên là “{{name}}”.",
+    "tooManyFolders": "Mẫu tạo ra hơn {{max}} thư mục.",
+    "skeletonTooDeep": "{{where}}: bộ xương sâu hơn {{max}} tầng (các kích thước có thể chèn vào nhau).",
+    "dimensionNotDefined": "{{where}}: không có chiều nào có tên “{{name}}” được định nghĩa.",
+    "badOnDemand": "{{path}}: onDemand “{{onDemand}}” không phải là \"lá\"/\"không có\" cũng không phải là tên kích thước.",
+    "duplicateSubfolder": "{{path}}: thư mục con “{{name}}” được xác định hai lần.",
+    "duplicateTopFolder": "Thư mục cấp cao “{{name}}” được xác định hai lần.",
+    "nameEmpty": "Tên mẫu trống.",
+    "slotKeyEmpty": "Khóa vai trò (khe) trống.",
+    "slotKeyStar": "\"*\" không thể được sử dụng làm khóa vai trò (có nghĩa là tất cả các vai trò).",
+    "duplicateSlot": "Vai trò “{{key}}” được xác định hai lần.",
+    "duplicateStandard": "Tiêu chuẩn đặt tên “{{name}}” được xác định hai lần.",
+    "duplicateAttribute": "Thuộc tính “{{name}}” được xác định hai lần.",
+    "grantSlotUnknown": "{{where}}: vai trò “{{slot}}” trong một quyền không được xác định.",
+    "standardUnknown": "{{where}}: tiêu chuẩn đặt tên “{{name}}” không được xác định.",
+    "attributeUnknown": "{{where}}: thuộc tính “{{name}}” không được định nghĩa.",
+    "projectRoot": "Dự án gốc",
+    "folderNameEmpty": "{{path}}: tên thư mục trống.",
+    "folderNameSpaces": "{{path}}: tên thư mục không thể bắt đầu hoặc kết thúc bằng dấu cách.",
+    "folderNameTooLong": "{{path}}: tên thư mục dài hơn {{max}} ký tự.",
+    "folderNameForbidden": "{{path}}: tên thư mục không thể chứa \\ /: *? \" < > |.",
+    "duplicateWorkflow": "Quy trình làm việc “{{name}}” được xác định hai lần.",
+    "workflowNoSteps": "“{{name}}”: yêu cầu ít nhất một bước.",
+    "stepNoAssignee": "“{{name}}” bước {{step}}: phải có ít nhất một người được giao nhiệm vụ.",
+    "stepSlotUnknown": "“{{name}}” bước {{step}}: vai trò “{{slot}}” không được định nghĩa.",
+    "copyTargetInvalid": "“{{name}}”: đường dẫn thư mục đích sao chép không hợp lệ (“{{folder}}”).",
+    "cdeWorkflowUnknown": "CDE transition {{transition}}: không có quy trình làm việc có tên “{{name}}” trong mẫu.",
+    "cdeDuplicateTransition": "CDE transition {{transition}} được liệt kê nhiều hơn một lần.",
+    "partSlotUnknown": "{{where}}: “{{slot}}” không phải là một vai trò (khe) cũng không phải là vai trò dự án của mẫu.",
+    "duplicateTaskTeam": "cde.taskTeams: vai trò “{{slot}}” được liệt kê nhiều lần.",
+    "duplicateMilestone": "deliveryPlan.milestones: milestone “{{name}}” được liệt kê nhiều lần.",
+    "duplicateProjectRole": "Vai trò dự án “{{key}}” được xác định hai lần.",
+    "stepProjectRoleUnknown": "“{{name}}” bước {{step}}: vai trò dự án “{{role}}” không được định nghĩa trong vai trò.",
+    "partWorkflowUnknown": "{{where}}: không có quy trình làm việc có tên “{{name}}” trong mẫu.",
+    "rfiDefaultTypeUnknown": "rfi.defaultType: “{{code}}” không phải là một trong các kiểu RFI.",
+    "duplicateMeeting": "Mẫu cuộc họp “{{name}}” được xác định hai lần.",
+    "duplicateForm": "Mẫu biểu mẫu “{{key}}” được xác định hai lần."
+  },
   "viewers": {
     "kinds": {
+      "pdf": "PDF",
+      "ifc": "Mô hình IFC",
       "document": "Hồ sơ",
+      "slides": "Trình bày",
+      "sheet": "Bảng tính",
       "cad": "Bản vẽ",
       "image": "Ảnh",
       "text": "Văn bản",
+      "markdown": "Đánh dấu",
+      "video": "Video",
+      "audio": "Âm thanh",
+      "email": "Email",
       "none": "Không có bản xem trước"
     }
   },
-  "workNumbering": {
-    "tokens": {
-      "project": "Mã dự án"
+  "workFields": {
+    "unknown": "Không rõ trường: {{key}}",
+    "required": "Yêu cầu nhập “{{label}}”.",
+    "number": "“{{label}}” phải là một con số.",
+    "boolean": "“{{label}}” phải là có/không.",
+    "date": "“{{label}}” phải là ngày YYYY-MM-DD.",
+    "list": "“{{label}}” phải là một giá trị từ danh sách.",
+    "text": "“{{label}}” phải là văn bản.",
+    "tooLong": "“{{label}}” thì quá dài.",
+    "def": {
+      "key": "Trường {{n}}: khóa phải sử dụng chữ thường, chữ số, - hoặc _.",
+      "duplicateKey": "Trường {{n}}: khóa “{{key}}” được sử dụng hai lần.",
+      "labelEmpty": "Trường {{n}}: không thể để trống nhãn.",
+      "noOptions": "Trường {{n}}: các tùy chọn danh sách được yêu cầu."
     }
+  },
+  "workNumbering": {
+    "empty": "Mẫu đánh số không thể để trống.",
+    "counter": "Mẫu phải chứa chính xác một trường số dãy, ví dụ {0000}.",
+    "unknownToken": "Không rõ trường: {{token}}",
+    "tokens": {
+      "project": "Mã dự án",
+      "type": "khóa loại công việc",
+      "sender": "mã công ty người gửi (mã dự án nếu không có công ty)",
+      "recipient": "mã công ty của người nhận hành động đầu tiên",
+      "year": "Năm",
+      "year2": "hai chữ số cuối cùng của năm",
+      "month": "tháng",
+      "sequence": "số thứ tự (số không = chữ số)",
+      "fields": "các trường của kiểu (nhãn hoặc khóa); giá trị danh sách \"M - Mekanik\" → M",
+      "subject": "title (không phải là một phần của scope bộ đếm)"
+    }
+  },
+  "cde": {
+    "teams": {
+      "access": {
+        "closed": "đóng cửa bên ngoài nhóm thực hiện sở hữu (đang làm việc)",
+        "closedNamed": "công việc đang tiến hành của nhóm nhiệm vụ “{{team}}”: đóng bên ngoài nhóm",
+        "noAccess": "{{name}} không thể xem thư mục này: {{reason}}."
+      }
+    }
+  },
+  "setup": {
+    "tooManyParties": "Tối đa {{max}} đảng có thể được thêm vào.",
+    "partyKeyInvalid": "Khóa bên “{{key}}” không hợp lệ (chữ thường, chữ số, - và _).",
+    "partyKeyTaken": "Khóa Đảng “{{key}}” đã được sử dụng bởi mẫu.",
+    "partyLabelEmpty": "Đảng “{{key}}” không có tên.",
+    "oneLead": "Chỉ có một nhóm nhiệm vụ có thể là bên được chỉ định chính.",
+    "tooManyFolderEdits": "Tối đa {{max}} thư mục có thể được thêm hoặc bỏ qua.",
+    "folderNotFound": "Thư mục “{{path}}” không có trong mẫu.",
+    "folderHasState": "“{{path}}” mang trạng thái ISO 19650 hoặc các thư mục được tạo và không thể bỏ qua.",
+    "folderReferenced": "“{{path}}” được sử dụng bởi mẫu (lưu trữ, xem xét bản sao mục tiêu hoặc biên bản cuộc họp) và không thể bỏ qua.",
+    "folderNameInvalid": "Tên thư mục “{{name}}” không hợp lệ: không được để trống, bắt đầu hoặc kết thúc bằng dấu cách, dài hơn 200 ký tự hoặc chứa \\ /: *? \" < > |.",
+    "folderExists": "Thư mục “{{path}}” đã tồn tại.",
+    "namingFieldNotFound": "Tên tiêu chuẩn “{{standard}}” không có trường “{{field}}”.",
+    "namingFieldNotList": "Trường “{{field}}” không phải là danh sách; chỉ có thể thay đổi mã danh sách ở đây.",
+    "namingValuesEmpty": "Trường “{{field}}” cần ít nhất một mã, và không có mã nào có thể trống.",
+    "namingValueDuplicate": "Dòng “{{field}}”: mã “{{code}}” được liệt kê hai lần.",
+    "stepNotFound": "Quy trình làm việc “{{workflow}}” không có bước {{step}}.",
+    "stepNoAssignee": "“{{workflow}}”, bước “{{step}}”: chọn ít nhất một người tán thành.",
+    "stepDays": "“{{workflow}}”, bước “{{step}}”: thời gian phải là 0-365 ngày.",
+    "transitionNotFound": "Bảng chuyển tiếp của mẫu không có hàng {{transition}}.",
+    "transitionNotReview": "Quá trình chuyển đổi {{transition}} không được thực hiện thông qua xét duyệt; chỉ các quá trình chuyển đổi xét duyệt mới có quy trình làm việc.",
+    "dateInvalid": "“{{value}}” không phải là ngày tháng (YYYY-MM-DD).",
+    "endBeforeStart": "Ngày kết thúc là trước ngày bắt đầu.",
+    "csbProjectCodeInvalid": "Mã dự án ÇŞB (EK-1) phải có sáu chữ cái hoặc chữ số viết hoa (ví dụ 270001): “{{value}}”.",
+    "tooLong": "{{field}} dài hơn {{max}} ký tự.",
+    "tooManyPeople": "Tối đa {{max}} người có thể được thêm vào trong khi dự án được tạo.",
+    "emailInvalid": "“{{email}}” không phải là địa chỉ email.",
+    "emailDuplicate": "{{email}} được liệt kê hai lần.",
+    "personSlotUnknown": "{{email}}: đảng “{{slot}}” không nằm trong mẫu.",
+    "personRoleUnknown": "{{email}}: vai trò dự án “{{role}}” không nằm trong khuôn mẫu.",
+    "codeTaken": "Mã dự án {{code}} đã được sử dụng bởi một dự án khác.",
+    "noAccount": "{{email}} không có tài khoản NNI-CDE và không được mời; mời họ trong bước người hoặc tạo người dùng trong Quản trị → Người dùng.",
+    "groupAddress": "{{email}} trông giống như một hộp thư dùng chung và không được thêm vào; thêm những người đằng sau nó."
+  },
+  "peopleImport": {
+    "empty": "Tệp trống.",
+    "noEmailColumn": "Hàng đầu tiên cần một cột email (Email, Tên, Công ty, Vai trò, Nhóm thực hiện).",
+    "noRows": "Hồ sơ có tiêu đề nhưng không có người.",
+    "tooManyRows": "Tối đa {{max}} người có thể được nhập dữ liệu; phần còn lại của tệp bị bỏ qua.",
+    "emailMissing": "Không có địa chỉ email.",
+    "partyUnknown": "Công ty hoặc bên “{{value}}” không phải là một bên của dự án.",
+    "teamUnknown": "Đội đặc nhiệm “{{value}}” không phải là đội đặc nhiệm của dự án.",
+    "teamOtherParty": "Nhóm thực hiện “{{team}}” không thuộc bên “{{party}}”.",
+    "roleUnknown": "Vai trò dự án “{{value}}” không nằm trong khuôn mẫu.",
+    "roleOtherParty": "Vai trò dự án “{{role}}” thuộc về một bên khác."
   }
 }

@@ -1,9 +1,18 @@
 {
   "entities": {
+    "bridge": "Liên kết",
     "project": "Dự án",
     "folder": "Thư mục",
     "issue": "Vấn đề",
-    "file": "Tệp"
+    "file": "Tệp",
+    "record": "Mục dùng chung"
+  },
+  "errors": {
+    "adminBoth": "Chỉ có người quản lý cả hai dự án mới có thể làm hoặc thu hồi một cây cầu.",
+    "sameProject": "Dự án mục tiêu phải khác với dự án nguồn.",
+    "exists": "Mục này đã được chia sẻ vào dự án đó.",
+    "unknownKind": "Loại mục này không thể được chia sẻ ở đây (mô-đun của nó không được bật).",
+    "badOptions": "Các tùy chọn chia sẻ không hợp lệ."
   },
   "kinds": {
     "folder": "Thư mục",

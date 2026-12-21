@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { and, eq, isNull } from "drizzle-orm";
-import { checkProjectTemplate } from "@sitekeep/shared";
+import { checkProjectTemplate, validateName } from "@sitekeep/shared";
 import { buildApp } from "../../src/app/build-app.js";
 import { hashPassword } from "../../src/core/security/auth.js";
 import { openDb, type DbHandle } from "../../src/db/index.js";
@@ -118,7 +118,7 @@ describe("project templates", () => {
   it("ships valid built-in templates", async () => {
     const list = await admin.get("/templates");
     expect(list.status).toBe(200);
-    expect(list.body.map((t: { id: string }) => t.id).sort()).toEqual(["bina-veri-merkezi", "iso19650-temel", "iso19650-vi", "iso19650-yapim-en", "iso19650-yapim-tr", "metro-ibb"]);
+    expect(list.body.map((t: { id: string }) => t.id).sort()).toEqual(["bina-veri-merkezi", "iso19650-temel", "iso19650-vi", "iso19650-vi-ban-giao", "iso19650-vi-thi-cong", "iso19650-vi-thiet-ke", "iso19650-yapim-en", "iso19650-yapim-tr", "metro-ibb"]);
     for (const [id, t] of builtInTemplates()) {
       expect(checkProjectTemplate(t), id).toEqual([]);
       const p = await admin.post("/templates/preview", { templateId: id, code: "TST", slotCompanies });
@@ -131,6 +131,20 @@ describe("project templates", () => {
     const metro = list.body.find((t: { id: string }) => t.id === "metro-ibb");
     expect(metro.counts.virtualFolders).toBeGreaterThan(metro.counts.folders);
     expect(metro.dimensions.find((d: { name: string }) => d.name === "İstasyon").editable).toBe(true);
+  });
+
+  it.each([
+    ["iso19650-vi-thiet-ke", "VND", "CA", 2],
+    ["iso19650-vi-thi-cong", "VNC", "SD", 3],
+    ["iso19650-vi-ban-giao", "VNH", "AB", 3],
+  ] as const)("resolves project and originator codes in %s", async (templateId, code, type, slot) => {
+    const r = await admin.post("/projects/from-template", { code, name: templateId, templateId, language: "vi", slotCompanies });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    const std = (await admin.get(`/projects/${r.body.id}/naming-standards`)).body[0].definition;
+    const firm = std.fields[1].values[slot].code;
+    const prefix = `${code}-${firm}-A1-01-${type}-A`;
+    expect(validateName(std, `${prefix}-0001.pdf`, "vi").ok).toBe(true);
+    expect(validateName(std, `${prefix}-1.pdf`, "vi").ok).toBe(false);
   });
 
   it("reports template errors in preview and rejects malformed JSON", async () => {

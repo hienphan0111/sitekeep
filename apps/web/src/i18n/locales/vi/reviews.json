@@ -157,7 +157,7 @@
   },
   "external": {
     "number": "ACC số {{number}}",
-    "readOnly": "Đồng bộ từ Autodesk ACC ({{status}}). Chỉ xem tại đây. Thực hiện các bước trên ACC. SiteKeep không gửi thông báo hay nhắc việc.",
+    "readOnly": "Đồng bộ từ Autodesk ACC ({{status}}). Chỉ xem tại đây. Thực hiện các bước trên ACC. NNI-CDE không gửi thông báo hay nhắc việc.",
     "workflow": "quy trình {{name}}",
     "createdBy": "Người khởi tạo",
     "approvedBy": "Người phê duyệt",
@@ -166,10 +166,10 @@
     "steps": "Các bước trên ACC",
     "by": "Bởi",
     "files": "Tệp trên ACC ({{count}})",
-    "waiting": "Còn {{count}} tệp chưa có trong SiteKeep. Hệ thống sẽ liên kết khi tệp được nhập từ Autodesk hoặc qua ánh xạ thư mục.",
-    "linked": "Trong SiteKeep",
-    "linkedOther": "Có bản v{{version}} trong SiteKeep nhưng chưa có phiên bản này",
-    "linkedCopy": "Trong SiteKeep (bản đã duyệt)",
+    "waiting": "Còn {{count}} tệp chưa có trong NNI-CDE. Hệ thống sẽ liên kết khi tệp được nhập từ Autodesk hoặc qua ánh xạ thư mục.",
+    "linked": "Trong NNI-CDE",
+    "linkedOther": "Có bản v{{version}} trong NNI-CDE nhưng chưa có phiên bản này",
+    "linkedCopy": "Trong NNI-CDE (bản đã duyệt)",
     "fileWaiting": "Chờ tệp"
   },
   "workspace": {

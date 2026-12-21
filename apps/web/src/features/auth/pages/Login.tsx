@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../../../shared/api/api";
 import { useAuth } from "../../../app/context/auth";
 import { edition } from "../../../app/brand";
-import { BrandMark, BrandName } from "../../../shared/ui/BrandMark";
+import { BrandMark, BrandName, CompanyLogo } from "../../../shared/ui/BrandMark";
 import { LanguageSwitcher } from "../../../app/layout/LanguageSwitcher";
 import { securityApi } from "../../../shared/api/api-security";
 import { TwoFactorSignInStep } from "../components/TwoFactor";
@@ -142,9 +142,7 @@ export function LoginPage() {
       <section className="login-showcase" aria-label={t("login.showcaseLabel")}>
         <div className="login-showcase-inner">
           <div className="login-logo">
-            <span className="login-logo-mark">
-              <BrandMark size={48} />
-            </span>
+            <CompanyLogo />
             <BrandName edition={edition()} />
           </div>
           <div className="login-hero">

@@ -1,8 +1,55 @@
 {
+  "groups": {
+    "tasks_one": "{{count}} bước phê duyệt",
+    "tasks_other": "{{count}} bước phê duyệt",
+    "works_one": "{{count}} mục công việc được giao cho tôi",
+    "works_other": "{{count}} mục công việc được giao cho tôi",
+    "actions_one": "{{count}} hành động",
+    "actions_other": "{{count}} hành động",
+    "replies_one": "{{count}} thư đang chờ trả lời",
+    "replies_other": "{{count}} thư đang chờ trả lời",
+    "receipts_one": "{{count}} thư chờ xác nhận",
+    "receipts_other": "{{count}} thư chờ xác nhận",
+    "forms_one": "{{count}} mẫu để điền vào",
+    "forms_other": "{{count}} biểu mẫu để điền vào",
+    "issues_one": "{{count}} vấn đề giao cho tôi",
+    "issues_other": "{{count}} vấn đề được giao cho tôi"
+  },
   "summary": {
+    "mine_one": "Bạn có {{count}} mục: {{groups}}.",
+    "mine_other": "Bạn có {{count}} mục: {{groups}}.",
+    "mineNone": "Không có gì đang chờ đợi bạn.",
+    "dueToday_one": "{{count}} mục là do ngày hôm nay: {{list}}.",
+    "dueToday_other": "{{count}} mục là do ngày hôm nay: {{list}}.",
+    "numberListMore": "{{shown}} và {{count}} hơn",
+    "overdue_one": "{{count}} mục đã quá hạn; lâu đời nhất là {{number}}.",
+    "overdue_other": "{{count}} mục đã quá hạn; lâu đời nhất là {{number}}.",
+    "overdueDays_one": "{{count}} mục đã quá hạn; lâu đời nhất là {{number}} ({{days}}).",
+    "overdueDays_other": "{{count}} hiện vật đã quá hạn sử dụng; lâu đời nhất là {{number}} ({{days}}).",
     "days_one": "{{count}} ngày",
     "days_other": "{{count}} ngày",
+    "noOverdue": "Không có gì là quá hạn.",
+    "repliesBy_one": "{{count}} lá thư đang chờ trả lời của bạn ({{parties}}): {{list}}.",
+    "repliesBy_other": "{{count}} thư đang chờ trả lời của bạn ({{parties}}): {{list}}.",
+    "replies_one": "{{count}} thư đang chờ trả lời của bạn: {{list}}.",
+    "replies_other": "{{count}} thư đang chờ trả lời của bạn: {{list}}.",
     "today": "Hôm nay",
-    "system": "Hệ thống"
+    "yesterday": "Hôm qua",
+    "system": "Hệ thống",
+    "lastChange": "{{day}}: {{user}} {{action}}.{{more}}",
+    "lastChangeItems": "{{day}}: {{user}} {{action}} ({{items}}).{{more}}",
+    "moreChanges_one": "{{count}} thay đổi trong tổng số {{days}} ngày qua.",
+    "moreChanges_other": "{{count}} thay đổi trong tổng số {{days}} ngày qua.",
+    "noChanges": "Không có thay đổi trong {{days}} ngày qua.",
+    "later_one": "Ngày đáo hạn {{count}} trong {{days}} ngày tiếp theo: {{number}} ({{date}}).",
+    "later_other": "{{count}} ngày đáo hạn nữa trong {{days}} ngày tiếp theo; ngày đầu tiên là {{number}} ({{date}}).",
+    "urgent": "Khẩn cấp nhất: {{number}} {{title}}."
+  },
+  "errors": {
+    "inventedNumbers": "Bản tóm tắt AI chứa các số không được đưa ra; hiển thị bản tóm tắt tự động.",
+    "noValidSummary": "AI không viết một bản tóm tắt hợp lệ; hiển thị bản tóm tắt tự động.",
+    "summaryFailed": "Bản tóm tắt AI không thể được viết.",
+    "aiOff": "AI bị tắt; hiển thị bản tóm tắt tự động.",
+    "noProvider": "Không có nhà cung cấp AI nào được định cấu hình; bạn có thể yêu cầu bản tóm tắt với \"Gửi cho AI\"."
   }
 }

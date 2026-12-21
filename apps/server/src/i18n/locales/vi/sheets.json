@@ -1,9 +1,32 @@
 {
   "entities": {
-    "version": "Phiên bản"
+    "sheet": "Bản vẽ",
+    "set": "Bộ bản vẽ",
+    "issue": "Đợt phát hành",
+    "version": "Phiên bản",
+    "merge": "Hợp nhất PDF",
+    "thumbnail": "Hình thu nhỏ"
+  },
+  "errors": {
+    "editDenied": "Bạn cần quyền chỉnh sửa trên thư mục để thay đổi bản vẽ này.",
+    "setManageDenied": "Chỉ người tạo bộ bản vẽ hoặc quản trị viên dự án mới có thể chỉnh sửa.",
+    "setNameTaken": "Đã có bộ bản vẽ mang tên {{name}}.",
+    "emptySet": "Không có bản vẽ nào bạn được phép xem trong bộ này.",
+    "notDrawing": "Chỉ có thể đọc bản vẽ từ tệp PDF, DWG và DXF.",
+    "unknownFolder": "Thư mục đã chọn không có trong dự án này.",
+    "notPdf": "Mẫu khung tên được thử trên các trang PDF.",
+    "badTemplate": "Vẽ hình chữ nhật khung tên trên bản vẽ trước khi lưu mẫu.",
+    "badFormat": "định dạng phải là csv hoặc xlsx.",
+    "downloadDenied": "Bạn không thể tải xuống bản vẽ này.",
+    "mergePdfOnly": "{{name}} không phải là PDF; chỉ có thể hợp nhất các trang PDF."
+  },
+  "export": {
+    "listName": "sheet-list",
+    "sheetName": "Danh mục bản vẽ"
   },
   "columns": {
     "no": "Số",
+    "number": "Số bản vẽ",
     "title": "Tiêu đề",
     "discipline": "Bộ môn",
     "revision": "Lần sửa đổi",

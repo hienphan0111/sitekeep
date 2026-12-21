@@ -1,57 +1,271 @@
 {
   "actions": {
+    "fit": "Vừa khung",
     "zoomIn": "Phóng to",
     "zoomOut": "Thu nhỏ",
     "previous": "Trước",
     "next": "Tiếp theo"
   },
+  "messages": {
+    "notFound": "Không tìm thấy"
+  },
   "open": {
+    "loading": "Đang tải trình xem…",
     "bar": {
+      "backHint": "Quay lại thư mục",
       "actions": {
         "folder": "Thư mục"
       },
       "breadcrumb": "Đường dẫn thư mục",
       "version": "Phiên bản",
-      "currentVersion": "V{{version}} (hiện hành)"
+      "currentVersion": "V{{version}} (hiện hành)",
+      "fullScreen": "Toàn màn hình",
+      "exitFullScreen": "Thoát toàn màn hình"
     },
     "badges": {
       "oldVersion": "Phiên bản cũ"
     },
     "fields": {
-      "version": "Phiên bản"
+      "version": "Phiên bản",
+      "uploaded": "Tải lên"
+    },
+    "currentVersion": "(hiện tại: V {{version}})",
+    "preview": {
+      "messages": {
+        "queued": "Đang xếp hàng xem thử…",
+        "processing": "Đang chuẩn bị xem thử…",
+        "unavailable": "Không có công cụ xem trước được cài đặt trên máy chủ này.",
+        "askAdmin": "Nói với quản trị hệ thống."
+      },
+      "errors": {
+        "failed": "Không thể thực hiện xem trước.",
+        "failedWith": "Xem trước không thể được thực hiện: {{error}}"
+      }
+    },
+    "converter": {
+      "title": "Chuyển đổi cần thiết để xem trước",
+      "description": ". {{extension}} là một định dạng nhị phân cũ và không thể được hiển thị trực tiếp trong trình duyệt. Bạn có thể tải xuống tệp và mở nó.",
+      "hintDocx": "Định dạng mới (.docx) sẽ mở ra trong trình duyệt.",
+      "hintPptx": "Định dạng mới (.pptx) sẽ mở ra trong trình duyệt.",
+      "adminHint": "Quản trị viên: kết nối trình chuyển đổi (ONLYOFFICE, Collabora hoặc Gotenberg) trong Quản trị → Tích hợp văn phòng và các tệp này cũng sẽ mở ra.",
+      "userHint": "Nếu bạn muốn mở những tệp này, hãy nói với quản trị viên hệ thống.",
+      "errors": {
+        "failed": "Việc chuyển đổi không thể được thực hiện.",
+        "failedWith": "Việc chuyển đổi không thể được thực hiện: {{error}}"
+      }
+    },
+    "noPreview": {
+      "title": "Không Xem trước — tải về",
+      "description": ". {{extension}} tệp không thể được hiển thị trong trình duyệt. Tải về tệp và mở nó với một chương trình phù hợp."
+    },
+    "messages": {
+      "noDownload": "Bạn không có quyền tải xuống tệp này."
+    }
+  },
+  "office": {
+    "pdfLayout": {
+      "hint": "PDF của trình chuyển đổi: bố cục trang chính xác, đánh dấu có thể",
+      "actions": {
+        "open": "Mở trong bố cục Trang (PDF)",
+        "retry": "Thử lại PDF"
+      },
+      "status": {
+        "preparing": "Đang chuẩn bị PDF…"
+      }
+    },
+    "print": {
+      "hint": "In hoặc lưu dưới dạng PDF",
+      "title": "In / lưu dưới dạng PDF",
+      "actions": {
+        "menu": "In / PDF",
+        "print": "In"
+      },
+      "help": "Trong hộp thoại in chọn “Lưu dưới dạng PDF” Bố cục trang gần đúng.",
+      "noExactPdf": "Đối với một tệp PDF chính xác, quản trị viên có thể kích hoạt trình chuyển đổi trên máy chủ.",
+      "exactPdf": "<link> Mở PDF </link> chính xác (do bộ chuyển đổi tạo)."
+    },
+    "zoom": {
+      "fields": {
+        "zoom": "Zoom"
+      },
+      "fitHint": "Phù hợp với trang với chiều rộng cửa sổ"
+    },
+    "find": {
+      "placeholder": "Tìm kiếm trong tài liệu"
+    },
+    "largeFile": {
+      "title": "Tệp lớn",
+      "description": "{{size}} MB. Mở nó trong trình duyệt có thể chậm và sử dụng rất nhiều bộ nhớ.",
+      "actions": {
+        "openAnyway": "Mở dù sao"
+      }
+    }
+  },
+  "document": {
+    "pagesHint": "Dựa trên các ngắt trang Word được lưu; gần đúng",
+    "pages_one": "{{count}} trang",
+    "pages_other": "{{count}} trang",
+    "simpleViewHint": "Chế độ xem đơn giản: văn bản, tiêu đề, danh sách, bảng và hình ảnh. Không phải bố cục trang.",
+    "badges": {
+      "simpleView": "Chế độ xem đơn giản"
+    },
+    "messages": {
+      "preparing": "Đang chuẩn bị tài liệu…"
+    },
+    "errors": {
+      "noContent": "content.xml bị thiếu; tệp không phải là OpenDocument.",
+      "openFailed": "Không thể mở tài liệu."
+    },
+    "failed": {
+      "title": "Không thể mở tài liệu trong trình duyệt",
+      "description": "Tệp có thể bị hỏng hoặc chứa một tính năng không được hỗ trợ. Bạn có thể tải xuống và mở nó."
+    },
+    "empty": "Tài liệu trống.",
+    "pageBreak": "Ngắt trang"
+  },
+  "sheet": {
+    "messages": {
+      "loading": "Đang tải bảng tính…"
+    },
+    "empty": "Tệp trống.",
+    "hiddenSheet": "Trang tính ẩn",
+    "find": {
+      "placeholder": "Tìm kiếm trong trang tính"
+    },
+    "freezeHint": "Giữ hàng đầu tiên đúng vị trí trong khi cuộn",
+    "actions": {
+      "freeze": "Đóng băng hàng đầu tiên"
+    },
+    "size": "{{rows}} hàng × {{cols}} cột",
+    "truncated": "(cắt ở giới hạn)",
+    "print": {
+      "options": {
+        "thisSheet": "Tờ này ({{name}})",
+        "allSheets": "Tất cả các tờ ({{count}})"
+      },
+      "help": "A4; bảng rộng in theo phong cảnh và được thu nhỏ lại theo chiều rộng trang.",
+      "rowLimit": "Chỉ có {{rows}} hàng đầu tiên của mỗi tờ được in.",
+      "moreRows": "… {{rows}} hàng nữa (chưa được in)."
     }
   },
   "slides": {
+    "errors": {
+      "openFailed": "Không thể mở bài thuyết trình: {{message}}",
+      "browserFailed": "Trình bày không thể được mở trong trình duyệt: {{message}}",
+      "slideFailed": "slide này không thể được vẽ."
+    },
+    "messages": {
+      "loading": "Đang tải bản trình bày…",
+      "preparingBrowser": "Đang chuẩn bị trình bày trong trình duyệt…"
+    },
+    "previousSlide": "Trang trước",
+    "nextSlide": "Trang tiếp theo",
+    "slideLabel": "Trượt {{n}}",
+    "presentHint": "Toàn màn hình (F)",
+    "browserViewHint": "Vẽ trong trình duyệt: văn bản, hình ảnh, hình dạng, bảng biểu và biểu đồ. Không có hình ảnh động; phông chữ có thể khác nhau.",
+    "browserViewButtonHint": "Vẽ các slide trong trình duyệt (xem mà không cần bộ chuyển đổi)",
+    "markupHint": "Mở trong trình xem PDF (đánh dấu)",
+    "exactPdfTab": "PDF chính xác sẽ mở ra trong một tab mới; in hoặc lưu nó từ đó.",
+    "presentExit": "{{slide}}/{{total}} · Esc để thoát",
     "actions": {
-      "notes": "Ghi chú"
+      "present": "Chế độ trình bày",
+      "notes": "Ghi chú",
+      "browserView": "Lượt xem trình duyệt",
+      "markup": "Đánh dấu"
+    },
+    "badges": {
+      "browserView": "Lượt xem trình duyệt"
     }
   },
   "simple": {
+    "image": {
+      "error": "Không thể hiển thị hình ảnh (trình duyệt có thể không hỗ trợ định dạng này)."
+    },
     "text": {
       "actions": {
-        "source": "Nguồn"
-      }
+        "source": "Nguồn",
+        "wrap": "Dây quấn"
+      },
+      "summary": "{{lines}} dòng · {{size}}",
+      "truncated": "Hiển thị phần đầu của tệp; tải nó xuống cho phần còn lại."
+    },
+    "media": {
+      "videoError": "Không thể phát định dạng video này trong trình duyệt. Tải xuống tệp và mở tệp.",
+      "audioError": "Không thể phát định dạng âm thanh này trong trình duyệt. Tải xuống tệp và mở tệp."
     },
     "email": {
+      "noSubject": "(không có chủ đề)",
+      "noBody": "(không có nội dung)",
+      "attachmentName": "đính kèm",
+      "attachmentsHint": "Để xem tệp đính kèm, hãy tải xuống tệp và mở tệp trong chương trình email.",
       "fields": {
         "from": "Từ",
-        "to": "Đến"
+        "to": "Đến",
+        "cc": "Cc"
       }
     }
   },
+  "modelMore": {
+    "actions": {
+      "pinIssue": "Vấn đề từ Pin",
+      "viewIssue": "Vấn đề từ chế độ xem",
+      "fourD": "Lịch"
+    }
+  },
   "cad": {
+    "messages": {
+      "loading": "Đang tải bản vẽ…",
+      "missingGlyphs": "Một số ký tự bị thiếu trong phông chữ và có thể hiển thị dưới dạng hộp."
+    },
+    "errors": {
+      "webgl": "Không thể khởi chạy WebGL: {{message}}",
+      "openFailed": "Bản vẽ không thể được mở ra: {{message}}",
+      "sceneUnknown": "Không nhận ra tệp cảnh.",
+      "sceneFormat": "Không hỗ trợ định dạng cảnh ({{version}}).",
+      "sceneDownload": "Cảnh này không thể tải xuống (HTTP {{status}})."
+    },
     "phases": {
+      "font": "Phông chữ",
       "fetch": "Đang tải xuống",
-      "parse": "Đang đọc"
+      "parse": "Đang đọc",
+      "prepare": "Chuẩn bị"
+    },
+    "progress": "{{phase}}…",
+    "progressPercent": "{{phase}} {{percent}}…",
+    "notices": {
+      "civil3dPartial": "Các đối tượng 3D dân dụng (sắp xếp, hành lang, bề mặt) không thể được hiển thị; chỉ có các đối tượng AutoCAD có thể nhìn thấy.",
+      "converterPartial_one": "Bộ chuyển đổi không thể đọc một số đối tượng được vẽ trong bản vẽ này (lỗi {{count}}); bản vẽ có thể trông không đầy đủ.",
+      "converterPartial_other": "Bộ chuyển đổi không thể đọc một số đối tượng được vẽ trong bản vẽ này (lỗi {{count}}); bản vẽ có thể trông không đầy đủ."
     },
     "toolbar": {
+      "fitHint": "Hiển thị phần chính của bản vẽ",
+      "fitAllHint": "Toàn bộ bản vẽ, các vật thể xa xôi bao gồm",
+      "snapHint": "Chụp vào các điểm cuối, điểm giữa, trung tâm và lên các đường",
+      "backgroundHint": "Bối cảnh",
       "space": "Xem",
       "model": "Mô hình",
+      "spaceHint": "Không gian mô hình hoặc bố cục tờ (khung tên, ghi chú và bảng; mô hình thông qua các khung nhìn của nó)",
+      "modelOnlyHint": "Ẩn các đối tượng không gian giấy (bố trí)",
       "actions": {
-        "fitAll": "Hiện tất cả"
+        "fitAll": "Hiện tất cả",
+        "snap": "Bắt điểm",
+        "lightBackground": "Bối cảnh ánh sáng",
+        "darkBackground": "Nền tối",
+        "modelSpaceOnly": "Không gian mô hình",
+        "layers": "Lớp ({{count}})",
+        "markups": "Đánh dấu ({{count}})"
       }
     },
     "layers": {
+      "placeholder": "Lớp tìm kiếm",
+      "actions": {
+        "allOn": "Bật tất cả",
+        "allOff": "Tắt tất cả",
+        "showFrozen": "Hiển thị các lớp đông lạnh và tắt ({{count}})"
+      },
+      "empty": "Không có lớp.",
+      "noMatch": "Không có lớp nào khớp.",
+      "frozenHint": "Các lớp đóng băng hoặc tắt trong bản vẽ được ẩn khi nó mở ra, như trong AutoCAD.",
       "state": {
         "frozen": "Đóng băng",
         "off": "Tắt",
@@ -59,25 +273,145 @@
       }
     },
     "tools": {
+      "length": "Chiều dài",
+      "chain": "Chiều dài chuỗi",
       "area": "Diện tích",
+      "angle": "Góc",
+      "coord": "Phối hợp",
       "info": "Thông tin"
+    },
+    "hints": {
+      "lengthFirst": "Nhấp vào điểm đầu tiên.",
+      "lengthSecond": "Nhấp vào điểm thứ hai.",
+      "chainStart": "Nhấp vào điểm bắt đầu.",
+      "chainNext": "Nhấp vào điểm tiếp theo.",
+      "chainNextOrFinish": "Nhấp vào điểm tiếp theo; nhấp đúp chuột hoặc nhấn Enter để hoàn tất.",
+      "areaCorners": "Lần lượt nhấp vào các góc của khu vực.",
+      "areaNextOrClose": "Nhấp vào góc tiếp theo; nhấp đúp hoặc nhấn Enter để đóng.",
+      "angleFirstArm": "Nhấp vào đuôi của cánh tay thứ nhất.",
+      "angleVertex": "Nhấp vào đỉnh.",
+      "angleSecondArm": "Nhấp vào đầu cánh tay thứ hai.",
+      "coord": "Nhấp vào điểm.",
+      "info": "Nhấp vào một dòng: lớp và loại của nó được hiển thị."
+    },
+    "snapKinds": {
+      "end": "Điểm cuối",
+      "mid": "Điểm giữa",
+      "center": "Trung tâm",
+      "near": "Gần nhất"
     },
     "shapes": {
       "line": "Dòng",
-      "polyline": "Đường gấp khúc"
+      "polyline": "Đường gấp khúc",
+      "arc": "Cung tròn",
+      "circle": "Vòng tròn",
+      "point": "Điểm"
     },
     "units": {
-      "unknown": "Không xác định"
+      "unknown": "Không xác định",
+      "unitShort": "Đơn vị",
+      "names": {
+        "unitless": "Đơn vị",
+        "inch": "Inch",
+        "foot": "Foot",
+        "mile": "Mile",
+        "millimetre": "Milimét",
+        "centimetre": "Centimét",
+        "metre": "Mét",
+        "kilometre": "Kilomet",
+        "microinch": "Microinch",
+        "mil": "Mil",
+        "yard": "Yard",
+        "angstrom": "Angstrom",
+        "nanometre": "Nanomet",
+        "micron": "Micron",
+        "decimetre": "Đềximét",
+        "decametre": "Đềcamét",
+        "hectometre": "Hectomet",
+        "gigametre": "Gigamét",
+        "astronomicalUnit": "Đơn vị thiên văn",
+        "lightYear": "Năm ánh sáng",
+        "parsec": "Parsec",
+        "usSurveyFoot": "Khảo sát mỹ Foot",
+        "usSurveyInch": "Khảo sát Hoa kỳ Inch",
+        "usSurveyYard": "Sân khảo sát Hoa kỳ",
+        "usSurveyMile": "Hoa kỳ khảo sát Mile"
+      }
     },
     "measure": {
+      "title": "Thước đo",
+      "segments_one": "{{count}} phân đoạn",
+      "segments_other": "{{count}} phân đoạn",
+      "perimeter": "Chu vi {{length}}",
+      "unitManual": "{{unit}} (lựa chọn bằng tay)",
+      "unitAssumed": "{{unit}} (m giả định)",
+      "clipboardHeading": "Các phép đo — {{file}} (Vẽ đơn vị: {{unitNote}}; hiển thị trong: {{unit}})",
+      "unitSummary": "Đơn vị bản vẽ: {{unit}}",
+      "infoHit": "Lớp: <b> {{layer}} </b> · Loại: {{shape}}",
+      "deleteLabel": "Xóa phép đo {{n}}",
+      "empty": "Chưa có số đo.",
+      "fields": {
+        "drawingUnit": "Đơn vị vẽ",
+        "displayUnit": "Đơn vị hiển thị"
+      },
+      "options": {
+        "fromFile": "Từ tệp ({{unit}})"
+      },
+      "messages": {
+        "copied": "Sao chép vào bảng nháp.",
+        "preparingSnap": "Chuẩn bị chụp…",
+        "noLineNearby": "Không tìm thấy đường dây gần đó."
+      },
+      "errors": {
+        "copyFailed": "Không thể sao chép; trình duyệt không cho phép."
+      },
       "actions": {
         "finish": "Kết thúc",
-        "undo": "Hoàn tác"
+        "undo": "Hoàn tác",
+        "copy": "Sao chép vào Clipboard",
+        "clearAll": "Đo lường rõ ràng"
+      },
+      "takeoff": {
+        "add": "Thêm vào cất cánh",
+        "addLabel": "Thêm phép đo {{n}} vào cất cánh",
+        "saved": "Trong cất cánh",
+        "open": "Mở 2D cất cánh"
       }
     },
     "gate": {
+      "phases": {
+        "parse": "Đọc bản vẽ",
+        "build": "Xây dựng bối cảnh",
+        "compress": "Đóng gói"
+      },
+      "civil3d": {
+        "title": "Bản vẽ 3D dân dụng",
+        "description": "Bản vẽ này chứa các đối tượng 3D dân dụng (sắp xếp, hành lang, bề mặt). Trình chuyển đổi mã nguồn mở không thể đọc các đối tượng này. Lưu nó trong Civil 3D với 'Xuất dữ liệu sang AutoCAD' (EXPORTTOAUTOCAD) và tải lên lại; đối với mô hình 3D, xuất nó dưới dạng IFC 4.3."
+      },
+      "empty": {
+        "title": "Vẽ không thể đọc được",
+        "description": "Không có đối tượng để hiển thị đã được tìm thấy trong bản vẽ. Bộ chuyển đổi có thể không có khả năng đọc tệp này. Lưu nó trong AutoCAD dưới dạng DXF hoặc DWG hiện tại và tải lên lại."
+      },
+      "tooBig": "Bản vẽ này quá lớn để mở trên điện thoại ({{size}} DXF). Chế độ xem nhanh (cảnh 2D) mở ra ở đây khi nó đã sẵn sàng; bạn có thể mở nó trên máy tính.",
+      "preparingLarge": "Bản vẽ lớn ({{size}} DXF): máy chủ đang chuẩn bị chế độ xem nhanh (cảnh 2D) một lần; nó mở ra ở đây khi nó đã sẵn sàng.",
+      "openRawDxfHint": "Đọc trong trình duyệt; mất nhiều thời gian cho các bản vẽ lớn",
+      "actions": {
+        "openRawDxf": "Mở DXF thô"
+      },
+      "errors": {
+        "sceneFailed": "Quan điểm nhanh chóng không thể được chuẩn bị.",
+        "sceneFailedWith": "Chế độ xem nhanh không thể được chuẩn bị: {{error}}",
+        "sceneUnavailable": "Chế độ xem nhanh không thể được chuẩn bị trên máy chủ này."
+      },
       "messages": {
-        "preparing": "Đang chuẩn bị…"
+        "preparing": "Đang chuẩn bị…",
+        "preparingQueued": "Chuẩn bị (xếp hàng) …",
+        "preparingPhase": "Chuẩn bị: {{phase}} …"
+      },
+      "fields": {
+        "objects": "Đối tượng",
+        "civil3dClasses": "Lớp đối tượng Civil 3D",
+        "converterErrors": "Lỗi chuyển đổi"
       }
     }
   },
@@ -85,7 +419,14 @@
     "thumbnails": "Trang",
     "page": "Trang {{page}}",
     "find": {
+      "open": "Tìm kiếm",
+      "hint": "Tìm trong tài liệu (Ctrl + F)",
+      "placeholder": "Tìm trong tài liệu",
       "searching": "Đang tìm…",
+      "count": "{{index}} của {{count}}",
+      "none": "Không khớp",
+      "previous": "Trận đấu trước",
+      "next": "Trận đấu tiếp theo",
       "close": "Đóng tìm kiếm"
     }
   }

@@ -2,46 +2,209 @@
   "rule": {
     "fields": {
       "storey": "Tầng",
-      "class": "Lớp"
+      "class": "Lớp",
+      "nameContains": "Tên chứa",
+      "property": "Thuộc tính"
     },
-    "valuePlaceholder": "Giá trị"
+    "noStoreys": "Mô hình không có thông tin tầng.",
+    "classSearch": "Tìm kiếm lớp",
+    "namePlaceholder": "ví dụ: tường cắt",
+    "propertyCondition": "Điều kiện thuộc tính",
+    "options": {
+      "noProperty": "Không có điều kiện thuộc tính",
+      "propertyValue": "Tài sản = giá trị",
+      "propertyItemCode": "Tài sản = mã hàng",
+      "propertyActivity": "Tài sản = Mã hoạt động / WBS",
+      "contains": "Chứa"
+    },
+    "propertyPlaceholder": "Tên tài sản (ví dụ: WBS)",
+    "comparison": "So sánh",
+    "valuePlaceholder": "Giá trị",
+    "matchedField": "Trường phù hợp"
   },
   "linkRules": {
+    "errors": {
+      "failed": "{{action}}: {{message}}",
+      "apply": "Không thể áp dụng",
+      "suggest": "Không thể lấy đề xuất",
+      "add": "Không thể thêm",
+      "remove": "Không thể xóa"
+    },
+    "messages": {
+      "applied": "{{elements}} yếu tố liên quan đến {{activities}} hoạt động ({{links}} liên kết).",
+      "suggested_one": "Đề xuất quy tắc {{count}}.",
+      "suggested_other": "{{count}} quy tắc đề xuất.",
+      "noSuggestions": "Không có quy tắc nào có thể được bắt nguồn từ tên hoạt động.",
+      "added_one": "{{count}} quy tắc thêm. Nhấn \"Áp dụng\" để viết các liên kết.",
+      "added_other": "{{count}} quy tắc được thêm vào. Nhấn \"Áp dụng\" để viết các liên kết.",
+      "removed": "Quy tắc và các liên kết nó đã viết đã bị xóa.",
+      "ruleAdded": "Quy tắc được thêm vào."
+    },
+    "title": "Quy tắc liên kết",
+    "description": "Liên kết các hoạt động với các yếu tố mô hình theo tầng, lớp, tài sản hoặc tên. Quy tắc chạy trên chỉ mục phần tử trên máy chủ và được áp dụng lại tự động khi phiên bản mô hình mới đến. Các yếu tố liên kết thủ công được giữ.",
     "fields": {
-      "model": "Mô hình"
-    }
+      "model": "Mô hình",
+      "activity": "Hoạt động"
+    },
+    "options": {
+      "noModel": "Không IFC mô hình",
+      "chooseActivity": "Chọn hoạt động"
+    },
+    "previewStats": "{{matched}}/{{total}} yếu tố · {{activities}} hoạt động",
+    "multiTarget_one": "{{count}} nguyên tố trong nhiều hơn một hoạt động",
+    "multiTarget_other": "{{count}} nguyên tố trong nhiều hơn một hoạt động",
+    "stale": "Có một phiên bản mới của mô hình; áp dụng lại các quy tắc.",
+    "empty": "Không có quy tắc cho mô hình này. Bạn có thể bắt đầu với \"Đề xuất quy tắc\".",
+    "byProperty": "Theo giá trị tài sản",
+    "unknownValues": "Giá trị chưa từng có: {{list}}",
+    "matchedHint": "Các yếu tố phù hợp với quy tắc",
+    "elements_one": "{{count}} phần tử",
+    "elements_other": "{{count}} nguyên tố",
+    "removeRule": "Xóa quy tắc",
+    "suggestedHeading": "Quy tắc đề xuất",
+    "skipped_one": "Không có yếu tố phù hợp trong mô hình cho hoạt động {{count}}.",
+    "skipped_other": "Không có yếu tố phù hợp trong mô hình cho {{count}} hoạt động.",
+    "actions": {
+      "addSelected": "Thêm đã chọn ({{count}})",
+      "suggest": "Đề xuất quy tắc",
+      "add": "+ thêm Rule"
+    },
+    "newRule": "Quy tắc mới",
+    "activitySearch": "Hoạt động tìm kiếm",
+    "chooseCondition": "Chọn ít nhất một điều kiện."
   },
   "cost": {
+    "title": "Chi phí (5D)",
     "tabs": {
-      "summary": "Tổng hợp"
+      "summary": "Tổng hợp",
+      "items": "Đơn giá",
+      "rules": "Quy tắc chi phí",
+      "learned": "Ánh xạ đã học"
     },
     "summary": {
+      "calculating": "Đang tính…",
       "kpis": {
-        "elements": "Cấu kiện"
+        "total": "Tổng chi phí",
+        "elements": "Cấu kiện",
+        "lines": "Dòng chi phí",
+        "missing": "Thiếu số lượng"
       },
+      "models": "Mô hình: {{list}}",
       "groups": {
+        "category": "Theo thể loại",
         "storey": "Theo tầng",
-        "class": "Theo lớp"
-      }
+        "class": "Theo lớp",
+        "activity": "Theo hoạt động"
+      },
+      "missingElements": "Các yếu tố với thiếu số lượng ({{count}})"
     },
     "columns": {
+      "quantity": "Số lượng",
+      "amount": "Tổng số",
       "element": "Cấu kiện",
       "rule": "Quy tắc"
+    },
+    "chart": {
+      "title": "Lưu chuyển tiền tệ",
+      "forecast": "Dự báo",
+      "unscheduled": "{{amount}} không liên quan đến một hoạt động không phải là trên đường cong"
+    },
+    "items": {
+      "deleteTitle": "Xóa đơn vị tỷ lệ",
+      "deleteConfirm": "Xóa “{{code}}”? Các quy tắc chi phí sử dụng tỷ lệ đơn vị này cũng bị xóa.",
+      "searchPlaceholder": "Tìm kiếm theo mã hàng hoặc mô tả",
+      "count_one": "{{count}} mục",
+      "count_other": "{{count}} mục",
+      "empty": "Không có đơn giá. Nhập danh sách Excel hoặc thêm chúng vào bên dưới.",
+      "codePlaceholder": "Mã hàng",
+      "pricePlaceholder": "Đơn vị tỷ lệ (⁇)",
+      "actions": {
+        "add": "+ thêm"
+      }
+    },
+    "rules": {
+      "total": "Tổng số: {{amount}}",
+      "noItems": "Thêm hoặc nhập đơn giá trước.",
+      "empty": "Không có quy tắc chi phí cho mô hình này.",
+      "codeFromProperty": "Mã mục từ tài sản",
+      "activity": "hoạt động {{code}}",
+      "missing_one": "{{count}} không có số lượng",
+      "missing_other": "{{count}} không có số lượng",
+      "added": "Quy tắc chi phí thêm.",
+      "actions": {
+        "add": "+ thêm quy tắc chi phí"
+      }
+    },
+    "newRule": {
+      "title": "Quy tắc chi phí mới",
+      "missing_one": "{{count}} nguyên tố không có số lượng",
+      "missing_other": "{{count}} nguyên tố không có số lượng",
+      "options": {
+        "chooseItem": "Chọn mục",
+        "otherProperty": "Tài sản khác",
+        "from4d": "Từ liên kết 4D"
+      },
+      "quantitySource": "Số lượng nguồn",
+      "propertyName": "Tên dự án",
+      "multiplier": "Nhân",
+      "multiplierHint": "Nhân (ví dụ 100 kg / m3 để gia cố)"
     }
   },
   "poz": {
+    "title": "Đề xuất mục",
+    "intro": "Đơn giá đề xuất cho các nhóm phần tử của {{model}}. Các hàng được chấp nhận trở thành quy tắc chi phí và được đề xuất đầu tiên trong các dự án sau này.",
+    "useAi": "Sử dụng AI",
+    "aiUsed": "AI: {{model}}",
+    "aiNotUsed": "AI không được sử dụng.",
+    "aiError": "AI không có sẵn ({{error}}). Hiển thị các đề xuất từ khóa và từ khóa đã học.",
+    "loading": "Chuẩn bị đề xuất…",
+    "covered_one": "Nhóm {{count}} đã được định giá theo quy tắc chi phí.",
+    "covered_other": "{{count}} nhóm đã được định giá theo quy tắc chi phí.",
+    "empty": "Không còn nhóm nào để gợi ý.",
+    "elements_one": "{{count}} phần tử",
+    "elements_other": "{{count}} nguyên tố",
     "badge": "Đề xuất",
+    "changed": "Mục thay đổi; chấp nhận dạy lựa chọn này.",
+    "confidence": "Niềm tin {{value}}%",
+    "selectedTotal": "Số tiền đã chọn: {{amount}}",
+    "selectRow": "Chọn {{group}}",
+    "itemFor": "Mục cho {{group}}",
+    "rejectRow": "Từ chối đề xuất cho {{group}}",
+    "rejected": "{{code}} sẽ không được đề xuất cho nhóm này một lần nữa.",
+    "accepted_one": "Quy tắc chi phí {{count}} được thêm vào.",
+    "accepted_other": "{{count}} quy tắc chi phí được thêm vào.",
+    "unmatched": "Nhóm không có đề xuất ({{count}})",
     "columns": {
       "select": "Chọn",
+      "group": "Nhóm phần tử",
+      "item": "Mục đề xuất",
       "source": "Nguồn"
     },
     "source": {
-      "ai": "AI"
+      "memory": "Đã học",
+      "ai": "AI",
+      "keywords": "Từ khóa"
+    },
+    "actions": {
+      "open": "Đề xuất mục",
+      "refresh": "Gợi ý lại",
+      "reject": "Từ chối",
+      "accept_one": "Biến lựa chọn thành quy tắc ({{count}})",
+      "accept_other": "Biến lựa chọn thành quy tắc ({{count}})"
     },
     "learned": {
+      "intro": "Nhóm phần tử được chấp nhận và từ chối ↔ ánh xạ mục, được chia sẻ bởi tất cả các dự án. Xóa ánh xạ sai ở đây.",
+      "empty": "Chưa học được gì. Các hàng bạn chấp nhận trong Đề xuất mục xuất hiện ở đây.",
+      "decision": "Quyết định",
+      "uses": "Phê duyệt",
       "decisions": {
+        "accepted": "Chấp nhận",
         "rejected": "Từ chối"
-      }
-    }
+      },
+      "remove": "Xóa bản đồ {{code}}",
+      "deleteTitle": "Xóa bản đồ",
+      "deleteConfirm": "Xóa bản đồ {{group}} ↔ {{code}}? Các quy tắc chi phí hiện tại vẫn giữ nguyên."
+    },
+    "noItems": "Dự án này chưa có đơn giá. Thêm chúng hoặc nhập danh sách Excel theo Lịch biểu → Chi phí (5D) → Đơn giá."
   }
 }

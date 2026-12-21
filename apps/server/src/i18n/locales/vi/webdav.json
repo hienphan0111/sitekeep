@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "path": "Thư mục hoặc tệp"
+  },
+  "errors": {
+    "depth": "Danh sách độ sâu vô hạn không được hỗ trợ; sử dụng Độ sâu: 0 hoặc 1.",
+    "collection": "Đây là thư mục; chọn tệp cần tải về.",
+    "noDownload": "Bạn không được phép tải xuống tệp này.",
+    "readOnly": "Việc lưu thông qua chế độ xem trên màn hình nền được tắt; quản trị viên có thể bật chế độ này trong Trung tâm Quyền riêng tư. Tải lên tệp trong ứng dụng NNI-CDE.",
+    "method": "Phương pháp WebDAV này không được hỗ trợ.",
+    "invalidName": "Tên này không thể được sử dụng ở đây.",
+    "bodyTooLarge": "Cơ thể yêu cầu quá lớn.",
+    "tooLarge": "Giới hạn kích thước tệp đã bị vượt quá.",
+    "noParent": "Thư mục không tồn tại.",
+    "notHere": "Dự án và cấp cao nhất không thể thay đổi thông qua chế độ xem trên màn hình nền; sử dụng ứng dụng NNI-CDE.",
+    "exists": "Cái gì đó có tên này đã tồn tại ở đây.",
+    "mkcolBody": "Một thư mục mới không nhận thân yêu cầu.",
+    "destination": "Điểm đến phải là một địa chỉ của ô xem màn hình nền này.",
+    "otherProject": "Các tệp và thư mục không thể được di chuyển hoặc sao chép sang một dự án khác; sử dụng ứng dụng NNI-CDE.",
+    "samePath": "Nguồn và đích đến là như nhau.",
+    "replace": "Một tài liệu hoặc thư mục không thể được thay thế bằng một cái khác; xóa nó trước tiên trong ứng dụng NNI-CDE hoặc chọn một tên khác.",
+    "replaceFolder": "Một thư mục không thể được thay thế bằng một tệp.",
+    "copyFolder": "Thư mục không thể được sao chép thông qua chế độ xem màn hình nền; sao chép các tệp hoặc sử dụng ứng dụng NNI-CDE.",
+    "lockGone": "Khóa đã hết hạn sử dụng hoặc thuộc về người khác.",
+    "lockToken": "Phần đầu Lock-Token bị thiếu."
+  }
+}

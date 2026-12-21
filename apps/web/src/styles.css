@@ -242,16 +242,9 @@ label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2);
 .topbar a { color: var(--topbar-muted, #b4bcc7); white-space: nowrap; }
 .topbar a:hover { color: #fff; text-decoration: none; }
 .brand { display: flex; align-items: center; gap: 9px; padding-right: 4px; color: #fff !important; font-size: 15px; font-weight: 700; }
-.brand-mark { display: block; flex-shrink: 0; }
-/* On dark backgrounds the mark's archive layer uses the lighter navy of sitekeep-mark-dark.svg. */
-.topbar, .login-showcase, [data-theme="dark"] {
-  --brand-mark-top: #4a7db8;
-  --brand-mark-left: #2e5a8a;
-  --brand-mark-right: #1f3a5f;
-}
-/* SiteKeep wordmark (docs/brand/README.md): "Site" in the text colour, "Keep" in amber. */
+.brand-mark { display: block; flex-shrink: 0; border-radius: 18%; background: #fff; }
+.nni-company { width: 184px; height: auto; background: #fff; border-radius: 6px; overflow: hidden; }
 .brand-name { display: inline; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
-.brand-name-keep { color: var(--brand-keep, #d9861c); }
 .brand-edition { display: inline-block; margin-left: 9px; font-size: 0.5em; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.72; vertical-align: middle; }
 .topbar-sep { width: 1px; height: 22px; margin: 0 8px; background: rgba(255, 255, 255, 0.14); }
 
@@ -1219,8 +1212,7 @@ button.link-button { border: 0; background: transparent; padding: 0; color: var(
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.login-logo-mark { display: grid; place-items: center; }
-.login-logo { flex: 0 0 auto; font-size: 26px; --brand-keep: #f2a33a; }
+.login-logo { flex: 0 0 auto; font-size: 24px; flex-wrap: wrap; gap: 20px; }
 .login-hero { flex: 0 0 auto; max-width: 610px; margin: auto 0 0; }
 .login-eyebrow {
   display: inline-flex;
@@ -2387,7 +2379,7 @@ button.qty-toggle { text-decoration: none; font-weight: 600; text-align: left; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; word-break: break-word; }
 
-/* About SiteKeep (features/about) */
+/* About NNI-CDE (features/about) */
 .about-page { max-width: 880px; }
 .about-standalone { min-height: 100%; }
 .about-title { display: flex; align-items: center; gap: 12px; margin: 0; }

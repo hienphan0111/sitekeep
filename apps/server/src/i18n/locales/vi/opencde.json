@@ -1,11 +1,66 @@
 {
+  "errors": {
+    "bearerRequired": "Cần có mã thông báo truy cập hợp lệ (Bearer).",
+    "expired": {
+      "session": "Phiên chạy đã hết hạn. Bắt đầu lại từ ứng dụng.",
+      "link": "Liên kết đã hết hạn. Bắt đầu lại từ ứng dụng.",
+      "callback": "Thời gian chờ của ứng dụng đã hết hạn. Bắt đầu lại từ ứng dụng."
+    },
+    "noDocumentsScope": "Mã thông báo truy cập này không có quyền API Tài liệu OpenCDE (tài liệu hoặc tài liệu:đọc).",
+    "readOnlyScope": "Mã thông báo truy cập này chỉ có thể chọn và tải xuống tài liệu (tài liệu:đọc); tải lên cần sự cho phép của tài liệu.",
+    "callbackInvalid": "callback.url không phải là một địa chỉ hợp lệ.",
+    "callbackTooLong": "callback.url quá dài.",
+    "callbackParts": "callback.url không thể chứa đoạn #, tên người dùng hoặc mật khẩu.",
+    "callbackLoopbackOnly": "Với mã thông báo truy cập API, bạn chỉ có thể quay lại một địa chỉ trên máy tính này (127.0.0.1, localhost).",
+    "clientNotFound": "Không tìm thấy ứng dụng.",
+    "callbackNotRegistered": "callback.url không phải là một trong những địa chỉ chuyển hướng đã đăng ký của ứng dụng (Quản trị → Ứng dụng OAuth).",
+    "sessionFileIdsUnique": "session_file_id giá trị phải là duy nhất.",
+    "documentIdNotFound": "document_id không tìm thấy hoặc bạn không có quyền xem nó: {{id}}",
+    "uploadPending": "Chi tiết tải lên chưa được hoàn tất trên trang CDE.",
+    "uploadCancelled": "Việc tải lên đã bị hủy bỏ.",
+    "unknownSessionFileId": "Không rõ session_file_id: {{id}}",
+    "fileAlreadyUploaded": "{{name}} đã được tải lên.",
+    "fileUploadCancelled": "Việc tải lên {{name}} đã bị hủy bỏ.",
+    "fileTooLarge": "{{name}} có thể có tối đa {{max}} byte (max_size_in_bytes).",
+    "fileEmpty": "{{name}} trống; không thể tải lên một tệp trống.",
+    "selectionPending": "Việc lựa chọn tài liệu chưa được hoàn tất trên trang CDE.",
+    "noDownloadPermission": "Bạn không có quyền tải xuống tệp này.",
+    "resourceNotFound": "Tài nguyên hoặc phiên bản Tài liệu OpenCDE này không tồn tại.",
+    "thisFileAlreadyUploaded": "Tệp này đã được tải lên.",
+    "sendSizesFirst": "Gửi kích thước tệp với upload_documents_url trước.",
+    "partSizeDeclared": "Phần {{index}} phải là {{expected}} byte (nhận được nội dung-Chiều dài: {{declared}}).",
+    "partTooLarge": "Phần {{index}} lớn hơn {{expected}} byte.",
+    "partSizeReceived": "Phần {{index}} phải là {{expected}} byte; nhận được {{size}} byte.",
+    "thisFileUploadCancelled": "Việc tải lên tệp này đã bị hủy bỏ.",
+    "uploadPartsFirst": "Tải phần tệp lên trước.",
+    "missingParts": "Thiếu phần: {{parts}}.",
+    "noTargetFolder": "Chưa chọn thư mục đích.",
+    "namingStandard": "Tên tệp không tuân theo tiêu chuẩn đặt tên của thư mục: {{errors}}",
+    "fileSizeMismatch": "Tệp phải là {{expected}} byte; các phần là {{size}} byte.",
+    "cannotCancelUploaded": "Tệp này đã được tải lên; không thể hủy bỏ.",
+    "browserOnly": "Trang này chỉ có thể được sử dụng với một phiên trình duyệt.",
+    "linkOtherUser": "Liên kết này được tạo cho người dùng khác. Đăng nhập bằng tài khoản bạn đã kết nối trong ứng dụng.",
+    "linkOtherBrowser": "Liên kết này đã được mở trong một trình duyệt khác. Bắt đầu lại từ ứng dụng.",
+    "alreadyCompleted": "Thao tác này đã được hoàn thành. Để tải lên lại, hãy bắt đầu lại từ ứng dụng.",
+    "documentToUpdateMissing": "Không tìm thấy tài liệu cần cập nhật (có thể đã bị xóa).",
+    "invalidFileName": "Tên tệp không hợp lệ.",
+    "extensionChanged": "Không thể thay đổi phần mở rộng tệp (. {{ext}}).",
+    "duplicateName": "Cùng một tên đã được đưa ra cho hai tệp.",
+    "namingStandardShort": "Không tuân theo tiêu chuẩn đặt tên: {{errors}}",
+    "documentNotInProject": "Tài liệu cần cập nhật không tìm thấy trong dự án này. Chọn đúng dự án.",
+    "fixFields": "Một số chi tiết bị thiếu hoặc không chính xác. Vui lòng sửa các trường được tô sáng.",
+    "selectionMissing": "Một số tài liệu đã chọn không được tìm thấy hoặc bạn không có quyền xem chúng."
+  },
   "entities": {
+    "session": "Phiên chạy",
     "file": "Tệp",
     "document": "Hồ sơ",
     "version": "Phiên bản",
     "part": "Phần",
+    "link": "Liên kết",
     "folder": "Thư mục"
   },
+  "thisComputer": "{{host}} (máy tính này)",
   "metadata": {
     "project": "Dự án",
     "folder": "Thư mục",
@@ -16,5 +71,8 @@
     "size": "Kích thước",
     "description": "Mô tả",
     "securityClass": "Cấp bảo mật"
+  },
+  "defaults": {
+    "accessToken": "Mã thông báo truy cập API"
   }
 }

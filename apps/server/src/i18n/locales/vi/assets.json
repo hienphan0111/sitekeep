@@ -1,7 +1,13 @@
 {
   "entities": {
+    "asset": "Tài sản",
     "location": "Vị trí",
     "document": "Hồ sơ"
+  },
+  "errors": {
+    "codeInUse": "Dự án này đã có một tài sản với mã {{code}}.",
+    "editRole": "Chỉ người tạo và quản trị viên dự án của nó mới có thể thay đổi hoặc xóa một tài sản.",
+    "warrantyBeforeInstall": "Việc bảo hành không thể kết thúc trước ngày cài đặt."
   },
   "status": {
     "planned": "Theo kế hoạch",

@@ -1,8 +1,12 @@
-<p align="center"><img src="apps/web/public/brand/sitekeep-logo-horizontal.svg" alt="SiteKeep" width="320"></p>
+<p align="center"><img src="apps/web/public/brand/nni.png" alt="Nhat Nam Infotech" width="260"></p>
 
-# SiteKeep
+# NNI-CDE
 
-**[Tiếng Việt · Cài đặt và sử dụng mẫu ISO 19650](README.vi.md)** · Vietnamese community fork, beta. This branch starts in Vietnamese and falls back to English.
+**[Tiếng Việt · Cài đặt và sử dụng NNI-CDE](README.vi.md)**
+
+This independent Vietnamese fork of [SiteKeep Community](https://github.com/sitekeephq/sitekeep) includes four project templates, a localized BIM viewer and NNI branding. Build this branch from source to run NNI-CDE. The following upstream documentation describes the original product and its distribution channels.
+
+## SiteKeep
 
 **An open-source, privacy-first common data environment (CDE) for construction projects.**
 

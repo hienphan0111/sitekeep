@@ -1,0 +1,41 @@
+{
+  "errors": {
+    "apiRequestFailed": "Yêu cầu API Autodesk không thể được hoàn thành.",
+    "connectionNotFound": "Không tìm thấy kết nối Autodesk.",
+    "reauthorise": "Kết nối Autodesk cần phải được ủy quyền lại.",
+    "invalidTokenResponse": "Autodesk OAuth trả về đáp ứng token không hợp lệ.",
+    "oauthRequestFailed": "Yêu cầu OAuth gặp lỗi",
+    "noProjectMember": "Không tìm thấy thành viên dự án cho Autodesk đồng bộ hóa.",
+    "notConfigured": "AUTODESK_CLIENT_ID và AUTODESK_ CALLBACK_URL không được cấu hình.",
+    "oauthNotConfigured": "Autodesk OAuth không được cấu hình.",
+    "callbackMissing": "Chi tiết gọi lại OAuth Autodesk bị thiếu.",
+    "oauthStateInvalid": "Phiên OAuth Autodesk không hợp lệ.",
+    "oauthStateExpired": "Phiên OAuth Autodesk đã hết hạn.",
+    "invalidJobPayload": "Tải trọng công việc đồng bộ hóa Autodesk không hợp lệ.",
+    "unavailableModules": "Mô-đun không có sẵn: {{modules}}",
+    "mcpDisabled": "Kết nối MCP đã bị tắt bởi Quản trị viên Hệ thống.",
+    "mcpTokenRequired": "Một mã thông báo truy cập API là bắt buộc: Ủy quyền: Người mang <token> (CDE → Tài khoản của tôi → Mã thông báo Truy cập API).",
+    "mcpPostOnly": "Máy phục vụ MCP này không có trạng thái; chỉ POST được hỗ trợ.",
+    "hubNotFound": "Không tìm thấy trung tâm của dự án Autodesk được kết nối. Đảm bảo tài khoản ủy quyền có thể truy cập vào dự án.",
+    "noStoredContent": "Phiên bản Autodesk này không có nội dung có thể tải xuống (ví dụ: mô hình chia sẻ công việc trên đám mây).",
+    "noDownloadUrl": "Autodesk đã không trả lại một địa chỉ tải về.",
+    "downloadFailed": "Không thể tải xuống tệp từ Autodesk (HTTP {{status}})."
+  },
+  "entities": {
+    "connection": "Autodesk kết nối"
+  },
+  "files": {
+    "alreadyQueued": "Tệp này đã được xếp hàng để nhập.",
+    "requesterInactive": "Người dùng đã bắt đầu nhập dữ liệu không còn hoạt động.",
+    "versionMismatch": "Phiên bản Autodesk không thuộc về tệp đã chọn.",
+    "folderGone": "Thư mục đích không còn tồn tại.",
+    "versionComment": "Autodesk Tài liệu: {{path}} (v {{version}})",
+    "browseFailed": "Autodesk Không thể đọc tài liệu (HTTP {{status}}): {{detail}}"
+  },
+  "catalog": {
+    "failed": "Không thể liệt kê các dự án ACC (HTTP {{status}})."
+  },
+  "records": {
+    "syncing": "Đồng bộ bản ghi đang chạy; hãy thử lại khi kết thúc."
+  }
+}

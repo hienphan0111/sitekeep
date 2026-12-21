@@ -1,11 +1,21 @@
 {
+  "errors": {
+    "invalidTime": "Không phải là ngày hoặc thời gian hợp lệ: {{value}}."
+  },
   "csv": {
     "columns": {
       "id": "Số",
+      "time": "Thời gian (UTC)",
       "project": "Dự án",
+      "user": "Người dùng",
       "action": "Thao tác",
+      "targetType": "Loại mục tiêu",
+      "targetId": "ID đích",
       "target": "Đích",
-      "details": "Chi tiết"
+      "ip": "Địa chỉ IP",
+      "userAgent": "Đại lý người dùng",
+      "details": "Chi tiết",
+      "hash": "Mã băm"
     },
     "personalRemoved": {
       "retention": "đã xóa theo thời hạn lưu",

@@ -123,12 +123,13 @@
     }
   },
   "topbar": {
-    "homeLabel": "Trang chủ SiteKeep",
+    "homeLabel": "Trang chủ NNI-CDE",
     "tour": "Hướng dẫn",
     "myTasks": "Việc của tôi",
     "project": "Dự án",
     "chooseProject": "Chọn dự án",
     "projects": "Dự án",
+    "noProjects": "Bạn không có dự án nào để tiếp cận.",
     "allProjects": "Xem tất cả dự án",
     "searchPages": "Tìm trang hoặc dự án",
     "searchProjects": "Tìm dự án",
@@ -137,8 +138,9 @@
     "accountSettings": "Cài đặt tài khoản",
     "systemAdmin": "Quản trị hệ thống",
     "signOut": "Đăng xuất",
-    "about": "Giới thiệu SiteKeep",
+    "about": "Giới thiệu NNI-CDE",
     "update": "Có bản cập nhật {{version}}",
+    "updateTitle": "NNI-CDE {{version}} có sẵn. Trạng thái hệ thống mở.",
     "updateDismiss": "Ẩn thông báo cập nhật",
     "help": "Trợ giúp cho trang này",
     "shortcuts": "Phím tắt"
@@ -148,6 +150,8 @@
     "closeMenu": "Đóng trình đơn dự án",
     "openMenu": "Trình đơn dự án",
     "ask": "Hỏi về dự án",
+    "askTitle": "Đặt câu hỏi cho dự án ({{shortcut}})",
+    "askBlocked": "Ask the Project không khả dụng trong khi Ask the Model đang mở.",
     "dismissMenu": "Đóng trình đơn",
     "projectAdmin": "Quản trị viên dự án",
     "projectMember": "Thành viên dự án",
@@ -155,10 +159,13 @@
     "collapse": "Thu gọn trình đơn",
     "expandShort": "Mở rộng",
     "breadcrumbs": "Vị trí",
-    "projects": "Dự án"
+    "projects": "Dự án",
+    "closed": "Dự án này đã đóng cửa (chỉ đọc) kể từ {{date}}: các tệp có thể được xem và tải xuống, không được tải lên hoặc thay đổi.",
+    "menuHidden": "Phần này được tắt cho vai trò của bạn trong dự án này. Hãy hỏi quản trị viên dự án để có quyền truy cập.",
+    "menuReadOnly": "Bạn chỉ có thể xem phần này; thay đổi không được lưu."
   },
   "app": {
-    "loading": "Đang tải SiteKeep…"
+    "loading": "Đang tải NNI-CDE…"
   },
   "notifications": {
     "title": "Thông báo",
@@ -175,6 +182,7 @@
     "otherProject": "Dự án khác",
     "empty": "Chưa có thông báo.",
     "allTitle": "Tất cả thông báo",
+    "settingsHint": "Lựa chọn email cho mỗi loại thông báo; thông báo luôn xuất hiện ở đây.",
     "accountLink": "Tất cả cài đặt tài khoản",
     "filter": {
       "project": "Dự án",
@@ -187,9 +195,13 @@
       "type": "Loại",
       "allTypes": "Tất cả loại",
       "otherType": "Khác"
-    }
+    },
+    "emptyHint": "Các bước được chỉ định cho bạn, ngày đáo hạn và kết quả xem xét xuất hiện ở đây.",
+    "emptyFiltered": "Không có thông báo nào khớp với các bộ lọc này.",
+    "emptyFilteredHint": "Xóa bộ lọc để xem tất cả thông báo của bạn."
   },
   "privacyBanner": {
+    "message": "Tất cả các kết nối bên ngoài đều tắt: máy chủ không kết nối bên ngoài mạng, AI chạy hoàn toàn cục bộ.",
     "link": "Trung tâm quyền riêng tư"
   },
   "assignee": {
@@ -221,14 +233,28 @@
   "attribute": {
     "invalid": "{{value}} (không hợp lệ)"
   },
+  "about": {
+    "viewer": "Trình xem chạy trên các thành phần nguồn mở của That Open Company (MIT)."
+  },
+  "apiErrors": {
+    "sheet": "Không thể đọc bảng (HTTP {{status}}).",
+    "file": "Không thể đọc tệp (HTTP {{status}})."
+  },
   "recordCard": {
     "due": "Hạn {{date}}"
   },
   "offline": {
+    "queuedMessage": "Không có kết nối: đã lưu trên thiết bị này. Nó sẽ được gửi khi kết nối trở lại (Đồng bộ hóa).",
     "badge": {
       "offline": "Ngoại tuyến",
       "syncing": "Chờ gửi",
-      "attention": "Kiểm tra đồng bộ"
+      "attention": "Kiểm tra đồng bộ",
+      "title": "{{count}} thay đổi trên thiết bị này đang chờ được gửi"
+    },
+    "notice": {
+      "sent": "{{count}} thay đổi ngoại tuyến đã được gửi.",
+      "failed": "{{count}} thay đổi ngoại tuyến không thể được gửi đi. Mở Đồng bộ hóa.",
+      "conflicts": "{{count}} thay đổi ngoại tuyến xung đột với một phiên bản mới hơn. Mở Đồng bộ hóa."
     },
     "status": {
       "pending": "Đang chờ",
@@ -246,18 +272,27 @@
     },
     "conflict": {
       "title": "Đã thay đổi trên máy chủ.",
+      "body": "Ai đó đã thay đổi bản ghi này sau khi bạn chỉnh sửa ngoại tuyến. Giữ phiên bản của máy chủ hoặc gửi bản ghi của bạn qua nó.",
+      "server": "Phiên bản máy chủ: {{title}} · {{time}}",
       "theirs": "Giữ bản trên máy chủ",
       "mine": "Gửi bản của tôi"
     },
     "page": {
       "title": "Đồng bộ",
+      "online": "Trực tuyến. Thay đổi được thực hiện mà không có kết nối được gửi tự động.",
+      "offline": "Ngoại tuyến. Các vấn đề mới, thay đổi vấn đề và mục nhập biểu mẫu được giữ trên thiết bị này và được gửi khi kết nối trở lại.",
+      "disabled": "Chế độ ngoại tuyến bị tắt bởi quản trị viên.",
       "sendNow": "Gửi ngay",
+      "stillOffline": "Vẫn không có kết nối; các thay đổi vẫn ở trên thiết bị này.",
       "retry": "Thử lại",
       "discard": "Bỏ",
       "discardTitle": "Bỏ thay đổi",
+      "discardMessage": "“{{what}}” sẽ bị xóa khỏi thiết bị này và không được gửi đi.",
       "discardAll": "Bỏ tất cả",
       "discardAllTitle": "Bỏ mọi thay đổi",
+      "discardAllMessage": "{{count}} thay đổi chờ trên thiết bị này sẽ được gỡ bỏ và không được gửi đi.",
       "empty": "Không có mục chờ gửi.",
+      "emptyHint": "Các vấn đề và biểu mẫu bạn lưu mà không có kết nối xuất hiện ở đây cho đến khi chúng được gửi đi.",
       "withPhoto": "Có ảnh hoặc tệp.",
       "open": "Mở"
     }
@@ -265,9 +300,11 @@
   "search": {
     "title": "Tìm trong dự án",
     "open": "Tìm kiếm",
+    "placeholder": "Mã tệp, vấn đề hoặc số công việc, tiêu đề, yếu tố mô hình …",
     "results": "Kết quả tìm kiếm",
     "searching": "Đang tìm…",
     "none": "Không tìm thấy kết quả.",
+    "hint": "Phím mũi tên để di chuyển, Enter để mở, Esc để đóng. Chỉ những gì bạn có thể đọc được hiển thị.",
     "groups": {
       "files": "Tệp",
       "issues": "Vấn đề",
@@ -283,9 +320,14 @@
   "shortcuts": {
     "title": "Phím tắt",
     "list": "Mở / đóng danh sách",
+    "new": "Bản ghi mới trên trang (số mới, công việc mới, tải lên …)",
+    "topSearch": "Tìm kiếm các trang hoặc dự án trong thanh trên cùng",
+    "projectSearch": "Tìm kiếm dự án (tệp, vấn đề, công việc…)",
     "ask": "Hỏi về dự án",
+    "escape": "Đóng hộp thoại, menu hoặc bảng điều khiển đang mở",
     "tab": "Di chuyển giữa nút và trường",
     "then": "sau đó",
+    "note": "Phím tắt không hoạt động khi bạn nhập trường dữ liệu.",
     "go": {
       "today": "Đến trang Hôm nay",
       "works": "Đến công việc",
@@ -299,7 +341,9 @@
   "feedback": {
     "open": "Góp ý",
     "tab": "Góp ý",
+    "tabTitle": "Gửi phản hồi hoặc báo cáo sự cố (B)",
     "title": "Góp ý",
+    "subtitle": "Báo cáo một vấn đề hoặc chia sẻ ý tưởng; nhóm của chúng tôi sử dụng chúng để cải thiện sản phẩm.",
     "close": "Đóng",
     "cancel": "Hủy",
     "send": "Gửi",
@@ -307,11 +351,13 @@
     "kinds": {
       "problem": {
         "title": "Báo sự cố",
-        "titlePlaceholder": "Mô tả ngắn lỗi gặp phải"
+        "titlePlaceholder": "Mô tả ngắn lỗi gặp phải",
+        "messagePlaceholder": "Điều gì đã xảy ra, và bạn mong đợi điều gì? Các bước để tái tạo giúp chúng tôi tìm thấy nó nhanh hơn."
       },
       "idea": {
         "title": "Đề xuất / góp ý",
-        "titlePlaceholder": "Tóm tắt ý tưởng hoặc câu hỏi"
+        "titlePlaceholder": "Tóm tắt ý tưởng hoặc câu hỏi",
+        "messagePlaceholder": "Chúng ta có thể làm gì tốt hơn? Phần nào trong công việc của bạn sẽ dễ dàng hơn?"
       }
     },
     "categories": {
@@ -330,10 +376,17 @@
       "images": "Ảnh",
       "pick": "Chọn ảnh,",
       "dropOrPaste": "kéo thả hoặc dán (Ctrl+V)",
+      "imageLimits": "1 hình ảnh: PNG, JPG hoặc WebP, tối đa {{mb}} MB. Một cái mới (hoặc ảnh chụp màn hình) thay thế nó.",
       "screenshot": "Thêm ảnh chụp trang này",
       "capturing": "Đang chụp màn hình…",
       "screenshotTag": "Ảnh chụp màn hình",
-      "remove": "Loại {{name}}"
+      "remove": "Loại {{name}}",
+      "noScreenshot": "Trình duyệt này không thể chụp ảnh màn hình; hãy thêm ảnh vào nếu bạn muốn.",
+      "imageProblem": {
+        "type": "Chỉ có thể thêm hình ảnh PNG, JPG và WebP.",
+        "size": "Hình ảnh quá lớn (tối đa {{mb}} MB)."
+      },
+      "screenshotInstead": "Sử dụng ảnh chụp màn hình của trang này để thay thế"
     },
     "context": {
       "title": "Gửi kèm lời nhắn",
@@ -343,8 +396,10 @@
       "devBuild": "Bản phát triển",
       "browser": "Trình duyệt",
       "language": "Ngôn ngữ",
-      "screen": "Màn hình · cửa sổ"
-    }
+      "screen": "Màn hình · cửa sổ",
+      "never": "Cookie, chi tiết phiên và những gì bạn đã nhập vào biểu mẫu không bao giờ được gửi. Trường mật khẩu trống trong ảnh chụp màn hình. Chỉ được giữ trên máy chủ này; quản trị viên hệ thống đọc nó."
+    },
+    "sent": "Cảm ơn bạn, phản hồi của bạn đã được nhận."
   },
   "theme": {
     "title": "Giao diện",

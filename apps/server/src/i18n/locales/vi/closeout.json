@@ -1,18 +1,78 @@
 {
+  "entities": {
+    "archive": "Đóng kho lưu"
+  },
+  "errors": {
+    "projectClosed": "Dự án này được đóng lại (chỉ đọc) sau khi đóng kho lưu trữ: các tệp có thể được xem và tải xuống, nhưng không được tải lên hoặc thay đổi. Quản trị viên hệ thống có thể mở lại nó.",
+    "busy": "Một kho lưu trữ đóng của dự án này đang được xây dựng. Chờ cho đến khi nó được hoàn thành.",
+    "nothingToArchive": "Không có gì để lưu trữ: không có tệp nào trong thư mục Phát hành hoặc Lưu trữ (hoặc Chia sẻ, khi được bao gồm).",
+    "tooLarge": "Kho lưu trữ sẽ chứa {{size}} GB, nhiều hơn giới hạn của {{max}} GB (CDE_CLOSEOUT_MAX_GB).",
+    "noDiskSpace": "Không đủ dung lượng đĩa cho kho lưu trữ: nó cần khoảng {{size}} GB cộng với dự trữ {{reserve}} GB, {{free}} GB miễn phí.",
+    "notReady": "Lưu trữ chưa sẵn sàng để tải về.",
+    "expired": "Thời gian tải xuống của kho lưu trữ này đã kết thúc và tệp của nó đã bị xóa. Xây dựng một kho lưu trữ mới.",
+    "archiveFirst": "Xây dựng một kho lưu trữ đóng hoàn chỉnh (không thiếu hoặc thay đổi tệp) trước khi đóng dự án.",
+    "alreadyClosed": "Dự án đã đóng cửa.",
+    "notClosed": "Dự án chưa đóng cửa.",
+    "reopenAdminOnly": "Chỉ có quản trị viên hệ thống mới có thể mở lại một dự án đã đóng.",
+    "projectArchived": "Dự án này được lưu trữ (chỉ đọc). Quản trị viên hệ thống có thể khôi phục nó trong Quản trị → Dự án."
+  },
   "manifestCsv": {
     "yes": "Có",
     "no": "Không",
     "columns": {
+      "path": "Đường dẫn",
       "documentCode": "Mã hồ sơ",
+      "containerId": "ID container",
+      "fileId": "ID tệp",
+      "versionId": "Phiên bản ID",
       "version": "Phiên bản",
+      "latest": "Mới nhất",
       "revision": "Lần sửa đổi",
       "suitability": "Mục đích sử dụng",
       "cdeState": "Trạng thái CDE",
+      "cdeStatus": "Trạng thái CDE",
+      "size": "Kích thước (byte)",
       "sha256": "SHA-256",
+      "integrity": "Tính toàn vẹn",
       "uploadedBy": "Người tải lên",
+      "uploadedAt": "Tải lên lúc (UTC)",
+      "approvals": "Phê duyệt",
       "supersededBy": "Bị thay thế bởi",
       "supersedes": "Thay thế cho",
-      "namingStandard": "quy tắc đặt tên"
+      "namingStandard": "quy tắc đặt tên",
+      "namingResult": "Kiểm tra tên"
+    }
+  },
+  "readme": {
+    "title": "NNI-CDE đóng kho lưu trữ",
+    "project": "Dự án: {{code}} {{name}}",
+    "created": "Đã tạo: {{at}} (UTC) bởi {{user}}",
+    "scope": "Công bố và Lưu trữ thông tin",
+    "scopeWithShared": "Chia sẻ, phát hành và lưu trữ thông tin",
+    "versionsAll": "mỗi phiên bản của mỗi tệp",
+    "versionsLatest": "phiên bản hiện tại của mỗi tệp",
+    "scopeLine": "Nội dung: {{scope}}, {{versions}}",
+    "counts": "{{files}} tệp, {{versions}} phiên bản, {{bytes}} byte",
+    "purpose": "Gói này lưu trữ mô hình thông tin dự án tại dự án đóng cửa (ISO 19650-2:2018, 5.8.1). Nó giữ các tệp trong cấu trúc thư mục của dự án với siêu dữ liệu, phê duyệt và liên kết vượt qua của chúng và nhật ký kiểm toán của dự án.",
+    "contents": "Nội dung của gói:",
+    "files": "các tệp, trong cấu trúc thư mục của dự án; phiên bản cũ hơn là \"name (V2).ext\"",
+    "manifestJson": "một mục nhập cho mỗi phiên bản: mã tài liệu, vùng chứa, sửa đổi, sự phù hợp, trạng thái CDE, kích thước, SHA-256, trình tải lên, phê duyệt, liên kết chồng chéo, kiểm tra tiêu chuẩn đặt tên (lập trình duyệt {{schema}})",
+    "manifestCsv": "giống như một bảng, một hàng cho mỗi phiên bản (\";\" tách biệt, UTF-8)",
+    "auditCsv": "nhật ký kiểm toán của dự án lên đến mục {{id}}, không có địa chỉ IP và trình duyệt",
+    "auditVerify": "kiểm tra chuỗi kiểm toán được thực hiện khi kho lưu trữ được xây dựng",
+    "sums": "SHA-256 của mọi tệp trong gói",
+    "chain": "Kiểm tra chuỗi kiểm toán: {{result}}",
+    "chainOk": "nguyên vẹn, {{count}} mục được kiểm tra",
+    "chainBroken": "GÃY tại mục {{id}} ({{reason}})",
+    "head": "Mục kiểm toán mới nhất: {{id}}, {{at}}, băm {{hash}}",
+    "noHead": "Nhật ký kiểm tra chưa có mục nhập chuỗi.",
+    "recordHead": "Giữ hàm băm này bên ngoài NNI-CDE: bất kỳ thay đổi, xóa hoặc chèn mục kiểm toán nào sau đó cho đến mục kiểm toán đó đều làm cho việc kiểm tra chuỗi không thành công.",
+    "check": "Để kiểm tra gói: sha256sum -c SHA256SUMS (Linux, macOS: shasum -a 256 -c SHA256sumS). Cột toàn vẹn của bản kê khai cho biết liệu mỗi tệp có khớp với SHA-256 được lưu trữ khi nó được tải lên hay không.",
+    "problems_one": "{{count}} tệp không thể được lưu trữ như được lưu trữ:",
+    "problems_other": "{{count}} tệp không thể được lưu trữ như được lưu trữ:",
+    "integrity": {
+      "missing": "thiếu trong kho lưu trữ",
+      "mismatch": "nội dung không khớp với SHA-256 được lưu trữ"
     }
   }
 }

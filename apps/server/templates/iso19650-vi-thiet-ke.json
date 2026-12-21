@@ -1,0 +1,637 @@
+{
+  "format": "7d-cde/project-template@2",
+  "name": {
+    "vi": "NNI · Thiết kế (ISO 19650)",
+    "en": "NNI · Design (Vietnamese)"
+  },
+  "description": {
+    "vi": "Phối hợp mô hình theo bộ môn, xem xét thiết kế và phát hành bản vẽ. Mẫu bốn bên, kiểm tra mã từ WIP. Điều chỉnh mã UK NA và thời hạn theo BEP.",
+    "en": "Vietnamese Design example. Four parties, naming from WIP, UK NA codes and sample deadlines."
+  },
+  "language": "vi",
+  "modules": {
+    "correspondence": true,
+    "rfi": true,
+    "submittals": true,
+    "meetings": false,
+    "transmittals": true,
+    "issues": true,
+    "reviews": true,
+    "forms": false,
+    "coordination": true,
+    "schedule": false,
+    "spec": false,
+    "reports": true
+  },
+  "cde": {
+    "codeScheme": "iso_uk_na",
+    "enforceTransitions": true,
+    "wipPolicy": "team_only",
+    "adminSeesWip": true,
+    "archiveFolder": "04-ARCHIVED (Lưu trữ)",
+    "containerStandard": "Mã hồ sơ ISO 19650",
+    "taskTeams": [
+      {
+        "slot": "idare"
+      },
+      {
+        "slot": "musavir"
+      },
+      {
+        "slot": "tasarimci",
+        "lead": true
+      },
+      {
+        "slot": "yuklenici"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "wip",
+        "mode": "direct"
+      },
+      {
+        "from": "wip",
+        "to": "shared",
+        "mode": "review",
+        "workflow": "Kiểm tra nội bộ trước khi chia sẻ"
+      },
+      {
+        "from": "shared",
+        "to": "wip",
+        "mode": "auto"
+      },
+      {
+        "from": "shared",
+        "to": "published",
+        "mode": "review",
+        "workflow": "Tư vấn xem xét → Chủ đầu tư chấp thuận"
+      },
+      {
+        "from": "published",
+        "to": "archived",
+        "mode": "auto"
+      }
+    ]
+  },
+  "deliveryPlan": {
+    "milestones": [
+      {
+        "code": "M1",
+        "name": "Phương án thiết kế",
+        "offsetDays": 30
+      },
+      {
+        "code": "M2",
+        "name": "Phối hợp liên bộ môn",
+        "offsetDays": 60
+      },
+      {
+        "code": "M3",
+        "name": "Phát hành thiết kế",
+        "offsetDays": 90
+      }
+    ]
+  },
+  "slots": [
+    {
+      "key": "idare",
+      "label": "Chủ đầu tư",
+      "party": "client",
+      "code": "CDT",
+      "description": "Xem xét và chấp thuận hồ sơ để phát hành."
+    },
+    {
+      "key": "musavir",
+      "label": "Tư vấn",
+      "party": "consultant",
+      "code": "TV",
+      "description": "Kiểm tra hồ sơ đã chia sẻ trước khi trình chủ đầu tư."
+    },
+    {
+      "key": "tasarimci",
+      "label": "Đơn vị thiết kế",
+      "party": "designer",
+      "code": "TK",
+      "description": "Lập hồ sơ thiết kế và trình kiểm tra nội bộ."
+    },
+    {
+      "key": "yuklenici",
+      "label": "Nhà thầu",
+      "party": "contractor",
+      "code": "NT",
+      "description": "Lập hồ sơ thi công, phối hợp mô hình và trình kiểm tra nội bộ."
+    }
+  ],
+  "folders": [
+    {
+      "name": "01-WIP (Đang thực hiện)",
+      "state": "wip",
+      "children": [
+        {
+          "name": "Chủ đầu tư",
+          "grants": [
+            {
+              "slot": "idare",
+              "level": "edit"
+            }
+          ],
+          "naming": "Mã hồ sơ ISO 19650",
+          "children": [
+            {
+              "name": "01-Kiến trúc",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "02-Kết cấu",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "03-Cơ điện",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "04-Phối hợp BIM",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            }
+          ]
+        },
+        {
+          "name": "Tư vấn",
+          "grants": [
+            {
+              "slot": "musavir",
+              "level": "edit"
+            }
+          ],
+          "naming": "Mã hồ sơ ISO 19650",
+          "children": [
+            {
+              "name": "01-Kiến trúc",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "02-Kết cấu",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "03-Cơ điện",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "04-Phối hợp BIM",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            }
+          ]
+        },
+        {
+          "name": "Đơn vị thiết kế",
+          "grants": [
+            {
+              "slot": "tasarimci",
+              "level": "edit"
+            }
+          ],
+          "naming": "Mã hồ sơ ISO 19650",
+          "children": [
+            {
+              "name": "01-Kiến trúc",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "02-Kết cấu",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "03-Cơ điện",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "04-Phối hợp BIM",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            }
+          ]
+        },
+        {
+          "name": "Nhà thầu",
+          "grants": [
+            {
+              "slot": "yuklenici",
+              "level": "edit"
+            }
+          ],
+          "naming": "Mã hồ sơ ISO 19650",
+          "children": [
+            {
+              "name": "01-Kiến trúc",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "02-Kết cấu",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "03-Cơ điện",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            },
+            {
+              "name": "04-Phối hợp BIM",
+              "state": "wip",
+              "naming": "Mã hồ sơ ISO 19650"
+            }
+          ]
+        }
+      ],
+      "naming": "Mã hồ sơ ISO 19650"
+    },
+    {
+      "name": "02-SHARED (Đã chia sẻ)",
+      "state": "shared",
+      "naming": "Mã hồ sơ ISO 19650",
+      "gate": true,
+      "grants": [
+        {
+          "slot": "*",
+          "level": "view_download_markup"
+        }
+      ],
+      "children": [
+        {
+          "name": "01-Phối hợp liên bộ môn",
+          "state": "shared",
+          "naming": "Mã hồ sơ ISO 19650",
+          "gate": true,
+          "stateLabel": "Phối hợp liên bộ môn"
+        },
+        {
+          "name": "02-Xử lý vấn đề BCF",
+          "state": "shared",
+          "naming": "Mã hồ sơ ISO 19650",
+          "gate": true,
+          "stateLabel": "Xử lý vấn đề BCF"
+        },
+        {
+          "name": "03-Trình duyệt thiết kế",
+          "state": "shared",
+          "naming": "Mã hồ sơ ISO 19650",
+          "gate": true,
+          "stateLabel": "Trình duyệt thiết kế"
+        }
+      ]
+    },
+    {
+      "name": "03-PUBLISHED (Đã phát hành)",
+      "state": "published",
+      "naming": "Mã hồ sơ ISO 19650",
+      "gate": true,
+      "grants": [
+        {
+          "slot": "*",
+          "level": "view_download"
+        }
+      ],
+      "children": [
+        {
+          "name": "01-Mô hình thiết kế",
+          "state": "published",
+          "naming": "Mã hồ sơ ISO 19650",
+          "gate": true,
+          "stateLabel": "Mô hình thiết kế"
+        },
+        {
+          "name": "02-Bản vẽ được duyệt",
+          "state": "published",
+          "naming": "Mã hồ sơ ISO 19650",
+          "gate": true,
+          "stateLabel": "Bản vẽ được duyệt"
+        },
+        {
+          "name": "03-Thuyết minh và tính toán",
+          "state": "published",
+          "naming": "Mã hồ sơ ISO 19650",
+          "gate": true,
+          "stateLabel": "Thuyết minh và tính toán"
+        }
+      ]
+    },
+    {
+      "name": "04-ARCHIVED (Lưu trữ)",
+      "state": "archived",
+      "grants": [
+        {
+          "slot": "idare",
+          "level": "view_download"
+        }
+      ]
+    }
+  ],
+  "namingStandards": [
+    {
+      "name": "Mã hồ sơ ISO 19650",
+      "delimiter": "-",
+      "fields": [
+        {
+          "name": "Dự án",
+          "type": "list",
+          "values": [
+            {
+              "code": "{PROJE}",
+              "description": "Mã dự án"
+            }
+          ]
+        },
+        {
+          "name": "Bên khởi tạo",
+          "type": "list",
+          "values": [
+            {
+              "code": "{slot:idare}",
+              "description": "{firma:idare}"
+            },
+            {
+              "code": "{slot:musavir}",
+              "description": "{firma:musavir}"
+            },
+            {
+              "code": "{slot:tasarimci}",
+              "description": "{firma:tasarimci}"
+            },
+            {
+              "code": "{slot:yuklenici}",
+              "description": "{firma:yuklenici}"
+            }
+          ]
+        },
+        {
+          "name": "Khối tích hoặc hệ thống",
+          "type": "list",
+          "values": [
+            {
+              "code": "ZZ",
+              "description": "Tất cả khu vực"
+            },
+            {
+              "code": "XX",
+              "description": "Không áp dụng"
+            },
+            {
+              "code": "A1",
+              "description": "Khối A1"
+            },
+            {
+              "code": "B1",
+              "description": "Khối B1"
+            },
+            {
+              "code": "HT",
+              "description": "Hạ tầng chung"
+            }
+          ]
+        },
+        {
+          "name": "Cao trình hoặc vị trí",
+          "type": "list",
+          "values": [
+            {
+              "code": "ZZ"
+            },
+            {
+              "code": "XX"
+            },
+            {
+              "code": "B2"
+            },
+            {
+              "code": "B1"
+            },
+            {
+              "code": "00"
+            },
+            {
+              "code": "01"
+            },
+            {
+              "code": "02"
+            },
+            {
+              "code": "03"
+            },
+            {
+              "code": "RF"
+            },
+            {
+              "code": "10",
+              "description": "Tầng 10"
+            },
+            {
+              "code": "04",
+              "description": "Tầng 4"
+            },
+            {
+              "code": "05",
+              "description": "Tầng 5"
+            },
+            {
+              "code": "06",
+              "description": "Tầng 6"
+            },
+            {
+              "code": "07",
+              "description": "Tầng 7"
+            },
+            {
+              "code": "08",
+              "description": "Tầng 8"
+            },
+            {
+              "code": "09",
+              "description": "Tầng 9"
+            }
+          ]
+        },
+        {
+          "name": "Loại thông tin",
+          "type": "list",
+          "values": [
+            {
+              "code": "M3",
+              "description": "Mô hình 3D"
+            },
+            {
+              "code": "DR",
+              "description": "Bản vẽ"
+            },
+            {
+              "code": "RP",
+              "description": "Báo cáo"
+            },
+            {
+              "code": "SP",
+              "description": "Chỉ dẫn kỹ thuật"
+            },
+            {
+              "code": "SH",
+              "description": "Bảng biểu"
+            },
+            {
+              "code": "CO",
+              "description": "Công văn"
+            },
+            {
+              "code": "CM",
+              "description": "Mô hình tổng hợp"
+            },
+            {
+              "code": "RI",
+              "description": "Yêu cầu cung cấp thông tin"
+            },
+            {
+              "code": "CA",
+              "description": "Tính toán thiết kế"
+            },
+            {
+              "code": "CR",
+              "description": "Báo cáo xung đột"
+            },
+            {
+              "code": "BE",
+              "description": "Kế hoạch thực hiện BIM"
+            }
+          ]
+        },
+        {
+          "name": "Vai trò hoặc bộ môn",
+          "type": "list",
+          "values": [
+            {
+              "code": "A",
+              "description": "Kiến trúc"
+            },
+            {
+              "code": "S",
+              "description": "Kết cấu"
+            },
+            {
+              "code": "M",
+              "description": "Cơ khí"
+            },
+            {
+              "code": "E",
+              "description": "Điện"
+            },
+            {
+              "code": "C",
+              "description": "Hạ tầng"
+            },
+            {
+              "code": "L",
+              "description": "Cảnh quan"
+            },
+            {
+              "code": "Z",
+              "description": "Tổng hợp"
+            },
+            {
+              "code": "P",
+              "description": "Cấp thoát nước"
+            },
+            {
+              "code": "F",
+              "description": "Phòng cháy chữa cháy"
+            },
+            {
+              "code": "I",
+              "description": "Nội thất"
+            },
+            {
+              "code": "B",
+              "description": "Điều phối BIM"
+            }
+          ]
+        },
+        {
+          "name": "Số thứ tự",
+          "type": "number",
+          "digits": 4
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Tư vấn xem xét → Chủ đầu tư chấp thuận",
+      "kind": "review",
+      "steps": [
+        {
+          "name": "Tư vấn xem xét",
+          "assignees": [
+            {
+              "slot": "musavir"
+            }
+          ],
+          "rule": "any",
+          "days": 7,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "reviewed",
+            "revise_resubmit",
+            "rejected"
+          ]
+        },
+        {
+          "name": "Chủ đầu tư chấp thuận",
+          "assignees": [
+            {
+              "slot": "idare"
+            }
+          ],
+          "rule": "any",
+          "days": 10,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kiểm tra nội bộ trước khi chia sẻ",
+      "kind": "review",
+      "steps": [
+        {
+          "name": "Quản trị viên dự án kiểm tra",
+          "assignees": [
+            {
+              "role": "project_admin"
+            }
+          ],
+          "rule": "any",
+          "days": 3,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit"
+          ]
+        }
+      ]
+    }
+  ]
+}

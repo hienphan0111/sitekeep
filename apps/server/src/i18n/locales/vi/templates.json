@@ -1,5 +1,13 @@
 {
   "entities": {
     "template": "Mẫu"
+  },
+  "errors": {
+    "adminRequired": "Bạn phải là Quản trị viên Hệ thống để tạo một dự án.",
+    "peopleFileUnreadable": "Không thể đọc tệp dưới dạng bảng tính Excel (.xlsx).",
+    "peopleFileType": "Nhập người từ tệp.csv hoặc.xlsx."
+  },
+  "setup": {
+    "extensionUnavailable": "Các mô-đun được cài đặt không có bước thiết lập {{id}}; nó đã bị bỏ qua."
   }
 }

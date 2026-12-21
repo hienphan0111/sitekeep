@@ -1,6 +1,22 @@
 {
   "entity": "Góp ý",
+  "attachmentEntity": "Tệp đính kèm",
+  "errors": {
+    "adminOnly": "Chỉ quản trị viên hệ thống mới có thể xem tất cả phản hồi.",
+    "tooMany": "Bạn đã gửi rất nhiều phản hồi trong giờ qua. Vui lòng thử lại trong một thời gian ngắn.",
+    "attachmentType": "Tệp đính kèm phải là hình ảnh PNG, JPEG hoặc WebP.",
+    "attachmentSize": "Một ảnh quá lớn (tối đa {{mb}} MB mỗi ảnh).",
+    "attachmentCount": "Tối đa {{max}} hình ảnh cho mỗi phản hồi.",
+    "attachmentTotal": "Các hình ảnh với nhau là quá lớn (tối đa {{mb}} MB).",
+    "githubUrl": "Nhập địa chỉ vấn đề GitHub (https://github.com/…).",
+    "exportFormat": "Chọn csv hoặc xlsx."
+  },
+  "notify": {
+    "problem": "{{ref}} Báo cáo vấn đề từ {{name}}",
+    "idea": "{{ref}} Phản hồi từ {{name}}"
+  },
   "kind": {
+    "problem": "Báo cáo sự cố",
     "idea": "Đề xuất / góp ý"
   },
   "category": {
@@ -12,25 +28,33 @@
   },
   "status": {
     "new": "Mới",
+    "reviewing": "Đang xem xét",
     "planned": "Theo kế hoạch",
-    "done": "Hoàn tất"
+    "done": "Hoàn tất",
+    "closed": "Đóng / sẽ không làm"
   },
   "export": {
     "sheetName": "Góp ý",
     "fileName": "Góp ý",
     "columns": {
+      "ref": "Ref.",
       "date": "Ngày",
       "kind": "Loại",
       "category": "Danh mục",
       "status": "Trạng thái",
       "title": "Tiêu đề",
       "message": "Mô tả",
+      "user": "Gửi bởi",
       "email": "Email",
       "company": "Đơn vị",
       "project": "Dự án",
       "page": "Trang",
       "browser": "Trình duyệt",
-      "version": "Phiên bản"
+      "version": "Phiên bản",
+      "attachments": "Hình ảnh",
+      "note": "Ghi chú nội bộ",
+      "github": "Vấn đề GitHub",
+      "updated": "Thay đổi cuối cùng"
     }
   }
 }

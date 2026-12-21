@@ -1,7 +1,101 @@
 {
+  "entities": {
+    "comparison": "So sánh"
+  },
+  "errors": {
+    "versionIdsRequired": "từ và đến ID phiên bản được yêu cầu.",
+    "sameVersion": "Một phiên bản không thể được so sánh với chính nó.",
+    "textNotReady": "Việc so sánh văn bản vẫn chưa hoàn tất.",
+    "notReady": "Việc so sánh vẫn chưa kết thúc.",
+    "aiUnavailable": "AI không có sẵn trong dự án này.",
+    "notInReview": "Phiên bản này không có trong xét duyệt này, hoặc xét duyệt không chạy.",
+    "unsupportedType": "Không thể so sánh loại tệp này (. {{extension}}). Được hỗ trợ: PDF, XLSX, CSV, DOCX, TXT, DWG, DXF, IFC.",
+    "mixedTypes": "Cả hai tệp phải cùng loại (ví dụ: PDF và PDF).",
+    "fileTooLarge": "Tệp quá lớn ({{mb}} MB); giới hạn là {{limit}} MB.",
+    "preparing": "Chuẩn bị so sánh; chỉ số mô hình đang được xây dựng. Hãy thử lại ngay.",
+    "xlsxNoSheets": "Tệp XLSX không có bảng tính.",
+    "docxInvalid": "Không phải là tệp DOCX hợp lệ (thiếu từ/document.xml)."
+  },
+  "notes": {
+    "noText": "Không có lớp văn bản; chỉ so sánh trực quan.",
+    "pagesLimited": "Văn bản chỉ được so sánh trên {{pages}} trang đầu tiên."
+  },
+  "antet": {
+    "revisionTableRow": "Bảng sửa đổi (hàng cuối cùng)"
+  },
+  "flags": {
+    "identical": "Hai phiên bản giống hệt nhau (cùng một tệp).",
+    "noText": "Không có lớp văn bản; chỉ có một so sánh trực quan được thực hiện.",
+    "pageCountChanged": "Số trang đã thay đổi: {{from}} → {{to}}.",
+    "revisionUnknown": "Không thể đọc sửa đổi trong khung tên; không thể kiểm tra sửa đổi.",
+    "revisionNotUpdated": "Nội dung đã thay đổi nhưng bản sửa đổi thì không ({{revision}}). Đám mây/bảng sửa đổi có thể chưa được cập nhật.",
+    "revisionBackwards": "Việc sửa đổi đã đi ngược lại: {{from}} → {{to}}.",
+    "revisionWithoutChange": "Bản sửa đổi đã thay đổi ({{from}} → {{to}}) nhưng không có thay đổi nội dung nào được tìm thấy bên ngoài khung tên.",
+    "revisionTableNotUpdated": "Bản sửa đổi hiện tại là {{revision}} nhưng hàng cuối cùng của bảng sửa đổi là “{{row}}”; bảng có thể chưa được cập nhật.",
+    "revisionTableEmpty": "Bản sửa đổi hiện tại là {{revision}} nhưng hàng cuối cùng của bảng sửa đổi trống rỗng; bảng có thể chưa được cập nhật."
+  },
+  "changes": {
+    "added": "thêm: {{text}}",
+    "removed": "loại bỏ: {{text}}",
+    "rowChanged": "hàng {{row}}: {{cells}}",
+    "rowAdded": "hàng {{row}} thêm: {{text}}",
+    "rowRemoved": "hàng {{row}} gỡ bỏ: {{text}}"
+  },
+  "counts": {
+    "changed": "{{count}} thay đổi",
+    "added": "{{count}} thêm",
+    "removed": "{{count}} gỡ bỏ",
+    "of": {
+      "row": "hàng: {{parts}}",
+      "text": "văn bản: {{parts}}",
+      "paragraph": "đoạn văn: {{parts}}"
+    },
+    "noDiff": {
+      "row": "không có sự khác biệt hàng",
+      "text": "không có sự khác biệt về văn bản",
+      "paragraph": "không có sự khác biệt đoạn văn"
+    }
+  },
+  "summary": {
+    "antet": "Khung tên: {{changes}}.",
+    "sheetAdded": "Tờ “{{name}}” được thêm vào.",
+    "sheetRemoved": "Tờ “{{name}}” bị xóa.",
+    "sheetChanged": "“{{name}}”: {{counts}}.",
+    "sheetChangedExamples": "“{{name}}”: {{counts}} ({{examples}}).",
+    "visualRegions_one": "{{count}} khu vực trực quan",
+    "visualRegions_other": "{{count}} vùng thị giác",
+    "page": "Trang {{page}}: {{parts}}.",
+    "pageExamples": "Trang {{page}}: {{parts}}. Ví dụ: {{examples}}.",
+    "text": "Văn bản: {{parts}}.",
+    "textExamples": "Văn bản: {{parts}}. Ví dụ: {{examples}}.",
+    "noTextDiffVisualPending": "Không tìm thấy sự khác biệt về văn bản; so sánh trực quan chạy trong trình duyệt.",
+    "noDiff": "Không tìm thấy sự khác biệt."
+  },
+  "ai": {
+    "interrupted": "Bản tóm tắt đã bị gián đoạn (máy chủ có thể đã khởi động lại); hãy khởi động lại.",
+    "externalProvider": "Nhà cung cấp bên ngoài: {{name}}. Chỉ có bản tóm tắt sự khác biệt được gửi.",
+    "writing": "Mô hình đang viết… ({{chars}} ký tự, {{seconds}} s)",
+    "thinking": "Mô hình đang suy nghĩ… ({{seconds}} giây)",
+    "emptySummary": "Mô hình trả về một bản tóm tắt trống."
+  },
+  "reviewNote": {
+    "title": "So sánh sửa đổi: {{file}} V {{from}} → V {{to}}",
+    "titleAi": "So sánh sửa đổi: {{file}} V {{from}} → V {{to}} (AI summary)"
+  },
   "report": {
+    "fileSuffix": "so sánh",
+    "docTitle": "So sánh sửa đổi: {{file}}",
+    "title": "Báo cáo So sánh sửa đổi",
     "file": "Tệp {{file}}",
+    "oldFile": "Cũ: {{file}}",
+    "versions": "Phiên bản: V {{versionA}} → V {{versionB}}",
+    "versionsWithRevision": "Phiên bản: V {{versionA}} → V {{versionB}} · Sửa đổi: {{revisionA}} → {{revisionB}}",
+    "newFile": "Mới: {{file}} (V {{versionB}}) · Phiên bản cũ V {{versionA}}",
+    "preparedBy": "Chuẩn bị bởi: {{name}} · {{date}}",
     "summary": "Tóm tắt thay đổi",
+    "aiSummary": "AI tóm tắt ({{model}}); không quyết định mà không kiểm tra nó.",
+    "ruleSummary": "Tóm tắt dựa trên quy tắc.",
+    "ruleSummaryWithNote": "Tóm tắt dựa trên quy tắc. {{note}}",
     "checks": "Kiểm tra",
     "antetChanges": "Thay đổi khung tên",
     "columns": {
@@ -9,26 +103,74 @@
       "old": "Cũ",
       "new": "Mới"
     },
+    "sheetChanges": "Thay đổi bảng tính",
+    "sheetCounts": "{{name}}: {{changed}} thay đổi, {{added}} thêm, {{removed}} hàng bị xóa",
+    "rowChanged": "Hàng {{row}}: {{cells}}",
+    "rowAdded": "Hàng {{row}} thêm: {{text}}",
+    "rowRemoved": "Hàng {{row}} bị xóa: {{text}}",
+    "textChanges": "Thay đổi văn bản",
+    "pageCounts": "Trang {{page}}: {{changed}} thay đổi, {{added}} thêm, {{removed}} xóa",
+    "textCounts": "Văn bản: {{changed}} đã thay đổi, {{added}} đã thêm, {{removed}} đã xóa",
+    "inAntet": "{{text}} (khung tên)",
     "more_one": "… thêm {{count}} thay đổi",
     "more_other": "… thêm {{count}} thay đổi",
-    "page": "Trang {{page}}"
+    "visual": "So sánh trực quan",
+    "legend": "Đỏ: trong phiên bản cũ nhưng không phải trong phiên bản mới; xanh dương: mới được thêm vào; xám: không thay đổi.",
+    "page": "Trang {{page}}",
+    "pageOnlyNew": "Trang {{page}} · chỉ trong phiên bản mới",
+    "pageNotInNew": "Trang {{page}} · không có trong phiên bản mới",
+    "pageRegions_one": "Trang {{page}} · {{count}} khu vực thay đổi",
+    "pageRegions_other": "Trang {{page}} · {{count}} khu vực thay đổi",
+    "footer": "NNI-CDE · So sánh sửa đổi"
   },
   "modelReport": {
+    "title": "So sánh mô hình: {{file}} V {{from}} → V {{to}}",
+    "print": "In / PDF",
     "added": "Đã thêm",
     "changed": "Đã thay đổi",
     "removed": "Đã tháo dỡ",
     "unchanged": "Không đổi",
     "summary": "Tóm tắt thay đổi",
+    "aiModel": "(AI: {{model}})",
     "noChanges": "Không thay đổi.",
+    "oldIndex": "Chỉ mục mô hình ở định dạng cũ; không có chi tiết tầng hoặc thuộc tính.",
     "byClass": "Theo lớp",
+    "groups": "Thay đổi nhóm",
     "columns": {
       "class": "Lớp",
       "kind": "Loại",
       "storey": "Tầng",
+      "property": "Thuộc tính",
+      "count": "Số lượng",
       "elements": "Cấu kiện"
     }
   },
   "versionDiff": {
+    "errors": {
+      "timeout": "Việc so sánh bản vẽ mất quá nhiều thời gian và đã bị dừng lại.",
+      "binaryDxf": "Không thể so sánh các tệp DXF nhị phân; lưu bản vẽ dưới dạng ASCII DXF hoặc DWG.",
+      "workerExit": "Việc so sánh bản vẽ dừng đột ngột (mã {{code}}).",
+      "versionGone": "Một trong những phiên bản đã bị xóa.",
+      "notPrepared": "Các phiên bản không thể được chuẩn bị để so sánh kịp thời. Hãy thử lại với  ⁇.",
+      "dxfFailed": "Bản vẽ không thể đọc được: {{error}}",
+      "needsQueue": "Bản vẽ và mô hình được so sánh trong hàng đợi công việc nền.",
+      "notVersionComparison": "So sánh này không có danh sách các khác biệt (nó không phải là so sánh DWG hoặc IFC).",
+      "notReady": "Việc so sánh vẫn chưa kết thúc.",
+      "noAiSummary": "Bản vẽ và mô hình chỉ có một bản tóm tắt dựa trên quy tắc.",
+      "useExport": "Bản vẽ và mô hình được xuất dưới dạng danh sách các khác biệt (CSV / Excel)."
+    },
+    "summary": {
+      "cadTotals": "Thực thể: {{added}} thêm vào, {{removed}} gỡ bỏ, {{changed}} thay đổi, {{unchanged}} không thay đổi.",
+      "matchedByGeometry": "Thực thể xử lý khác nhau giữa các phiên bản (bản vẽ có thể được tạo lại); các thực thể được khớp theo hình học, vì vậy các thay đổi hiển thị là xóa + thêm.",
+      "layer_added_one": "Lớp {{layer}} đã được thêm vào ({{count}} thực thể).",
+      "layer_added_other": "Lớp {{layer}} đã được thêm vào ({{count}} thực thể).",
+      "layer_removed_one": "Lớp {{layer}} đã được gỡ bỏ ({{count}} thực thể).",
+      "layer_removed_other": "Lớp {{layer}} đã được gỡ bỏ ({{count}} thực thể).",
+      "layerChanged": "Lớp {{layer}}: {{parts}}.",
+      "modelTotals": "Các yếu tố: {{added}} thêm, {{removed}} loại bỏ, {{changed}} thay đổi, {{unchanged}} không thay đổi.",
+      "classChanged": "{{cls}}: {{parts}}.",
+      "noGeometry": "Hình dạng không được so sánh: chỉ số mô hình của một phiên bản có trước dấu vân tay hình dạng và không thể được xây dựng lại."
+    },
     "kinds": {
       "added": "Đã thêm",
       "removed": "Đã tháo dỡ",
@@ -92,15 +234,25 @@
       "class": "Lớp",
       "entityType": "Loại đối tượng",
       "storey": "Tầng",
+      "handle": "Xử lý",
+      "globalId": "GlobalId",
+      "content": "Văn bản / khối",
       "name": "Tên",
       "aspects": "Nội dung thay đổi",
       "changes": "Chi tiết",
       "status": "Trạng thái",
+      "entitiesA": "Thực thể (cũ)",
+      "entitiesB": "Thực thể (mới)",
+      "types": "Kiểu thực thể (cũ → mới)",
       "layerProps": "Thuộc tính lớp"
     },
     "sheets": {
-      "layers": "Lớp bản vẽ"
+      "differences": "Khác biệt",
+      "layers": "Lớp bản vẽ",
+      "classes": "Lớp",
+      "storeys": "Tầng"
     },
-    "noStorey": "Chưa có tầng"
+    "noStorey": "Chưa có tầng",
+    "fileSuffix": "Khác biệt"
   }
 }

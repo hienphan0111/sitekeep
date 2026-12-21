@@ -49,9 +49,9 @@ export function moduleIds(env: string | undefined = process.env.SITEKEEP_MODULES
   return licensed === null ? loaded : loaded.filter((id) => licensed.includes(id));
 }
 
-/** The edition this installation runs: no module is SiteKeep Community, any module SiteKeep Enterprise. */
-export function editionName(ids: readonly string[] = moduleIds()): "SiteKeep Community" | "SiteKeep Enterprise" {
-  return ids.length ? "SiteKeep Enterprise" : "SiteKeep Community";
+/** The edition this installation runs: no module is NNI-CDE Community, any module NNI-CDE Enterprise. */
+export function editionName(ids: readonly string[] = moduleIds()): "NNI-CDE Community" | "NNI-CDE Enterprise" {
+  return ids.length ? "NNI-CDE Enterprise" : "NNI-CDE Community";
 }
 
 /** The module is on in this process (installed, in SITEKEEP_MODULES and, when enforced, licensed). */

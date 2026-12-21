@@ -55,7 +55,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <Link to="/home" className="brand" aria-label={t("topbar.homeLabel")} title={editionName()}>
-        <BrandMark size={24} />
+        <BrandMark size={32} />
         <BrandName />
       </Link>
       <span className="topbar-sep" />

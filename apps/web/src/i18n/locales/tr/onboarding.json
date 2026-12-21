@@ -171,7 +171,7 @@
     "viewer": {
       "motor": {
         "title": "Görüntüleme Motoru",
-        "body": "IFC (OpenBIM) SiteKeep'in kendi görüntüleyicisi: IFC ve dönüştürülen Revit modelleri. Autodesk sekmesi kopyası ACC'de olan bir dosyayı Autodesk'in görüntüleyicisinde gösterir: dosyayı Dokümanlar'dan «Autodesk'te aç» ile açın. Son seçtiğiniz sekme hatırlanır."
+        "body": "IFC (OpenBIM) NNI-CDE'in kendi görüntüleyicisi: IFC ve dönüştürülen Revit modelleri. Autodesk sekmesi kopyası ACC'de olan bir dosyayı Autodesk'in görüntüleyicisinde gösterir: dosyayı Dokümanlar'dan «Autodesk'te aç» ile açın. Son seçtiğiniz sekme hatırlanır."
       },
       "models": {
         "title": "Modeller",
@@ -362,7 +362,7 @@
     "pages": {
       "general": {
         "title": "Yardım",
-        "body": "SiteKeep projenizin dokümanlarını, işlerini, sorunlarını ve modellerini tek yerde toplar. Sol menüden bir sayfa seçin; her sayfanın sağ üstündeki Yardım bu paneli o sayfaya göre açar.",
+        "body": "NNI-CDE projenizin dokümanlarını, işlerini, sorunlarını ve modellerini tek yerde toplar. Sol menüden bir sayfa seçin; her sayfanın sağ üstündeki Yardım bu paneli o sayfaya göre açar.",
         "tip1": "Ctrl+K ile projede her şeyi arayın.",
         "tip2": "? tuşu bütün klavye kısayollarını gösterir.",
         "tip3": "Bir şeyi yanlışlıkla sildiyseniz alttaki \"Geri al\" bildirimine basın."

@@ -5,15 +5,15 @@ import { isNewerRelease } from "../../src/updates/semver.js";
 
 describe("version and source link (About page, AGPL-3.0 §13)", () => {
   it("links a release to its tag and any other build to the repository", () => {
-    expect(SOURCE_REPOSITORY_URL).toBe("https://github.com/sitekeephq/sitekeep");
+    expect(SOURCE_REPOSITORY_URL).toBe("https://github.com/hienphan0111/sitekeep");
     expect(sourceInfo("1.0.0")).toEqual({ version: "1.0.0", sourceUrl: `${SOURCE_REPOSITORY_URL}/tree/v1.0.0` });
     expect(sourceInfo("v1.0.0-rc2")).toEqual({ version: "1.0.0-rc2", sourceUrl: `${SOURCE_REPOSITORY_URL}/tree/v1.0.0-rc2` });
-    expect(sourceInfo(undefined)).toEqual({ version: null, sourceUrl: SOURCE_REPOSITORY_URL });
-    expect(sourceInfo("  ")).toEqual({ version: null, sourceUrl: SOURCE_REPOSITORY_URL });
+    expect(sourceInfo(undefined)).toEqual({ version: null, sourceUrl: `${SOURCE_REPOSITORY_URL}/tree/vi-iso19650` });
+    expect(sourceInfo("  ")).toEqual({ version: null, sourceUrl: `${SOURCE_REPOSITORY_URL}/tree/vi-iso19650` });
     // Development builds (git describe, a commit, a date) keep their label but link to the main page.
-    expect(sourceInfo("v1.0.0-3-gabc1234-dirty")).toEqual({ version: "1.0.0-3-gabc1234-dirty", sourceUrl: SOURCE_REPOSITORY_URL });
-    expect(sourceCodeUrl("abc1234")).toBe(SOURCE_REPOSITORY_URL);
-    expect(sourceCodeUrl("20261115")).toBe(SOURCE_REPOSITORY_URL);
+    expect(sourceInfo("v1.0.0-3-gabc1234-dirty")).toEqual({ version: "1.0.0-3-gabc1234-dirty", sourceUrl: `${SOURCE_REPOSITORY_URL}/tree/vi-iso19650` });
+    expect(sourceCodeUrl("abc1234")).toBe(`${SOURCE_REPOSITORY_URL}/tree/vi-iso19650`);
+    expect(sourceCodeUrl("20261115")).toBe(`${SOURCE_REPOSITORY_URL}/tree/vi-iso19650`);
   });
 
   it("knows release versions", () => {
@@ -34,7 +34,7 @@ describe("version and source link (About page, AGPL-3.0 §13)", () => {
       label: "1.0.1+9a4c553 (2026-12-09)",
       commit: "9a4c553",
       buildDate: "2026-12-09",
-      sourceUrl: SOURCE_REPOSITORY_URL,
+      sourceUrl: `${SOURCE_REPOSITORY_URL}/tree/vi-iso19650`,
     });
     // ...which never claims an update and links to the repository, not a tag.
     expect(isNewerRelease("1.0.2", appVersion(main.SITEKEEP_VERSION))).toBe(false);

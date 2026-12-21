@@ -97,6 +97,9 @@ async function actionsOn(targetId: string) {
 const acceptanceTemplates = [
   ["iso19650-temel", "Tasarımcı", "Yüklenici", "ISO 19650 Kodlama"],
   ["iso19650-vi", "Đơn vị thiết kế", "Nhà thầu", "Mã hồ sơ ISO 19650"],
+  ["iso19650-vi-thiet-ke", "Đơn vị thiết kế", "Nhà thầu", "Mã hồ sơ ISO 19650"],
+  ["iso19650-vi-thi-cong", "Đơn vị thiết kế", "Nhà thầu", "Mã hồ sơ ISO 19650"],
+  ["iso19650-vi-ban-giao", "Đơn vị thiết kế", "Nhà thầu", "Mã hồ sơ ISO 19650"],
 ] as const;
 
 describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (templateId, designerFolder, contractorFolder, standardName) => {
@@ -169,7 +172,7 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
       const u = await admin.post("/users", { email: `${who}@iso.test`, name: who, password: PW, companyId: c.body.id });
       expect(u.status, JSON.stringify(u.body)).toBe(200);
     }
-    const r = await admin.post("/projects/from-template", { code: "ACC", name: "ISO acceptance", templateId, language: templateId === "iso19650-vi" ? "vi" : "tr", slotCompanies });
+    const r = await admin.post("/projects/from-template", { code: "ACC", name: "ISO acceptance", templateId, language: templateId.startsWith("iso19650-vi") ? "vi" : "tr", slotCompanies });
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     pid = r.body.id;
     for (const [, who] of parties) expect((await admin.post(`${P()}/members`, { email: `${who}@iso.test` })).status).toBe(200);
@@ -204,7 +207,7 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
     // from WIP on, with the template's naming standard as the project's container standard.
     const standards = (await admin.get(`${P()}/naming-standards`)).body as { id: string; definition: { name: string } }[];
     const iso = standards.find((s) => s.definition.name === standardName)!;
-    if (templateId === "iso19650-vi") expect(settings.containerStandardId).toBe(iso.id);
+    if (templateId.startsWith("iso19650-vi")) expect(settings.containerStandardId).toBe(iso.id);
     expect((await admin.put(`${P()}/cde/settings`, { containerStandardId: iso.id })).status).toBe(200);
     settings = (await admin.get(`${P()}/cde/settings`)).body;
     expect(settings).toMatchObject({ enforceTransitions: true, containerStandardId: iso.id });

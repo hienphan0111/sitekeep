@@ -2,36 +2,88 @@
   "today": {
     "title": "Hôm nay",
     "mine": {
-      "title": "Giao cho tôi"
+      "title": "Giao cho tôi",
+      "empty": "Không có gì đang chờ đợi bạn."
     },
     "overdue": {
-      "title": "Quá hạn"
+      "title": "Quá hạn",
+      "empty": "Không có hồ sơ quá hạn."
+    },
+    "upcoming": {
+      "title": "Ngày đến hạn",
+      "description_one": "Tiếp theo {{count}} ngày.",
+      "description_other": "{{count}} ngày tiếp theo.",
+      "empty": "Không có ngày đáo hạn sắp tới."
     },
     "changes": {
-      "system": "Hệ thống"
+      "title": "Thay đổi gần đây",
+      "description_one": "{{count}} ngày qua; chỉ có hồ sơ bạn có thể nhìn thấy.",
+      "description_other": "{{count}} ngày qua; chỉ có hồ sơ bạn có thể nhìn thấy.",
+      "empty": "Không có thay đổi trong những ngày gần đây.",
+      "system": "Hệ thống",
+      "more_one": "và {{count}} kỷ lục hơn",
+      "more_other": "và {{count}} hồ sơ khác"
     },
     "days": {
-      "today": "Hôm nay"
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua"
     },
     "showMore": "Xem thêm",
-    "showLess": "Thu gọn"
+    "showLess": "Thu gọn",
+    "focus": {
+      "label": "Thứ tự",
+      "all": "Mọi người",
+      "field": "Trang web: các hình thức và vấn đề",
+      "approver": "Tư vấn: phê duyệt",
+      "design": "Thiết kế: công việc và trả lời"
+    }
+  },
+  "summary": {
+    "title": "Tóm tắt hôm nay",
+    "modelTitle": "Mô Hình: {{model}}",
+    "badges": {
+      "ai": "Tóm tắt AI · {{time}}",
+      "auto": "Tự động tóm tắt"
+    },
+    "messages": {
+      "writing": "Đang viết bản tóm tắt AI…",
+      "waitingClient": "Đang chờ máy khách AI…"
+    },
+    "stale": "Những thay đổi gần đây chưa được phản ánh trong bản tóm tắt này."
   },
   "myTasks": {
     "title": "Việc của tôi",
+    "description": "Hồ sơ trên tất cả các dự án đang chờ phê duyệt, trả lời hoặc hành động của bạn.",
     "groups": {
-      "overdue": "Quá hạn"
+      "overdue": "Quá hạn",
+      "dueSoon": "Sớm (2 Ngày)",
+      "awaitingReply": "Thư đang chờ trả lời",
+      "toReceive": "Đang chờ xác nhận",
+      "assigned": "Công việc giao cho tôi"
+    },
+    "metrics": {
+      "tasks": "Nhiệm vụ phê duyệt"
+    },
+    "tasks": {
+      "title": "Nhiệm vụ phê duyệt của tôi",
+      "empty": "Bạn không có nhiệm vụ phê duyệt đang chờ."
     },
     "columns": {
+      "record": "Bản ghi",
       "step": "Bước"
-    }
+    },
+    "empty": "Không có gì chờ đợi cho ngày hôm nay.",
+    "followedNote": "Các phiên bản mới trong các thư mục theo sau sẽ xuất hiện ở đây khi thư mục theo sau được thêm vào."
   },
   "list": {
     "columns": {
       "type": "Loại",
+      "party": "Từ → đến",
       "ball": "Bên tiếp theo",
       "assignee": "Phụ trách",
       "names": {
         "type": "Loại",
+        "party": "Từ → đến",
         "ball": "Bên tiếp theo",
         "assignee": "Phụ trách",
         "due": "Hạn xử lý",
@@ -42,154 +94,550 @@
       "replyAwaited": "Chờ trả lời"
     },
     "options": {
-      "due": {
-        "overdue": "Quá hạn"
+      "groupBy": {
+        "none": "Không nhóm",
+        "type": "Theo loại",
+        "status": "Theo trạng thái",
+        "company": "Bởi đối tác",
+        "month": "Theo tháng"
       },
+      "due": {
+        "overdue": "Quá hạn",
+        "soon": "Sắp đến hạn"
+      },
+      "openOnly": "Chỉ làm việc mở",
       "allStatuses": "Tất cả trạng thái",
-      "list": "Danh sách"
+      "allDueDates": "Tất cả các ngày đến hạn",
+      "list": "Danh sách",
+      "showCancelled": "Hiện đã hủy",
+      "me": "Tôi"
+    },
+    "fields": {
+      "quickFilter": "Lọc nhanh",
+      "groupBy": "Nhóm",
+      "display": "Trưng bày"
+    },
+    "groups": {
+      "expand": "Mở {{name}}",
+      "collapse": "Đóng {{name}}",
+      "expandAll": "Mở tất cả",
+      "collapseAll": "Đóng tất cả"
     },
     "noCompany": "Chưa có đơn vị",
     "chips": {
       "search": "Tìm “{{query}}”",
+      "type": "Kiểu: {{type}}",
       "status": "Trạng thái {{status}}",
       "party": "Bên tiếp theo {{name}}",
       "assignee": "Phụ trách {{name}}"
     },
+    "empty": {
+      "filtered": "Không có bản ghi nào khớp với bộ lọc.",
+      "all": "Chưa có tác phẩm nào. Sử dụng \"+ Mới\" để tạo một chữ cái, truyền, RFI hoặc bất kỳ mục công việc được xác định nào khác.",
+      "sections": {
+        "correspondence": "Chưa có chữ cái nào. Bắt đầu với \"+ Mới\".",
+        "rfi": "Chưa có RFI. Bắt đầu với \"+ Mới\".",
+        "submittal": "Chưa gửi. Bắt đầu với \"+ Mới\".",
+        "meeting": "Chưa có cuộc họp nào. Bắt đầu với \"+ Mới\".",
+        "transmittal": "Vẫn chưa có truyền. Bắt đầu với \"+ Mới\"."
+      }
+    },
+    "placeholder": "Tìm kiếm: số, chủ đề, trường…",
+    "specRegisterHint": "Trích xuất một đăng ký submittal dự thảo từ đặc điểm kỹ thuật PDF",
     "actions": {
+      "specRegister": "Đăng ký từ Đặc điểm kỹ thuật",
       "export": "Excel"
     },
     "bulk": {
+      "title": "Chỉnh sửa số lượng lớn",
       "selectAll": "Chọn tất cả",
+      "select": "Chọn {{number}}",
       "selected": "Đã chọn {{count}}",
       "apply": "Áp dụng",
-      "clear": "Xóa hết"
+      "clear": "Xóa hết",
+      "done": "{{updated}} cập nhật, {{skipped}} bỏ qua (không được phép hoặc đóng)."
     }
   },
   "hub": {
+    "sharedBy": "{{owner}} · chia sẻ với dự án",
     "badges": {
       "shared": "Đã chia sẻ"
     },
+    "saveViewHint": "Lưu khung nhìn này với các bộ lọc, nhóm và tìm kiếm của nó",
+    "moduleOff": "Mô-đun này bị tắt trong dự án. Có thể mở các bản ghi hiện có; không thể tạo các bản ghi mới.",
+    "saveDialog": {
+      "description": "Chế độ xem được giữ dưới \"Lượt xem đã lưu\" với các bộ lọc, nhóm và tìm kiếm của nó.",
+      "shareHint": "tất cả các thành viên dự án thấy nó"
+    },
     "manage": {
+      "fields": {
+        "viewName": "Tên góc nhìn"
+      },
+      "private": "Chỉ có bạn",
+      "sharedBy": "{{owner}} · chia sẻ",
       "actions": {
+        "moveUp": "Di chuyển lên",
         "up": "Lên",
+        "moveDown": "Di chuyển xuống",
         "down": "Xuống",
+        "unshare": "Dừng Chia sẻ",
         "share": "Chia sẻ với dự án"
+      },
+      "delete": {
+        "title": "Xóa ô xem",
+        "confirm": "Xóa chế độ xem “{{name}}”?"
       }
     }
   },
   "newRecord": {
+    "title": "Bạn muốn làm gì?",
+    "placeholder": "Ví dụ: mở RFI cho Prota về khai quật B3",
+    "inputLabel": "Bạn muốn làm gì?",
+    "suggestion": "Gợi ý: <b> {{kind}} </b> {{details}}. Nhấn Enter để tiếp tục hoặc nhấp vào loại khác.",
+    "suggestionFrom": "người gửi {{company}}",
+    "suggestionTo": "người nhận {{company}}",
+    "suggestionTitle": "tiêu đề “{{title}}”",
+    "notUnderstood": "Loại không thể được công nhận; chọn một trong những dưới đây. Câu của bạn sẽ trở thành tiêu đề.",
+    "hint": "Gõ câu hoặc chọn trực tiếp loại bản ghi âm.",
+    "loadingTypes": "Đang tải các loại bản ghi…",
     "actions": {
       "continue": "Tiếp tục"
+    },
+    "kindHelp": {
+      "incomingLetter": "Đăng ký thư chính thức",
+      "outgoingLetter": "Chuẩn bị và gửi thư chính thức",
+      "rfi": "Đặt câu hỏi cho nhà thiết kế hoặc tư vấn",
+      "submittal": "Yêu cầu phê duyệt tài liệu, mẫu hoặc bản vẽ",
+      "meeting": "Cuộc họp, chương trình nghị sự và biên bản",
+      "action": "Đưa cho ai đó một nhiệm vụ với ngày đáo hạn",
+      "transmittal": "Gửi tệp với trang bìa",
+      "issue": "Nêu lên vấn đề bạn đã thấy trên trang web hoặc trong mô hình",
+      "form": "Điền vào một mẫu trang web từ một mẫu",
+      "review": "Gửi tệp qua chuỗi phê duyệt",
+      "paramChange": "Thay đổi dữ liệu phần tử trong mô hình IFC (phiên bản mới)",
+      "upload": "Tải tệp lên tài liệu"
     }
   },
   "newIssue": {
-    "title": "Tạo vấn đề"
+    "title": "Tạo vấn đề",
+    "fields": {
+      "title": "Tiêu đề *"
+    },
+    "pinHint": "Đối với vấn đề được gắn với một điểm trong mô hình, hãy sử dụng \"📍 Vấn đề từ Pin\" trong Mô hình → Trình xem."
+  },
+  "newForm": {
+    "title": "Mẫu mới",
+    "noTemplates": "Dự án này không có mẫu biểu mẫu. Thêm mẫu đã sẵn sàng trong Biểu mẫu → Mẫu."
   },
   "createWork": {
+    "title": "Mục công việc mới",
+    "titleOfType": "Mới {{type}}",
     "fields": {
+      "title": "Tiêu đề/Chủ đề *",
+      "fromCompany": "Công ty gửi",
+      "toIncoming": "Công ty Địa chỉ (để hành động)",
+      "to": "Dành cho Hành động (các công ty nhận)",
+      "cc": "Để biết thông tin (phân phối)",
+      "coReviewers": "Người cùng xét duyệt",
       "watchers": "Người theo dõi"
+    },
+    "options": {
+      "replyRequired": "Trả lời bắt buộc"
+    },
+    "numberHint": "Số được đưa ra khi tiết kiệm: <mono> {{pattern}} </mono>",
+    "noCompanies": "Không có công ty xác định.",
+    "coReviewersHint": "Đồng xét duyệt tư vấn cho phía trả lời với ý kiến; chỉ có công ty đến lượt nó là đưa ra câu trả lời chính thức. Người theo dõi theo dõi công việc.",
+    "sheetPinned": "Một pin tờ được đính kèm vào bản ghi này.",
+    "addAttachment": "Thêm tệp đính kèm",
+    "hints": {
+      "title": "Một tên ngắn của hồ sơ; danh sách, thông báo và bản in hiển thị nó. Số được đưa ra một cách riêng biệt khi lưu.",
+      "fromCompany": "Công ty đã gửi thư đến hoặc yêu cầu. Hồ sơ được liệt kê là đến từ nó.",
+      "to": "Các công ty phải hành động. Hồ sơ sẽ được gửi đến họ; câu trả lời hoặc hành động được mong đợi từ họ.",
+      "toIncoming": "Các công ty bức thư được gửi đến (thường là của riêng bạn). Họ dự kiến sẽ hành động trên đó.",
+      "cc": "Các công ty chỉ sao chép thông tin. Họ xem hồ sơ và được thông báo; không có câu trả lời nào được mong đợi từ họ.",
+      "owner": "Người chịu trách nhiệm về hồ sơ này. Nó xuất hiện trong Nhiệm vụ của tôi và họ được thông báo về những thay đổi.",
+      "dueDate": "Ngày cuối cùng để trả lời hoặc công việc. Sau đó, hồ sơ được đánh dấu quá hạn.",
+      "replyRequired": "Khi đánh dấu, một thư trả lời được mong đợi từ các công ty nhận; họ nhận được một nhiệm vụ để trả lời trước ngày đến hạn.",
+      "coReviewers": "Những người tư vấn cho phía trả lời với ý kiến. Họ không thể đưa ra câu trả lời chính thức.",
+      "watchers": "Những người theo dõi hồ sơ. Họ được thông báo về những thay đổi và không được mong đợi hành động.",
+      "attachments": "Các tệp dự án (phiên bản hiện tại của chúng) được liên kết với bản ghi. Tệp vẫn ở trong Tài liệu; bản ghi hiển thị liên kết."
     }
   },
   "send": {
+    "title": "Gửi {{number}}",
     "fields": {
+      "reference": "Số công văn / tài liệu tham khảo",
       "note": "Ghi chú"
-    }
+    },
+    "referencePlaceholder": "ví dụ: công văn email đã đăng ký (KEP) số.",
+    "signedRequired": "Đối với kênh này, ít nhất một tệp đính kèm PDF phải được đánh dấu là \"Đã ký PDF\".",
+    "transmittalHint": "Khi gửi, một trang bìa (PDF) được tạo và lưu trong thư mục \"Transmittals\".",
+    "letterHint": "Khi gửi, thư chính thức (PDF) được tạo và lưu trong thư mục Thư. Thư được in bằng tiếng nước ngoài yêu cầu bản dịch."
   },
   "filePicker": {
+    "title": "Thêm phiên bản tệp",
+    "placeholder": "Tìm kiếm tên tệp hoặc thuộc tính…",
     "columns": {
       "version": "Phiên bản"
-    }
+    },
+    "selected_one": "{{count}} được chọn · phiên bản đã chọn được ghim",
+    "selected_other": "{{count}} được chọn · các phiên bản đã chọn được ghim"
   },
   "linkPicker": {
+    "title": "Thêm tham khảo / liên kết",
     "options": {
+      "work": "Công việc / thư",
       "issue": "Vấn đề",
       "review": "Xét duyệt"
     },
-    "placeholder": "Tìm kiếm…"
+    "placeholder": "Tìm kiếm…",
+    "empty": "Không có hồ sơ."
   },
   "editWork": {
+    "title": "Sửa {{number}}",
     "fields": {
+      "title": "Tiêu đề / chủ đề",
+      "to": "Hành động",
       "cc": "Để tham khảo"
-    }
+    },
+    "sentRecipientsLocked": "Không thể thay đổi người nhận của một mục công việc đã gửi."
   },
   "detail": {
     "badges": {
       "due": "Hạn {{date}}"
     },
+    "actions": {
+      "send": "Gửi…",
+      "receive": "Đã nhận",
+      "reply": "Viết trả lời",
+      "refreshCover": "Tái tạo bìa PDF",
+      "addFileVersion": "+ phiên bản tệp",
+      "link": "+ liên kết"
+    },
     "fields": {
       "from": "Từ"
+    },
+    "receipts": {
+      "title": "Thừa nhận Biên nhận"
+    },
+    "attachments": {
+      "empty": "Không đính kèm."
+    },
+    "links": {
+      "title": "Tài liệu tham khảo và liên kết",
+      "backlinksHeading": "Hồ sơ tham khảo thư này",
+      "replyToThis": "Trả lời thư này",
+      "refersToThis": "Đề cập đến mục công việc này",
+      "empty": "Không có liên kết.",
+      "officialLetterPdf": "Thư chính thức (PDF)",
+      "reply": "trả lời",
+      "signedPdf": "đã ký PDF"
+    },
+    "options": {
+      "signedPdf": "Ký PDF (Chữ ký điện tử)"
     },
     "timeline": {
       "title": "Lịch sử xử lý"
     },
+    "commentPlaceholder": "Viết ghi chú / bình luận…",
     "delivery": {
+      "heading": "Công văn:",
+      "referencePlaceholder": "Công văn số. (KEP vv)",
+      "reference": "Công văn số: {{reference}}",
       "channels": {
-        "eposta": "Email"
+        "cde": "trong CDE",
+        "elden": "bằng tay",
+        "eposta": "Email",
+        "kep": "KEP"
       }
+    },
+    "thread": {
+      "title_one": "Chủ đề tương ứng ({{count}})",
+      "title_other": "Chủ đề tương ứng ({{count}})"
     },
     "events": {
       "created": "Đã tạo",
+      "createdWithNote": "tạo ({{note}})",
       "updated": "Đã cập nhật",
+      "status": "đã thay đổi trạng thái: {{from}} → {{to}}",
+      "linked": "thêm một liên kết",
+      "unlinked": "đã xóa một liên kết",
+      "sent": "đã gửi ({{channel}})",
+      "sentWithReference": "đã gửi ({{channel}} · {{reference}})",
+      "delivery": "cập nhật chi tiết giao hàng",
+      "deliveryWithStatus": "cập nhật các chi tiết giao hàng: {{status}}",
+      "received": "đánh dấu là đã nhận được ({{company}})",
+      "replied": "đã viết thư trả lời",
+      "answered": "đã được trả lời",
+      "coverPdf": "bao gồm PDF được tạo: {{file}}",
+      "comment": "thêm một lưu ý:",
+      "minutes": "đã lưu phút",
+      "minutesWithNote": "đã lưu các phút ({{note}})",
+      "submitted": "trình duyệt",
+      "submittedWithNote": "nộp để phê duyệt: {{note}}",
+      "responded": "trả lời",
+      "respondedWithResult": "trả lời: {{result}}",
+      "respondedWithNote": "trả lời ({{note}})",
+      "respondedWithResultAndNote": "trả lời: {{result}} ({{note}})",
+      "decided": "quyết định: {{result}}",
+      "revised": "đã bắt đầu sửa đổi",
       "cancelled": "Đã hủy",
-      "archived": "Lưu trữ"
+      "cancelledWithNote": "đã hủy: {{note}}",
+      "archived": "Lưu trữ",
+      "reopened": "trở lại dự thảo",
+      "letter": "cập nhật văn bản thư",
+      "letterPdf": "công văn PDF tạo ra: {{file}}",
+      "mail": "đã gửi một email"
+    },
+    "people": {
+      "title": "Đồng xét duyệt và người theo dõi"
+    },
+    "externalSends": {
+      "title": "Người nhận bên ngoài"
     }
   },
   "letter": {
+    "title": "Công văn",
+    "dialogTitle": "{{number}} · thư",
     "actions": {
-      "archive": "Lưu trữ"
+      "edit": "Chỉnh sửa thư",
+      "previewPdf": "Xem trước PDF",
+      "prepareEml": "Chuẩn bị Email (.eml)",
+      "sendMail": "Gửi Email",
+      "markMailed": "Đánh dấu là đã gửi",
+      "archive": "Lưu trữ",
+      "cancel": "Hủy thư",
+      "reopen": "Quay lại bản nháp",
+      "fillFromCompany": "Điền từ công ty",
+      "translateWithAi": "Dịch với AI"
     },
     "fields": {
       "language": "Ngôn ngữ",
       "recipient": "Người nhận",
-      "body": "Nội dung"
+      "signature": "Chữ ký",
+      "letterLanguage": "Ngôn ngữ thư",
+      "secondLanguage": "Ngôn ngữ thứ Hai",
+      "layout": "Bố cục Song ngữ",
+      "recipientName": "Văn phòng / người",
+      "address": "Địa chỉ",
+      "ccEmails": "CC Email (dấu phẩy riêng)",
+      "signerName": "Tên đầy đủ",
+      "signerTitleTr": "Chức vụ ({{language}})",
+      "signerTitle": "Chức vụ",
+      "referenceTextLong": "Văn bản tham khảo (văn bản tự do; liên kết tham khảo được in riêng dưới dạng a), b) …",
+      "referenceText": "Văn bản tham khảo",
+      "body": "Nội dung",
+      "bodyRequired": "Nội dung *",
+      "body2Long": "Nội dung 2 (in trên một trang riêng biệt)",
+      "body2": "Nội dung 2",
+      "subjectRequired": "Chủ đề *"
+    },
+    "badges": {
+      "mailSent": "Đã gửi · {{date}}",
+      "mailNotSent": "Chưa gửi"
+    },
+    "mailPreparedOnSend": "Chuẩn bị khi thư được gửi",
+    "emlHint": "Email dự thảo (.eml) với lá thư PDF đính kèm; mở ra trong chương trình email của bạn.",
+    "emlNeedsEmail": "Nhập địa chỉ email của người nhận trước.",
+    "errors": {
+      "noRecipientEmail": "Nhập địa chỉ email của người nhận cho email (Chỉnh sửa thư)."
+    },
+    "cancel": {
+      "title": "Hủy thư",
+      "confirm": "Hủy {{number}}?"
+    },
+    "delete": {
+      "title": "Xóa thư",
+      "confirm": "Xóa vĩnh viễn {{number}}?"
+    },
+    "messages": {
+      "suggestionApplied": "Gợi ý AI đã được viết vào biểu mẫu; kiểm tra và lưu."
     },
     "tabs": {
       "general": "Chung",
-      "text": "Văn bản"
-    }
+      "text": "Văn bản",
+      "translations": "Dịch thuật",
+      "translationsCount": "Bản dịch ({{count}})"
+    },
+    "options": {
+      "singleLanguage": "- (một ngôn ngữ)"
+    },
+    "languageHint": "Văn bản {{language}} là văn bản chính; tiêu đề là chủ đề {{language}}. Các ngôn ngữ in khác được nhập vào phần \"Dịch thuật\"; trong trường trống, văn bản chính sẽ được in.",
+    "fillFromCompanyHint": "Điền vào các chi tiết của {{company}}",
+    "noCounterpart": "Không có công ty đối tác được chọn",
+    "ccPlaceholder": "dự án@company.com, archive@company.com",
+    "formattingHint": "Một dòng trắng bắt đầu một đoạn văn mới, một dòng bắt đầu bằng \"- \" sẽ trở thành một gạch đầu dòng, ** đậm ** trở thành chữ in đậm.",
+    "turkishOnly": "Bức thư chỉ có trong {{language}}. Để dịch nó, chọn ngôn ngữ thứ hai dưới \"Tổng quát\".",
+    "status": {
+      "translating": "Dịch…"
+    },
+    "translationHint": "Trường hợp trường trống, văn bản chính được in. Trước khi gửi, chủ đề (và nội dung, nếu văn bản chính có nội dung) phải được dịch."
   },
   "build": {
     "badges": {
-      "rev": "Sửa đổi {{rev}}"
+      "rev": "Sửa đổi {{rev}}",
+      "ballInCourt": "Bên đang phụ trách: {{names}}"
     },
+    "parent": "Mục công việc của cha: <link> {{number}} </link>",
+    "submitNotePlaceholder": "Nộp hồ sơ (tùy chọn)",
     "actions": {
-      "cancel": "Hủy"
+      "submitItems": "Nộp các mục để phê duyệt",
+      "submit": "Nộp để phê duyệt",
+      "revise": "Bản sửa đổi mới (Rev {{rev}})",
+      "cancel": "Hủy",
+      "cancelRfi": "Hủy RFI",
+      "cancelSubmittal": "Hủy hồ sơ trình duyệt",
+      "reviseResubmit": "Sửa đổi mới và gửi lại (Rev {{rev}})"
+    },
+    "cancel": {
+      "title": "Hủy mục công việc",
+      "confirm": "Hủy mục công việc? Quy trình làm việc phê duyệt đang chạy cũng dừng lại."
     },
     "rfi": {
-      "question": "Câu hỏi"
+      "question": "Câu hỏi",
+      "proposedSolution": "Đề xuất giải pháp",
+      "officialResponse": "Phản hồi chính thức",
+      "notAnswered": "Chưa trả lời."
     },
     "revisions": {
+      "title": "Lịch sử sửa đổi",
       "inReview": "Đang xét duyệt",
       "cancelled": "Đã hủy"
     },
+    "columns": {
+      "rev": "Rev",
+      "submission": "Gửi"
+    },
     "flow": {
+      "title": "Quy trình phê duyệt · Rev {{rev}}",
+      "due": "do {{date}}",
       "onBehalfOf": "thay mặt {{names}}",
+      "fields": {
+        "officialResponseRequired": "Phản hồi chính thức *"
+      },
+      "actions": {
+        "respond": "Trả lời"
+      },
       "delegated": "thay mặt {{name}} theo ủy quyền"
-    }
+    },
+    "resubmitAtOnce": "Nộp lại để phê duyệt cùng một lúc",
+    "resubmitFailed": "Bản sửa đổi đã được mở nhưng không thể được gửi: {{error}}"
   },
   "meeting": {
     "title": "Cuộc họp",
-    "minutes": {
-      "fields": {
-        "notes": "Ghi chú"
+    "actions": {
+      "minutesPdf": "Biên bản PDF",
+      "createNext": "Tạo cuộc họp tiếp theo",
+      "openNext": "Cuộc họp tiếp theo →"
+    },
+    "attendees": {
+      "title": "Người tham dự",
+      "namePlaceholder": "Tên đầy đủ",
+      "options": {
+        "present": "Đã tham dự",
+        "addMember": "+ thêm thành viên"
+      },
+      "actions": {
+        "addExternal": "+ người tham dự bên ngoài"
       }
     },
+    "agenda": {
+      "title": "Nội dung cuộc họp",
+      "actions": {
+        "add": "+ chương trình nghị sự"
+      }
+    },
+    "messages": {
+      "saved": "Người tham dự và chương trình nghị sự được lưu.",
+      "minutesSaved": "Phút lưu: {{created}} mới, {{updated}} hành động cập nhật."
+    },
+    "minutes": {
+      "title": "Phút",
+      "hint": "Một mục có chủ sở hữu hoặc ngày đáo hạn trở thành một mục công việc \"Hành động\" và được giao cho chủ sở hữu.",
+      "subjectPlaceholder": "Chủ đề",
+      "decisionPlaceholder": "Quyết định",
+      "options": {
+        "ownerPerson": "Người chịu trách nhiệm —",
+        "ownerCompany": "Công ty có trách nhiệm —"
+      },
+      "fields": {
+        "notes": "Ghi chú"
+      },
+      "actions": {
+        "addItem": "+ Thêm mục",
+        "save": "Tiết kiệm phút"
+      }
+    },
+    "ai": {
+      "title": "Trích xuất hành động từ Minutes (AI)",
+      "placeholder": "Dán các phút văn bản tự do",
+      "actions": {
+        "addToMinutes": "Thêm vào phút"
+      },
+      "empty": "Không có gợi ý."
+    },
     "actionsList": {
-      "title": "Thao tác"
+      "title": "Thao tác",
+      "empty": "Không có hành động nào từ cuộc họp này."
+    },
+    "carried": {
+      "title": "Thực hiện từ các cuộc họp trước"
     }
   },
   "register": {
     "rfi": {
-      "title": "Sổ theo dõi RFI"
+      "title": "Sổ theo dõi RFI",
+      "summary_one": "{{count}} RFI · {{open}} mở · {{overdue}} quá hạn",
+      "summary_other": "{{count}} RFI · {{open}} mở · {{overdue}} quá hạn",
+      "empty": "Chưa có RFI."
     },
     "submittal": {
-      "title": "Sổ hồ sơ trình duyệt"
+      "title": "Sổ hồ sơ trình duyệt",
+      "count_one": "{{count}} mục",
+      "count_other": "{{count}} mục",
+      "empty": "Chưa có mục submittal nào. Bạn có thể nhập sổ đăng ký được trích xuất từ thông số kỹ thuật hoặc mở một mục với \"+ Gửi mới\"."
     },
     "actions": {
-      "excel": "Excel"
+      "excel": "Excel",
+      "import": "Đăng ký nhập dữ liệu"
     },
     "columns": {
-      "discipline": "Bộ môn"
+      "subject": "Chủ đề",
+      "discipline": "Bộ môn",
+      "ballInCourt": "Bên đang phụ trách",
+      "daysOpen": "Số ngày đang mở",
+      "package": "Gói"
+    },
+    "options": {
+      "groupBy": {
+        "section": "Theo phần đặc điểm kỹ thuật",
+        "kind": "Theo loại",
+        "discipline": "Theo bộ môn"
+      }
     }
+  },
+  "import": {
+    "messages": {
+      "created": "{{items}} mục và {{packages}} gói được tạo ra."
+    },
+    "description": "CSV, XLSX hoặc JSON. Cột: mã phần, tiêu đề phần, loại (MOS, UCZ …), bộ môn, mô tả, trang, trích dẫn. Xem trước được hiển thị trước.",
+    "options": {
+      "bySection": "Gói theo phần đặc điểm kỹ thuật",
+      "byKind": "Gói theo loại",
+      "none": "Không tạo gói"
+    },
+    "preview": "{{valid}} hợp lệ · {{invalid}} hàng không hợp lệ · gói {{packages}} ({{existing}} hiện có)",
+    "columns": {
+      "section": "Phần",
+      "problem": "Vấn đề"
+    },
+    "actions": {
+      "create_one": "Tạo {{count}} mục",
+      "create_other": "Tạo {{count}} mục"
+    }
+  },
+  "delegation": {
+    "badge": "Là đại biểu",
+    "onBehalfOf": "Là đại biểu thay mặt {{name}}"
   }
 }

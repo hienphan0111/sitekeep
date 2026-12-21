@@ -1,17 +1,120 @@
 {
+  "errors": {
+    "adminOnly": "Thao tác này yêu cầu quyền quản trị hệ thống.",
+    "urlScheme": "Địa chỉ phải bắt đầu với http:// hoặc https://.",
+    "basicAuthFormat": "Định dạng: người dùng:mật khẩu",
+    "browserOnly": "Phiên chỉnh sửa trình duyệt chỉ có thể được mở từ trình duyệt."
+  },
   "entities": {
     "file": "Tệp",
     "version": "Phiên bản"
   },
   "converter": {
+    "unreachable": "Không thể liên lạc được với {{target}} ({{cause}}).",
+    "outputTooLarge": "Phản hồi của bộ chuyển đổi vượt quá giới hạn kích thước.",
+    "notPdf": "{{who}} đã không trả lại một tệp PDF.",
+    "timeout": "Việc chuyển đổi đã hết hạn.",
+    "fileTooLarge": "Tệp là {{size}} MB; giới hạn chuyển đổi là {{limit}} MB (Quản trị → Tích hợp văn phòng).",
+    "localLabel": "LibreOffice (máy chủ này)",
     "onlyoffice": {
+      "running": "ONLYOFFICE Docs đang chạy.",
+      "noAnswer": "ONLYOFFICE không phản hồi (timeout).",
+      "serviceNotFound": "Không tìm thấy ONLYOFFICE ConvertService.",
+      "failed": "ONLYOFFICE không thể chuyển đổi: {{reason}}.",
+      "errorCode": "lỗi {{code}}",
+      "noResultUrl": "CHỈ CÓ trả về địa chỉ kết quả.",
+      "resultDownload": "Không thể tải xuống kết quả ONLYOFFICE: HTTP {{status}}",
       "codes": {
-        "conversion": "Lỗi chuyển đổi"
+        "unknown": "lỗi không rõ",
+        "timeout": "thời hạn chuyển đổi",
+        "conversion": "Lỗi chuyển đổi",
+        "download": "không thể tải xuống tệp nguồn (ONLYOFFICE không thể đến địa chỉ CDE, 'địa chỉ CDE như trình soạn thảo thấy')",
+        "password": "tệp được bảo vệ bằng mật khẩu",
+        "database": "Lỗi cơ sở dữ liệu ONLYOFFICE",
+        "invalidRequest": "yêu cầu sai",
+        "invalidJwt": "JWT không hợp lệ (khóa bí mật không khớp với khóa trong ONLYOFFICE)",
+        "format": "không nhận ra định dạng",
+        "size": "vượt quá giới hạn kích thước"
       }
+    },
+    "collabora": {
+      "convertToOff": "Collabora convert-to tắt hoặc máy chủ CDE không được phép (net.post_allow).",
+      "running": "Collabora Online đang hoạt động.",
+      "runningVersion": "Collabora Online đang chạy ({{version}}).",
+      "noAnswer": "Cộng tác không phản hồi (timeout).",
+      "failed": "Cộng tác không thể chuyển đổi: HTTP {{status}} {{detail}}",
+      "notFound": "Cộng tác chuyển đổi-để không tìm thấy."
+    },
+    "gotenberg": {
+      "running": "Gotenberg đang tranh cử.",
+      "noAnswer": "Gotenberg không trả lời (timeout).",
+      "failed": "Gotenberg không thể chuyển đổi: HTTP {{status}} {{detail}}"
     }
   },
+  "service": {
+    "converterHint": "Không có công cụ chuyển đổi để chuyển tệp văn phòng thành PDF (tùy chọn; tệp vẫn mở trong trình duyệt). Đối với một tệp PDF chính xác, quản trị viên có thể kết nối ONLYOFFICE, Collabora hoặc Gotenberg in Administration → Office Integration (LibreOffice soffice trên máy chủ được sử dụng làm dự phòng nếu có). Xem tài liệu/tính năng/OFFICE_INTEGRATION.md.",
+    "converterOff": "Office → PDF chuyển đổi tắt (Quản trị → Tích hợp Office).",
+    "converterUrlMissing": "Không có địa chỉ {{converter}} được nhập (Quản trị → Tích hợp văn phòng).",
+    "onlyofficeNeedsWopiBase": "ONLYOFFICE chuyển đổi cần 'địa chỉ CDE như trình soạn thảo đã thấy' (ONLYOFFICE tải xuống tệp từ đó).",
+    "editorNotConfigured": "Không có trình soạn thảo được thiết lập để chỉnh sửa trình duyệt.",
+    "discoveryFailed": "Phát hiện của biên tập viên không thể đọc được.",
+    "discoveryFailedAt": "Phát hiện biên tập viên không thể đọc được ({{url}}): {{cause}}"
+  },
+  "test": {
+    "steps": {
+      "editor": "Người chỉnh sửa",
+      "discovery": "Khám phá biên tập viên",
+      "proofKey": "Khóa chứng minh",
+      "cdeAddress": "Địa chỉ CDE",
+      "pdfConverter": "Chuyển đổi PDF",
+      "converterStatus": "{{name}} trạng thái",
+      "trial": "Chuyển đổi thử nghiệm",
+      "settings": "Cài đặt"
+    },
+    "editorUrlMissing": "Chưa nhập địa chỉ trình soạn thảo.",
+    "editableFormats_one": "{{count}} định dạng có thể được chỉnh sửa ({{list}}).",
+    "editableFormats_other": "{{count}} định dạng có thể được chỉnh sửa ({{list}}).",
+    "noEditAction": "Khám phá không có hành động chỉnh sửa (ONLYOFFICE cần WOPI_ENABLED = true).",
+    "proofKeyRead": "Khóa ký của trình soạn thảo đã được đọc; yêu cầu WOPI được xác minh.",
+    "proofKeyMissing": "Khám phá không có khóa chứng minh; chữ ký không thể được xác minh.",
+    "proofOff": "Xác nhận chữ ký tắt.",
+    "cdeAddressEmpty": "Địa chỉ CDE mà trình soạn thảo thấy trống: địa chỉ trong trình duyệt được sử dụng. Điền vào nếu trình soạn thảo đến CDE dưới một tên khác.",
+    "trialFileText": "NNI-CDE kiểm tra kết nối - chuyển đổi văn phòng.",
+    "trialOk": "TXT → PDF {{bytes}} byte, {{ms}} ms.",
+    "trialTimeout": "Việc chuyển đổi thử nghiệm đã hết hạn.",
+    "allOff": "Trình chỉnh sửa và bộ chuyển đổi đã tắt."
+  },
   "wopi": {
+    "proofFailed": "Chứng minh không thể được xác minh: {{reason}}",
+    "noAccessToken": "Không có access_token.",
+    "invalidToken": "Mã thông báo không hợp lệ hoặc đã hết hạn.",
+    "wrongFile": "Mã thông báo không dành cho tệp này.",
+    "userDisabled": "Người dùng không tồn tại hoặc bị vô hiệu hóa.",
+    "fileNotFound": "Không tìm thấy tệp.",
+    "versionNotFound": "Không tìm thấy phiên bản.",
+    "viewSession": "Đang xem phiên chạy.",
+    "fileTooLarge": "Vượt quá giới hạn kích thước tệp.",
     "serverError": "Lỗi máy chủ.",
-    "notFound": "Không tìm thấy."
+    "largerThanExpected": "Tệp lớn hơn kích thước mong đợi.",
+    "notSupported": "{{override}} không được hỗ trợ.",
+    "noWrite": "Không có quyền ghi.",
+    "noLockHeader": "Không có phần đầu X-WOPI-Lock.",
+    "lockTooLong": "Khóa quá dài.",
+    "lockAscii": "Khóa có thể chỉ chứa các ký tự ASCII.",
+    "noOverrideHeader": "Không có phần đầu X-WOPI-Override.",
+    "notFound": "Không tìm thấy.",
+    "versionComment": "Chỉnh sửa trong trình duyệt ({{editor}})",
+    "versionCommentAutosave": "Chỉnh sửa trong trình duyệt ({{editor}}, tự động lưu)"
+  },
+  "discovery": {
+    "notXml": "Phát hiện của WOPI không phải là XML."
+  },
+  "proof": {
+    "unknownFormat": "Không nhận ra định dạng khóa chứng minh.",
+    "short": "Phím chứng minh quá ngắn.",
+    "noProof": "Không có tiêu đề X-WOPI-Proof.",
+    "badTimestamp": "X-WOPI-TimeStamp không hợp lệ.",
+    "tooOld": "X-WOPI-TimeStamp cũ hơn 20 phút.",
+    "badSignature": "Không thể xác minh chữ ký X-WOPI-Proof."
   }
 }

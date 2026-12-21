@@ -123,7 +123,7 @@
     }
   },
   "topbar": {
-    "homeLabel": "SiteKeep ana sayfa",
+    "homeLabel": "NNI-CDE ana sayfa",
     "tour": "Ürün Turu",
     "myTasks": "Görevlerim",
     "project": "Proje",
@@ -138,9 +138,9 @@
     "accountSettings": "Hesap ayarları",
     "systemAdmin": "Sistem yönetimi",
     "signOut": "Oturumu kapat",
-    "about": "SiteKeep Hakkında",
+    "about": "NNI-CDE Hakkında",
     "update": "Güncelleme var: {{version}}",
-    "updateTitle": "SiteKeep {{version}} yayında. Sistem Durumu'nu aç.",
+    "updateTitle": "NNI-CDE {{version}} yayında. Sistem Durumu'nu aç.",
     "updateDismiss": "Güncelleme uyarısını kapat",
     "help": "Bu sayfa için yardım",
     "shortcuts": "Klavye kısayolları"
@@ -165,7 +165,7 @@
     "menuReadOnly": "Bu bölümde yalnız görüntüleme izniniz var; değişiklikler kaydedilmez."
   },
   "app": {
-    "loading": "SiteKeep yükleniyor…"
+    "loading": "NNI-CDE yükleniyor…"
   },
   "notifications": {
     "title": "Bildirimler",

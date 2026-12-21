@@ -701,7 +701,7 @@
     },
     "offline": {
       "title": "Çevrimdışı Mod",
-      "description": "Telefon ve tabletler SiteKeep'i uygulama olarak kurabilir. Bağlantı yokken kullanıcının daha önce açtığı sayfalar okunabilir; yeni sorunlar, sorun değişiklikleri ve form girişleri cihazda tutulur, bağlantı gelince gönderilir. Tutulanlar yalnız oturum açan kullanıcıya aittir ve oturum kapatılınca silinir. Kapatılırsa tarayıcılar uygulama dosyalarını, tutulan sayfaları ve bekleyenleri siler.",
+      "description": "Telefon ve tabletler NNI-CDE'i uygulama olarak kurabilir. Bağlantı yokken kullanıcının daha önce açtığı sayfalar okunabilir; yeni sorunlar, sorun değişiklikleri ve form girişleri cihazda tutulur, bağlantı gelince gönderilir. Tutulanlar yalnız oturum açan kullanıcıya aittir ve oturum kapatılınca silinir. Kapatılırsa tarayıcılar uygulama dosyalarını, tutulan sayfaları ve bekleyenleri siler.",
       "enabled": "Çevrimdışı Kullanıma İzin Ver"
     }
   },
@@ -894,7 +894,7 @@
         "scopes": "İzinler"
       },
       "redirectHelp": "Adresler birebir eşleşir. http://127.0.0.1 ve http://localhost adresleri masaüstü uygulamaları için her bağlantı noktasıyla (port) eşleşir. Diğer adresler https olmalı.",
-      "scopesHelp": "Okuma ve Yazma mevcut SiteKeep API'sini açar. BCF ve Documents izinleri OpenCDE API'leri içindir."
+      "scopesHelp": "Okuma ve Yazma mevcut NNI-CDE API'sini açar. BCF ve Documents izinleri OpenCDE API'leri içindir."
     },
     "tokens": {
       "title": "API erişim anahtarları"
@@ -988,7 +988,7 @@
       "invalid": "Geçersiz"
     },
     "statusText": {
-      "none": "SiteKeep Community: çekirdek ücretsizdir ve kısıtlanmaz. Enterprise modüllerini açmak için lisans yükleyin.",
+      "none": "NNI-CDE Community: çekirdek ücretsizdir ve kısıtlanmaz. Enterprise modüllerini açmak için lisans yükleyin.",
       "not_yet": "Lisans geçerlilik tarihinde başlar; o güne kadar Enterprise modülleri kapalı kalır.",
       "active": "Lisans geçerli.",
       "expiring": "Lisansın bitmesine {{days}} gün kaldı. Enterprise modüllerini korumak için yenileyin.",
@@ -1034,13 +1034,13 @@
     "removeTitle": "Lisans kaldırılsın mı?",
     "removeText": "Enterprise modülleri kapanır; verileri durur ve lisansla geri gelir.",
     "problems": {
-      "format": "Bu bir SiteKeep lisans dosyası değil.",
+      "format": "Bu bir NNI-CDE lisans dosyası değil.",
       "unknown_key": "Lisans bu sürümün tanımadığı bir anahtarla imzalanmış.",
       "dev_key_in_production": "Bu bir geliştirme lisansı; canlı kurulumda çalışmaz.",
       "signature": "Lisans imzası tutmuyor: dosya değiştirilmiş ya da bozulmuş.",
       "payload": "Lisansın içeriği okunamıyor.",
       "other_installation": "Bu lisans başka bir kuruluma ait.",
-      "build_after_support": "Bu SiteKeep sürümü destek süresi bittikten sonra çıktı."
+      "build_after_support": "Bu NNI-CDE sürümü destek süresi bittikten sonra çıktı."
     },
     "seatsOver": "Lisansın izin verdiğinden {{count}} fazla etkin kullanıcı var: hesaplar kapatılana ya da koltuk eklenene kadar Enterprise modülleri salt okunur.",
     "online": {
@@ -1305,18 +1305,18 @@
     },
     "help": {
       "id": "Küçük harf, rakam ve tire; yönlendirme adresinde kullanılır ve sonra değiştirilemez.",
-      "issuer": "SiteKeep, yayıncı adresinin sonuna /.well-known/openid-configuration ekleyerek okur. https:// gerekir (http:// yalnız localhost için).",
+      "issuer": "NNI-CDE, yayıncı adresinin sonuna /.well-known/openid-configuration ekleyerek okur. https:// gerekir (http:// yalnız localhost için).",
       "redirectUri": "Kaydettikten sonra sağlayıcıya kaydedilecek yönlendirme adresi burada görünür.",
       "allowedDomains": "Virgülle ayırın; alt alan adları da uyar. Boş: her alan adı.",
       "createAccounts": "Kapalı (önerilen): yalnız mevcut kullanıcılar ve açık daveti olan kişiler girer. Açık: yeni kişi normal kullanıcı olarak açılır.",
       "adminGroup": "Doluysa bu grubun üyeleri (grup talebinde) girişte sistem yöneticisi olur. Bu yetki kendiliğinden geri alınmaz.",
       "trustUnverifiedEmail": "Kapalı: adres sağlayıcı tarafından doğrulanmış olmalı (email_verified). Yalnız adresleri kurumun kendisinin verdiği bir sağlayıcı için açın.",
-      "trustProviderMfa": "Açık: sağlayıcı çok adımlı giriş bildirirse (amr) SiteKeep kendi iki adımlı doğrulama kodunu sormaz. Kapalı: iki adımlı doğrulama, şifreyle girişteki gibi uygulanır."
+      "trustProviderMfa": "Açık: sağlayıcı çok adımlı giriş bildirirse (amr) NNI-CDE kendi iki adımlı doğrulama kodunu sormaz. Kapalı: iki adımlı doğrulama, şifreyle girişteki gibi uygulanır."
     }
   },
   "saml": {
     "title": "SAML 2.0 ile Giriş",
-    "description": "Kurumunuzun SAML kimlik sağlayıcısı ile giriş (Entra ID, Okta, Google Workspace, ADFS …). SiteKeep isteği yönlendirmeyle gönderir, imzalı onayı (assertion) bekler; yalnız SiteKeep'in başlattığı girişleri kabul eder. Değişiklikler denetim kaydına yazılır.",
+    "description": "Kurumunuzun SAML kimlik sağlayıcısı ile giriş (Entra ID, Okta, Google Workspace, ADFS …). NNI-CDE isteği yönlendirmeyle gönderir, imzalı onayı (assertion) bekler; yalnız NNI-CDE'in başlattığı girişleri kabul eder. Değişiklikler denetim kaydına yazılır.",
     "deleteTitle": "SAML Sağlayıcısını Sil",
     "deleteConfirm": "{{name}} silinsin mi? Giriş düğmesi ve bu sağlayıcıya bağlı alan adı kuralları kalkar; hesaplar kalır.",
     "metadataRead": "Meta veri okundu: varlık kimliği, giriş adresi ve {{count}} sertifika dolduruldu.",
@@ -1340,7 +1340,7 @@
     "fields": {
       "name": "Görünen Ad",
       "acsUrl": "Onay Alma Adresi (ACS, sağlayıcıya kaydedin)",
-      "spEntityId": "SiteKeep Varlık Kimliği ve Meta Veri Adresi",
+      "spEntityId": "NNI-CDE Varlık Kimliği ve Meta Veri Adresi",
       "metadata": "Sağlayıcının Meta Veri XML'i (isteğe bağlı)",
       "idpEntityId": "Sağlayıcının Varlık Kimliği (Issuer)",
       "idpSsoUrl": "Sağlayıcının Giriş Adresi (SSO URL)",
@@ -1352,14 +1352,14 @@
     },
     "help": {
       "id": "Küçük harf, rakam ve tire; ACS ve meta veri adresinde kullanılır ve sonra değiştirilemez.",
-      "spUrls": "Kaydettikten sonra sağlayıcıya girilecek ACS adresi ve SiteKeep varlık kimliği burada görünür; meta veri dosyası da indirilebilir.",
-      "metadata": "Entra ID'de “Federation Metadata XML”, Okta'da “Identity Provider metadata”. SiteKeep bir adrese bağlanmaz; yalnız yapıştırılan metni okur.",
+      "spUrls": "Kaydettikten sonra sağlayıcıya girilecek ACS adresi ve NNI-CDE varlık kimliği burada görünür; meta veri dosyası da indirilebilir.",
+      "metadata": "Entra ID'de “Federation Metadata XML”, Okta'da “Identity Provider metadata”. NNI-CDE bir adrese bağlanmaz; yalnız yapıştırılan metni okur.",
       "idpCertificates": "Sertifika yenilenirken eskisi ve yenisi birlikte girilebilir (en çok 5).",
       "allowedDomains": "Zorunlu. Virgülle ayırın; alt alan adları da uyar. SAML'de “e-posta doğrulandı” bilgisi olmadığı için sağlayıcıya yalnız bu alan adları için güvenilir.",
       "emailAttribute": "Boş bırakılırsa NameID kullanılır. Entra ID için varsayılan değer uygundur; Okta ve Google'da eşlediğiniz öznitelik adını yazın (ör. email).",
       "twoFactor": "Sistem yöneticisinin iki adımlı doğrulama kuralları SAML girişinden sonra da uygulanır."
     },
-    "publicUrlWarning": "CDE_PUBLIC_URL ayarlı değil; bu yüzden aşağıdaki SAML adresleri (Assertion Consumer Service adresi ve varlık kimliği) bu sayfanın açıldığı adresten alınıyor. Kullanıcılar SiteKeep'e başka bir adresle ulaşıyorsa ya da bir vekil sunucu Host başlığını değiştiriyorsa girişler başarısız olur veya kimlik sağlayıcısı yanlış adrese yönlendirilir. CDE_PUBLIC_URL'yi herkese açık HTTPS adresine ayarlayın ve o zaman gösterilen adresleri kaydedin.",
+    "publicUrlWarning": "CDE_PUBLIC_URL ayarlı değil; bu yüzden aşağıdaki SAML adresleri (Assertion Consumer Service adresi ve varlık kimliği) bu sayfanın açıldığı adresten alınıyor. Kullanıcılar NNI-CDE'e başka bir adresle ulaşıyorsa ya da bir vekil sunucu Host başlığını değiştiriyorsa girişler başarısız olur veya kimlik sağlayıcısı yanlış adrese yönlendirilir. CDE_PUBLIC_URL'yi herkese açık HTTPS adresine ayarlayın ve o zaman gösterilen adresleri kaydedin.",
     "certificate": {
       "expires": "Sertifika {{date}} tarihine kadar geçerli",
       "expired": "Sertifikanın süresi {{date}} tarihinde doldu: sağlayıcının yeni sertifikası eklenene kadar girişler başarısız olur",
@@ -1394,19 +1394,19 @@
     "failed": "Başarısız",
     "automatic": "Otomatik denetim",
     "automaticLabel": "Yeni sürümleri günde bir kez denetle",
-    "privacy": "SiteKeep günde bir kez GitHub'a son sürüm numarasını sorar. Kurulumunuz hakkında hiçbir şey gönderilmez. Yönetim → Gizlilik Merkezi bu bağlantıyı listeler ve durdurabilir.",
+    "privacy": "NNI-CDE günde bir kez GitHub'a son sürüm numarasını sorar. Kurulumunuz hakkında hiçbir şey gönderilmez. Yönetim → Gizlilik Merkezi bu bağlantıyı listeler ve durdurabilir.",
     "check": "Güncellemeleri denetle",
-    "upToDate": "SiteKeep güncel.",
+    "upToDate": "NNI-CDE güncel.",
     "devBuild": "Bu derleme bir sürüm değil, güncelleme önerilmez.",
     "nothingFound": "Hiçbir sürüm bulunamadı.",
     "prompt": {
       "title": "Yeni sürümler otomatik denetlensin mi?",
-      "text": "SiteKeep günde bir kez GitHub'a son sürüm numarasını sorar; kurulumunuz hakkında hiçbir şey gönderilmez. İstediğiniz zaman kapatabilirsiniz.",
+      "text": "NNI-CDE günde bir kez GitHub'a son sürüm numarasını sorar; kurulumunuz hakkında hiçbir şey gönderilmez. İstediğiniz zaman kapatabilirsiniz.",
       "turnOn": "Aç",
       "notNow": "Şimdi değil"
     },
     "available": {
-      "title": "SiteKeep {{latest}} yayında — sizde {{current}} var",
+      "title": "NNI-CDE {{latest}} yayında — sizde {{current}} var",
       "published": "Yayın tarihi: {{date}}.",
       "notes": "Sürüm notları",
       "how": "Güncellemek için:",
@@ -1533,7 +1533,7 @@
     },
     "placeholder": {
       "host": "smtp.example.com",
-      "fromName": "SiteKeep",
+      "fromName": "NNI-CDE",
       "fromAddress": "sitekeep@example.com"
     }
   },

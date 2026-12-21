@@ -10,35 +10,52 @@
     },
     "title": "⚠ Xung đột",
     "closeView": "Đóng màn hình xung đột",
+    "options": {
+      "isolatePair": "Chỉ hiển thị hai yếu tố này"
+    },
     "actions": {
       "active": "Đang hoạt động",
       "resolved": "Đã xử lý",
-      "approve": "Phê duyệt"
+      "approve": "Phê duyệt",
+      "createIssue": "Tạo vấn đề (với Quan điểm này)"
     },
     "approveHint": "Không xung đột (đã duyệt)",
-    "issueLink": "Vấn đề #{{number}} →"
+    "issueLink": "Vấn đề #{{number}} →",
+    "assignedCompany": "Công ty được chỉ định: {{company}}"
   },
   "issueForms": {
     "title": "Biểu mẫu liên quan",
-    "item": "Mục {{item}}"
+    "item": "Mục {{item}}",
+    "itemRow": "khoản mục: {{item}}, hàng {{row}}"
   },
   "issueLinks": {
     "title": "Hồ sơ liên quan",
     "clashGroup": "Nhóm xung đột",
+    "clashGroupMeta": "Nhóm xung đột · {{file}} V {{version}}",
+    "markupMeta": "V {{version}} · trang {{page}} · đánh dấu",
     "versionMeta": "Phiên bản V{{version}}",
     "empty": "Chưa liên kết hồ sơ.",
     "remove": "Bỏ liên kết đến {{name}}"
   },
   "paramFile": {
+    "hint": "Yêu cầu thay đổi dữ liệu phần tử của mô hình này (phiên bản IFC mới)",
     "actions": {
       "open": "✎ Thay đổi tham số"
-    }
+    },
+    "lostHint_one": "Phiên bản này thiếu giá trị {{count}} từ những thay đổi tham số trước đó.",
+    "lostHint_other": "Phiên bản này thiếu {{count}} giá trị từ các thay đổi tham số trước đó.",
+    "lost": "⚠ Giá trị bị mất: {{requests}}"
   },
   "setPanel": {
     "closeSet": "Đóng bộ mô hình",
     "modelCount_one": "{{count}} mô hình",
     "modelCount_other": "{{count}} mô hình",
     "coordination": "Phối hợp",
+    "messages": {
+      "hiddenModel": "Một mô hình bạn không được phép xem đã bị bỏ qua.",
+      "missingFile": "Một tệp/phiên bản trong tập hợp không còn tồn tại.",
+      "derivative": "{{file}}: xem chuyển đổi {{status}}."
+    },
     "views": "Góc nhìn",
     "noViews": "Chưa có góc nhìn đã lưu.",
     "ruleCount_one": "{{count}} quy tắc",
@@ -51,7 +68,10 @@
   },
   "saveView": {
     "title": "Lưu góc nhìn",
+    "placeholder": "ví dụ. Cơ khí - ống dẫn màu đỏ",
+    "hint": "Vị trí máy ảnh, mô hình tắt ({{n}}), các phần và phép đo được lưu. Quy tắc lớp cho phép bạn ẩn, cô lập hoặc các yếu tố màu.",
     "columns": {
+      "classes": "IFC Lớp (dấu phẩy riêng)",
       "action": "Thao tác",
       "colour": "Màu"
     },
@@ -213,15 +233,23 @@
     "viewpoint": "Góc nhìn",
     "viewpointN": "Góc nhìn {{n}}",
     "actions": {
+      "openInModel": "⁇  mở Viewpoint trong mô hình",
       "delete": "Xóa vấn đề"
     },
+    "importedFrom": "Nhập dữ liệu từ một tệp BCF {{version}}",
+    "importedFromFile": "Nhập từ tệp BCF {{version}} ({{file}})",
+    "assignedInFile": "Đã gán trong tệp: {{name}}",
+    "editHint": "Người tạo, người được chỉ định hoặc quản trị viên dự án có thể thay đổi trạng thái.",
     "comments": "Ý kiến",
     "noComments": "Chưa có ý kiến.",
     "commentPlaceholder": "Nhập ý kiến…",
-    "deleteTitle": "Xóa vấn đề"
+    "deleteTitle": "Xóa vấn đề",
+    "deleteConfirm": "Xóa vấn đề #{{number}} “{{title}}” với các bình luận và liên kết của nó? Điều này không thể được hoàn tác; nhật ký kiểm toán giữ một bản ghi.",
+    "deleted": "Vấn đề #{{number}} đã bị xóa."
   },
   "paramChanges": {
     "title": "Thay đổi tham số",
+    "description": "Thay đổi các tham số thông tin của các phần tử (bộ thuộc tính) trong CDE và tạo ra phiên bản IFC mới. Hình học không thay đổi; thay đổi hình học được thực hiện trong Revit.",
     "options": {
       "open": "Yêu cầu đang mở"
     },
@@ -231,6 +259,7 @@
     "fileFilter": "Tệp {{file}}",
     "selectedIfc": "IFC đã chọn",
     "removeFileFilter": "Bỏ lọc tệp",
+    "empty": "Không có yêu cầu. Để thay đổi dữ liệu phần tử trong mô hình IFC, hãy sử dụng “+ Yêu cầu thay đổi mới”",
     "columns": {
       "number": "Số",
       "title": "Tiêu đề",
@@ -250,10 +279,12 @@
     "title": "Phối hợp",
     "tabs": {
       "sets": "Bộ mô hình",
-      "tests": "Kiểm tra xung đột"
+      "tests": "Kiểm tra xung đột",
+      "ids": "Kiểm tra yêu cầu thông tin"
     }
   },
   "sets": {
+    "description": "Một bộ mô hình là một nhóm các tệp IFC được mở cùng nhau (mô hình liên kết). Đối với mỗi tệp, phiên bản mới nhất hoặc phiên bản cố định được chọn; các điểm nhìn (máy ảnh, mô hình tắt, màu lớp) được lưu vào bộ.",
     "actions": {
       "new": "+ Tạo bộ mô hình",
       "openInViewer": "Mở trong trình xem"
@@ -264,6 +295,7 @@
       "views": "Góc nhìn",
       "createdBy": "Người tạo"
     },
+    "hiddenModel": "(một mô hình bạn không thể truy cập)",
     "missingFile": "thiếu tệp",
     "pinnedVersion": "V{{version}} (cố định)",
     "latestVersion": "mới nhất (V{{version}})",
@@ -274,13 +306,20 @@
   "setDialog": {
     "editTitle": "Sửa bộ mô hình",
     "newTitle": "Tạo bộ mô hình",
+    "namePlaceholder": "ví dụ. Khối A — tất cả các ngành",
     "fields": {
       "ifcFiles": "Mô hình"
+    },
+    "noIfc": "Dự án không có tệp mô hình.",
+    "options": {
+      "latest": "Phiên bản mới nhất (V {{version}})",
+      "pinned": "V {{version}} Cố định · {{date}}"
     }
   },
   "tests": {
     "allModels": "mọi mô hình",
     "allElements": "mọi cấu kiện",
+    "description": "Kiểm tra xung đột xác định trên máy chủ với hình dạng IFC: cứng (giao điểm) hoặc giải phóng mặt bằng (khoảng cách < dung sai). Khi chạy lại, cùng một cặp phần tử nhận được cùng một ID; trạng thái được giữ và các xung đột đã biến mất trở thành \"Đã giải quyết\".",
     "needSet": "Hãy tạo bộ mô hình trước",
     "actions": {
       "new": "+ Kiểm tra xung đột",
@@ -294,11 +333,13 @@
     },
     "hard": "Va chạm",
     "clearance": "Khoảng hở",
+    "runStats": "{{seconds}} s · {{a}} × {{b}} nguyên tố",
     "notRun": "Chưa chạy",
     "status": {
       "running": "Đang chạy…"
     },
     "deleteTitle": "Xóa phép kiểm tra",
+    "deleteConfirm": "Xóa “{{name}}” và kết quả của nó?",
     "empty": "Chưa kiểm tra xung đột.",
     "typeTolerance": "{{type}} · {{mm}} mm"
   },
@@ -308,10 +349,12 @@
     "choose": "Chọn…"
   },
   "ids": {
+    "description": "Kiểm tra yêu cầu thông tin xác minh xem mô hình có mang thông tin cần thiết hay không. Tải lên tệp IDS (Thông số kỹ thuật phân phối thông tin) cho dự án như một tệp thông thường, sau đó chạy nó với phiên bản IFC. Tập hợp con được hỗ trợ: các khía cạnh thực thể, thuộc tính và thuộc tính; phân loại, vật liệu và các khía cạnh partOf được báo cáo là \"không được đánh giá\".",
     "fields": {
       "idsFile": "Tệp IDS",
       "ifcVersion": "Phiên bản IFC"
     },
+    "versionLatest": "{{file}} V {{version}} (mới nhất)",
     "actions": {
       "check": "Kiểm tra",
       "downloadCsv": "Tải CSV"
@@ -331,19 +374,30 @@
     "passedN": "Đạt {{n}}",
     "failedN": "Không đạt {{n}}",
     "skippedN": "Bỏ qua {{n}}",
+    "empty": "Chưa kiểm tra yêu cầu thông tin.",
     "status": {
       "pass": "Đạt",
       "fail": "Thất bại",
       "skipped": "Đã bỏ qua"
     },
+    "back": "← Kiểm tra yêu cầu thông tin",
     "specCount": "{{n}} yêu cầu",
-    "elementsChecked": "Đã kiểm tra {{n}} đối tượng"
+    "elementsChecked": "Đã kiểm tra {{n}} đối tượng",
+    "truncated": "Danh sách được giới hạn trong {{n}} nguyên tố đầu tiên; số lượng bao gồm tất cả các nguyên tố."
   },
   "viewer": {
     "motor": {
       "label": "Trình xem",
       "ifc": "IFC (OpenBIM)",
       "autodesk": "Autodesk"
+    },
+    "errors": {
+      "init": "Người xem không thể bắt đầu: {{error}}",
+      "view": "Quan điểm không thể được áp dụng: {{error}}",
+      "clash": "Không thể hiển thị xung đột: {{error}}",
+      "clashElementMissing": "Một trong những yếu tố xung đột không được tìm thấy trong mô hình (phiên bản có thể đã thay đổi).",
+      "selectMissing": "Các yếu tố được yêu cầu không được tìm thấy trong các mô hình mở.",
+      "compareColours": "Màu sắc so sánh không thể được áp dụng: {{error}}"
     },
     "status": {
       "loadingModel": "Đang tải mô hình…",
@@ -352,12 +406,15 @@
         "reading": "Đang đọc",
         "drawing": "Bản vẽ"
       },
+      "loadBytes": "{{loaded}}/{{total}} MB",
       "loadBytesUnknown": "{{loaded}} MB",
-      "comparing": "Đang so sánh…"
+      "comparing": "Đang so sánh…",
+      "pickPin": "Nhấp vào một điểm trong mô hình cho vị trí vấn đề (Esc: hủy)"
     },
     "models": "Mô hình",
     "selectedCount": "Đã chọn {{n}}",
     "selectHint": "Chọn một hoặc nhiều mục",
+    "noModels": "Không có tệp IFC có thể xem được. Tải lên tệp IFC trong Tài liệu.",
     "issues": "Vấn đề",
     "actions": {
       "models": "☰ Mô hình",
@@ -369,6 +426,10 @@
       "ask": "✦ Hỏi về mô hình"
     },
     "fourDHint": "Tô màu theo tiến độ (4D)",
+    "askHint": "Yêu cầu mô hình: danh sách, số lượng, m2, báo cáo",
+    "emptyWide": "Chọn một hoặc nhiều mô hình ở bên trái.",
+    "emptyNarrow": "Chọn một hoặc nhiều mô hình với nút Mô hình.",
+    "compareHint": "So sánh hai phiên bản của tệp này",
     "list": {
       "searchPlaceholder": "Tìm mô hình hoặc thư mục",
       "searchLabel": "Tìm mô hình",
@@ -387,24 +448,35 @@
       "dateLabel": "Ngày tải lên",
       "dateFrom": "Tải lên từ ngày",
       "dateTo": "Tải lên đến ngày",
+      "shown": "{{shown}}/{{total}} mô hình",
       "clear": "Xóa hết",
       "all": "Tất cả",
       "none": "Không có",
+      "allHint": "Mở mọi mô hình sẵn sàng được hiển thị trong danh sách",
+      "noneHint": "Đóng các mô hình hiển thị trong danh sách",
+      "noMatch": "Không có mô hình nào khớp với tìm kiếm hoặc bộ lọc.",
       "folderToggle": "Mọi mô hình trong {{folder}}",
+      "bulkTitle": "Mở {{n}} mô hình với nhau?",
+      "bulkBody": "{{n}} mô hình sẽ được tải về và vẽ lại với nhau. Điều này có thể mất một thời gian và làm chậm trình duyệt xuống.",
       "bulkConfirm": "Mở {{n}} mô hình",
       "loadFailed": "Chưa tải",
+      "loadFailedTitle": "Không thể tải mô hình",
       "loadMissing": "Mô hình không còn tồn tại",
       "retry": "Thử lại",
       "retryHint": "Tải lại mô hình",
       "closeModel": "Đóng mô hình",
+      "gone_one": "{{count}} xóa hoặc di chuyển mô hình đã được đóng lại.",
+      "gone_other": "{{count}} mô hình bị xóa hoặc di chuyển đã bị đóng cửa.",
       "failedNoReason": "Chuyển đổi thất bại.",
       "reconvertHint": "Chuyển đổi lại",
       "reconvertQueued": "Đã xếp hàng chuyển đổi.",
-      "back": "← {{folder}}"
+      "back": "← {{folder}}",
+      "backHint": "Quay lại thư mục này trong Documents"
     }
   },
   "newIssue": {
     "title": "Tạo vấn đề",
+    "created": "Vấn đề #{{number}} tạo ra.",
     "types": {
       "coordination": "Phối hợp",
       "design": "Thiết kế",
@@ -415,12 +487,19 @@
     },
     "viewpoint": "Góc nhìn",
     "capturing": "Đang chụp ảnh…",
+    "saved": "Máy ảnh và các mô hình mở được lưu.",
+    "savedWithSelection": "Máy ảnh, các mô hình mở và {{n}} yếu tố được chọn được lưu.",
     "pinAdded": "Đã thêm vị trí ghim.",
-    "sectionsSaved": "Đã lưu cả mặt cắt."
+    "sectionsSaved": "Đã lưu cả mặt cắt.",
+    "measurementsSaved": "{{n}} phép đo được lưu quá."
   },
   "bulk": {
     "title": "Sửa {{count}} vấn đề",
-    "unchanged": "— không đổi —"
+    "hint": "Chỉ những trường bạn điền vào thay đổi.",
+    "unchanged": "— không đổi —",
+    "apply": "Áp dụng cho vấn đề {{count}}",
+    "done": "{{count}} vấn đề cập nhật.",
+    "skipped": "{{count}} đã bị bỏ qua vì bạn có thể không chỉnh sửa chúng."
   },
   "issueFields": {
     "firm": "Đơn vị được giao",
@@ -433,19 +512,35 @@
     "photos": "Ảnh",
     "photo": "Ảnh",
     "addPhoto": "📷 Thêm ảnh",
-    "removePhoto": "Gỡ ảnh"
+    "removePhoto": "Gỡ ảnh",
+    "photoFailed": "Không thể đọc được bức ảnh."
+  },
+  "sheetPreview": {
+    "alt": "Tờ {{file}}, trang {{page}}, với vấn đề được đánh dấu",
+    "unavailable": "Không thể nạp bản xem trước của bản vẽ."
   },
   "noPreview": {
-    "label": "Không có bản xem trước"
+    "label": "Không có bản xem trước",
+    "reasons": {
+      "format": "Trình xem không thể hiển thị định dạng tệp này.",
+      "none": "Chưa có dữ liệu người xem nào được tạo ra cho phiên bản này.",
+      "pending": "Dữ liệu người xem đang chờ được chuẩn bị.",
+      "processing": "Dữ liệu người xem đang được chuẩn bị.",
+      "failed": "Không thể tạo ra dữ liệu trình xem; mô hình không chuyển đổi được."
+    }
   },
   "folderBinding": {
     "label": "Thư mục liên kết",
+    "help": "Mô hình trong các thư mục này (bao gồm cả các thư mục con) được thêm vào các thiết lập tự động, phiên bản mới nhất. Một tệp sẽ rời khỏi bộ khi nó rời khỏi thư mục. Bạn chỉ thấy những người mẫu mà bạn có thể tiếp cận.",
     "none": "Chưa liên kết thư mục.",
     "add": "Liên kết thư mục…",
+    "remove": "Xóa ràng buộc thư mục: {{path}}",
     "viaFolder": "từ thư mục"
   },
   "issueFieldSettings": {
     "heading": "Trường thông tin vấn đề",
+    "hint": "Các trường tùy chỉnh được thêm vào các vấn đề, theo thứ tự của biểu mẫu vấn đề. Một trường mà các vấn đề giữ giá trị cho không thể bị xóa hoặc thay đổi loại; hủy kích hoạt nó thay thế.",
+    "empty": "Chưa có trường tùy chỉnh nào. Thêm trường đầu tiên.",
     "name": "Tên trường",
     "type": "Loại",
     "options": "Mỗi lựa chọn một dòng",
@@ -456,6 +551,8 @@
     "saved": "Đã lưu trường vấn đề.",
     "up": "Đưa {{name}} lên",
     "down": "Đưa {{name}} xuống",
+    "inUse_one": "{{count}} vấn đề có giá trị.",
+    "inUse_other": "{{count}} vấn đề có giá trị.",
     "types": {
       "text": "Văn bản",
       "number": "Số",
@@ -466,6 +563,7 @@
   },
   "photos": {
     "title": "Ảnh",
+    "intro": "Phát hành và hình thành các tệp ảnh và tệp hình ảnh của kho lưu trữ tài liệu ở một nơi; lọc theo ngày, vị trí và thẻ.",
     "source": "Nguồn",
     "allSources": "Mọi nguồn",
     "sources": {
@@ -480,6 +578,9 @@
     "location": "Vị trí",
     "allLocations": "Tất cả vị trí",
     "empty": "Chưa có ảnh.",
+    "emptyHint": "Thêm hình ảnh vào các vấn đề hoặc tải hình ảnh lên kho tài liệu.",
+    "emptyFiltered": "Không có ảnh nào khớp với các bộ lọc này.",
+    "truncated": "Hiển thị {{count}} ảnh đầu tiên; thu hẹp các bộ lọc.",
     "open": "Mở bản ghi",
     "tags": "Thẻ",
     "tagsPlaceholder": "Phân cách bằng dấu phẩy",
@@ -498,8 +599,12 @@
       "search": "🔍 Tìm kiếm",
       "views": "★ Góc nhìn"
     },
+    "openFailed": "Không thể mở chế độ xem đã lưu: {{error}}",
     "share": {
       "open": "Đang chia sẻ…",
+      "title": "Chia sẻ lượt xem và bộ lựa chọn",
+      "help": "Chọn người có thể xem từng cái. Chỉ người tạo và quản trị viên dự án của nó mới có thể thay đổi hoặc xóa nó. Chế độ xem hiển thị mô hình mà ai đó không thể mở không được hiển thị cho họ.",
+      "empty": "Bạn không thể thay đổi chế độ xem hoặc bộ lựa chọn.",
       "visibilityOf": "Ai thấy {{name}}",
       "visibility": {
         "private": "Chỉ tôi",
@@ -507,6 +612,7 @@
         "restricted": "Vai trò và đơn vị đã chọn"
       },
       "targets": "Vai trò và đơn vị",
+      "pickTarget": "Chọn ít nhất một vai trò hoặc công ty; cho đến lúc đó chia sẻ trước đó vẫn còn.",
       "kind": {
         "view": "Xem",
         "set": "Tập lựa chọn"
@@ -516,8 +622,11 @@
   "split": {
     "toggle": "◧ 2D/3D",
     "label": "Bản vẽ 2D",
+    "pick": "Vẽ để mở cạnh nhau",
     "choose": "Chọn bản vẽ…",
     "loading": "Đang tải bản vẽ…",
+    "none": "Không có bản vẽ PDF, DXF hoặc DWG bạn có thể mở trong dự án này.",
+    "hint": "Chọn một bản vẽ để xem nó bên cạnh mô hình.",
     "close": "Đóng khung 2D",
     "frameTitle": "Bản vẽ {{name}}"
   },
@@ -545,9 +654,12 @@
   "measures": {
     "title": "Số đo",
     "loading": "Đang đọc số đo…",
+    "preparing": "Chỉ số số lượng của mô hình đang được xây dựng; chọn lại trong giây lát.",
+    "unavailable": "Không có phép đo nào có thể được đọc cho yếu tố này.",
     "volume": "Thể tích",
     "area": "Diện tích (một mặt)",
     "length": "Chiều dài trục",
-    "box": "Kích thước hộp"
+    "box": "Kích thước hộp",
+    "none": "Yếu tố không có thân khép kín; thể tích và diện tích không thể đo được."
   }
 }

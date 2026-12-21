@@ -88,3 +88,10 @@ describe("viewer language", () => {
     expect(document.body.textContent).not.toMatch(/[çğıöşüÇĞİÖŞÜ]/);
   });
 });
+
+it("renders Vietnamese BIM terminology and interpolates the selected floor", () => {
+  expect(setViewerLanguage("vi-VN")).toBe("vi");
+  expect(vt("rail.section")).toBe("Mặt cắt");
+  expect(vt("tree.expand", { name: "Tầng 2" })).toBe("Mở rộng Tầng 2");
+  expect(formatNumberTr(1234.5, 1)).toBe("1.234,5");
+});

@@ -165,7 +165,7 @@
     "receipt": "Acknowledgement of Receipt",
     "receiptName": "Name / Company:",
     "receiptSign": "Date / Signature:",
-    "footer": "{{number}} · Created with SiteKeep · Page {{page}}/{{pages}}"
+    "footer": "{{number}} · Created with NNI-CDE · Page {{page}}/{{pages}}"
   },
   "registers": {
     "submittals": "Submittal Register",

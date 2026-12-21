@@ -10,41 +10,168 @@
     }
   },
   "list": {
+    "messages": {
+      "draftsSent_one": "{{count}} dự thảo gửi.",
+      "draftsSent_other": "{{count}} bản nháp được gửi đi."
+    },
+    "actions": {
+      "syncNow": "Đồng bộ hóa ngay",
+      "newForm": "+ biểu mẫu mới"
+    },
     "options": {
-      "allStatuses": "Tất cả trạng thái"
+      "allStatuses": "Tất cả trạng thái",
+      "openOnly": "Mở (không đóng)"
     },
     "fields": {
       "from": "Từ",
       "to": "Đến"
     },
+    "empty": "Không có biểu mẫu. Bắt đầu với \"+ Biểu mẫu mới\"; nếu không có mẫu, hãy thêm mẫu đã sẵn sàng từ tab \"Mẫu\".",
     "columns": {
       "number": "Số"
     }
   },
+  "newForm": {
+    "title": "Mẫu mới"
+  },
   "templates": {
+    "messages": {
+      "draftReady": "{{provider}} ({{model}}) đã tạo ra một bản nháp. Kiểm tra nó và lưu.",
+      "draftReadyRepaired": "{{provider}} ({{model}}) sản xuất một dự thảo (sửa chữa một lần). Kiểm tra nó và lưu."
+    },
+    "fromPdf": {
+      "heading": "Tạo mẫu từ PDF",
+      "description": "Tải lên tệp PDF của biểu mẫu chính thức bạn sử dụng; các trường được phát hiện, bạn mô tả luồng và biểu mẫu được điền sẽ xuất hiện trong cùng một bố cục PDF.",
+      "actions": {
+        "create": "Tạo mẫu từ PDF"
+      }
+    },
+    "fromText": {
+      "heading": "Tạo mẫu từ một câu",
+      "description": "Mô tả biểu mẫu trong một hoặc hai câu; AI cục bộ tạo ra một bản nháp mà bạn chỉnh sửa và lưu. Ví dụ: \"Kiểm tra trước khi rót vữa: độ ẩm, độ sạch bề mặt, các mối nối; ảnh chụp và chữ ký\".",
+      "placeholder": "Mô tả hình thức…",
+      "generating": "Đang tạo…",
+      "actions": {
+        "generate": "Tạo bản nháp"
+      }
+    },
     "actions": {
+      "library": "Mẫu sẵn sàng",
+      "blank": "+ mẫu trống",
       "workflow": "quy trình phê duyệt",
       "archive": "Lưu trữ"
+    },
+    "similar": {
+      "heading": "Mẫu tương tự",
+      "description": "Sử dụng một mẫu duy nhất với các phiên bản thay vì các bản sao có dấu chấm / \"CURRENT\" / \"OLD\". Khi được hợp nhất, mẫu cũ được lưu trữ; các biểu mẫu đã điền ở lại với các phiên bản riêng của chúng.",
+      "mergeTitle": "Hợp nhất các mẫu",
+      "confirm": "Lưu trữ “{{from}}” và gộp nó vào “{{into}}”?",
+      "actions": {
+        "merge": "Hợp nhất"
+      },
+      "differences": "Sự khác biệt: {{list}}"
+    },
+    "itemCount_one": "{{count}} mục",
+    "itemCount_other": "{{count}} mục",
+    "formCount_one": "{{count}} mẫu",
+    "formCount_other": "{{count}} hình thức",
+    "withWorkflow": "với quy trình công việc phê duyệt",
+    "archiveTitle": "Mẫu lưu trữ",
+    "archiveConfirm": "Lưu trữ “{{name}}”?",
+    "empty": "Chưa có mẫu.",
+    "emptyAdmin": "Chưa có mẫu nào. Thêm một mẫu từ các mẫu đã sẵn sàng hoặc tạo một mẫu từ một câu.",
+    "workflowTitle": "Quy trình phê duyệt · {{name}}"
+  },
+  "library": {
+    "title": "Mẫu sẵn sàng",
+    "itemCount_one": "{{count}} mục.",
+    "itemCount_other": "{{count}} mục.",
+    "actions": {
+      "add": "Thêm vào dự án"
     }
   },
   "editor": {
-    "defaultSection": "Chung"
+    "defaultSection": "Chung",
+    "newSection": "Phần mới",
+    "messages": {
+      "savedNewVersion": "Lưu: phiên bản đã sử dụng được giữ lại và v {{version}} được tạo ra.",
+      "saved": "Đã lưu (v {{version}}).",
+      "created": "“{{name}}” được tạo ra."
+    },
+    "editTitle": "Sửa mẫu",
+    "newTitle": "Mẫu biểu mẫu mới",
+    "hint": "Phiên bản được sử dụng trong các biểu mẫu điền không thay đổi: lưu sẽ mở một phiên bản mới và các biểu mẫu cũ giữ phiên bản của riêng chúng.",
+    "categoryPlaceholder": "Chất lượng, H & S …",
+    "fields": {
+      "numberPattern": "Định dạng số ({{tokens}})",
+      "workflow": "Quy trình phê duyệt khi nộp"
+    },
+    "options": {
+      "noWorkflow": "- Không ai (quản trị viên đóng nó) -"
+    },
+    "sectionUp": "Di chuyển phần lên",
+    "sectionDown": "Di chuyển phần xuống",
+    "actions": {
+      "deleteSection": "Xóa mục",
+      "addItem": "+ Thêm mục",
+      "addSection": "+ Khu vực"
+    }
   },
   "item": {
+    "dragHint": "Kéo để chuyển",
+    "labelPlaceholder": "Mục văn bản",
     "moveUp": "Lên",
     "moveDown": "Xuống",
-    "maxPhotosAfter": "Ảnh"
+    "options": {
+      "allowNa": "\"Không áp dụng\" được phép",
+      "multiline": "Nhiều dòng"
+    },
+    "unitPlaceholder": "Đơn vị",
+    "minPlaceholder": "Nhỏ nhất",
+    "maxPlaceholder": "Lớn nhất",
+    "optionsPlaceholder": "Một tùy chọn cho mỗi dòng",
+    "failOptions": "Được tính là không phù hợp:",
+    "maxPhotosBefore": "Lên đến",
+    "maxPhotosAfter": "Ảnh",
+    "scoreHelp": "Tỷ lệ câu trả lời \"Có\" trong các mục Có / Không (không bao gồm N / A) được tính tự động."
   },
   "media": {
+    "actions": {
+      "addPhoto": "Thêm ảnh",
+      "resign": "Ký lại",
+      "saveSignature": "Lưu chữ ký"
+    },
+    "signature": "Chữ ký",
+    "pendingHint": "Sẽ được tải lên một lần trực tuyến",
     "pending": "Đang chờ"
   },
   "workflow": {
+    "issue": "Phát hành #{{number}}",
+    "issueOnRow": "Vấn đề #{{number}} (hàng {{row}})",
+    "actions": {
+      "createIssue": "Tạo vấn đề",
+      "createIssueOnRow": "Tạo vấn đề (Tháng {{row}})"
+    },
+    "step": "Bước phê duyệt {{index}}/{{total}}: {{name}}",
+    "stepWithDue": "Bước phê duyệt {{index}}/{{total}}: {{name}} · do {{due}}",
     "notePlaceholder": "Ghi chú (tùy chọn)"
+  },
+  "inputs": {
+    "outOfRange": "Ngoài phạm vi ({{min}} - {{max}})",
+    "deleteRow": "Xóa hàng",
+    "actions": {
+      "addRow": "+ hàng"
+    }
+  },
+  "filePicker": {
+    "placeholder": "Tìm kiếm theo tên tệp…"
   },
   "flow": {
     "steps": {
+      "heading": "Các bước",
       "badges": {
-        "saved": "Đã lưu"
+        "saved": "Đã lưu",
+        "unsaved": "Chưa lưu"
       }
     }
   }

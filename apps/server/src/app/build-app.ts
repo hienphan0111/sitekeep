@@ -221,7 +221,7 @@ export async function buildApp(input: AppDeps): Promise<FastifyInstance> {
       // Before sign-in too: the web app turns on these modules and shows the edition (app/modules.ts), the
       // version and the source link (About page, AGPL-3.0 §13).
       api.get("/app-info", { config: { public: true } }, async () => ({
-        product: "SiteKeep",
+        product: "NNI-CDE",
         edition: editionName(),
         modules: moduleIds(),
         ...buildInfo(),

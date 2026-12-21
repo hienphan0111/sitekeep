@@ -31,11 +31,12 @@ export function LanguageStep({ draft, update }: StepProps) {
 
 /** Templates offered in the project language: one per family, the family member in that language. */
 export function forLanguage(list: TemplateSummaryDto[], language: string): TemplateSummaryDto[] {
-  return list.filter((tpl) => {
+  const offered = list.filter((tpl) => {
     if (!tpl.family || !tpl.language) return true;
     const siblings = list.filter((other) => other.family === tpl.family);
     return tpl.language === language || !siblings.some((other) => other.language === language);
   });
+  return language === "vi" ? offered.sort((a, b) => Number(b.language === "vi") - Number(a.language === "vi")) : offered;
 }
 
 export function TemplateStep({ draft, base, parts, choose, update }: StepProps & { choose(next: SetupTemplateChoice | null): void }) {

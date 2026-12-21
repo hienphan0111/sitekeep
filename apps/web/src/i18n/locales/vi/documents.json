@@ -3,7 +3,8 @@
     "title": "Thư mục mới",
     "fields": {
       "name": "Tên thư mục"
-    }
+    },
+    "hint": "Thư mục mới kế thừa các quyền và thuộc tính của thư mục mẹ."
   },
   "more": {
     "actions": {
@@ -15,7 +16,8 @@
       "filter": "Lọc",
       "inFolder": "Chỉ tìm trong thư mục này",
       "autodesk": "Hồ sơ Autodesk",
-      "report": "Báo cáo"
+      "report": "Báo cáo",
+      "spec": "Đăng ký từ Đặc điểm kỹ thuật"
     },
     "status": {
       "offline": "Ngoại tuyến"
@@ -25,14 +27,24 @@
     "ai": {
       "goToPage": "Đến trang",
       "pageShort": "tr.{{page}}",
+      "createIssue": "Tạo một vấn đề từ mục này",
       "heading": "✨ Tóm tắt thay đổi",
+      "rewriteHint": "Viết lại bản tóm tắt với AI",
       "actions": {
         "rewrite": "Viết lại"
       },
       "comparingText": "Đang so sánh nội dung…",
+      "errors": {
+        "failed": "Không thể so sánh: {{error}}",
+        "summaryFailed": "Bản tóm tắt AI không thể thu được: {{error}}"
+      },
       "preparing": "Đang tạo tóm tắt bằng AI…",
+      "keepWorking": "Trong khi đó, bạn có thể tiếp tục sử dụng trang đó.",
+      "disclaimer": "AI ({{model}}) chỉ thấy bản tóm tắt sự khác biệt; kiểm tra nó trước khi bạn quyết định.",
+      "ruleBasedUnavailable": "Tóm tắt dựa trên quy tắc. AI không có sẵn: {{reason}}",
       "off": "Tắt",
-      "errorFallback": "Lỗi"
+      "errorFallback": "Lỗi",
+      "ruleBasedQuick": "Tóm tắt dựa trên quy tắc nhanh; tóm tắt AI sau một thời gian ngắn."
     },
     "regions": {
       "badges": {
@@ -40,6 +52,8 @@
         "deletedPage": "Trang đã xóa"
       },
       "page": "Trang {{page}}",
+      "item": "Trang {{page}} · khu vực {{n}}",
+      "createIssue": "Tạo một vấn đề từ khu vực này",
       "actions": {
         "showAll": "Hiện tất cả ({{count}})"
       }
@@ -52,14 +66,22 @@
         "text": "Khác biệt theo dòng",
         "cells": "Khác biệt theo ô"
       },
+      "totals": "{{changed}} thay đổi, {{added}} thêm, {{removed}} xóa",
+      "identical": "Hai phiên bản giống hệt nhau.",
       "noDiff": "Văn bản giống nhau.",
+      "sheetTotals": "{{changed}} đã thay đổi, {{added}} đã thêm, {{removed}} hàng đã xóa",
       "row": "Dòng {{row}}",
       "moreRows_one": "… thêm {{count}} dòng",
       "moreRows_other": "… thêm {{count}} dòng",
       "text": "Văn bản",
+      "pageTotals": "{{changed}} thay đổi · {{added}} thêm · {{removed}} xóa",
       "antetTag": "(khung tên)",
       "moreChanges_one": "… thêm {{count}} thay đổi",
       "moreChanges_other": "… thêm {{count}} thay đổi"
+    },
+    "errors": {
+      "noPrevious": "Phiên bản này không có phiên bản trước để so sánh.",
+      "pdf": "Không thể mở PDF: {{error}}"
     },
     "header": {
       "revisions": "Sửa đổi {{from}} → {{to}}",
@@ -70,6 +92,7 @@
       "swap": "Hoán đổi",
       "new": "Mới",
       "newVersion": "Phiên bản mới",
+      "otherFileHint": "Chọn một tệp khác từ cùng một thư mục cho phía cũ",
       "actions": {
         "otherFile": "Với tệp khác…"
       },
@@ -78,6 +101,8 @@
     },
     "stage": {
       "regionTitle": "Vùng {{kind}} số {{n}}",
+      "pageOnlyNew": "Trang {{page}} chỉ tồn tại trong phiên bản mới.",
+      "pageRemoved": "Trang {{page}} không có trong phiên bản mới (đã xóa).",
       "previousPage": "Trang trước",
       "nextPage": "Trang sau",
       "modes": {
@@ -92,6 +117,7 @@
         "regions": "▢ Vùng"
       },
       "regionsHint": "Khung bao vùng thay đổi",
+      "alignHint": "Căn chỉnh bằng cách chuyển trang cũ (1 pt)",
       "align": "Căn chỉnh",
       "nudge": {
         "left": "Trái",
@@ -110,7 +136,9 @@
     "actions": {
       "download": "⬇ Tải xuống (V{{version}})",
       "open": "👁 Mở",
+      "compareRevision": "⇄ So sánh với bản sửa đổi trước",
       "openInModel": "🧊 Mở trong mô hình",
+      "compareVersion": "⇄ So sánh với phiên bản trước",
       "access": "↗ Chia sẻ và truy cập",
       "move": "↪ Di chuyển",
       "rename": "✎ Đổi tên",
@@ -118,18 +146,32 @@
       "copy": "▣ Sao chép",
       "saveAttributes": "Lưu thuộc tính"
     },
+    "compareRevisionHint": "So sánh phiên bản hiện tại với phiên bản trước: sự khác biệt về hình ảnh, sự khác biệt về văn bản, tóm tắt AI",
+    "accessHint": "Các thành viên dự án có thể xem tệp này và tại sao",
     "rename": "Đổi tên",
     "deleteTitle": "Xóa tệp",
+    "deleteConfirm": "Xóa “{{name}}”? Tệp được chuyển đến thùng rác; một quản trị viên dự án có thể khôi phục nó.",
     "ifc": {
       "heading": "Tóm tắt IFC",
+      "summary": "Sơ đồ: <b> {{schema}} </b> · Dự án: {{project}} · Các yếu tố: <b> {{elements}} </b>",
+      "converted": "Tự động chuyển đổi từ {{format}} {{version}} ({{tool}}).",
+      "approximated_one": "{{count}} phần tử có hình dạng gần đúng",
+      "approximated_other": "{{count}} nguyên tố có hình dạng gần đúng",
+      "experimental": "chuyển đổi là thử nghiệm cho phiên bản này",
+      "incomplete": "một phần của tệp quá lớn để đọc; mô hình có thể không đầy đủ",
       "took": "Chuyển đổi mất {{time}}",
       "peakMemory": "bộ nhớ tối đa {{mb}} MB",
+      "waited": "chờ {{time}} trong hàng đợi",
       "minutes": "{{m}} phút {{s}} giây",
       "seconds": "{{s}} giây",
       "failedHeading": "Lỗi chuyển đổi",
       "download": "⬇ Tải IFC",
+      "downloadHint": "Các IFC phiên bản này đã được chuyển đổi sang",
       "convertAgain": "↻ Chuyển đổi lại",
+      "convertAgainHint": "Chuyển đổi phiên bản này một lần nữa với bộ chuyển đổi được cài đặt ngay bây giờ; mô hình hiện tại vẫn mở trong khi đó",
       "convertAgainQueued": "Đã xếp hàng chuyển đổi.",
+      "retryFailed": "⁇  Chuyển đổi tất cả các mô hình thất bại một lần nữa",
+      "retryFailedConfirm": "Chuyển đổi tất cả các mô hình của dự án này mà chuyển đổi thất bại một lần nữa?",
       "retryFailedQueued_one": "Đã xếp hàng {{count}} phiên bản.",
       "retryFailedQueued_other": "Đã xếp hàng {{count}} phiên bản."
     },
@@ -144,15 +186,23 @@
       "uploader": "Người tải lên",
       "review": "Đợt xét duyệt #{{number}}",
       "model": "Mô hình",
-      "ifc": "IFC"
+      "ifc": "IFC",
+      "compareHint": "So sánh với phiên bản trước"
     },
     "favourite": {
       "add": "Thêm vào yêu thích",
       "remove": "Bỏ khỏi yêu thích"
     },
     "promote": {
-      "action": "Đặt làm bản hiện hành"
+      "action": "Đặt làm bản hiện hành",
+      "title": "Tạo một phiên bản cũ hiện tại",
+      "hint": "Tạo một phiên bản mới với nội dung của phiên bản này; lịch sử được lưu giữ.",
+      "confirm": "Một phiên bản mới (V {{next}}) sẽ được tạo ra với nội dung của V {{version}}. Không có phiên bản nào bị xóa; phiên bản mới tuân theo các quy tắc của thư mục (đặt tên, trạng thái, mã)."
     }
+  },
+  "approval": {
+    "title": "Xét duyệt #{{number}} - {{name}}",
+    "titleCopy": "Xét duyệt #{{number}} - {{name}} (bản sao được phê duyệt)"
   },
   "whoCanSee": {
     "via": {
@@ -164,9 +214,15 @@
     },
     "titleFile": "Ai có thể xem tệp này?",
     "titleFolder": "Ai có thể xem thư mục này?",
+    "summary_one": "<b>{{count}} người</b> có quyền xem. Hệ thống áp dụng mức quyền cao nhất theo thư mục cha, đơn vị và vai trò của từng người.",
+    "summary_other": "<b>{{count}} người</b> có quyền xem. Hệ thống áp dụng mức quyền cao nhất theo thư mục cha, đơn vị và vai trò của từng người.",
+    "summaryWithHidden_one": "<b> {{count}} người </b> có thể nhìn thấy nó, {{hidden}} thành viên dự án không thể. Quyền được thừa hưởng từ các thư mục mẹ; công ty và vai trò của người đó cũng được tính. Quyền cao nhất được áp dụng.",
+    "summaryWithHidden_other": "<b> {{count}} người </b> có thể nhìn thấy nó, {{hidden}} thành viên dự án không thể. Quyền được thừa hưởng từ các thư mục mẹ; công ty và vai trò của người đó cũng được tính. Quyền cao nhất được áp dụng.",
     "actions": {
-      "hideHidden": "Ẩn người không có quyền xem"
+      "hideHidden": "Ẩn người không có quyền xem",
+      "showHidden": "Hiển thị những người không thể nhìn thấy ({{count}})"
     },
+    "systemAdminsNote": "Quản trị viên hệ thống xem mọi dự án ngay cả khi họ không phải là thành viên của dự án.",
     "columns": {
       "why": "Vì sao?"
     },
@@ -177,8 +233,11 @@
     "decisive": "quyết định"
   },
   "markupIssue": {
+    "defaultDescription": "{{file}} · V {{version}} · trang {{page}}",
     "titleMarkup": "Tạo vấn đề từ đánh dấu",
     "titleVersion": "Tạo vấn đề trên phiên bản",
+    "createdMarkup": "Vấn đề #{{number}} đã được tạo ra và liên kết với đánh dấu.",
+    "createdVersion": "Vấn đề #{{number}} đã được tạo ra và liên kết với phiên bản.",
     "types": {
       "design": "Thiết kế",
       "coordination": "Phối hợp",
@@ -186,18 +245,27 @@
       "quality": "Chất lượng",
       "safety": "An toàn và sức khỏe",
       "other": "Khác"
-    }
+    },
+    "willPublish": "Dự thảo đánh dấu được phát hành cùng với vấn đề."
   },
   "history": {
     "label": "Lịch sử phiên bản",
     "compareVersions": "So sánh phiên bản",
     "showing_one": "Hiện {{count}} phiên bản",
     "showing_other": "Hiện {{count}} phiên bản",
+    "selected": "{{count}} /2 phiên bản được chọn",
+    "selectVersion": "Chọn phiên bản V {{version}}",
+    "uploadedBy": "Tải lên bởi {{user}} trên {{date}}",
     "unknownUser": "Người dùng không xác định",
     "versionActionsFor": "Thao tác với V{{version}}",
     "versionActions": "Thao tác phiên bản",
     "openInModel": "Mở trong mô hình",
-    "downloadSource": "Tải tệp gốc"
+    "downloadSource": "Tải tệp gốc",
+    "comparePrevious": "So sánh với phiên bản trước"
+  },
+  "reportShortcut": {
+    "hintLists": "Danh sách {{module}}, để xem hoặc tải xuống dưới dạng CSV",
+    "hint": "Báo cáo cho {{module}}: tạo nó với AI hoặc chọn mẫu làm sẵn"
   },
   "cards": {
     "folderContents": "Nội dung thư mục"
@@ -261,11 +329,27 @@
       "purge": "Xóa vĩnh viễn"
     },
     "nameConflict": "trùng tên",
+    "messages": {
+      "restorePartial_one": "{{count}} mục được khôi phục. Không thể khôi phục: {{errors}}",
+      "restorePartial_other": "{{count}} mục được khôi phục. Không thể khôi phục: {{errors}}",
+      "restoredOne": "“{{name}}” đã được khôi phục về vị trí ban đầu.",
+      "restored_one": "{{count}} mục đã được khôi phục lại vị trí ban đầu của nó.",
+      "restored_other": "{{count}} vật phẩm đã được khôi phục về vị trí ban đầu.",
+      "purgePartial_one": "{{count}} mục bị xóa vĩnh viễn. Không thể xóa: {{errors}}",
+      "purgePartial_other": "{{count}} mục bị xóa vĩnh viễn. Không thể xóa: {{errors}}",
+      "purgedOne": "“{{name}}” đã bị xóa vĩnh viễn.",
+      "purged_one": "{{count}} mục đã bị xóa vĩnh viễn.",
+      "purged_other": "{{count}} mục đã bị xóa vĩnh viễn."
+    },
     "title": "Thùng rác",
+    "description": "Các tệp và thư mục đã xóa được lưu giữ ở đây. Một mục được khôi phục sẽ trở về vị trí ban đầu của nó; các thư mục con và các tệp bị xóa với một thư mục sẽ trở lại với nó.",
+    "purgeNote": "Xóa vĩnh viễn xóa mọi phiên bản khỏi máy chủ và không thể hoàn tác.",
+    "purgeAdminOnly": "Xóa vĩnh viễn chỉ có sẵn cho quản trị viên hệ thống.",
     "tabs": {
       "folders": "Thư mục",
       "files": "Tệp"
     },
+    "searchPlaceholder": "Tìm kiếm tên, vị trí ban đầu hoặc người đã xóa nó …",
     "searchLabel": "Tìm trong thùng rác",
     "selected": "Đã chọn {{count}}",
     "columns": {
@@ -274,16 +358,27 @@
       "deletedBy": "Người xóa",
       "deletedAt": "Đã xóa"
     },
+    "noMatch": "Không có mục nào đã xóa khớp với tìm kiếm.",
+    "empty": "Không có tệp hoặc thư mục đã xóa.",
     "projectFiles": "Hồ sơ dự án",
     "parentDeleted": "đã xóa thư mục cha",
     "folderDeleted": "thư mục đã bị xóa",
+    "restoreHint": "Khôi phục về vị trí ban đầu",
+    "parentDeletedHint": "Thư mục mẹ cũng đã bị xóa; hãy khôi phục nó trước.",
+    "folderDeletedHint": "Thư mục của nó cũng đã bị xóa; trước tiên hãy khôi phục thư mục.",
     "purgeLabel": "Xóa vĩnh viễn",
+    "purgeItem": "Xóa vĩnh viễn {{name}}",
     "purge": {
       "confirmWord": "Xóa vĩnh viễn",
       "title": "Xóa vĩnh viễn",
+      "folder": "Thư mục “{{name}}”, các thư mục con và tất cả các tệp trong đó (với tất cả các phiên bản của chúng) sẽ bị xóa khỏi máy chủ.",
+      "file": "Tệp “{{name}}” sẽ bị xóa khỏi máy chủ với tất cả các phiên bản của nó.",
+      "many_one": "Mục {{count}} đã chọn (với nội dung của các thư mục và tất cả các phiên bản) sẽ bị xóa khỏi máy chủ.",
+      "many_other": "Các mục {{count}} được chọn (với nội dung của các thư mục và tất cả các phiên bản) sẽ bị xóa khỏi máy chủ.",
       "irreversible": "Không thể hoàn tác.",
       "more_one": "+{{count}} mục khác",
-      "more_other": "+{{count}} mục khác"
+      "more_other": "+{{count}} mục khác",
+      "typeToConfirm": "Loại để xác nhận: <b> {{text}} </b>"
     },
     "restoredSuffix": "(đã khôi phục)"
   },
@@ -301,16 +396,35 @@
     "scale": "Tỷ lệ"
   },
   "docCompare": {
+    "messages": {
+      "markupsSaved": "{{count}} khu vực thay đổi trên {{pages}} trang đã được lưu dưới dạng đánh dấu dự thảo.",
+      "nothingToSave": "Không có vùng thay đổi cần lưu.",
+      "noteAdded": "Bản tóm tắt đã được thêm vào như một lưu ý cho dòng thời gian của xét duyệt #{{number}}."
+    },
     "actions": {
       "openInViewer": "Mở trong trình xem",
       "openReview": "Mở đợt xét duyệt",
       "saveMarkups": "☁ Lưu thành đánh dấu",
       "addToReview": "Thêm tóm tắt vào đợt duyệt"
     },
+    "issueTitle": "Khác biệt sửa đổi: trang {{page}}, khu vực {{kind}}",
+    "issueDescriptionPage": "{{file}} · V {{from}} → V {{to}} · trang {{page}}",
+    "issueDescription": "{{file}} · V{{from}} → V{{to}}",
+    "findingPrevious": "Đang tìm phiên bản trước…",
+    "chooseVersions": "Chọn phiên bản để so sánh.",
+    "saveMarkupsHint": "Vẽ các vùng đã thay đổi trên phiên bản mới dưới dạng đám mây sửa đổi (đánh dấu dự thảo)",
+    "noMarkupPermission": "Bạn không có quyền đánh dấu trong thư mục này",
+    "rebuildHint": "Tính toán lại so sánh",
     "preparing": "Đang chuẩn bị so sánh…",
+    "inReview": "Phiên bản này đang được xem xét <a> {{code}} </a>.",
     "checks": {
       "heading": "Kiểm tra"
     },
+    "regionsHeading": "Thay đổi khu vực ({{count}})",
+    "analysis": "Phân tích {{done}}/{{total}}",
+    "visualRunning": "So sánh trực quan đang chạy trong trình duyệt…",
+    "noVisualDiff": "Không tìm thấy sự khác biệt về hình ảnh.",
+    "analysedFirst": "Phân tích trực quan bao gồm {{count}} trang đầu tiên.",
     "elapsed": "{{seconds}} giây",
     "steps": {
       "reading": "Đang đọc phiên bản",
@@ -343,6 +457,9 @@
       "askRfi": "Gửi RFI",
       "finish": "✓ Kết thúc"
     },
+    "compareHint": "So sánh với phiên bản trước: sự khác biệt về hình ảnh, sự khác biệt về văn bản, tóm tắt AI",
+    "oldVersion": "Đây là phiên bản cũ (V {{version}}). Phiên bản hiện tại là V {{current}}.",
+    "noMarkupPermission": "Bạn không có quyền đánh dấu trong thư mục này; bạn chỉ có thể xem.",
     "selected": {
       "heading": "Đánh dấu đã chọn"
     },
@@ -352,30 +469,41 @@
     },
     "markups": {
       "heading": "Đánh dấu",
-      "empty": "Chưa có đánh dấu."
+      "empty": "Chưa có đánh dấu.",
+      "emptyCanDraw": "Vẫn chưa có đánh dấu. Bạn có thể vẽ bằng các công cụ ở trên."
     },
+    "publishDraftsHint": "Làm cho bản nháp của bạn hiển thị cho mọi người",
     "links": {
       "heading": "Vấn đề liên quan",
+      "empty": "Không có vấn đề nào liên quan đến phiên bản này.",
       "markup": "Đánh dấu",
       "version": "Phiên bản"
     },
     "page": "Trang",
     "colour": "Màu {{colour}}",
     "width": "Độ dày",
+    "textPlaceholder": "Nhập văn bản, Enter: lưu, Esc: hủy",
+    "takeoffHint": "Lấy chiều dài hiệu chỉnh, diện tích và đếm trên bản vẽ này",
     "stampKind": "Loại dấu",
     "publishTitle": "Công bố bản nháp",
+    "publishConfirm_one": "Phát hành đánh dấu dự thảo {{count}}? Sau khi phát hành, mọi người trong dự án có thể thấy tệp này đều thấy nó.",
+    "publishConfirm_other": "Phát hành dự thảo đánh dấu {{count}}? Sau khi phát hành, mọi người trong dự án có thể thấy tệp này đều thấy chúng.",
     "filter": {
       "label": "Lọc đánh dấu",
       "all": "Tất cả",
       "published": "Đã phát hành",
-      "drafts": "Bản nháp của tôi"
+      "drafts": "Bản nháp của tôi",
+      "none": "Không có đánh dấu nào khớp với bộ lọc này."
     },
     "scale": {
       "label": "Tỷ lệ trang",
+      "hint": "Các phép đo sử dụng quy mô này. Hiệu chỉnh với hai điểm hoặc chọn quy mô bản vẽ.",
       "none": "Không tỷ lệ (mm trên giấy)",
       "current": "Tỷ lệ {{scale}}",
       "calibrate": "Hiệu chỉnh bằng hai điểm…",
-      "calibrateTitle": "Hiệu chỉnh"
+      "calibrateTitle": "Hiệu chỉnh",
+      "calibrateMessage": "Chiều dài thực của đường bạn đã vẽ (mét):",
+      "invalid": "Độ dài phải là một số lớn hơn 0."
     }
   },
   "upload": {
@@ -460,37 +588,49 @@
     "actions": {
       "sort": "Sắp xếp"
     },
-    "columnWidth": "Chiều rộng cột"
+    "columnWidth": "Chiều rộng cột",
+    "resizeHint": "Kéo để mở rộng; nhấp đúp để đặt lại"
   },
   "tree": {
     "search": "Tìm thư mục",
     "searchPlaceholder": "Tìm thư mục…",
     "showInTree": "Hiện trên cây",
     "showInTreeFor": "Hiện {{name}} trên cây",
-    "noMatch": "Không có thư mục phù hợp."
+    "noMatch": "Không có thư mục phù hợp.",
+    "more_one": "{{count}} thư mục khác: thu hẹp tìm kiếm.",
+    "more_other": "{{count}} thư mục khác: thu hẹp tìm kiếm."
   },
   "picker": {
     "search": "Tìm thư mục đích",
     "searchPlaceholder": "Tìm thư mục đích…",
-    "list": "Thư mục"
+    "list": "Thư mục",
+    "noMatch": "Không có thư mục nào bạn có thể tải lên để khớp.",
+    "more_one": "{{count}} thư mục khác: thu hẹp tìm kiếm.",
+    "more_other": "{{count}} thư mục khác: thu hẹp tìm kiếm."
   },
   "columnsChooser": {
     "reset": "Hiện tất cả, độ rộng mặc định",
     "search": "Tìm cột",
     "shown": "Thứ tự hiển thị",
+    "orderHint": "Kéo cột hoặc sử dụng mũi tên để di chuyển cột.",
     "moveUp": "Chuyển {{column}} sang trái",
     "moveDown": "Chuyển {{column}} sang phải",
     "noMatch": "Không có cột phù hợp.",
     "resetToProject": "Dùng mặc định dự án",
+    "resetToBuiltin": "Quay lại các cột tiêu chuẩn",
     "resetWidths": "Chiều rộng mặc định",
     "saveDefault": "Đặt làm mặc định dự án",
+    "defaultSaved": "Được lưu dưới dạng mặc định của dự án.",
     "clearDefault": "Bỏ mặc định dự án",
     "defaultCleared": "Đã bỏ mặc định dự án.",
+    "usingProjectDefault": "Bạn thấy dự án mặc định cho đến khi bạn thay đổi các cột.",
     "export": "Xuất Excel",
+    "exportHint": "Tải xuống danh sách như được hiển thị (lọc, sắp xếp, các cột đã chọn theo thứ tự của chúng) dưới dạng tệp Excel",
     "groups": {
       "general": "Chung",
       "identity": "Nhận dạng",
       "coding": "Trường đặt tên",
+      "revision": "Sửa đổi và tình trạng (ISO 19650)",
       "antet": "Khung tên",
       "version": "Phiên bản",
       "security": "Bảo mật và truy cập",
@@ -503,18 +643,33 @@
     "move_other": "Di chuyển ({{count}})",
     "copy_one": "Sao chép ({{count}})",
     "copy_other": "Sao chép ({{count}})",
+    "attributes_one": "Chỉnh sửa thuộc tính ({{count}})",
+    "attributes_other": "Chỉnh sửa thuộc tính ({{count}})",
     "moveTitle_one": "Di chuyển {{count}} tệp",
     "moveTitle_other": "Di chuyển {{count}} tệp",
     "copyTitle_one": "Sao chép {{count}} tệp",
     "copyTitle_other": "Sao chép {{count}} tệp",
+    "transferHint_one": "Chọn thư mục cho tệp {{count}}. Mỗi tệp được kiểm tra riêng (quyền, đặt tên, quy tắc ISO 19650); các tệp bị từ chối được liệt kê.",
+    "transferHint_other": "Chọn thư mục cho các tệp {{count}}. Mỗi tệp được kiểm tra riêng (quyền, đặt tên, quy tắc ISO 19650); các tệp bị từ chối được liệt kê.",
     "targetChosen": "Đích {{path}}",
+    "alreadyThere_one": "Tệp {{count}} đã có trong thư mục này và bị bỏ qua.",
+    "alreadyThere_other": "{{count}} tệp đã có trong thư mục này và được bỏ qua.",
     "moveGo_one": "Di chuyển {{count}} tệp",
     "moveGo_other": "Di chuyển {{count}} tệp",
     "copyGo_one": "Sao chép {{count}} tệp",
     "copyGo_other": "Sao chép {{count}} tệp",
+    "movedSummary": "{{done}} trong số {{total}} hồ sơ đã được di chuyển.",
+    "copiedSummary": "{{done}} trong số {{total}} tệp được sao chép.",
+    "attributesTitle_one": "Chỉnh sửa thuộc tính của tệp {{count}}",
+    "attributesTitle_other": "Chỉnh sửa thuộc tính của {{count}} tệp",
+    "noAttributes": "Thư mục này không có thuộc tính để chỉnh sửa.",
+    "attributesHint": "Thay đổi các ô bạn cần; chỉ những ô đã thay đổi mới được lưu. Một ô trống sẽ loại bỏ giá trị.",
     "fillDown": "Điền xuống",
+    "fillDownHint": "Sao chép giá trị của hàng đầu tiên vào mỗi hàng",
+    "savedPartial": "{{saved}} được lưu, {{failed}} không thể lưu.",
     "saveFiles_one": "Lưu {{count}} tệp",
-    "saveFiles_other": "Lưu {{count}} tệp"
+    "saveFiles_other": "Lưu {{count}} tệp",
+    "notInFolder": "Thư mục của tệp này không có thuộc tính như vậy"
   },
   "selectItem": "Chọn {{name}}",
   "columns": {
@@ -522,16 +677,20 @@
     "documentCode": "Mã hồ sơ",
     "extension": "Loại tệp",
     "folderPath": "Đường dẫn thư mục",
+    "codingFieldHint": "Đặt tên trường tiêu chuẩn “{{field}}” đọc từ tên tệp",
     "revisionCode": "Lần sửa đổi",
     "suitabilityCode": "Mục đích sử dụng",
     "cdeState": "Trạng thái CDE",
+    "cdeStateHint": "Trạng thái thư mục (WIP / Chia sẻ / Phát hành / Lưu trữ) và cờ riêng của tệp",
     "antetRevision": "Lần sửa đổi (khung tên)",
     "revisionWarnings": "Cảnh báo sửa đổi",
+    "antetFieldHint": "“{{field}}” đọc từ khung tên",
     "pageCount": "Trang",
     "versionComment": "Ghi chú phiên bản",
     "createdBy": "Người tải lên đầu tiên",
     "createdAt": "Đã tạo",
     "sha256": "SHA-256",
+    "sha256Hint": "Tổng kiểm tra phiên bản hiện tại; nhấp vào ô để sao chép nó",
     "sha256Copy": "Sao chép SHA-256",
     "sha256Copied": "Đã sao chép",
     "securityClass": "Cấp bảo mật",
@@ -540,16 +699,25 @@
     "reviewResult": "Kết quả xét duyệt",
     "reviewDate": "Ngày xét duyệt",
     "derivative": "Chuyển đổi mô hình",
+    "derivativeHint": "Trạng thái chuyển đổi của mô hình; lỗi nằm trong chú giải công cụ",
     "markups": "Đánh dấu",
+    "markupsHint": "Đánh dấu trên phiên bản hiện tại (phát hành và bản nháp của riêng bạn)",
     "issues": "Vấn đề",
+    "issuesHint": "Mở / tổng số: các vấn đề liên quan đến phiên bản hiện tại hoặc đánh dấu của nó",
     "markupsTip": "{{count}} đánh dấu",
+    "markupsTipDrafts": "Đánh dấu: {{count}} (bản nháp của bạn: {{drafts}})",
+    "issuesTip": "Vấn đề: {{total}} · mở: {{open}}",
+    "openInViewer": "Nhấp để mở trong trình xem",
     "yes": "Có",
     "no": "Không",
     "inherited": "từ thư mục"
   },
   "autodesk": {
     "externalSource": "NGUỒN BÊN NGOÀI",
+    "counts": "{{folders}} thư mục · {{files}} tệp",
     "lastSync": "Lần nhập cuối {{date}}",
+    "empty": "Không tìm thấy nguồn siêu dữ liệu Autodesk",
+    "emptyHint": "Nó xuất hiện ở đây khi một ảnh chụp Autodesk được nhập vào PostgreSQL.",
     "columns": {
       "typeVersion": "Loại / Phiên bản",
       "modified": "Đã sửa",
@@ -562,11 +730,25 @@
     "readOnly": "Chỉ đọc"
   },
   "search": {
+    "title": {
+      "folder": "Kết quả tìm kiếm cho “{{query}}” trong thư mục này",
+      "all": "Kết quả tìm kiếm cho “{{query}}” trong tất cả các thư mục",
+      "folders": "Kết quả tìm kiếm cho “{{query}}” trong các thư mục đã chọn",
+      "trash": "Kết quả tìm kiếm cho “{{query}}” trong Recycle Bin"
+    },
+    "titleNoQuery": {
+      "folder": "Đã lọc các tệp trong thư mục này",
+      "all": "Lọc các tệp trong tất cả các thư mục",
+      "folders": "Lọc các tệp trong các thư mục đã chọn",
+      "trash": "Các tệp được lọc trong Thùng rác"
+    },
     "count_one": "{{count}} tệp",
     "count_other": "{{count}} tệp",
     "actions": {
       "close": "Đóng tìm kiếm",
-      "edit": "Tìm và lọc"
+      "edit": "Tìm và lọc",
+      "editFilters_one": "Tìm kiếm và Lọc ({{count}})",
+      "editFilters_other": "Tìm kiếm và Lọc ({{count}})"
     },
     "searching": "Đang tìm…",
     "foundInContent": "Tìm thấy trong nội dung tệp",
@@ -587,15 +769,19 @@
     },
     "pager": {
       "prev": "Trước",
-      "next": "Tiếp theo"
+      "next": "Tiếp theo",
+      "range": "{{from}} - {{to}} của {{total}}"
     },
     "deletedAt": "Đã xóa",
+    "snippet": "<m> Trong nội dung: </m> {{snippet}}",
     "ocr": "OCR",
+    "ocrHint": "Văn bản này được đọc từ một trang được quét bằng OCR; nó có thể chứa các chữ cái đọc sai.",
     "otherFormats": "Định dạng khác"
   },
   "description": {
     "placeholder": "Nhập mô tả",
     "errors": {
+      "saveFailedWith": "Không thể lưu: {{error}}",
       "saveFailed": "Không thể lưu"
     },
     "edit": "Sửa mô tả"
@@ -620,48 +806,76 @@
   "page": {
     "zipSearchName": "{{code}}-tim-kiem",
     "bulkDelete": {
+      "partial": "Đã xóa {{deleted}} tệp. Không xóa được {{failed}} tệp sau\n{{errors}}",
       "dialogTitle": "Xóa tệp",
+      "body_one": "Tệp <b> {{count}} đã chọn </b> sẽ được chuyển đến thùng rác. Quản trị viên dự án có thể khôi phục nó.",
+      "body_other": "Các tệp <b> {{count}} được chọn </b> sẽ được chuyển đến thùng rác. Quản trị viên dự án có thể khôi phục chúng.",
       "more_one": "và {{count}} tệp khác",
       "more_other": "và {{count}} tệp khác",
+      "foldersKept": "Các thư mục đã chọn không bị xóa.",
       "confirmButton_one": "Xóa {{count}} tệp",
       "confirmButton_other": "Xóa {{count}} tệp"
     },
     "treeWidth": "Độ rộng bảng thư mục",
     "showTree": "Hiện bảng thư mục",
     "hideTree": "Ẩn bảng thư mục",
+    "gatedHint": "Các tệp chỉ đến thư mục này thông qua một xét duyệt đã được phê duyệt.",
+    "gatedHintBy": "Các tệp chỉ đến thư mục này thông qua một xét duyệt đã được phê duyệt (thiết lập: {{setting}}).",
     "badges": {
       "gated": "Chỉ qua xét duyệt"
     },
+    "yourLevel": "Quyền của bạn trong thư mục này",
     "actions": {
       "startReview": "Bắt đầu xét duyệt ({{count}})",
       "deleteCount": "Xóa ({{count}})",
-      "chooseFiles": "Chọn tệp"
+      "chooseFiles": "Chọn tệp",
+      "createTransmittal_one": "Tạo Transmittal ({{count}})",
+      "createTransmittal_other": "Tạo Transmittal ({{count}})"
     },
+    "zipHint": "Tải xuống các tệp và thư mục đã chọn dưới dạng một zip duy nhất",
+    "deleteHint": "Di chuyển các tệp đã chọn vào thùng rác",
     "search": {
       "placeholderInFolder": "Tìm trong thư mục…",
       "placeholder": "Tìm tệp…",
       "label": "Tìm tệp",
+      "hint": "Các tệp trong thư mục này được lọc khi bạn gõ. Nhập: tên tìm kiếm, thuộc tính và nội dung.",
+      "goHint": "Tìm kiếm tên, thuộc tính và nội dung tệp",
       "goInFolder": "Tìm thư mục",
       "goInProject": "Tìm trong dự án"
     },
     "hints": {
-      "upload": "Kéo thả tệp vào đây hoặc nhấn Tải lên. Để đổi thư mục, chọn thư mục khác ở bên trái."
+      "upload": "Kéo thả tệp vào đây hoặc nhấn Tải lên. Để đổi thư mục, chọn thư mục khác ở bên trái.",
+      "uploadNotAllowed": "Bạn không có quyền tải lên thư mục này; hãy chọn thư mục bên trái mà bạn có thể tải lên.",
+      "review": "Đánh dấu vào tệp cần gửi để xem xét, sau đó nhấn Start Review."
     },
     "empty": "Thư mục này trống.",
+    "emptyPhoneCanUpload": "Thư mục này trống. Bạn có thể thêm tệp với Upload.",
     "emptyCanUpload": "Thư mục trống. Kéo và thả tệp vào đây để tải lên.",
     "noFilterMatch": "Không có tệp phù hợp.",
+    "attributeInherited": "Thuộc tính được thừa hưởng từ thư mục cha",
     "attributeOwn": "Thuộc tính thư mục này",
     "columns": {
       "lastUploader": "Người tải lên gần nhất",
       "approval": "Phê duyệt"
     },
     "virtual": {
+      "hintCanUpload": "Thư mục này chưa được tạo. Nhấp để chọn tệp hoặc thả tệp vào đây; thư mục được tạo với tệp đầu tiên.",
+      "hint": "Thư mục này chưa được tạo; nó được tạo khi tệp đầu tiên được tải lên.",
+      "createdOnFirstFile": "Được tạo với tệp đầu tiên",
+      "createdOnFirstFileWithSub_one": "Được tạo với tệp đầu tiên (+ thư mục con {{count}})",
+      "createdOnFirstFileWithSub_other": "Tạo với các tệp đầu tiên (+ {{count}} thư mục con)",
       "actions": {
         "createNow": "Tạo ngay"
-      }
+      },
+      "note": "tạo ra với tệp đầu tiên",
+      "noteWithSub_one": "tạo ra với các tệp đầu tiên (+ {{count}} thư mục con)",
+      "noteWithSub_other": "tạo ra với các tệp đầu tiên (+ {{count}} thư mục con)",
+      "errorTitle": "Không thể tạo thư mục"
     },
     "fileActions": "Thao tác tệp",
     "fileActionsFor": "Thao tác với {{name}}",
+    "openVersionHistory": "Mở lịch sử phiên bản của {{name}}",
+    "noTransmittalType": "Dự án không có loại truyền. Quản trị viên dự án thêm một loại trong Cài đặt dự án → Loại công việc.",
     "rowMenu": {
       "details": "Chi tiết",
       "versions": "Lịch sử phiên bản",
@@ -674,7 +888,9 @@
     },
     "upload": {
       "files": "Tệp",
-      "folder": "Thư mục"
+      "folder": "Thư mục",
+      "truncated": "Một thư mục chứa hơn {{max}} tệp: chỉ có {{max}} tệp đầu tiên được thực hiện. Tải lên phần còn lại trong vòng thứ hai.",
+      "emptyFolder": "Thư mục không có tệp nào cần tải lên."
     },
     "linkCopied": "Đã sao chép liên kết.",
     "emptyActions": {
@@ -685,6 +901,7 @@
   "transfer": {
     "moveTitle": "Di chuyển tệp",
     "copyTitle": "Sao chép tệp",
+    "hint": "Chọn thư mục đích cho <b> {{name}} </b>.",
     "target": "Thư mục đích",
     "copyName": "Tên bản sao",
     "alreadyHere": "Tệp đã ở trong thư mục này.",
@@ -694,7 +911,9 @@
   },
   "pdfPages": {
     "errors": {
-      "notFound": "Không tìm thấy PDF."
+      "notFound": "Không tìm thấy PDF.",
+      "http": "Không thể mở PDF (HTTP {{status}}).",
+      "offline": "Tệp PDF không có trên thiết bị này; nó sẽ mở ra khi bạn đã trực tuyến trở lại."
     },
     "loading": "Đang tải PDF…"
   },
@@ -732,19 +951,31 @@
     "actions": {
       "delete": "Xóa thư mục"
     },
+    "deleteConfirm": "Xóa thư mục “{{name}}” cùng với các thư mục con và tệp của nó? Quản trị viên dự án có thể khôi phục nó từ thùng rác.",
     "title": "Cài đặt thư mục",
     "fields": {
-      "state": "Trạng thái ISO 19650"
+      "state": "Trạng thái ISO 19650",
+      "standard": "Đặt tên Tiêu chuẩn (bắt buộc trong thư mục này và các thư mục con của nó)",
+      "attributes": "Thuộc tính (hiển thị dưới dạng cột trong thư mục này và các thư mục con của nó, được yêu cầu khi tải lên)"
     },
     "options": {
-      "inheritStandard": "Kế thừa từ thư mục cha"
+      "inheritStandard": "Kế thừa từ thư mục cha",
+      "gate": "Tệp Chỉ nhập thư mục này thông qua một xét duyệt đã được phê duyệt",
+      "noStandard": "Không có tiêu chuẩn đặt tên (không được thừa kế, không có tiêu chuẩn container)"
     },
+    "noStandards": "Không có tiêu chuẩn nào được xác định trong dự án. Thêm chúng vào Cài đặt Dự án → Đặt tên Tiêu chuẩn.",
+    "gateHelp": "Khi bật, tải lên và di chuyển trực tiếp bị từ chối; các tệp chỉ được sao chép bằng cách phê duyệt xét duyệt (ISO 19650 Shared / Published). Cũng áp dụng cho các thư mục con.",
+    "gateInherited": "Hiện tại được thừa hưởng từ thư mục “{{folder}}”.",
+    "noAttributes": "Không có thuộc tính nào được xác định trong dự án. Thêm chúng vào Cài đặt Dự án → Thuộc tính.",
     "badges": {
       "inherited": "từ thư mục cha"
-    }
+    },
+    "namingHelpNone": "Tên không được kiểm tra trong thư mục này và trong các thư mục con kế thừa; một thư mục con có thể thiết lập lại tiêu chuẩn của chính nó (như trong Forma, trong đó một tiêu chuẩn được gán cho mỗi thư mục).",
+    "namingHelpInherit": "Sử dụng tiêu chuẩn của thư mục mẹ gần nhất; nếu không có, tiêu chuẩn mã tài liệu của dự án (cài đặt CDE)."
   },
   "antet": {
     "confidence": {
+      "ambiguousHint": "Mơ hồ: có một số ứng cử viên",
       "label": "Độ tin cậy",
       "ambiguous": "chưa rõ"
     },
@@ -762,15 +993,24 @@
       "refineWithAi": "✨ Tinh chỉnh bằng AI",
       "fillAttributes": "Điền thuộc tính",
       "specAnalysis": "📋 Phân tích chỉ dẫn kỹ thuật",
+      "buildRegister": "⁇  Xây dựng Đăng ký gửi từ Đặc điểm kỹ thuật",
       "analyseSpec": "Phân tích chỉ dẫn kỹ thuật"
     },
     "reading": "Đang đọc khung tên…",
+    "errors": {
+      "readFailed": "Không thể đọc: {{error}}"
+    },
     "badges": {
       "warning": "Cảnh báo",
       "info": "Thông tin"
     },
     "fieldLabel": "Nhãn {{label}}",
     "revision": "Sửa đổi <b>{{value}}</b>",
+    "nameMatches": "Tên khớp với khung tên",
+    "suggestion": "Gợi ý: <m> {{name}} </m>",
+    "noName": "Không có tên nào tuân thủ tiêu chuẩn có thể được lấy từ khung tên.",
+    "aiResolved": "AI đã giải quyết các trường không rõ ràng.",
+    "attributesFromTitleBlock": "Thuộc tính từ khung tên: {{values}}",
     "status": {
       "readingSpec": "Đang đọc chỉ dẫn kỹ thuật…",
       "reading": "Đang đọc…"
@@ -786,21 +1026,29 @@
       "unchanged": "Không đổi"
     },
     "options": {
-      "fade": "Làm mờ phần không đổi"
+      "fade": "Làm mờ phần không đổi",
+      "ghost": "Tải phiên bản cũ dưới dạng Ghost (đã xóa màu đỏ)"
     },
+    "upgrading": "Chuẩn bị chi tiết tầng và tài sản (mô hình đang được lập chỉ mục lại) …",
     "columns": {
       "class": "Lớp"
     },
+    "removedHint": "Tải phiên bản cũ để xem các phần tử đã xóa trong mô hình.",
     "unnamed": "(chưa đặt tên)",
     "moreProps_one": "+{{count}} thuộc tính",
     "moreProps_other": "+{{count}} thuộc tính",
+    "moreElements_one": "… và {{count}} nguyên tố khác",
+    "moreElements_other": "… và {{count}} yếu tố khác",
     "summary": {
+      "preparing": "Đang chuẩn bị tóm tắt thay đổi…",
       "heading": "Tóm tắt thay đổi",
       "aiModel": "AI · {{model}}",
+      "aiWriting": "AI đang viết … {{seconds}} s",
       "report": "Báo cáo (PDF)",
       "aiError": "Không có tóm tắt AI. {{error}}",
       "noChanges": "Không thay đổi.",
       "showInModel": "Hiện trên mô hình",
+      "createIssue": "Tạo vấn đề cho thay đổi này",
       "actions": {
         "issue": "Vấn đề"
       },
@@ -812,6 +1060,7 @@
         "from": "Phiên bản cũ",
         "to": "Phiên bản mới"
       },
+      "help": "Phiên bản mới được nạp: các yếu tố được thêm vào trong <added> xanh lá cây </added>, thay đổi trong <changed> cam </changed>. Yếu tố đã xóa được liệt kê; nếu bạn thích, phiên bản cũ được tải dưới dạng ma và các yếu tố đã xóa được hiển thị trong <removed> đỏ </removed>. Các phần tử được khớp bởi IFC GlobalId; thay đổi được phát hiện từ các thuộc tính và tập hợp thuộc tính.",
       "actions": {
         "compare": "So sánh"
       }
@@ -819,7 +1068,13 @@
   },
   "versionDiff": {
     "summaryHeading": "Tóm tắt thay đổi",
+    "ruleBased": "Tóm tắt dựa trên quy tắc về sự khác biệt.",
+    "running": "So sánh các phiên bản trong nền (các bản vẽ hoặc chỉ mục mô hình được chuẩn bị đầu tiên) …",
+    "failed": "Việc so sánh thất bại: {{error}}",
     "noStorey": "Chưa có tầng",
+    "truncated": "Bản vẽ có rất nhiều sự khác biệt; danh sách cho thấy 200.000 người đầu tiên (số lượng đã hoàn thành).",
+    "empty": "Không có sự khác biệt phù hợp với các bộ lọc.",
+    "more": "Hiển thị thêm ({{shown}}/{{total}})",
     "listHeading_one": "Khác biệt ({{count}})",
     "listHeading_other": "Khác biệt ({{count}})",
     "yes": "Có",
@@ -913,26 +1168,42 @@
     "cad": {
       "open": "Mở phiên bản mới",
       "layersHeading": "Lớp bản vẽ",
-      "showLayer": "Hiện lớp"
+      "showLayer": "Hiện lớp",
+      "showLayerHint": "Mở phiên bản mới chỉ với lớp này trên",
+      "matchedByGeometry": "Thực thể xử lý khác nhau giữa các phiên bản (bản vẽ có thể được tạo lại). Các thực thể được khớp với hình học, do đó, một thực thể đã thay đổi hiển thị khi bị xóa và thêm vào.",
+      "highlightNote": "Trình xem CAD không thể làm nổi bật các thực thể đơn lẻ; mở một lớp để tự xem các thay đổi của nó."
     },
     "model": {
       "open": "Hiện trên mô hình",
+      "openHint": "Mở trình xem 3D: thêm các yếu tố màu xanh lá cây, thay đổi màu cam, loại bỏ màu đỏ",
       "show": "Hiển thị",
+      "showHint": "Mở trình xem 3D với yếu tố này được chọn",
       "classesHeading": "Theo lớp",
-      "storeysHeading": "Theo tầng"
+      "storeysHeading": "Theo tầng",
+      "noGeometry": "Hình dạng không được so sánh: chỉ số mô hình của một phiên bản có trước dấu vân tay hình dạng.",
+      "notDetailed": "Thiếu chi tiết cấp tài sản: chỉ mục mô hình của một phiên bản đã cũ và không thể xây dựng lại."
     }
   },
   "searchPanel": {
     "title": "Tìm và lọc",
     "button": "Tìm và lọc",
+    "openHint": "Bảng tìm kiếm: phạm vi, nội dung, bộ lọc và tìm kiếm đã lưu",
     "tabs": {
       "search": "Tìm kiếm",
       "saved": "Tìm kiếm đã lưu"
     },
     "query": "Từ khóa",
+    "queryPlaceholder": "Tên, thuộc tính hoặc nội dung…",
     "parsed": "Đang tìm {{query}}",
     "syntax": {
-      "title": "Cú pháp tìm kiếm"
+      "title": "Cú pháp tìm kiếm",
+      "and": "Từ được kết hợp: Kolon kiriş = cả hai (và cũng hoạt động).",
+      "or": "HOẶC: một trong hai từ — Kolon HOẶC kiriş.",
+      "not": "KHÔNG bỏ qua - istasyon NOT taslak. Nhóm ngoặc đơn: (A HOẶC B) KHÔNG C.",
+      "phrase": "\"Bài toán\" tìm cụm từ chính xác: \"zemin etüdü\".",
+      "wildcard": "* là viết tắt của bất kỳ ký tự nào: rapor*, P01*. Trong nội dung, một từ phải bắt đầu bằng thuật ngữ trừ khi nó bắt đầu bằng *.",
+      "minus": "A - trước một từ cũng bỏ nó ra: station -draft.",
+      "codes": "Mã được tìm kiếm dưới dạng một thuật ngữ: K-401 tìm các tệp có K-401 (K_401, K.401) trong tên hoặc nội dung. Tệp có mã hoặc tên khớp chính xác xuất hiện trước."
     },
     "scope": {
       "title": "Phạm vi",
@@ -945,8 +1216,15 @@
       "change": "Thay đổi"
     },
     "content": "Tìm cả nội dung",
+    "contentHint": "Cũng tìm kiếm văn bản của các tệp (PDF, Office, bản vẽ, tờ, văn bản).",
     "trash": "Mục đã xóa",
+    "trashHint": "Thay vào đó, hãy tìm Recycle Bin (Thùng rác) (quản trị viên dự án).",
     "group": "Nhóm theo mã hồ sơ",
+    "groupHint": "Các tệp có cùng mã (PDF và DWG) được liệt kê là một kết quả; các định dạng khác hiển thị bên dưới nó.",
+    "invalid": "Truy vấn không thể hiểu được: {{detail}}",
+    "invalidOperator": "“{{token}}” không thể đứng một mình hoặc ở cuối; đặt một từ để tìm kiếm bên cạnh nó.",
+    "invalidParens": "dấu ngoặc không khớp hoặc trống.",
+    "invalidEmpty": "Không có từ nào để tìm kiếm.",
     "recent": "Tìm kiếm gần đây",
     "filtersOnly": "(chỉ bộ lọc)",
     "filterCount_one": "{{count}} bộ lọc",
@@ -973,44 +1251,59 @@
       "review_none": "Chưa xét duyệt",
       "attributes": "Thuộc tính",
       "addAttribute": "Thêm thuộc tính",
+      "noAttributes": "Dự án không có thuộc tính.",
       "nameFields": "Trường đặt tên",
+      "nameFieldsHint": "Mã đọc từ tên tệp (tiêu chuẩn đặt tên của dự án). Một số mã trong một trường: bất kỳ trong số chúng; các trường khác nhau: tất cả chúng.",
       "nameFieldAdd": "+ Chọn mã",
+      "nameFieldsPending": "Tên của {{count}} tệp vẫn đang được đọc; kết quả sẽ được hoàn thành trong vài phút nữa.",
       "noValues": "Không có giá trị phù hợp.",
+      "removeValue": "Tháo bộ lọc {{value}}",
       "findValue": "Tìm trong {{name}}",
       "closeList": "Đóng danh sách",
       "emptyValue": "(trống)",
       "latest": "Chỉ lần sửa đổi mới nhất",
+      "latestHint": "Trong số các bản sao của một tài liệu (xem lại bản sao), chỉ có một bản thay đổi cuối cùng được liệt kê.",
       "preset_week": "7 ngày qua",
       "preset_month": "Tháng này",
       "preset_year": "Năm nay",
       "clearAll": "Xóa tất cả",
       "findPlaceholder_one": "Tìm {{count}} giá trị…",
-      "findPlaceholder_other": "Tìm {{count}} giá trị…"
+      "findPlaceholder_other": "Tìm {{count}} giá trị…",
+      "moreValues_one": "{{count}} giá trị hơn; loại để thu hẹp.",
+      "moreValues_other": "{{count}} giá trị nữa; gõ để thu hẹp."
     },
     "save": "Lưu tìm kiếm",
     "saveName": "Tên tìm kiếm",
     "run": "Tìm kiếm",
     "saved": {
+      "empty": "Chưa lưu tìm kiếm. Thiết lập tìm kiếm và chọn Lưu tìm kiếm.",
       "sharedBy": "Được chia sẻ bởi {{name}}",
       "shared": "Đã chia sẻ",
       "share": "Chia sẻ",
       "delete": "Xóa “{{name}}”",
+      "confirmDelete": "Xóa tìm kiếm đã lưu “{{name}}”?",
+      "shareHint": "Quản trị viên dự án có thể chia sẻ các tìm kiếm đã lưu với mọi người, công ty hoặc toàn bộ dự án.",
+      "shareHintOwner": "Bạn có thể chia sẻ tìm kiếm của riêng bạn với mọi người; một quản trị viên dự án chia sẻ với các công ty hoặc toàn bộ dự án.",
       "copyLink": "Sao chép liên kết",
+      "copyLinkHint": "Một liên kết mở ra tìm kiếm này: những người được chia sẻ với nó xem kết quả mà quyền riêng của họ cho phép.",
       "copied": "Đã sao chép"
     },
     "share": {
       "title": "Chia sẻ “{{name}}”",
+      "hint": "Chỉ có tìm kiếm được chia sẻ: mọi người đều thấy các tệp mà quyền riêng của họ cho phép.",
       "wholeProject": "Mọi người trong dự án",
       "companies": "Đơn vị",
       "people": "Nhân sự"
     },
     "pickFolders": {
       "title": "Chọn thư mục",
+      "hint": "Tìm kiếm các thư mục này (và các thư mục con của chúng khi bật Subfolders).",
       "apply_one": "Dùng {{count}} thư mục",
       "apply_other": "Dùng {{count}} thư mục",
       "expand": "Mở rộng",
       "collapse": "Thu gọn"
     },
+    "liveCountHint": "Tệp văn bản và bộ lọc hiện tại sẽ tìm thấy.",
     "liveCount_one": "~{{count}} tệp",
     "liveCount_other": "~{{count}} tệp"
   },
@@ -1018,7 +1311,12 @@
     "favourites": "Yêu thích",
     "recent": "Đã mở gần đây",
     "shared": "Chia sẻ với tôi",
-    "loading": "Đang tải…"
+    "loading": "Đang tải…",
+    "empty": {
+      "favourites": "Chưa có mục yêu thích nào. Thêm một mục với ☆ trong bảng tệp.",
+      "recent": "Tệp bạn mở sẽ xuất hiện tại đây.",
+      "shared": "Hồ sơ hồ sơ được gửi đến công ty của bạn hoặc được chỉ định cho bạn xuất hiện ở đây."
+    }
   },
   "stamps": {
     "approved": "Đã phê duyệt",
@@ -1041,8 +1339,12 @@
       "external": "Liên kết bên ngoài",
       "recipients": "Đến người nhận"
     },
+    "disabledNotice": "Liên kết bên ngoài bị tắt bởi quản trị viên. Bạn vẫn có thể sao chép liên kết cho các thành viên dự án.",
+    "membersHint": "Các thành viên dự án mở liên kết này trong NNI-CDE. Họ chỉ thấy tệp nếu quyền thư mục của họ cho phép.",
     "copied": "Đã sao chép",
     "copyAll": "Sao chép mọi liên kết",
+    "externalHint": "Bất cứ ai có liên kết đều có thể tải xuống các tệp này cho đến khi hết hạn. Thêm mật khẩu và gửi riêng.",
+    "recipientsHint": "Mỗi người nhận có một liên kết riêng, vì vậy bạn có thể thấy ai đã mở và ai đã tải xuống các tệp.",
     "fields": {
       "title": "Tiêu đề",
       "message": "Lời nhắn (tùy chọn)",
@@ -1056,12 +1358,17 @@
     "days_one": "{{count}} ngày",
     "days_other": "{{count}} ngày",
     "passwordPlaceholder": "Ít nhất 8 ký tự",
+    "passwordShort": "Mật khẩu cần ít nhất 8 ký tự.",
     "addRecipient": "Thêm người nhận",
+    "sendMail": "Gửi liên kết bằng Email (cần máy chủ thư và địa chỉ)",
     "createLink": "Tạo liên kết",
     "createTransmittal_one": "Tạo {{count}} liên kết",
     "createTransmittal_other": "Tạo {{count}} liên kết",
+    "createdUntil": "Tạo. Liên kết hoạt động cho đến khi {{date}}.",
+    "passwordSeparately": "Gửi mật khẩu riêng, không phải trong cùng một tin nhắn với liên kết.",
     "anyoneWithLink": "Mọi người có liên kết",
     "mailed": "Đã gửi email",
+    "onceNote": "Liên kết chỉ được hiển thị bây giờ: NNI-CDE chỉ giữ một dấu vân tay của nó. Sao chép nó trước khi bạn đóng cửa sổ này.",
     "another": "Tạo thêm",
     "existing": "Liên kết đến các tệp này",
     "columns": {
@@ -1084,30 +1391,45 @@
     "notDownloaded": "Chưa tải xuống",
     "revoke": "Thu hồi",
     "page": {
+      "noToken": "Địa chỉ này không có khóa liên kết. Mở liên kết chính xác như bạn đã nhận được.",
       "protectedTitle": "Cần mật khẩu",
+      "protectedHint": "Người gửi đã bảo vệ những tệp này bằng mật khẩu.",
       "open": "Mở",
+      "from": "{{sender}} tài liệu được chia sẻ của {{project}} với bạn.",
+      "expires": "Liên kết này hoạt động cho đến khi {{date}}.",
       "password": "Mật khẩu"
     },
-    "noRecord": "— Không lưu hồ sơ —"
+    "noRecord": "— Không lưu hồ sơ —",
+    "recordHint": "Gửi bên ngoài xuất hiện dưới bản ghi này; nhìn thấy / tải về cho mỗi người nhận cũng có thể được theo dõi ở đó."
   },
   "undo": {
     "fileDeleted": "Đã xóa “{{name}}”.",
     "filesDeleted_one": "Đã xóa {{count}} tệp.",
     "filesDeleted_other": "Đã xóa {{count}} tệp.",
+    "filesMoved_one": "{{count}} file chuyển sang “{{folder}}”.",
+    "filesMoved_other": "{{count}} file chuyển sang “{{folder}}”.",
     "folderDeleted": "Đã xóa thư mục “{{name}}”."
   },
   "securityClass": {
     "label": "Cấp bảo mật",
+    "inherit": "Từ thư mục trên ({{name}})",
     "inheritFile": "Từ thư mục ({{name}})",
     "inheritedSuffix": "(từ thư mục)",
+    "help": "Bạn có thể nâng cấp lớp; chỉ có quản trị viên dự án mới có thể hạ thấp nó hoặc đặt lớp ẩn (Hassas).",
+    "helpAdmin": "Chỉ có quản trị viên dự án mới có thể hạ thấp một lớp; mọi thay đổi được ghi vào nhật ký hoạt động.",
     "column": "Lớp",
     "any": "Tất cả",
+    "shareWarning": "{{names}}: phân loại {{class}}. Chia sẻ bên ngoài chỉ mở cho các vai trò mà lớp cho phép.",
+    "downloadBlocked": "Lớp bảo mật của tệp này không cho phép tải xuống.",
     "settings": {
+      "title": "Lớp bảo mật (ISO 19650-5)",
+      "intro": "Lớp cho các thư mục và tài liệu. Lớp của thư mục được chuyển đến các thư mục con và tệp của nó; một tệp có thể được nâng lên, chỉ quản trị viên dự án mới có thể hạ thấp nó. Quản trị dự án được miễn mọi quy tắc.",
       "code": "Mã",
       "name": "Tên",
       "rank": "Thứ hạng",
       "rules": "Quy tắc",
       "allowedRoles": "Vai trò được phép",
+      "noRoles": "Chỉ quản trị dự án",
       "add": "Thêm cấp",
       "remove": "Gỡ",
       "save": "Lưu",
@@ -1116,16 +1438,25 @@
         "hideFromOthers": "Ẩn với người khác",
         "restrictDownload": "Hạn chế tải xuống",
         "restrictShare": "Hạn chế chia sẻ",
+        "restrictOutbound": "Kết nối bên ngoài bị hạn chế (MCP, Forma, AI)",
         "watermark": "Hình mờ",
         "logAccess": "Ghi nhật ký mọi truy cập"
       }
     }
   },
   "geometry": {
+    "badge": "Hình học chính xác {{percent}}%",
+    "allExact": "Mỗi phần tử được vẽ với hình dạng riêng của nó.",
+    "what_one": "Phần tử {{approximate}} ({{share}}%) được vẽ xấp xỉ: bộ chuyển đổi không thể đọc được hình dạng của chính nó ({{reasons}}). Vị trí và kích thước của nó là đúng, hình dạng của nó có thể khác nhau: một đường hầm tròn có thể trông giống như một cái hộp.",
+    "what_other": "{{approximate}} phần tử ({{share}}%) được vẽ xấp xỉ: bộ chuyển đổi không thể đọc được hình dạng của chính chúng ({{reasons}}). Vị trí và kích thước của chúng là đúng, hình dạng của chúng có thể khác nhau: một đường hầm tròn có thể trông giống như một cái hộp.",
+    "howAutodesk": "Để có hình dạng chính xác, hãy mở mô hình trên tab Autodesk hoặc tải lên IFC được xuất từ Revit. Trong trình xem, Tầm nhìn → Hình học gần đúng làm nổi bật hoặc ẩn các yếu tố này.",
+    "howIfc": "Đối với hình dạng chính xác, tải lên IFC xuất dữ liệu từ Revit. Trong trình xem, Tầm nhìn → Hình học gần đúng làm nổi bật hoặc ẩn các yếu tố này.",
     "openAutodesk": "Đến thẻ Autodesk",
     "reason": {
       "box": "hộp bao",
+      "beam_box": "chùm như hộp của nó dọc theo trục",
       "beam_section": "tiết diện dầm chữ nhật",
+      "wall_extent": "bức tường có kết thúc hoặc cơ sở không được đọc",
       "other": "Khác"
     }
   }

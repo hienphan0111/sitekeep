@@ -1,38 +1,102 @@
 {
   "lists": {
     "title": "Báo cáo",
+    "tabs": {
+      "lists": "Danh sách",
+      "dashboards": "Bảng điều khiển"
+    },
+    "intro": "Mỗi danh sách hiển thị các bản ghi bạn có thể thấy, với cùng quyền như trang của mô-đun. Tải xuống danh sách dưới dạng CSV để làm việc trên nó trong bảng tính.",
     "module": "Diện tích",
+    "allModules": "Tất cả khu vực",
     "dataset": "Danh sách",
+    "choose": "Chọn một danh sách.",
+    "empty": "Không có hồ sơ.",
+    "none": "Không có danh sách bạn có thể thấy trong dự án này.",
+    "rows_one": "{{count}} kỷ lục",
+    "rows_other": "{{count}} hồ sơ",
+    "shown": "{{shown}} hồ sơ đầu tiên của {{count}} hồ sơ được hiển thị; các tệp CSV có tất cả chúng (tối đa {{max}}).",
+    "capped": "Chỉ có {{max}} hồ sơ đầu tiên được liệt kê.",
     "yes": "Có",
     "no": "Không",
     "actions": {
       "csv": "Tải CSV",
       "refresh": "Làm mới"
-    }
+    },
+    "enterprise": "Bảng điều khiển báo cáo (biểu đồ, mẫu, AI, chia sẻ, phiên bản) đi kèm với SiteKeep Enterprise (Module nền tảng)."
   },
   "spec": {
     "title": "Phân tích chỉ dẫn kỹ thuật",
     "actions": {
+      "backToDocuments": "← tài liệu",
+      "newAnalysis": "+ Bắt đầu phân tích đặc điểm kỹ thuật",
       "report": "Báo cáo"
     },
+    "picker": {
+      "title": "Chọn đặc điểm kỹ thuật PDF",
+      "placeholder": "Tìm kiếm PDF (tên tệp, thư mục) …",
+      "empty": "Không tìm thấy tệp PDF tương ứng.",
+      "analysed": "Phân tích",
+      "uploadPdf": "Tải lên PDF mới",
+      "start": "Phân tích",
+      "running": "Phân tích…"
+    },
+    "intro": "Dự thảo đăng ký nộp được trích xuất từ các tệp PDF đặc tả. Để phân tích mới, hãy chọn tệp PDF từ <strong> + Bắt đầu Phân tích đặc điểm kỹ thuật </strong> ở trên hoặc nhấn <strong> Trích xuất Đăng ký gửi từ Đặc điểm kỹ thuật </strong> trong phần Khung tên của bảng điều khiển tệp trong Tài liệu.",
+    "empty": "Chưa có phân tích nào.",
     "columns": {
       "specification": "Yêu cầu kỹ thuật",
       "version": "Phiên bản",
+      "items": "Mục",
       "updated": "Đã cập nhật"
     }
   },
   "specView": {
+    "actions": {
+      "back": "← phân tích đặc điểm kỹ thuật",
+      "viewPdf": "Xem PDF",
+      "import": "Nhập dữ liệu dưới dạng các mục gửi",
+      "aiClassify": "Phân loại các mục chưa được phân loại với AI",
+      "rebuild": "Phân tích lại"
+    },
     "badges": {
+      "aiAssisted": "Hỗ trợ AI",
       "ai": "AI"
     },
-    "options": {
-      "allTypes": "Tất cả loại"
+    "status": {
+      "aiRunning": "AI làm việc…",
+      "unclassified": "Chưa phân loại"
     },
+    "options": {
+      "allTypes": "Tất cả loại",
+      "allDisciplines": "Tất cả bộ môn",
+      "noDiscipline": "Không có bộ môn",
+      "showExcluded": "Không bao gồm"
+    },
+    "messages": {
+      "saveFirst": "Lưu trước",
+      "saveChangesFirst": "Lưu thay đổi của bạn trước"
+    },
+    "importHint": "Tạo các mục submittal từ các hàng không bị loại trừ",
+    "jsonHint": "Để chuyển sang mô-đun submittals",
+    "aiClassifyHint": "Các mục không được phân loại được phân loại với mô hình AI; chỉnh sửa mục được đặt lại.",
+    "rebuildHint": "Đọc lại thông số kỹ thuật; chỉnh sửa mục được đặt lại.",
+    "pages_one": "{{count}} trang",
+    "pages_other": "{{count}} trang",
+    "sections_one": "{{count}} phần",
+    "sections_other": "{{count}} phần",
+    "items_one": "{{count}} mục",
+    "items_other": "{{count}} mục",
+    "summary": "{{pages}}, {{sections}}, {{items}} · Đây là một dự thảo: sửa loại và bộ môn, loại bỏ các mục không cần thiết từ danh sách, sau đó lưu. Các mục không bao gồm được để lại ra khỏi xuất dữ liệu.",
+    "placeholder": "Tìm kiếm (phần, văn bản)",
     "columns": {
       "no": "Số",
+      "section": "Phần",
       "page": "Trang",
       "type": "Loại",
-      "discipline": "Bộ môn"
-    }
+      "discipline": "Bộ môn",
+      "requirement": "Yêu cầu",
+      "included": "Bao gồm"
+    },
+    "keywords": "Từ khóa: {{list}}",
+    "empty": "Không có mục nào khớp với bộ lọc."
   }
 }

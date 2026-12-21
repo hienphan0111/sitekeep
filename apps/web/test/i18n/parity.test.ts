@@ -64,6 +64,26 @@ const tokens = (s: string) => [...s.matchAll(/\{\{\s*[\w.]+\s*\}\}|<\/?\w+\s*\/?
 const base = (key: string) => key.replace(/_(zero|one|two|few|many|other)$/, "");
 
 describe("translation files", () => {
+  it("preserves the Vietnamese naming patterns and message parameters across all three catalogs", () => {
+    const params = (s: string) => [...s.matchAll(/\{\{?[^{}]+\}\}?|<\/?\w+\s*\/?>/g)].map(m => m[0].replace(/\s+/g, "")).sort();
+    const errors: string[] = [];
+    for (const root of [LOCALES, SHARED_LOCALES, path.resolve(here, "../../../server/src/i18n/locales")]) {
+      for (const file of fs.readdirSync(path.join(root, "en")).filter(f => f.endsWith(".json") && f !== "meta.json")) {
+        const readFile = (lang: string) => flatten(JSON.parse(fs.readFileSync(path.join(root, lang, file), "utf8")));
+        const en = readFile("en");
+        const vi = readFile("vi");
+        expect([...vi.keys()].sort(), file).toEqual([...en.keys()].sort());
+        for (const [key, source] of en) {
+          const translated = vi.get(key)!;
+          if (!translated.trim() || JSON.stringify(params(translated)) !== JSON.stringify(params(source))) {
+            errors.push(`${file}:${key} ${params(source)} => ${params(translated)}`);
+          }
+        }
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
   it("every language folder has a valid meta.json", () => {
     expect(languages.map((l) => l.code)).toEqual(expect.arrayContaining(["en", "tr"]));
     for (const { code, meta } of languages) {

@@ -6,6 +6,7 @@
   "duplicate": "Đã có bản ghi cùng tên.",
   "internal": "Lỗi máy chủ.",
   "entities": {
+    "record": "Bản ghi",
     "folder": "Thư mục",
     "project": "Dự án"
   },
@@ -14,6 +15,14 @@
   "projectAdminRequired": "Thao tác này cần quyền quản trị dự án.",
   "passwordTooShort": "Mật khẩu cần ít nhất 10 ký tự.",
   "passwordChangeRequired": "Hãy đổi mật khẩu tạm để tiếp tục.",
+  "tokenScope": {
+    "consentSessionOnly": "Sự đồng ý của ứng dụng chỉ có thể được đưa ra từ một phiên trình duyệt.",
+    "sessionRequired": "Hành động này yêu cầu một phiên trình duyệt; nó không thể được thực hiện với mã thông báo truy cập API.",
+    "tokensSessionOnly": "Mã thông báo truy cập API chỉ có thể được quản lý từ một phiên trình duyệt.",
+    "openCdeOnly": "Mã thông báo truy cập này chỉ được phát hành cho các API OpenCDE (BCF, Documents); nó không có quyền đọc hoặc ghi.",
+    "projectLimited": "Mã thông báo truy cập này được giới hạn cho các dự án cụ thể; nó không thể thực hiện thay đổi bên ngoài dự án.",
+    "readOnly": "Mã thông báo truy cập này có quyền chỉ đọc."
+  },
   "moduleOff": "Mô-đun này chưa được bật.",
   "licenseReadOnly": "Giấy phép đã hết hạn. Mô-đun chỉ cho phép đọc đến khi gia hạn.",
   "passwordCommon": "Mật khẩu quá phổ biến hoặc đã bị lộ. Hãy chọn mật khẩu khó đoán hơn.",

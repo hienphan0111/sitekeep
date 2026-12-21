@@ -1,4 +1,4 @@
-<p align="center"><img src="apps/web/public/brand/sitekeep-logo-horizontal.svg" alt="SiteKeep" width="320"></p>
+<p align="center"><img src="docs/brand/upstream/sitekeep-logo-horizontal.svg" alt="SiteKeep" width="320"></p>
 
 # SiteKeep
 

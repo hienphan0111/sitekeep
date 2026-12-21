@@ -1340,7 +1340,7 @@
       "recipients": "Alıcılara"
     },
     "disabledNotice": "Dış bağlantılar yönetici tarafından kapatıldı. Proje üyeleri için bağlantı kopyalamaya devam edebilirsiniz.",
-    "membersHint": "Proje üyeleri bu bağlantıyı SiteKeep'te açar. Dosyayı yalnız klasör yetkileri izin veriyorsa görürler.",
+    "membersHint": "Proje üyeleri bu bağlantıyı NNI-CDE'te açar. Dosyayı yalnız klasör yetkileri izin veriyorsa görürler.",
     "copied": "Kopyalandı",
     "copyAll": "Tüm bağlantıları kopyala",
     "externalHint": "Bağlantıya sahip herkes süresi dolana kadar bu dosyaları indirebilir. Parola ekleyin ve ayrı gönderin.",
@@ -1368,7 +1368,7 @@
     "passwordSeparately": "Parolayı bağlantıyla aynı mesajda değil, ayrıca gönderin.",
     "anyoneWithLink": "Bağlantıya sahip herkes",
     "mailed": "E-postayla gönderildi",
-    "onceNote": "Bağlantı yalnız şimdi gösterilir: SiteKeep yalnız parmak izini saklar. Pencereyi kapatmadan önce kopyalayın.",
+    "onceNote": "Bağlantı yalnız şimdi gösterilir: NNI-CDE yalnız parmak izini saklar. Pencereyi kapatmadan önce kopyalayın.",
     "another": "Bir tane daha oluştur",
     "existing": "Bu dosyaların bağlantıları",
     "columns": {

@@ -1,15 +1,78 @@
 {
   "entities": {
     "schedule": "Tiến độ",
+    "modelVersion": "Phiên bản mô hình",
     "model": "Mô hình"
+  },
+  "errors": {
+    "plannerOnly": "Chỉ có một quản trị viên dự án (cho phép lập kế hoạch) có thể thay đổi các quy tắc và đơn giá 4D / 5D.",
+    "ruleNeedsCondition": "Một quy tắc cần ít nhất một điều kiện (lầu, lớp, thuộc tính hoặc tên).",
+    "activityNotInSchedule": "Không có hoạt động với mã “{{code}}” trong lịch trình này.",
+    "multipartExpected": "cần multipart/form-data.",
+    "noFile": "Không có tệp nào được gửi.",
+    "notIfc": "{{name}} không phải là một tệp IFC.",
+    "indexUpgradeFailed": "Không thể chuyển đổi chỉ mục mô hình sang định dạng mới; hãy thử tải lên lại tệp.",
+    "indexUpgrading": "Chỉ mục mô hình đang được cập nhật (thông tin tầng và tài sản đang được thêm vào). Vui lòng thử lại ngay.",
+    "datasetUnavailable": "Tập dữ liệu chi phí chưa sẵn sàng."
   },
   "import": {
     "fields": {
+      "code": "Mục không",
       "description": "Mô tả",
-      "category": "Danh mục"
-    }
+      "unit": "Đơn vị",
+      "unitPrice": "Đơn giá",
+      "category": "Danh mục",
+      "currency": "Tiền tệ",
+      "pozCode": "Mã sản phẩm chính thức"
+    },
+    "unsupportedFormat": "Các định dạng được hỗ trợ: XLSX, XLS, ODS, CSV.",
+    "unreadable": "Không thể đọc tệp: {{reason}}",
+    "noTable": "Không tìm thấy bảng nào trong tệp.",
+    "columnFallback": "Cột {{n}}",
+    "columnRequired": "Cột “{{column}}” phải được chọn.",
+    "unknownUnit": "Hàng {{line}}: Đơn vị “{{unit}}” không được công nhận (m, m2, m3, pcs, kg, t).",
+    "duplicateCode": "Hàng {{line}}: “{{code}}” xuất hiện hai lần; cái cuối cùng được sử dụng."
+  },
+  "warnings": {
+    "oldIndex": "Chỉ mục mô hình ở định dạng cũ; nó không có thông tin tầng và thuộc tính.",
+    "targetNotFound": "Không tìm thấy “{{target}}”; quy tắc không được áp dụng.",
+    "noTarget": "Luật không có mục tiêu.",
+    "noMatches": "Không có phần tử nào khớp với quy tắc."
   },
   "groups": {
-    "noStorey": "Chưa có tầng"
+    "noStorey": "Chưa có tầng",
+    "noCategory": "Chưa phân loại",
+    "noActivity": "Không liên quan đến một hoạt động"
+  },
+  "suggest": {
+    "noElements": "Mô hình không có {{words}} phần tử.",
+    "noElementsOnStorey": "Không có {{words}} nguyên tố trên tầng {{storey}}.",
+    "reasonStorey": "“{{words}}” trong tên → {{classes}}; tầng: {{storey}}.",
+    "reasonAllStoreys": "“{{words}}” trong tên → {{classes}}; không có tên tầng, tất cả các tầng.",
+    "reasonBaseSlabStorey": "“{{words}}” trong tên → {{classes}} (tấm đế); tầng: {{storey}}.",
+    "reasonBaseSlabAllStoreys": "“{{words}}” trong tên → {{classes}} (tấm nền); không có tên tầng, tất cả các tầng.",
+    "propertyCode_one": "Giá trị của tài sản “{{key}}” khớp với mã của hoạt động {{count}}.",
+    "propertyCode_other": "Giá trị của tài sản “{{key}}” khớp với mã của {{count}} hoạt động.",
+    "propertyWbs_one": "Các giá trị của tài sản “{{key}}” phù hợp với WBS của {{count}} hoạt động.",
+    "propertyWbs_other": "Các giá trị của tài sản “{{key}}” phù hợp với WBS của {{count}} hoạt động."
+  },
+  "poz": {
+    "reason": {
+      "memory1": "Chấp nhận {{count}} thời gian trước đây cho cùng một lớp, loại và vật liệu.",
+      "memory2": "Chấp nhận {{count}} thời gian trước đó cho cùng một loại.",
+      "memory3": "Chấp nhận {{count}} thời gian trước đó cho cùng một vật liệu.",
+      "memory4": "Chấp nhận {{count}} thời gian trước đây cho lớp này.",
+      "keywords": "Từ khớp trong mô tả: {{words}}.",
+      "ai": "AI: {{reason}}",
+      "aiPlain": "AI đã chọn vật này."
+    },
+    "unmatched": {
+      "noItem": "Không có hạng mục phù hợp trong bảng đơn giá.",
+      "inexact": "Nhóm này không thể được chỉ ra bởi một quy tắc (các phần tử khác của lớp không có loại hoặc vật liệu)."
+    },
+    "errors": {
+      "aiInvalid": "Không thể đọc câu trả lời AI; gợi ý từ khóa được hiển thị.",
+      "otherProject": "Bản đồ này đã được học trong một dự án khác; chỉ có quản trị viên hệ thống mới có thể xóa nó."
+    }
   }
 }

@@ -1,26 +1,162 @@
 {
+  "errors": {
+    "adminOnly": "Thao tác này yêu cầu quyền quản trị hệ thống.",
+    "invalidDate": "Ngày tháng phải ở định dạng YYYYYY-MM-DD.",
+    "oauthManagedElsewhere": "Các ứng dụng OAuth được bật và tắt trên trang Quản trị → Ứng dụng OAuth.",
+    "unknownConnection": "Không rõ kết nối.",
+    "exportRunning": "Một xuất dữ liệu dữ liệu của người này đã được chuẩn bị.",
+    "exportNotReady": "Việc xuất dữ liệu vẫn chưa sẵn sàng.",
+    "anonymised": "Dữ liệu nhận dạng tài khoản này đã bị xóa và lịch sử của nó bị giả mạo.",
+    "anonymiseConfirm": "Nhập chính xác địa chỉ email của tài khoản để xác nhận.",
+    "anonymiseSelf": "Bạn không thể xóa và giả mạo tài khoản của riêng bạn.",
+    "emailInUse": "Một tài khoản khác đã sử dụng địa chỉ email này.",
+    "noticeRequired": "Đọc thông báo quyền riêng tư và đánh dấu “Tôi đã đọc Thông báo quyền riêng tư” để tiếp tục.",
+    "noticeEmpty": "Viết thông báo quyền riêng tư bằng ít nhất một ngôn ngữ trước khi hiển thị."
+  },
+  "outbound": {
+    "killSwitch": "Tất cả các kết nối bên ngoài đang tắt (Quản trị → Trung tâm bảo mật): không có kết nối nào được thực hiện với {{host}}.",
+    "accessSuspended": "Khóa truy cập và các ứng dụng được kết nối (MCP, OAuth) bị treo trong khi tất cả các kết nối bên ngoài đều tắt (Quản trị → Trung tâm bảo mật). Đăng nhập vào trình duyệt hoặc hỏi quản trị viên.",
+    "connectionDisabled": "Kết nối này đã bị tắt trong Trung tâm bảo mật ({{purpose}}, {{host}}). Nó có thể được bật trong Quản trị → Trung tâm bảo mật → Kết nối bên ngoài."
+  },
+  "data": {
+    "localDiskKind": "Đĩa cục bộ",
+    "objectStorageKind": "Lưu trữ đối tượng",
+    "localDisk": "Đĩa cục bộ: {{root}}",
+    "configuredStorage": "Cấu hình lưu trữ",
+    "objectStorage": "Lưu trữ đối tượng (xô của nhà điều hành): {{location}}",
+    "pglite": "PGlite (cơ sở dữ liệu nhúng)"
+  },
   "connections": {
+    "default": "Mặc định",
+    "apiKeyStored": "Khóa API được lưu trữ",
+    "reportModel": "Mô hình trình tạo báo cáo (AI_BASE_URL)",
+    "fromEnvironment": "Được xác định bởi một biến môi trường",
+    "smtp": "Máy chủ Email (SMTP)",
+    "smtpSends": "Gửi thư mời chính thức",
+    "smtpNotConfigured": "Chưa được cấu hình (CDE_SMTP_URL)",
+    "officeEditor": "Văn phòng biên tập",
+    "officeEditorWith": "Biên tập viên văn phòng ({{name}})",
+    "browserAddress": "Địa chỉ trình duyệt: {{host}}",
+    "notConfigured": "Chưa cấu hình",
+    "officeConverter": "Văn phòng → PDF Converter",
+    "officeConverterWith": "Văn phòng → Chuyển đổi PDF ({{name}})",
+    "localLibreOffice": "LibreOffice trên máy phục vụ này",
+    "google": "Đăng nhập với Google",
+    "googleSends": "Kiểm tra mã đăng nhập và đọc tên và địa chỉ email; trình duyệt tự đi đến accounts.google.com",
+    "googleNotConfigured": "Chưa cấu hình (GOOGLE_CLIENT_ID)",
+    "license": "Kích hoạt bản quyền",
+    "licenseSends": "Kích hoạt và làm mới giấy phép hàng đêm: gửi id giấy phép, id cài đặt, phiên bản và số lượng người dùng đang hoạt động; không có tên hoặc dữ liệu dự án",
+    "licenseNotUsed": "Không được sử dụng: giấy phép không được kích hoạt trực tuyến",
+    "autodesk": "Autodesk (APS / ACC)",
+    "autodeskSends": "Kết nối mô-đun: đồng bộ hóa Autodesk Construction Cloud ghi lại và nhập tệp; nội dung tệp đến từ các địa chỉ ngắn ngủi Autodesk cho",
+    "personalClaude": "API Claude cá nhân",
+    "personalCursor": "Con trỏ cá nhân",
+    "personalAiSends": "Mô-đun AI: khóa riêng của người dùng; nhắc nhở chỉ đến nhà cung cấp khi AI bên ngoài được cho phép",
+    "mcp": "Máy chủ MCP (Máy khách AI)",
+    "writeTokensOn": "Cho phép ghi mã thông báo",
     "readOnly": "Chỉ đọc",
-    "bridges": "Liên kết giữa các dự án"
+    "accessTokens_one": "{{count}} mã thông báo truy cập",
+    "accessTokens_other": "{{count}} mã thông báo truy cập",
+    "aiQueue": "Hàng đợi tác vụ AI (Khách hàng bên ngoài)",
+    "externalClientsAllowed": "Cho phép khách hàng bên ngoài ngay cả ở chế độ cục bộ hoàn toàn",
+    "stoppedByKillSwitch": "Dừng vì tất cả các kết nối bên ngoài đều tắt",
+    "suspendedByKillSwitch": "Bị treo vì tất cả các kết nối bên ngoài đều tắt",
+    "oauth": "Ứng dụng OAuth (OpenCDE)",
+    "oauthApps_one": "{{count}} ứng dụng, {{enabled}} kích hoạt",
+    "oauthApps_other": "{{count}} ứng dụng, {{enabled}} kích hoạt",
+    "oauthManaged": "Quản lý theo Quản trị → Ứng dụng OAuth",
+    "comingSoon": "Sắp có",
+    "oidc": "Đăng nhập với {{name}} (Kết nối OpenID)",
+    "oidcSends": "Đọc cài đặt và khóa của nhà cung cấp, trao đổi mã đăng nhập và kiểm tra mã thông báo ID (địa chỉ email, tên, nhóm); trình duyệt tự chuyển đến nhà cung cấp",
+    "oidcProviderOff": "Nhà cung cấp đã tắt bảo mật đăng nhập",
+    "updates": "Kiểm tra cập nhật",
+    "updatesSends": "Hỏi GitHub mỗi ngày một lần về số lượng bản phát hành mới nhất; không có gì về cài đặt này được gửi (không có id cài đặt, không tính)",
+    "updatesNotUsed": "Không được sử dụng: kiểm tra cập nhật tự động đã tắt (quản trị viên vẫn có thể nhấn \"Kiểm tra cập nhật\")",
+    "bridges": "Liên kết giữa các dự án",
+    "bridgesNotes": "Một thư mục hoặc một vấn đề của một dự án được hiển thị chỉ đọc trong một dự án khác. Được thực hiện bởi một người quản lý cả hai dự án, có thể hủy bỏ từ hai phía; mỗi bước và tải xuống được kiểm toán.",
+    "odata": "Kết nối dữ liệu (OData, Power BI và Excel)",
+    "odataNotes": "Chỉ đọc. Khách hàng kết nối với khóa API cá nhân và chỉ đọc các dự án, tài liệu và vấn đề mà chủ sở hữu khóa có thể xem. Mỗi lần đọc được ghi vào nhật ký kiểm toán.",
+    "share": "Liên kết tài liệu bên ngoài",
+    "shareLinks_one": "{{count}} liên kết mở",
+    "shareLinks_other": "{{count}} liên kết mở",
+    "shareManaged": "Chuyển đổi theo Quản trị. Liên kết mang mã thông báo ngẫu nhiên (được lưu trữ băm), hết hạn và có thể bị thu hồi; tải xuống trong nhật ký kiểm toán",
+    "webdav": "Chế độ xem màn hình nền (WebDAV)",
+    "webdavNotes": "Tài liệu mở dưới dạng thư mục mạng trong Windows Explorer và macOS Finder. Khách hàng kết nối với khóa API cá nhân; quyền thư mục của ứng dụng được áp dụng. Mỗi lần tải xuống được ghi vào nhật ký kiểm tra.",
+    "webdavWrite": "Chế độ xem trên máy tính để bàn: Tiết kiệm (WebDAV ghi)",
+    "webdavWriteNotes": "Lưu từ Explorer, Finder và Office thông qua chế độ xem trên màn hình nền: tệp đã lưu trở thành phiên bản mới (lịch sử được giữ lại), các tệp và thư mục mới tuân theo quyền của thư mục, đặt tên tiêu chuẩn và quy tắc xem xét của ứng dụng; đổi tên, di chuyển và xóa là của riêng ứng dụng. Cần một khóa API với phạm vi ghi. Chỉ hoạt động khi chế độ xem màn hình nền đang bật.",
+    "webdavWriteForcedOff": "Buộc tắt trên máy chủ này (SITEKEEP_WEBDAV_WRITE=off)."
   },
   "csv": {
+    "fileName": "outbound-connection-log.csv",
     "columns": {
       "time": "Thời gian",
+      "purpose": "Mục đích",
+      "connection": "Kết nối",
+      "host": "Máy chủ",
+      "method": "Phương pháp",
       "location": "Vị trí",
+      "blocked": "Bị chặn",
+      "bytesOut": "Byte ra",
+      "bytesIn": "Byte Trong",
       "status": "Trạng thái",
       "error": "Lỗi",
+      "duration": "Thời lượng (ms)",
+      "user": "Người dùng",
       "project": "Dự án",
       "details": "Chi tiết"
     },
+    "local": "Cục bộ",
+    "external": "Bên ngoài",
     "yes": "Có",
     "no": "Không"
   },
+  "entities": {
+    "export": "Xuất dữ liệu cá nhân"
+  },
+  "anonymise": {
+    "name": "Đã xóa người dùng #{{id}}"
+  },
+  "export": {
+    "readme": "Dữ liệu cá nhân xuất từ NNI-CDE\nNgày tạo {{date}}\n\nMỗi phần có hai định dạng, json/<section>.json và csv/<section>.csv (phân tách bằng dấu chấm phẩy, UTF-8).\n\nCác phần và số dòng\n{{sections}}\n\n{{files}}\n\nKhông bao gồm mã băm mật khẩu, giá trị khóa truy cập và dữ liệu cá nhân của người khác.\nTệp được xóa khỏi máy chủ sau {{days}} ngày kể từ ngày tạo.\n",
+    "filesIncluded": "Nội dung của {{count}} trong số {{total}} phiên bản file tải lên nằm trong file/ (xem file.csv để biết danh sách đầy đủ).",
+    "filesListed": "Tải lên các tệp được liệt kê trong file.csv; nội dung của chúng không được bao gồm."
+  },
   "disposal": {
+    "fileName": "xử lý hồ sơ.csv",
     "columns": {
+      "time": "Thời gian (UTC)",
+      "run": "Chạy",
       "category": "Danh mục",
       "description": "Mô tả",
+      "count": "Hồ sơ đã xóa",
+      "oldest": "Kỷ lục cũ nhất",
+      "newest": "Kỷ lục mới nhất",
       "basis": "Quy tắc",
+      "method": "Phương pháp",
       "details": "Chi tiết"
+    },
+    "methods": {
+      "delete": "Đã xóa khỏi cơ sở dữ liệu",
+      "deleteStorage": "Đã xóa khỏi cơ sở dữ liệu và khỏi bộ nhớ tệp"
+    },
+    "categories": {
+      "trash_files": "Thùng rác: các tệp bị xóa vĩnh viễn (với các phiên bản và nội dung được lưu trữ)",
+      "trash_folders": "Thùng rác: các thư mục bị xóa cho tốt",
+      "audit_log": "Kiểm tra các hàng nhật ký cũ hơn thời gian lưu giữ",
+      "audit_personal": "Dữ liệu cá nhân đăng nhập kiểm toán (địa chỉ IP, đại lý người dùng, email)",
+      "outbound_log": "Các hàng nhật ký kết nối đi",
+      "sessions": "Các phiên đăng nhập đã hết hạn",
+      "api_tokens": "Khóa truy cập API đã hết hạn",
+      "oauth_tokens": "Mã thông báo truy cập OAuth đã hết hạn",
+      "oauth_codes": "Mã ủy quyền OAuth đã hết hạn",
+      "oauth_refresh_tokens": "Mã thông báo làm mới OAuth đã hết hạn",
+      "invitations": "Lời mời không được chấp nhận (hết hạn hoặc bị thu hồi)",
+      "personal_exports": "Xuất dữ liệu cá nhân (ZIP)",
+      "feedback": "Đóng phản hồi trong ứng dụng (Xong, Đóng) với hình ảnh của nó"
     }
+  },
+  "feedback": {
+    "tooManyPages": "Đã gửi quá nhiều trang.",
+    "adminOnly": "Chỉ quản trị viên hệ thống mới có thể xem số lượng sử dụng."
   }
 }

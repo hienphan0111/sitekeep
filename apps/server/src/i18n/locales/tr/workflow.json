@@ -170,8 +170,8 @@
     "assignedBy": "Atayan: {{name}}",
     "sentBy": "Gönderen: {{name}}",
     "due": "Termin: {{date}}",
-    "open": "SiteKeep'te aç: {{url}}",
-    "footer": "Bu e-postayı SiteKeep bildirim ayarlarınız nedeniyle alıyorsunuz. Hesap > E-posta bildirimleri bölümünden türe göre kapatabilirsiniz."
+    "open": "NNI-CDE'te aç: {{url}}",
+    "footer": "Bu e-postayı NNI-CDE bildirim ayarlarınız nedeniyle alıyorsunuz. Hesap > E-posta bildirimleri bölümünden türe göre kapatabilirsiniz."
   },
   "delegation": {
     "notificationTitle": "Vekâleten ({{name}} adına): {{title}}",

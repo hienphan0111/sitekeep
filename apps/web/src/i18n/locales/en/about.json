@@ -1,5 +1,5 @@
 {
-  "title": "About SiteKeep",
+  "title": "About NNI-CDE",
   "fields": {
     "product": "Product",
     "version": "Version",
@@ -13,14 +13,14 @@
   },
   "source": {
     "heading": "Source Code",
-    "description": "SiteKeep is free software: you may use, study, change and share it under the GNU Affero General Public License. The source code of the version you are using is published here.",
+    "description": "NNI-CDE is free software: you may use, study, change and share it under the GNU Affero General Public License. The source code of the version you are using is published here.",
     "actions": {
       "open": "Get the Source Code"
     }
   },
   "notices": {
     "heading": "Open-Source Licences",
-    "description": "SiteKeep includes open-source software by other authors. Their licences and copyright notices are listed here.",
+    "description": "NNI-CDE includes open-source software by other authors. Their licences and copyright notices are listed here.",
     "actions": {
       "show": "Show Open-Source Licences"
     },
@@ -28,7 +28,7 @@
       "load": "The licence list could not be loaded."
     }
   },
-  "trademark": "SiteKeep™ is a trademark of 7Dimensions OÜ.",
+  "trademark": "NNI-CDE is an independent fork of SiteKeep. SiteKeep™ is a trademark of 7Dimensions OÜ.",
   "actions": {
     "trademarkPolicy": "Trademark Policy",
     "backToSignIn": "Back to Sign In",

@@ -2,8 +2,103 @@
   "entities": {
     "folder": "Thư mục",
     "file": "Tệp",
+    "fileVersion": "Phiên bản tệp",
     "version": "Phiên bản",
     "role": "Vai trò",
-    "namingStandard": "quy tắc đặt tên"
+    "attributeDefinition": "Định nghĩa thuộc tính",
+    "externalSource": "Nguồn tài liệu bên ngoài",
+    "externalFolder": "Thư mục ngoài",
+    "namingStandard": "quy tắc đặt tên",
+    "modelDerivative": "Mô hình phái sinh",
+    "trashFile": "Tệp trong thùng rác",
+    "trashFolder": "Thư mục trong thùng rác",
+    "savedSearch": "Tìm kiếm đã lưu"
+  },
+  "errors": {
+    "rootFolderMove": "Không thể di chuyển thư mục gốc.",
+    "folderIntoItself": "Không thể di chuyển thư mục vào chính nó.",
+    "rootFolderRename": "Không thể đổi tên thư mục gốc.",
+    "rootFolderDelete": "Không thể xóa thư mục gốc.",
+    "searchTooLong": "Văn bản tìm kiếm quá dài.",
+    "searchQueryInvalid": "Truy vấn không thể hiểu được: {{detail}}",
+    "searchQueryOperator": "“{{token}}” không thể đứng một mình hoặc ở cuối; đặt một từ để tìm kiếm bên cạnh nó.",
+    "searchQueryParens": "Dấu ngoặc không khớp hoặc trống.",
+    "searchQueryEmpty": "Không có từ nào để tìm kiếm.",
+    "searchBadDate": "“{{value}}” không phải là ngày tháng (YYYY-MM-DD).",
+    "searchBadVersion": "“{{value}}” không phải là một số phiên bản hoặc phạm vi (3 hoặc 2-5).",
+    "savedSearchNameRequired": "Đặt tên cho tìm kiếm.",
+    "savedSearchShareSubject": "Chỉ có thể được chia sẻ với các thành viên và công ty của dự án này.",
+    "restoreFolderDeleted": "Thư mục của tệp cũng đã bị xóa. Khôi phục thư mục trước.",
+    "restoreParentDeleted": "Thư mục mẹ cũng đã bị xóa. Khôi phục thư mục mẹ trước.",
+    "restoreFileExists": "Một tệp có tên “{{name}}” đã tồn tại trong thư mục “{{folder}}”. Cho nó một tên mới để khôi phục lại nó.",
+    "restoreFolderExists": "Một thư mục có tên “{{name}}” đã tồn tại dưới “{{folder}}”.Đặt tên mới cho nó để khôi phục lại nó.",
+    "purgeLiveFolders": "Thư mục chứa các thư mục chưa được xóa.",
+    "purgeLiveFiles": "Thư mục chứa các tệp chưa được xóa.",
+    "purgeAdminOnly": "Chỉ có Quản trị viên Hệ thống mới có thể xóa vĩnh viễn.",
+    "invalidFileName": "Tên tệp không hợp lệ.",
+    "nameNotStandard": "Tên không tuân theo tiêu chuẩn đặt tên: {{errors}}",
+    "zipNothingSelected": "Không có tệp nào được chọn để tải về.",
+    "zipTooMany": "Tối đa {{max}} tệp có thể được tải xuống cùng một lúc.",
+    "multipartExpected": "cần multipart/form-data.",
+    "duplicateInRequest": "Cùng một tệp đã được gửi hai lần trong một yêu cầu.",
+    "fileTooLarge": "Giới hạn kích thước tệp đã bị vượt quá.",
+    "attributesNotObject": "Trường thuộc tính phải là một đối tượng JSON ({\"name\": \"value\"}).",
+    "saveFailed": "Không thể cứu được.",
+    "noFile": "Không có tệp nào được gửi.",
+    "copyNeedsDownload": "Bạn cần quyền tải xuống để sao chép tệp này.",
+    "existsInTarget": "“{{name}}” đã tồn tại trong thư mục đích.",
+    "noDownloadPermission": "Bạn không có quyền tải xuống tệp này.",
+    "modelNotReady": "Mô hình chưa sẵn sàng để xem ({{status}}).",
+    "ifcNotKept": "Không có chuyển đổi IFC được giữ cho phiên bản này được nêu ra. Một quản trị viên dự án có thể chuyển đổi nó một lần nữa.",
+    "notConvertible": "Tệp này không phải là tệp mô hình (IFC hoặc định dạng mà mô-đun chuyển đổi).",
+    "conversionBusy": "Mô hình của phiên bản này đang được chuyển đổi rồi.",
+    "promoteCurrent": "Phiên bản này đã là một trong những hiện tại.",
+    "elementSearchQuery": "Việc tìm kiếm thuộc tính không được hiểu. Ví dụ: Pset_DoorCommon.FireRating = EI60 hoặc FireRating ~ EI.",
+    "namingStandardRequired": "Chọn tiêu chuẩn đặt tên cho thư mục này.",
+    "namingStandardWithMode": "Một tiêu chuẩn đặt tên không thể được thiết lập cùng với chế độ đặt tên “{{mode}}”."
+  },
+  "messages": {
+    "copiedFrom": "Bản sao từ “{{name}}”."
+  },
+  "zip": {
+    "intro": "Các tệp sau đây không được thêm vào zip này.",
+    "noDownload": "Các tệp bạn không có quyền tải xuống:",
+    "notFound": "Hồ sơ không tìm thấy hoặc không thể truy cập vào bạn (id):",
+    "missingContent": "Các tệp không tìm thấy nội dung trong bộ nhớ:"
+  },
+  "promote": {
+    "comment": "V {{version}} làm hiện tại một lần nữa"
+  },
+  "share": {
+    "entity": "Chia sẻ liên kết",
+    "disabled": "Liên kết ngoài bị tắt bởi quản trị viên.",
+    "unavailable": "Liên kết này không hợp lệ hoặc đã hết hạn.",
+    "tooMany": "Quá nhiều lần thử. Thử lại trong {{seconds}} giây.",
+    "wrongPassword": "Mật khẩu không đúng.",
+    "fileMissing": "Tệp này không còn nữa. Hãy yêu cầu người gửi chia sẻ lại.",
+    "mail": {
+      "subject": "{{sender}} đã chia sẻ tài liệu với bạn: {{title}}",
+      "body": "Chào {{name}},\n\n{{sender}} đã chia sẻ hồ sơ của dự án {{project}} với bạn.\n{{title}}\n\n{{message}}\n\nLiên kết có hiệu lực đến {{expires}}\n{{url}}\n{{password}}\n",
+      "passwordNote": "Liên kết được bảo vệ bằng mật khẩu. Người gửi sẽ cung cấp cho bạn một cách riêng biệt."
+    },
+    "workNeedsRecipients": "Một bản ghi truyền được liên kết chỉ khi gửi đến người nhận bên ngoài.",
+    "workNotTransmittal": "Bản ghi được chọn không phải là bản ghi truyền qua."
+  },
+  "upload": {
+    "folderNotAllowed": "Bạn không thể tải lên thư mục “{{name}}”.",
+    "tooManyFolders": "Một thư mục tải lên có thể tạo ra nhiều nhất {{max}} thư mục mới tại một thời điểm."
+  },
+  "securityClass": {
+    "unknownClass": "Dự án không có lớp bảo mật với mã “{{code}}”.",
+    "lowerNeedsAdmin": "Chỉ có một quản trị viên dự án mới có thể hạ thấp một lớp bảo mật.",
+    "downloadDenied": "Tệp này được phân loại là “{{name}}”; chỉ những vai trò được cho phép mới có thể tải nó xuống.",
+    "shareDenied": "Tệp này được phân loại là “{{name}}”; chỉ những vai trò được cho phép mới có thể chia sẻ nó.",
+    "outboundDenied": "Tệp này được phân loại “{{name}}”; nó không thể được gửi đến các kết nối bên ngoài (MCP, Forma, AI).",
+    "listInvalid": "Danh sách lớp bảo mật không hợp lệ: {{errors}}",
+    "classInUse": "Lớp “{{code}}” được sử dụng bởi các thư mục hoặc tệp {{count}}; di chuyển chúng sang lớp khác trước.",
+    "unknownRole": "Một vai trò được cho phép không phải là một vai trò của dự án này.",
+    "watermark": "{{class}} · {{name}} · {{at}}",
+    "hidingNeedsAdmin": "Lớp “{{name}}” ẩn mục từ tất cả mọi người bên ngoài vai trò cho phép của nó; chỉ có một quản trị viên dự án có thể thiết lập nó.",
+    "watermarkFailed": "Một watermark không thể được thêm vào tài liệu này; lớp của nó yêu cầu một watermark, vì vậy tệp không được phục vụ."
   }
 }

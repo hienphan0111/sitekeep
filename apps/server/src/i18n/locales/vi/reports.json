@@ -1,190 +1,489 @@
 {
   "datasets": {
+    "blank": {
+      "unassigned": "Chưa gán"
+    },
     "files": {
       "label": "Tệp",
+      "description": "Tệp trong các thư mục bạn có thể xem (một hàng cho mỗi tệp, với phiên bản hiện tại).",
       "fields": {
+        "id": "ID tệp",
         "name": "Tên tệp",
+        "extension": "Mở rộng",
         "folder": "Thư mục",
         "folderPath": "Đường dẫn thư mục",
         "folderState": "Trạng thái ISO 19650",
+        "currentVersion": "Số phiên bản hiện tại",
+        "size": "Kích thước (byte)",
         "uploader": "Người tải lên gần nhất",
-        "securityClass": "Cấp bảo mật"
-      }
+        "uploaderCompany": "Công ty Uploader cuối cùng",
+        "uploadedAt": "Ngày tải lên cuối cùng",
+        "createdBy": "Lần đầu tiên tải lên bởi",
+        "createdAt": "Ngày tải lên đầu tiên",
+        "securityClass": "Cấp bảo mật",
+        "markupCount": "Số đánh dấu",
+        "issueCount": "Số lượng vấn đề",
+        "openIssueCount": "Mở số lượng vấn đề"
+      },
+      "hints": {
+        "extension": "trường hợp thấp hơn, không có dấu chấm: pdf, ifc, dwg",
+        "folderPath": "mà không có thư mục gốc, được phân cách bởi \" / \"",
+        "size": "kích thước của phiên bản hiện tại",
+        "securityClass": "Lớp bảo mật ISO 19650-5 (của riêng tệp hoặc tệp từ thư mục của nó).",
+        "markupCount": "đánh dấu hiển thị trên phiên bản hiện tại (phát hành và bản nháp của riêng bạn)",
+        "issueCount": "vấn đề liên quan đến phiên bản hiện tại hoặc đánh dấu của nó"
+      },
+      "dynamicDescription": "Thuộc tính tệp, ví dụ: attributes.Status, attributes.Revision, attributes.Discipline"
     },
     "versions": {
+      "label": "Phiên bản",
+      "description": "Tất cả các phiên bản của các tệp bạn có thể xem (một hàng cho mỗi lần tải lên). Sử dụng nó cho hoạt động tải lên.",
       "fields": {
+        "fileId": "ID tệp",
         "file": "Tên tệp",
+        "extension": "Mở rộng",
         "folderPath": "Đường dẫn thư mục",
         "folderState": "Trạng thái ISO 19650",
         "version": "Số phiên bản",
+        "isLatest": "Là phiên bản hiện tại",
         "uploader": "Người tải lên",
         "uploaderCompany": "Đơn vị tải lên",
-        "uploadedAt": "Ngày tải lên"
+        "uploadedAt": "Ngày tải lên",
+        "size": "Kích thước (byte)",
+        "derivativeStatus": "Trạng thái chuyển đổi mô hình"
       }
     },
     "markups": {
       "label": "Đánh dấu",
+      "description": "Đánh dấu trên các tệp bạn có thể xem (một hàng cho mỗi lần đánh dấu, tất cả các phiên bản). Bản nháp chỉ hiển thị cho tác giả của chúng; đánh dấu được thực hiện trong một xét duyệt và không được phát hành bị bỏ qua.",
       "fields": {
+        "id": "ID đánh dấu",
+        "fileId": "ID tệp",
         "file": "Tên tệp",
         "folderPath": "Đường dẫn thư mục",
         "folderState": "Trạng thái ISO 19650",
         "version": "Số phiên bản",
+        "isLatest": "Là phiên bản hiện tại",
         "page": "Trang",
+        "shapeCount": "Hình dạng đếm",
+        "author": "Tác giả",
+        "authorCompany": "Đơn vị của tác giả",
         "createdAt": "Đã tạo",
         "updatedAt": "Đã cập nhật",
-        "status": "Trạng thái"
+        "status": "Trạng thái",
+        "fromReview": "Từ một xét duyệt",
+        "issueCount": "Số lượng vấn đề liên kết",
+        "openIssueCount": "Số lượng vấn đề mở liên kết"
+      },
+      "hints": {
+        "isLatest": "đánh dấu là phiên bản hiện tại của tệp",
+        "status": "dự thảo hoặc phát hành",
+        "fromReview": "được thực hiện trong một xét duyệt và phát hành cho các tệp",
+        "shapeCount": "số lượng hình dạng trong đánh dấu: đám mây, mũi tên, văn bản, phép đo"
       }
     },
     "issues": {
       "label": "Vấn đề",
+      "description": "Các vấn đề trong dự án (một hàng cho mỗi vấn đề).",
       "fields": {
         "number": "Số",
         "title": "Tiêu đề",
         "status": "Trạng thái",
+        "isOpen": "Đang mở",
         "priority": "Ưu tiên",
         "type": "Loại",
         "assignee": "Người phụ trách",
+        "assigneeCompany": "Công ty được chỉ định",
         "createdBy": "Người tạo",
+        "createdByCompany": "Công ty sáng tạo",
         "dueDate": "Hạn xử lý",
         "createdAt": "Đã tạo",
-        "updatedAt": "Đã cập nhật"
+        "updatedAt": "Đã cập nhật",
+        "overdue": "Quá hạn",
+        "daysOverdue": "Sự chậm trễ (ngày)",
+        "file": "Tệp liên kết",
+        "folderPath": "Đường dẫn thư mục của tệp được liên kết"
+      },
+      "hints": {
+        "isOpen": "đúng trừ khi trạng thái là 'đóng cửa'",
+        "assigneeCompany": "công ty được chỉ định hoặc công ty của người được chỉ định",
+        "dueDate": "YYYY-MM-DD",
+        "overdue": "ngày hết hạn trước ngày hôm nay và vấn đề không được đóng cửa",
+        "daysOverdue": "ngày quá hạn; nếu không thì vô hiệu",
+        "file": "(các) tệp mà vấn đề được liên kết đến, được phân tách bằng dấu phẩy; chỉ những tệp bạn có thể thấy",
+        "folderPath": "mà không có thư mục gốc, được phân cách bởi \" / \""
       }
     },
     "activity": {
+      "label": "Hoạt động Log",
+      "description": "Nhật ký kiểm toán của dự án: tải lên, tải xuống, phát hành và thay đổi quyền. Chỉ quản trị viên dự án.",
       "fields": {
+        "targetType": "Loại mục tiêu",
+        "user": "Người dùng",
+        "userCompany": "Công ty của người dùng",
         "at": "Thời gian",
         "action": "Thao tác"
+      },
+      "hints": {
+        "targetType": "tệp, thư mục, vấn đề, người dùng, bảng điều khiển",
+        "action": "ví dụ: file.uploaded, file.version_added, file.downloaded, file.deleted, issue.created, issue.updated, issue.commented, folder.permissions_set, member.added, report.saved"
       }
     },
     "members": {
       "label": "Thành viên dự án",
+      "description": "Thành viên dự án và công ty của họ.",
       "fields": {
         "name": "Tên",
-        "company": "Đơn vị"
+        "company": "Đơn vị",
+        "projectAdmin": "Quản trị dự án"
       }
     },
     "models": {
+      "label": "Mô hình (IFC)",
+      "description": "IFC phiên bản bạn có thể xem; một hàng trên mỗi IFC lớp (ifcClass, classCount). Sử dụng sum(classCount) cho sự cố lớp; elementCount lặp lại trên mỗi hàng.",
       "fields": {
+        "fileId": "ID tệp",
         "file": "Tên tệp",
         "folderPath": "Đường dẫn thư mục",
         "version": "Số phiên bản",
+        "isLatest": "Là phiên bản hiện tại",
         "uploadedAt": "Ngày tải lên",
         "uploader": "Người tải lên",
-        "uploaderCompany": "Đơn vị tải lên"
+        "uploaderCompany": "Đơn vị tải lên",
+        "derivativeStatus": "Trạng thái chuyển đổi",
+        "schema": "IFC sơ đồ",
+        "elementCount": "Tổng số phần tử (phiên bản)",
+        "ifcClass": "Lớp IFC",
+        "classCount": "Các yếu tố trong lớp này"
+      },
+      "hints": {
+        "schema": "IFC2X3, IFC4, IFC4X3",
+        "ifcClass": "ví dụ: IfcWall, IfcSlab, IfcDoor"
       }
     },
     "workCommon": {
       "fields": {
         "number": "Số",
         "title": "Tiêu đề",
+        "type": "Loại công việc",
         "status": "Trạng thái",
+        "statusLabel": "Tên trạng thái",
+        "isOpen": "Đang mở",
+        "fromCompany": "Công ty gửi",
+        "toCompany": "Công ty nhận",
+        "toCompanies": "Công ty nhận",
+        "ballInCourt": "Bên đang phụ trách",
         "assignee": "Người phụ trách",
+        "assigneeCompany": "Công ty Assignee",
         "createdBy": "Người tạo",
         "dueDate": "Hạn xử lý",
+        "overdue": "Quá hạn",
+        "daysOverdue": "Sự chậm trễ (ngày)",
+        "daysOpen": "Số ngày đang mở",
         "createdAt": "Đã tạo",
+        "sentAt": "Đã gửi",
+        "answeredAt": "Đã trả lời",
         "closedAt": "Đã đóng",
+        "replyRequired": "Trả lời bắt buộc",
+        "awaitingReply": "Đang chờ trả lời",
+        "deliveryChannel": "Kênh giao hàng",
+        "deliveryStatus": "Tình trạng giao hàng",
+        "mailSent": "Email đã gửi",
+        "letterLanguage": "Ngôn ngữ thư",
         "discipline": "Bộ môn"
+      },
+      "hints": {
+        "isOpen": "đúng trừ khi trạng thái bị đóng",
+        "toCompany": "người nhận đầu tiên (cho hành động) công ty",
+        "toCompanies": "dấu phẩy",
+        "ballInCourt": "công ty (hoặc các công ty) mà lần lượt nó là; trống cho các hạng mục công việc đóng",
+        "dueDate": "YYYY-MM-DD",
+        "overdue": "mở và do trước ngày hôm nay",
+        "daysOverdue": "ngày quá hạn; nếu không thì vô hiệu",
+        "daysOpen": "ngày kể từ ngày gửi trả lời / đóng cửa, hoặc đến hôm nay",
+        "awaitingReply": "yêu cầu trả lời và trạng thái được gửi / nhận",
+        "discipline": "ví dụ: 'A - kiến trúc'",
+        "status": "status; statusLabel giữ tên của nó"
       }
     },
     "works": {
+      "label": "Công việc (tất cả)",
+      "description": "Tất cả các mục công việc bạn có thể thấy: thư từ, RFI, submittals, cuộc họp, hành động, transmittals. Một hàng cho mỗi mục công việc.",
       "fields": {
-        "category": "Danh mục"
+        "category": "Danh mục",
+        "parent": "Công việc cha"
+      },
+      "hints": {
+        "parent": "số gói / cuộc họp"
       }
     },
     "correspondence": {
-      "label": "Công văn"
+      "label": "Công văn",
+      "description": "Thư đến và thư đi (một hàng cho mỗi thư): chờ trả lời, ngày đến hạn, công ty, kênh giao hàng, ngôn ngữ.",
+      "fields": {
+        "title": "Chủ đề",
+        "direction": "Hướng",
+        "counterparty": "Đối tác",
+        "letterDate": "Thư ngày"
+      },
+      "hints": {
+        "counterparty": "người gửi thư đến, công ty người nhận thư đi"
+      }
     },
     "rfis": {
       "label": "Yêu cầu thông tin",
+      "description": "RFI (một hàng cho mỗi RFI): bên đang phụ trách, ngày mở, bộ môn, thể loại, tác động, câu trả lời.",
       "fields": {
+        "title": "Chủ đề",
+        "answered": "Được trả lời",
         "rfiCategory": "Danh mục",
-        "priority": "Ưu tiên"
+        "priority": "Ưu tiên",
+        "costImpact": "Chi phí tác động",
+        "scheduleImpact": "Tác động lịch trình",
+        "submittedAt": "Đã gửi",
+        "revisionCount": "Đếm bài gửi"
+      },
+      "hints": {
+        "rfiCategory": "ví dụ: Phối hợp thiết kế, công trình công trường",
+        "priority": "Thấp, bình thường, Cao, khẩn cấp",
+        "costImpact": "Không, Vâng, không rõ",
+        "scheduleImpact": "Không, Vâng, không rõ"
       }
     },
     "submittals": {
       "label": "Hồ sơ trình duyệt",
+      "description": "Các mục đệ trình (một hàng cho mỗi mục): sửa đổi, kết quả cuối cùng, phần đặc điểm kỹ thuật, loại, bộ môn, gói, bên đang phụ trách, sự chậm trễ.",
       "fields": {
+        "sectionCode": "Mã phần đặc điểm kỹ thuật",
+        "sectionTitle": "Tiêu đề phần đặc điểm kỹ thuật",
         "kind": "Loại",
-        "rev": "Lần sửa đổi"
+        "package": "Gói",
+        "rev": "Lần sửa đổi",
+        "outcome": "Kết quả",
+        "outcomeLabel": "Tên kết quả",
+        "decided": "Được quyết định",
+        "submittedAt": "Đã gửi",
+        "decidedAt": "Ngày quyết định",
+        "reviewDays": "Thời gian xét duyệt (ngày)"
+      },
+      "hints": {
+        "sectionCode": "Ví dụ 05 12 00",
+        "package": "số lượng gói gửi",
+        "rev": "0 = nộp lần đầu tiên",
+        "submittedAt": "nộp bản sửa đổi cuối cùng",
+        "reviewDays": "sửa đổi cuối cùng: từ trình đến quyết định, hoặc đến hôm nay",
+        "outcome": "mã của quyết định cuối cùng; vô hiệu nếu không có quyết định"
       }
     },
     "meetings": {
       "label": "Cuộc họp",
+      "description": "Các cuộc họp (một hàng cho mỗi cuộc họp): loại, ngày, người tham gia, số lượng các mục biên bản và hành động.",
       "fields": {
-        "actionCount": "Thao tác"
+        "kind": "Loại cuộc họp",
+        "date": "Ngày họp",
+        "place": "Nơi",
+        "attendeeCount": "Người tham gia",
+        "presentCount": "Người tham dự",
+        "minutesItemCount": "Mục phút",
+        "actionCount": "Thao tác",
+        "openActionCount": "Mở hành động"
+      },
+      "hints": {
+        "kind": "ví dụ: Phối hợp, Tiến độ, Sức khỏe và An toàn"
       }
     },
     "actions": {
       "label": "Thao tác",
+      "description": "Hành động họp (một hàng cho mỗi hành động): người chịu trách nhiệm và công ty, ngày đáo hạn, chậm trễ, cuộc họp.",
       "fields": {
         "title": "Thao tác",
-        "meetingTitle": "Cuộc họp"
+        "assignee": "Người chịu trách nhiệm",
+        "responsibleCompany": "Công ty trách nhiệm",
+        "meeting": "Cuộc họp số.",
+        "meetingTitle": "Cuộc họp",
+        "meetingDate": "Ngày họp"
       }
     },
     "transmittals": {
       "label": "Phiếu chuyển giao",
+      "description": "Transmittals (một hàng cho mỗi transmittal): mục đích, người nhận, ngày gửi và nhận, số lượng tệp đính kèm.",
       "fields": {
+        "purpose": "Mục đích",
+        "received": "Đã nhận",
+        "receivedAt": "Đã nhận",
         "fileCount": "Tệp"
+      },
+      "hints": {
+        "received": "ít nhất một công ty nhận đã nhận được biên nhận",
+        "receivedAt": "nhận đầu tiên"
       }
     },
     "reviews": {
       "label": "Xét duyệt",
+      "description": "Xét duyệt tài liệu (một hàng cho mỗi lần xét duyệt): trạng thái, bước hiện tại, ngày đến hạn của bước, độ trễ, kết quả tệp, tổng thời gian, cổng thư mục đích.",
       "fields": {
         "number": "Số",
         "name": "Tên",
+        "code": "Mã xét duyệt",
+        "workflow": "Mẫu quy trình làm việc",
         "status": "Trạng thái",
+        "isOpen": "Đang chạy",
         "currentStep": "Bước hiện tại",
+        "stepNo": "Bước Không.",
+        "stepCount": "Các bước",
+        "stepDueAt": "Ngày đến hạn",
+        "overdue": "Quá hạn",
+        "daysInStep": "Ngày trong bước",
+        "totalDays": "Tổng thời gian (ngày)",
         "fileCount": "Tệp",
+        "approvedCount": "Các tệp đã được chấp thuận",
+        "reviseCount": "Tệp cần sửa đổi",
+        "rejectedCount": "Các tệp bị từ chối",
         "targetFolder": "Thư mục đích",
+        "gated": "Thư mục có cổng",
         "startedBy": "Người khởi tạo",
+        "startedByCompany": "Công ty Starter",
         "startedAt": "Bắt đầu",
         "completedAt": "Kết thúc"
+      },
+      "hints": {
+        "currentStep": "tên của bước trong khi chạy",
+        "stepNo": "bắt đầu từ 1",
+        "overdue": "đang chạy và ngày đáo hạn bước đã trôi qua",
+        "totalDays": "từ đầu đến cuối, hoặc cho đến hôm nay",
+        "gated": "tệp chỉ được nhập vào thư mục đích thông qua một xét duyệt đã được phê duyệt"
       }
     },
     "reviewFiles": {
+      "label": "Hồ sơ xét duyệt",
+      "description": "Files in reviews (one row per review × file): kết quả cuối cùng và ngày ra quyết định cho mỗi file.",
       "fields": {
+        "review": "Số xét duyệt",
         "reviewName": "Xét duyệt",
+        "reviewStatus": "Trạng thái xét duyệt",
         "file": "Tên tệp",
-        "version": "Số phiên bản"
+        "extension": "Mở rộng",
+        "folderPath": "Thư mục nguồn",
+        "version": "Số phiên bản",
+        "outcome": "Kết quả",
+        "outcomeLabel": "Tên kết quả",
+        "decided": "Được quyết định",
+        "decidedAt": "Ngày quyết định",
+        "stoppedAtStep": "Dừng lại ở bước",
+        "copied": "Được sao chép vào mục tiêu"
+      },
+      "hints": {
+        "outcomeLabel": "nhãn của mẫu (ví dụ: A - Approved)",
+        "stoppedAtStep": "nếu chuỗi dừng lại ở bước này (bắt đầu từ 1)",
+        "outcome": "kết quả cuối cùng của tệp; vô hiệu mà không có quyết định"
       }
     },
     "workflowSteps": {
+      "label": "Các bước công việc",
+      "description": "Các bước trong quy trình công việc phê duyệt xét duyệt, RFI, trình và biểu mẫu (một hàng cho mỗi bước vượt qua): công ty có trách nhiệm, có trách nhiệm, bắt đầu, kết thúc, thời gian (ngày), quá hạn. Sử dụng tổng/trung bình của ngày cho 'ai giữ nó chờ đợi bao lâu'.",
       "fields": {
+        "subjectType": "Loại bản ghi",
+        "subject": "Bản ghi",
         "workflow": "Quy trình",
+        "stepNo": "Bước Không.",
         "stepName": "Bước",
-        "responsible": "Phụ trách"
+        "responsible": "Phụ trách",
+        "responsibleCompany": "Công ty trách nhiệm",
+        "status": "Trạng thái bước",
+        "outcome": "Bước đầu ra",
+        "startedAt": "Bước bắt đầu",
+        "endedAt": "Bước kết thúc",
+        "days": "Thời lượng (ngày)",
+        "dueAt": "Ngày đến hạn",
+        "late": "Trễ hạn",
+        "onBehalfOf": "Thay mặt cho"
+      },
+      "hints": {
+        "subject": "xem xét tên / số hạng mục công việc / số biểu mẫu",
+        "stepNo": "bắt đầu từ 1",
+        "responsible": "người, công ty hoặc nhóm được chỉ định cho bước (phân cách bằng dấu phẩy)",
+        "endedAt": "null trong khi chạy",
+        "days": "để kết thúc hoặc ngày hôm nay, với số thập phân",
+        "late": "quá ngày đáo hạn (đã hoàn thành hoặc đang chạy bước)",
+        "onBehalfOf": "câu trả lời được đưa ra dưới dạng đại diện, \"B thay mặt A\"; trống khi không có"
+      },
+      "values": {
+        "onBehalfOf": "{{delegate}} thay mặt cho {{person}}"
       }
     },
     "locations": {
       "label": "Vị trí",
+      "description": "Cây vị trí (khối, cấp độ, phòng, chuỗi; một hàng cho mỗi vị trí) với số lượng các hình thức và các vấn đề liên quan đến nó.",
       "fields": {
         "name": "Tên",
         "code": "Mã",
         "type": "Loại",
+        "path": "Đường dẫn",
+        "level": "Độ sâu",
+        "parent": "Vị trí hàng đầu",
+        "kmStart": "Bắt đầu chuỗi (km)",
+        "kmEnd": "Kết thúc chuỗi (km)",
         "formCount": "Biểu mẫu",
-        "issueCount": "Vấn đề"
+        "openFormCount": "Mở biểu mẫu",
+        "failedItemCount": "Các mục bị lỗi",
+        "issueCount": "Vấn đề",
+        "openIssueCount": "Mở vấn đề"
+      },
+      "hints": {
+        "type": "ví dụ: Khối, Cấp, Phòng, Trạm",
+        "level": "1 = đầu trang",
+        "failedItemCount": "tổng số mẫu đơn tại địa điểm này"
       }
     },
     "docComparisons": {
+      "label": "So sánh tài liệu",
+      "description": "So sánh giữa hai phiên bản (một hàng cho mỗi lần so sánh): số trang và dòng thay đổi, thay đổi khung tên, cảnh báo sửa đổi.",
       "fields": {
         "file": "Tên tệp",
+        "extension": "Mở rộng",
         "folderPath": "Đường dẫn thư mục",
         "fromVersion": "Phiên bản cũ",
         "toVersion": "Phiên bản mới",
+        "fromRevision": "Bản sửa đổi cũ",
+        "toRevision": "Bản sửa đổi mới",
         "status": "Trạng thái",
+        "identical": "Là giống hệt nhau",
+        "contentChanged": "Nội dung thay đổi",
+        "pagesChanged": "Thay đổi trang",
         "added": "Đã thêm",
         "removed": "Đã tháo dỡ",
         "changed": "Đã thay đổi",
-        "antetChanges": "Thay đổi khung tên"
+        "antetChanges": "Thay đổi khung tên",
+        "warningCount": "Cảnh báo",
+        "hasWarnings": "Có cảnh báo",
+        "warnings": "Cảnh báo",
+        "createdBy": "So sánh bởi",
+        "createdAt": "So sánh"
+      },
+      "hints": {
+        "contentChanged": "thay đổi văn bản bên ngoài khung tên",
+        "antetChanges": "số trường khung tên đã thay đổi",
+        "warningCount": "ví dụ: sửa đổi không được cập nhật, bảng sửa đổi không được Cập Nhật"
       }
     },
     "specRegisters": {
+      "label": "Đặc điểm kỹ thuật Đăng ký gửi",
+      "description": "Các mục gửi được trích xuất từ thông số kỹ thuật (một hàng cho mỗi mục): tệp nguồn, phần, loại, bộ môn, trang.",
       "fields": {
+        "file": "Tệp đặc tả",
         "version": "Số phiên bản",
+        "sectionCode": "Mã mục",
+        "sectionTitle": "Tiêu đề phần",
+        "description": "Mục",
         "kind": "Loại",
         "discipline": "Bộ môn",
         "page": "Trang",
+        "excluded": "Không bao gồm",
+        "usedAi": "AI đã sử dụng",
         "updatedAt": "Đã cập nhật"
+      },
+      "hints": {
+        "description": "mô tả ngắn, ví dụ: 'Tờ dữ liệu / danh mục - Đơn vị xử lý không khí'"
       }
     }
   },
@@ -192,7 +491,9 @@
     "subject": {
       "review": "Xét duyệt hồ sơ",
       "rfi": "RFI",
-      "submittal": "Hồ sơ trình duyệt"
+      "submittal": "Hồ sơ trình duyệt",
+      "form": "Biểu mẫu",
+      "work": "Công việc"
     },
     "stepStatus": {
       "running": "Đang chạy",
@@ -204,13 +505,65 @@
       "done": "Hoàn tất",
       "failed": "Thất bại"
     },
+    "direction": {
+      "gelen": "Đến",
+      "giden": "Gửi đi"
+    },
     "specDiscipline": {
+      "MIM": "Kiến trúc",
+      "INS": "Dân dụng / kết cấu",
+      "GEO": "Địa kỹ thuật",
+      "MEK": "Cơ khí",
+      "ELK": "Điện",
+      "ALT": "Cơ sở hạ tầng",
+      "PEY": "Phong cảnh",
       "GNL": "Chung"
     },
     "specKind": {
+      "MOS": "Tài liệu phê duyệt Submittal",
+      "NUM": "Mẫu",
+      "UCZ": "Bản vẽ triển khai thi công",
+      "YB": "Tuyên bố phương pháp",
       "IP": "Tiến độ",
-      "ISG": "An toàn và sức khỏe"
+      "ISG": "An toàn và sức khỏe",
+      "TR": "Báo cáo kỹ thuật / Tính toán",
+      "PMR": "Kiểm tra định kỳ",
+      "KS": "Chất lượng / kiểm tra",
+      "IKOF": "Mẫu chấp thuận kiểm tra công trình",
+      "BAS": "Gửi thông tin",
+      "MKF": "Chấp nhận tài liệu trang web"
     }
+  },
+  "errors": {
+    "queryProblem": "{{id}}: {{problems}}"
+  },
+  "messages": {
+    "invalidSavedQuery": "Truy vấn đã lưu không còn phù hợp với cấu trúc dữ liệu hiện tại (trường có thể đã bị xóa hoặc đổi tên): {{problems}}"
+  },
+  "validation": {
+    "at": "{{where}}: {{problem}}",
+    "unknownField": "Tập dữ liệu '{{dataset}} ' không có trường '{{field}} ' (các trường: {{fields}}).",
+    "unknownFieldSimilar": "Tập dữ liệu '{{dataset}} ' không có trường '{{field}} ' (trường tương tự: '{{similar}} ') (các trường: {{fields}}).",
+    "unknownFieldBrief": "Tập dữ liệu '{{dataset}} ' không có trường '{{field}} '.",
+    "unknownFieldSimilarBrief": "Tập dữ liệu '{{dataset}} ' không có trường '{{field}} ' (trường tương tự: '{{similar}} ').",
+    "inNeedsArray": "giá trị phải là một mảng cho \"in\".",
+    "betweenNeedsPair": "giá trị phải là [thấp, cao] cho 'giữa'.",
+    "isNullNeedsBoolean": "giá trị phải đúng/sai cho 'isNull'.",
+    "singleValue": "giá trị phải là một giá trị duy nhất cho ' {{op}} ' (sử dụng 'in' cho một mảng).",
+    "valueMissing": "thiếu giá trị.",
+    "containsNeedsText": "\"chứa\" chỉ hoạt động trên các trường văn bản.",
+    "notOnBoolean": "Không thể sử dụng “{{op}}” trên trường có/không.",
+    "bucketNeedsDate": "xô chỉ hoạt động trên các trường ngày tháng (' {{field}} ' là {{type}}).",
+    "fieldRequired": "trường được yêu cầu cho ' {{op}} '.",
+    "needsNumber": "'{{op}} ' chỉ hoạt động trên các trường số ('{{field}} ' là {{type}}).",
+    "needsNumberOrDate": "' {{op}} ' cần nhập số hoặc ngày tháng.",
+    "duplicateOutput": "Cột đầu ra trùng lặp: ' {{column}} ' (cung cấp cho số liệu một 'như').",
+    "notAnOutput": "' {{field}} ' không phải là cột kết xuất (có sẵn: {{outputs}}).",
+    "unknownDataset": "Không có bộ dữ liệu '{{dataset}} ' (bộ dữ liệu: {{datasets}}).",
+    "adminOnly": "Bộ dữ liệu '{{dataset}} ' chỉ mở cho các quản trị viên dự án."
+  },
+  "entities": {
+    "dataset": "Tập dữ liệu"
   },
   "lists": {
     "yes": "Có",

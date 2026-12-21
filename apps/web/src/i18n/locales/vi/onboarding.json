@@ -45,7 +45,7 @@
         "body": "Khi IFC đã chuyển đổi xong, nút Mở mô hình sẽ xuất hiện. Nhấn Tiếp theo để mở trình xem."
       },
       "navViewer": {
-        "title": "trình xem mô hình",
+        "title": "Trình xem mô hình",
         "body": "Xem mô hình 3D trong trình duyệt, liên kết các vấn đề, đánh dấu và phối hợp ngay trên mô hình."
       },
       "viewerModels": {
@@ -97,190 +97,419 @@
     "start": "? Hướng dẫn trang",
     "again": "? Xem lại hướng dẫn",
     "label": "Hướng dẫn trang",
+    "progress": "{{n}} / {{total}}",
     "next": "Tiếp theo",
     "back": "Quay lại",
     "done": "Hoàn tất",
+    "nothing": "Không có gì để hiển thị trên trang này.",
     "common": {
+      "create": {
+        "title": "Bản ghi mới"
+      },
+      "filters": {
+        "title": "Tìm kiếm và bộ lọc",
+        "body": "Thu hẹp danh sách ở đây. Các bộ lọc nằm trong thanh địa chỉ, vì vậy một liên kết được chia sẻ sẽ hiển thị cùng một danh sách."
+      },
       "list": {
         "title": "Danh sách"
       }
     },
     "works": {
-      "title": "Công việc"
+      "title": "Công việc",
+      "body": "Theo dõi thư từ, RFI, hồ sơ trình duyệt và cuộc họp trong cùng một danh sách. Xem người phụ trách và bên cần xử lý tiếp theo.",
+      "create": "Mở một công việc mới ở đây: chọn loại, người nhận và ngày đến hạn.",
+      "list": "Nhấp vào một hàng để mở chi tiết của nó trong bảng điều khiển bên cạnh mà không cần rời khỏi trang."
     },
     "issues": {
-      "title": "Vấn đề"
+      "title": "Vấn đề",
+      "body": "Các vấn đề được nêu trên trang web, trong mô hình và trên tờ. Trạng thái, ưu tiên, người được giao và vị trí được theo dõi ở đây.",
+      "create": "Mở một vấn đề mới ở đây; thêm ảnh, địa điểm và người được chỉ định.",
+      "list": "Nhấp vào một hàng để mở vấn đề; mã pin của nó trong mô hình hoặc trên bản vẽ chỉ bằng một cú nhấp chuột."
     },
     "reviews": {
-      "title": "Xét duyệt"
+      "title": "Xét duyệt",
+      "body": "Chuỗi phê duyệt tài liệu. Các bước được gán cho bạn và các xét duyệt đang chờ xử lý là đây.",
+      "create": "Bắt đầu xét duyệt cho một hoặc nhiều tệp.",
+      "list": "Mỗi hàng là một xét duyệt; mở nó cho các bước và quyết định của nó."
     },
     "sheets": {
-      "title": "Bản vẽ"
+      "title": "Bản vẽ",
+      "body": "Bản vẽ đọc từ các bộ PDF: số, tên, sửa đổi và sự phù hợp.",
+      "create": "Thêm một bản vẽ mới được đặt ở đây; các khung tên được đọc tự động.",
+      "list": "Nhấp vào một bản vẽ để mở nó; chuyển đổi giữa các thẻ và danh sách."
     },
     "deliveryPlan": {
-      "title": "Kế hoạch chuyển giao thông tin"
+      "title": "Kế hoạch chuyển giao thông tin",
+      "body": "Kế hoạch phân phối thông tin (MIDP/TIDP): tài liệu nào được phân phối bởi ai và khi nào.",
+      "create": "Thêm một mục giao hàng hoặc cột mốc ở đây.",
+      "list": "Các mục trễ được đánh dấu; một hàng dẫn đến tệp của nó."
     },
     "coordination": {
-      "title": "Phối hợp"
+      "title": "Phối hợp",
+      "body": "Bộ mô hình, kiểm tra xung đột và kiểm tra yêu cầu thông tin (IDS).",
+      "create": "Tạo một bộ mô hình hoặc một bài kiểm tra ở đây.",
+      "list": "Mở một tập hợp trong trình xem hoặc đi đến kết quả kiểm tra."
     },
     "reports": {
-      "title": "Báo cáo"
+      "title": "Báo cáo",
+      "body": "Sẵn sàng danh sách và xuất dữ liệu CSV cho mọi khu vực.",
+      "create": "Tạo báo cáo hoặc bảng điều khiển tại đây.",
+      "list": "Mở báo cáo, lọc và xuất nó."
     },
     "files": {
       "tree": {
-        "title": "Thư mục"
+        "title": "Thư mục",
+        "body": "Cây thư mục của dự án. Tìm kiếm các thư mục và kéo cạnh để mở rộng nó."
       },
       "upload": {
-        "title": "Tải lên"
-      }
+        "title": "Tải lên",
+        "body": "Tải lên các tệp hoặc thư mục; quy tắc đặt tên được kiểm tra trước khi tải lên."
+      },
+      "toolbar": "Tìm kiếm, bộ lọc và hành động số lượng lớn là ở đây.",
+      "list": "Tệp và phiên bản của chúng. Nhấp vào một hàng để biết chi tiết; nhấp chuột phải để xem các hành động phổ biến."
     },
     "viewer": {
       "motor": {
-        "title": "Trình xem"
+        "title": "Trình xem",
+        "body": "IFC (OpenBIM) là trình xem riêng của NNI-CDE: IFC và các mô hình Revit được chuyển đổi. Tab Autodesk hiển thị, trong trình xem của Autodesk, một tệp có bản sao trong ACC: mở nó từ Tài liệu với Mở trong Autodesk. Thẻ bạn chọn cuối cùng sẽ được ghi nhớ."
       },
       "models": {
-        "title": "Mô hình"
+        "title": "Mô hình",
+        "body": "Đánh dấu vào các mô hình để xem; một số mở cùng nhau. Thu hẹp danh sách với tìm kiếm và bộ lọc ở trên cùng và mở toàn bộ thư mục bằng hộp của nó."
+      },
+      "hud": {
+        "title": "Thanh công cụ",
+        "body": "Phù hợp, vấn đề, đánh dấu, cây mô hình, tìm kiếm, chế độ xem đã lưu và chế độ xem phân chia 2D / 3D."
+      },
+      "tools": {
+        "title": "Xem công cụ",
+        "body": "Với một mô hình mở: quỹ đạo và đi bộ, phần, công cụ đo lường và hiển thị, và khối lập phương cho chế độ xem được đặt trước. Nhấp vào một phần tử để xem thuộc tính của nó."
       }
     },
     "today": {
-      "title": "Hôm nay"
+      "title": "Hôm nay",
+      "body": "Điều gì khiến bạn quan tâm trong dự án ngày hôm nay, trên một trang.",
+      "summary": {
+        "title": "Tóm tắt hôm nay",
+        "body": "Tình huống trong một vài câu; với AI trên, bản tóm tắt nó đã viết. Làm mới viết lại."
+      },
+      "cards": {
+        "title": "Thẻ",
+        "body": "Đã gán cho tôi, quá hạn, ngày đáo hạn sắp tới và những thay đổi gần đây. Nhấp vào một hàng để mở bản ghi."
+      },
+      "create": "Tạo công việc mới, một vấn đề hoặc một hình thức ở đây."
     },
     "forms": {
-      "title": "Biểu mẫu"
+      "title": "Biểu mẫu",
+      "body": "Báo cáo hàng ngày, danh sách kiểm tra sức khỏe và an toàn và chất lượng, điền vào trên trang web từ điện thoại và được phê duyệt trong một luồng.",
+      "create": "Bắt đầu một biểu mẫu mới từ mẫu; ảnh và chữ ký có thể được thêm vào.",
+      "list": "Nhấp vào một hàng để mở biểu mẫu; trạng thái và trình phê duyệt tiếp theo của biểu mẫu sẽ hiển thị trong danh sách."
     },
     "photos": {
-      "title": "Ảnh"
+      "title": "Ảnh",
+      "body": "Hình ảnh được tải lên từ trang web, liên kết đến các vấn đề, hình thức và địa điểm.",
+      "actionTitle": "Tải lên ảnh",
+      "create": "Tải ảnh lên đây; trên điện thoại, máy ảnh sẽ mở ra.",
+      "list": "Nhấp vào ảnh để mở ảnh lớn và đi đến bản ghi mà ảnh đó thuộc về."
     },
     "paramChanges": {
-      "title": "Thay đổi tham số"
+      "title": "Thay đổi tham số",
+      "body": "Thay đổi các yêu cầu về giá trị tham số của các phần tử mô hình: người yêu cầu, trạng thái phê duyệt và có được áp dụng hay không.",
+      "create": "Mở một yêu cầu mới bằng cách chọn các yếu tố trong trình xem hoặc từ đây.",
+      "list": "Mở một yêu cầu để xem các giá trị, phê duyệt và áp dụng nó cho IFC."
     },
     "schedule": {
       "title": "Tiến độ",
-      "actionTitle": "Nhập"
+      "body": "Lịch trình dự án: Gantt, S-đường cong và 5D. Lịch trình (4D) trong trình xem sử dụng nó.",
+      "actionTitle": "Nhập",
+      "create": "Nhập lịch MS Project, Primavera P6, Excel hoặc CSV hoặc xây dựng một lịch trình từ đầu.",
+      "list": "Các hoạt động với ngày và tiến độ của họ; nhấp vào một để biết chi tiết.",
+      "picker": {
+        "body": "Chọn một lịch trình và phiên bản của nó ở đây. Mỗi lần nhập cùng một chương trình là một phiên bản mới; đường cơ sở được đánh dấu."
+      },
+      "modes": {
+        "title": "Gantt, Thời gian-Khoảng cách và KPI",
+        "body": "Chuyển đổi giữa biểu đồ Gantt, sơ đồ khoảng cách thời gian của một dự án tuyến tính và bảng điều khiển KPI với báo cáo hàng tháng."
+      },
+      "more": {
+        "title": "Thêm công cụ",
+        "body": "So sánh các phiên bản, tóm tắt, chi phí (5D), bản dịch, kiểm tra, mã, thanh toán và phiên bản mới hoặc đường cơ sở có trong menu này."
+      }
     },
     "contracts": {
-      "title": "Hợp đồng và thanh toán"
+      "title": "Hợp đồng và thanh toán",
+      "body": "Hợp đồng, đơn giá, thanh toán tiến độ, các thay đổi và bảo lãnh.",
+      "create": "Bổ sung hợp đồng mới tại đây; các hạng mục và giai đoạn thanh toán của nó được đặt trong hợp đồng.",
+      "list": "Mở một hợp đồng để xem các mục, các khoản thanh toán và số tiền chi tiêu / còn lại."
     },
     "quantities": {
-      "title": "Khối lượng"
+      "title": "Khối lượng",
+      "body": "Số lượng từ mô hình IFC theo lớp và tầng, sự khác biệt giữa các phiên bản và phê duyệt số lượng.",
+      "actionTitle": "Hành động chính",
+      "create": "Chọn một phiên bản mô hình để cất cánh hoặc phê duyệt số lượng của nó; 2D cất cánh hoạt động trên PDF và DWG / DXF.",
+      "list": "Nhấp vào một nhóm cho các yếu tố và thuộc tính nguồn của nó; tải xuống dưới dạng Excel."
     },
     "locations": {
-      "title": "Vị trí"
+      "title": "Vị trí",
+      "body": "Tòa nhà, tầng và cây không gian. Các vấn đề, biểu mẫu, ảnh và tệp được liên kết với các vị trí.",
+      "actionTitle": "Thêm địa điểm",
+      "create": "Thêm địa điểm, nhập CSV hoặc lấy các tầng từ mô hình IFC.",
+      "list": "Mọi vị trí trong cây có thể được chỉnh sửa; các vị trí con được thụt lề."
     },
     "assets": {
-      "title": "Tài sản"
+      "title": "Tài sản",
+      "body": "Trang thiết bị, tài sản của dự án: địa điểm, yếu tố mẫu và hồ sơ tài liệu.",
+      "create": "Thêm một tài sản mới ở đây hoặc tạo một tài sản từ một yếu tố mô hình.",
+      "list": "Nhấp vào một tài sản để biết chi tiết và tài liệu được liên kết; danh sách tải xuống dưới dạng CSV."
     },
     "bridges": {
       "title": "Liên kết dự án",
+      "body": "Mở một thư mục, một vấn đề, bảng điều khiển hoặc hồ sơ biểu mẫu được phê duyệt chỉ đọc cho một dự án khác.",
+      "create": "Thiết lập một cây cầu mới ở đây: chọn dự án mục tiêu và những gì để chia sẻ.",
+      "list": "Các cầu được thiết lập và trạng thái của chúng; việc chia sẻ được ghi vào nhật ký kiểm toán.",
+      "incoming": {
+        "title": "Chia sẻ với dự án này",
+        "body": "Những dự án khác mở ra cho cái này, chỉ đọc: thư mục, vấn đề, bảng điều khiển và hồ sơ biểu mẫu được phê duyệt. Mở một cái để xem các tệp của nó, vấn đề với nhận xét của nó, bảng điều khiển trực tiếp hoặc hồ sơ."
+      },
       "outgoing": {
-        "title": "Chia sẻ từ dự án này"
+        "title": "Chia sẻ từ dự án này",
+        "body": "Những gì dự án này mở ra cho người khác. Thu hồi một cây cầu để ngừng chia sẻ cùng một lúc; lịch sử vẫn còn trong nhật ký kiểm toán."
+      },
+      "form": {
+        "title": "Cầu mới",
+        "body": "Chọn dự án mục tiêu và những gì cần chia sẻ: thư mục, vấn đề, bảng điều khiển hoặc hồ sơ được phê duyệt của mẫu biểu mẫu."
       }
     },
     "spec": {
-      "title": "Phân tích chỉ dẫn kỹ thuật"
+      "title": "Phân tích chỉ dẫn kỹ thuật",
+      "body": "Xem xét các thông số kỹ thuật và tài liệu kỹ thuật với AI: nghĩa vụ, thời hạn và rủi ro.",
+      "actionTitle": "Bắt đầu phân tích",
+      "create": "Chọn tài liệu và bắt đầu phân tích mới tại đây.",
+      "list": "Mở một phân tích đã hoàn thành cho những phát hiện của nó với các trang nguồn của họ."
     },
     "deleted": {
       "title": "Thùng rác",
-      "actionTitle": "Khôi phục"
+      "body": "Các tệp và thư mục đã xóa sẽ ở lại đây một lúc.",
+      "actionTitle": "Khôi phục",
+      "create": "Khôi phục nội dung đã chọn hoặc xóa vĩnh viễn.",
+      "list": "Mỗi mục đã xóa với vị trí cũ của nó và ai đã xóa nó."
     },
     "settings": {
       "title": "Cài đặt dự án",
-      "actionTitle": "Thêm"
+      "body": "Thành viên, vai trò, công ty, cấu trúc thư mục, tiêu chuẩn đặt tên, quy trình làm việc, mô-đun và truy cập menu.",
+      "tabs": {
+        "title": "Thẻ",
+        "body": "Cài đặt được chia thành các tab; mỗi tab hiển thị danh sách và nút riêng."
+      },
+      "actionTitle": "Thêm",
+      "create": "Thêm một mục nhập mới (thành viên, vai trò, quy tắc …) vào tab đã chọn tại đây.",
+      "list": "Chỉnh sửa các hàng; thay đổi được ghi vào nhật ký kiểm toán."
     },
     "systemStatus": {
       "title": "Trạng thái hệ thống",
-      "actionTitle": "Thao tác"
+      "body": "Máy chủ, hàng đợi, lưu trữ và trạng thái sao lưu hàng đêm (dành cho quản trị viên hệ thống).",
+      "actionTitle": "Thao tác",
+      "create": "Khởi động lại các công việc bị kẹt hoặc làm mới trạng thái.",
+      "list": "Dịch vụ và việc làm với nhà nước của họ; vấn đề được đánh dấu.",
+      "health": {
+        "title": "Sức khỏe",
+        "body": "Ứng dụng, cơ sở dữ liệu, lưu trữ và các dịch vụ nền: màu xanh lá cây là tốt, bất cứ điều gì khác cần một cái nhìn."
+      },
+      "queue": {
+        "title": "Hàng đợi tác vụ",
+        "body": "Xem trước, chuyển đổi mô hình, chạy xung đột và các công việc nền khác; các công việc không thành công có thể được chạy lại bên dưới."
+      },
+      "backup": {
+        "title": "Tự động sao lưu",
+        "body": "Khi bản sao lưu hàng đêm chạy lần cuối, các bản sao đang ở đâu và nó có thành công không."
+      },
+      "errors": {
+        "title": "Lỗi gần đây",
+        "body": "Lỗi mới nhất của máy chủ, để chẩn đoán nhanh hoặc gửi để hỗ trợ."
+      }
     },
     "formaSync": {
-      "title": "Đồng bộ Forma"
+      "title": "Đồng bộ Forma",
+      "body": "Đồng bộ tệp với Autodesk Forma và ACC.",
+      "actionTitle": "Nhận từ Autodesk",
+      "create": "Chọn tệp trong Autodesk và đưa chúng vào dự án hoặc thiết lập kết nối.",
+      "list": "Đồng bộ hóa gần đây và trạng thái của chúng; những cái bị từ chối cho thấy lý do tại sao."
     },
     "delegations": {
-      "title": "Ủy quyền"
+      "title": "Ủy quyền",
+      "body": "Đưa quyền phê duyệt của bạn cho một phó trong khi bạn vắng mặt hoặc thay đổi vai trò.",
+      "create": "Đoàn đại biểu mới: chọn đại biểu và phạm vi ngày.",
+      "list": "Trong thời gian đó, sự chấp thuận của bạn cũng được chuyển đến cấp phó; hành động đầu tiên được tính."
     },
     "notifyRules": {
-      "actionTitle": "Lưu"
+      "title": "Quy tắc thông báo",
+      "body": "Tiêu hóa email của bạn, công ty và các quy tắc kênh và các mẫu email.",
+      "actionTitle": "Lưu",
+      "create": "Lưu các lựa chọn của bạn; thêm quy tắc và kênh được mở cho quản trị viên.",
+      "list": "Đối với mỗi loại thông báo, nhận email cùng một lúc, hàng ngày hoặc hàng tuần."
     }
   },
   "help": {
     "button": "Trợ giúp",
     "open": "Trợ giúp cho trang này",
     "title": "Trợ giúp",
+    "close": "Đóng giúp đỡ",
     "firstSteps": "Các bước đầu tiên",
     "startTour": "Bắt đầu hướng dẫn trang",
     "shortcuts": "Phím tắt",
     "video": "Xem video",
+    "glossaryTitle": "Điều khoản: công việc, hồ sơ, nhiệm vụ …",
     "pages": {
       "general": {
-        "title": "Trợ giúp"
+        "title": "Trợ giúp",
+        "body": "NNI-CDE giữ tài liệu, công việc, vấn đề và mô hình của dự án của bạn ở một nơi. Chọn một trang từ trình đơn bên trái; Trợ giúp ở trên cùng bên phải của mỗi trang sẽ mở bảng này cho trang đó.",
+        "tip1": "Tìm kiếm mọi thứ trong dự án bằng Ctrl+K.",
+        "tip2": "Nhấn? để xem tất cả các phím tắt.",
+        "tip3": "Đã xóa một cái gì đó do nhầm lẫn? Nhấn \"Undo\" trên ghi chú ở dưới cùng."
       },
       "home": {
-        "title": "Dự án"
+        "title": "Dự án",
+        "body": "Các dự án bạn có thể mở. Các dự án được gắn sao đến trước, những dự án mới mở gần đây ngay bên dưới.",
+        "tip1": "Nhấp vào thẻ để mở dự án.",
+        "tip2": "Sử dụng trình hướng dẫn cho một dự án mới; nó thiết lập các thư mục và các thành viên với nhau.",
+        "tip3": "Với nhiều dự án, hãy nhập mã vào hộp tìm kiếm ở trên cùng."
       },
       "tasks": {
-        "title": "Việc của tôi"
+        "title": "Việc của tôi",
+        "body": "Hồ sơ trong mọi dự án đang chờ bạn: phê duyệt, trả lời, biểu mẫu được chỉ định và các vấn đề.",
+        "tip1": "Các mục quá hạn nằm ở trên cùng.",
+        "tip2": "Nhấp vào một hàng để mở bản ghi trong dự án của nó.",
+        "tip3": "Mỗi thông báo trong chuông cũng mở hồ sơ trực tiếp."
       },
       "today": {
-        "title": "Hôm nay"
+        "title": "Hôm nay",
+        "body": "Điều gì quan trọng với bạn trong dự án hôm nay: công việc được giao cho bạn, ngày đáo hạn sắp tới, vấn đề mở và phê duyệt đang chờ xử lý.",
+        "tip1": "Nhấp vào thẻ để mở bản ghi.",
+        "tip2": "Công việc được giao cho bạn và ngày đáo hạn sắp tới đến trước.",
+        "tip3": "Đối với nhiệm vụ của bạn trong mỗi dự án, hãy xem \"Nhiệm vụ của tôi\" ở trên cùng."
       },
       "works": {
-        "title": "Công việc"
+        "title": "Công việc",
+        "body": "Tất cả các quy trình công việc của dự án trong một danh sách: thư từ, RFI, submittals, cuộc họp và transmittals. Mỗi hàng là một bản ghi.",
+        "tip1": "Cột \"Bên đang phụ trách\" cho thấy ai phải hành động.",
+        "tip2": "Lưu bộ lọc mà bạn thường dùng làm chế độ xem.",
+        "tip3": "Nhấn N để tạo bản ghi mới."
       },
       "files": {
-        "title": "Hồ sơ"
+        "title": "Hồ sơ",
+        "body": "Môi trường dữ liệu phổ biến của dự án (CDE): thư mục, tệp, phiên bản và trạng thái của chúng (Work in Progress, Shared, Published, Archived).",
+        "tip1": "Kéo và thả tệp để tải lên; quy tắc đặt tên được kiểm tra trước khi tải lên.",
+        "tip2": "Nhấp chuột phải vào một hàng để di chuyển, chia sẻ hoặc đổi tên nó.",
+        "tip3": "Chọn một số tệp để di chuyển, xóa hoặc tải xuống cùng nhau. Một tệp đã xóa sẽ trở lại từ \"Xóa\"."
       },
       "sheets": {
-        "title": "Bản vẽ"
+        "title": "Bản vẽ",
+        "body": "Các bản vẽ đọc từ PDF và DWG bộ: số, tiêu đề, sửa đổi và mã phù hợp.",
+        "tip1": "Khung tên được đọc tự động khi bạn tải lên một bộ.",
+        "tip2": "Bạn có thể so sánh một bản vẽ với các phiên bản cũ hơn.",
+        "tip3": "Tải xuống danh sách bản vẽ dưới dạng Excel."
       },
       "delivery-plan": {
-        "title": "Kế hoạch chuyển giao thông tin"
+        "title": "Kế hoạch chuyển giao thông tin",
+        "body": "Tài liệu nào được gửi bởi ai và khi nào (MIDP / TIDP).",
+        "tip1": "Các mục trễ được gắn cờ.",
+        "tip2": "Liên kết một mục với tệp đã tải lên và cập nhật trạng thái của nó."
       },
       "reviews": {
-        "title": "Xét duyệt"
+        "title": "Xét duyệt",
+        "body": "Chuỗi phê duyệt tài liệu. Các bước được gán cho bạn và các xét duyệt đang chờ xử lý là đây.",
+        "tip1": "Bắt đầu xét duyệt mới từ danh sách tệp hoặc từ đây.",
+        "tip2": "Thêm nhận xét và đánh dấu trong khi bạn quyết định."
       },
       "viewer": {
-        "title": "trình xem mô hình"
+        "title": "Trình xem mô hình",
+        "body": "Mở IFC và Revit mô hình trong trình duyệt; một số mô hình hiển thị cùng nhau.",
+        "tip1": "Nhấp vào một phần tử để xem thuộc tính của nó.",
+        "tip2": "Tạo một vấn đề từ chế độ xem, đo lường hoặc thêm một phần.",
+        "tip3": "Lượt xem đã lưu được liên kết với các vấn đề và đánh dấu.",
+        "tip4": "Với mô-đun Autodesk Viewer, “Open in Autodesk\" trong Documents sẽ mở một tệp có bản sao trong ACC trên tab Autodesk ở trên cùng."
       },
       "coordination": {
-        "title": "Phối hợp"
+        "title": "Phối hợp",
+        "body": "Bộ mô hình, kiểm tra xung đột và kiểm tra yêu cầu thông tin (IDS).",
+        "tip1": "Thiết lập một mô hình thiết lập đầu tiên, sau đó chạy một thử nghiệm xung đột.",
+        "tip2": "Tạo ra một vấn đề từ một cuộc xung đột với một cú nhấp chuột."
       },
       "issues": {
-        "title": "Vấn đề"
+        "title": "Vấn đề",
+        "body": "Các vấn đề được nêu trên trang web, trong các mô hình và trên tờ. Tình trạng, ưu tiên, người chịu trách nhiệm và vị trí được theo dõi ở đây.",
+        "tip1": "Trên điện thoại, tùy chọn \"Issue from Photo\" (Vấn đề từ ảnh) sẽ mở máy ảnh; vấn đề mới sẽ hiện ra cùng với ảnh mà bạn chụp.",
+        "tip2": "Chọn một số vấn đề để chỉnh sửa chúng cùng nhau; nhấp chuột phải vào một hàng để thay đổi trạng thái của nó, sao chép liên kết hoặc xóa nó.",
+        "tip3": "Nhấn N để xem số mới."
       },
       "locations": {
-        "title": "Vị trí"
+        "title": "Vị trí",
+        "body": "Cây xây dựng, cấp và khu vực của dự án. Các vấn đề, biểu mẫu và tệp được liên kết với các địa điểm.",
+        "tip1": "Nhập cây từ CSV.",
+        "tip2": "Cấp độ và không gian có thể được đọc từ một mô hình IFC."
       },
       "assets": {
-        "title": "Tài sản"
+        "title": "Tài sản",
+        "body": "Thiết bị dự án: vị trí, yếu tố mô hình và tài liệu.",
+        "tip1": "Xuất danh sách dưới dạng CSV."
       },
       "reports": {
-        "title": "Báo cáo"
+        "title": "Báo cáo",
+        "body": "Sẵn sàng thực hiện danh sách, bảng điều khiển và Excel / CSV xuất dữ liệu cho mọi khu vực.",
+        "tip1": "Lọc một báo cáo và lưu nó; nó có thể được email theo lịch trình."
       },
       "bridges": {
-        "title": "Liên kết dự án"
+        "title": "Liên kết dự án",
+        "body": "Chia sẻ thư mục, vấn đề, bảng điều khiển hoặc biểu mẫu được phê duyệt chỉ ghi vào một dự án khác.",
+        "tip1": "Các cầu được tắt theo mặc định và được ghi vào nhật ký kiểm toán."
       },
       "deleted": {
-        "title": "Đã xóa"
+        "title": "Đã xóa",
+        "body": "Các tệp và thư mục đã xóa sẽ ở lại đây một thời gian; khôi phục lại hoặc xóa chúng đi.",
+        "tip1": "Đối với nội dung mà bạn vừa xóa, ghi chú \"Undo\" ở phía dưới sẽ nhanh hơn."
       },
       "settings": {
-        "title": "Cài đặt dự án"
+        "title": "Cài đặt dự án",
+        "body": "Thành viên, vai trò, công ty, cấu trúc thư mục, quy tắc đặt tên, mô-đun và truy cập menu.",
+        "tip1": "Tắt các mô-đun bạn không sử dụng; trình đơn trở nên đơn giản hơn.",
+        "tip2": "Trong menu truy cập, chọn trang nào mỗi vai trò (trang web, thiết kế, tư vấn) thấy."
       }
     },
     "glossary": {
       "is": {
-        "term": "Công việc"
+        "term": "Công việc",
+        "text": "Tên gọi chung của các luồng công việc dưới Work: correspondence, RFI, submittal, meeting, transmittal."
+      },
+      "kayit": {
+        "term": "Bản ghi",
+        "text": "Một hàng của danh sách: một chữ cái, một RFI, một biểu mẫu. \"Bản ghi mới\" mở ra một hàng mới của loại đã chọn."
+      },
+      "gorev": {
+        "term": "Công việc",
+        "text": "Một hồ sơ đang chờ bạn: phê duyệt, trả lời, một biểu mẫu để điền vào, một vấn đề được giao cho bạn. \"Nhiệm vụ của tôi\" thu thập chúng từ mọi dự án."
       },
       "sorun": {
-        "term": "Vấn đề"
+        "term": "Vấn đề",
+        "text": "Một cái gì đó nhìn thấy trên trang web, trong một mô hình hoặc trên một tờ phải được giải quyết. Nó có một trạng thái, một ưu tiên và một người có trách nhiệm."
       },
       "inceleme": {
-        "term": "Xét duyệt"
+        "term": "Xét duyệt",
+        "text": "Chuỗi phê duyệt của một hoặc nhiều tệp. Ở mỗi bước, một người hoặc một nhóm quyết định."
       },
       "onay": {
-        "term": "Phê duyệt"
+        "term": "Phê duyệt",
+        "text": "Một quyết định tích cực trong một xét duyệt hoặc một quy trình làm việc. Một \"gửi\" là loại công việc một nhà thầu mở ra để có được vật liệu và tay nghề được chấp thuận."
+      },
+      "form": {
+        "term": "Biểu mẫu",
+        "text": "Một danh sách kiểm tra hoặc báo cáo được điền tại chỗ (báo cáo hàng ngày, an toàn, kiểm soát chất lượng)."
       },
       "durum": {
-        "term": "Trạng thái"
+        "term": "Trạng thái",
+        "text": "Trường hợp một bản ghi là: Mở, Đang tiến hành, Đang xem xét, Đóng. Đối với các tệp: Công việc đang tiến hành, Chia sẻ, Phát hành, Lưu trữ."
       }
-    }
+    },
+    "feedback": "Gửi phản hồi",
+    "feedbackHint": "Một cái gì đó không làm việc, hoặc một ý tưởng? Viết cho chúng tôi với nút \"Phản hồi\" ở cạnh phải (trên điện thoại: menu tài khoản) hoặc nhấn B; thêm ảnh chụp màn hình nếu bạn thích."
   }
 }

@@ -1,10 +1,360 @@
 {
   "activity": {
     "events": {
+      "project": {
+        "created": "Dự án đã tạo",
+        "updated": "Dự án được cập nhật",
+        "ai_updated": "Cài đặt AI đã thay đổi",
+        "created_from_template": "Dự án được tạo từ template",
+        "closeout_archive_created": "Tạo kho lưu đóng",
+        "closeout_archive_downloaded": "Tải xuống kho lưu trữ đóng",
+        "closeout_archive_deleted": "Kho lưu đóng đã bị xóa",
+        "closed": "Dự án đã đóng (chỉ đọc)",
+        "reopened": "Dự án mở lại",
+        "exported": "Dự án xuất dữ liệu",
+        "export_downloaded": "Dự án xuất dữ liệu tải về",
+        "export_deleted": "Dự án xuất dữ liệu bị xóa",
+        "imported": "Dự án phục hồi từ một xuất dữ liệu",
+        "security_classes_updated": "Các lớp bảo mật đã thay đổi",
+        "letterhead_updated": "Tiêu đề chính thức thay đổi",
+        "documents_columns_default": "Danh sách các cột mặc định đã thay đổi"
+      },
+      "member": {
+        "added": "Thành viên mới",
+        "updated": "Thành viên cập nhật",
+        "removed": "Thành viên bị xóa",
+        "roles_set": "Vai trò thành viên thay đổi"
+      },
+      "folder": {
+        "created": "Thư mục đã tạo",
+        "updated": "Thư mục cập nhật",
+        "deleted": "Thư mục bị xóa",
+        "permissions_set": "Quyền thư mục đã thay đổi",
+        "restored": "Thư mục được khôi phục",
+        "purged": "Thư mục bị xóa vĩnh viễn",
+        "attributes_bound": "Thuộc tính thư mục đã thay đổi",
+        "attribute_bound": "Thuộc tính được liên kết đến thư mục",
+        "attribute_unbound": "Thuộc tính bị xóa khỏi thư mục",
+        "settings_updated": "Thay đổi cài đặt thư mục",
+        "materialized": "Thư mục được tạo (tệp đầu tiên)",
+        "owner_team_set": "Nhóm thực hiện chủ sở hữu đã thay đổi",
+        "naming_changed": "Tiêu chuẩn đặt tên thư mục đã thay đổi",
+        "security_class_changed": "Lớp bảo mật thư mục đã thay đổi"
+      },
+      "naming": {
+        "created": "Tiêu chuẩn đặt tên thêm",
+        "updated": "Tiêu chuẩn đặt tên được cập nhật"
+      },
+      "file": {
+        "uploaded": "Tệp đã tải lên",
+        "version_added": "Phiên bản mới được tải lên",
+        "updated": "Tệp được cập nhật",
+        "deleted": "Tệp bị xóa",
+        "downloaded": "Tệp đã tải về",
+        "zip_downloaded": "Tải xuống hàng loạt (zip)",
+        "model_reconverted": "Chuyển đổi mô hình bắt đầu lại",
+        "model_retry_failed": "Việc chuyển đổi mô hình bị lỗi lại bắt đầu",
+        "restored": "Tệp được phục hồi",
+        "purged": "Tệp bị xóa vĩnh viễn",
+        "attributes_updated": "Thuộc tính tệp đã thay đổi",
+        "viewed": "Tệp đã xem",
+        "moved": "Tệp đã được di chuyển",
+        "codes_changed": "Mã thay đổi",
+        "class_access": "Truy cập tệp phân loại",
+        "security_class_changed": "Lớp bảo mật tệp đã thay đổi"
+      },
+      "attribute": {
+        "created": "Thêm thuộc tính",
+        "updated": "Thuộc tính cập nhật",
+        "deleted": "Thuộc tính bị xóa"
+      },
+      "issue": {
+        "created": "Vấn đề được tạo",
+        "updated": "Vấn đề cập nhật",
+        "commented": "Bình luận được thêm vào vấn đề",
+        "linked": "Liên kết vấn đề được thêm vào",
+        "unlinked": "Gỡ bỏ liên kết vấn đề"
+      },
+      "workflow_template": {
+        "created": "Mẫu quy trình làm việc được thêm vào",
+        "updated": "Mẫu quy trình làm việc được cập nhật",
+        "deleted": "Mẫu quy trình làm việc bị xóa"
+      },
       "review": {
         "started": "Đã bắt đầu xét duyệt",
+        "submitted": "Trả lời bước xem lại",
+        "step_completed": "Bước xem xét đã hoàn thành",
         "completed": "Đã hoàn tất xét duyệt",
-        "cancelled": "Đã hủy xét duyệt"
+        "cancelled": "Đã hủy xét duyệt",
+        "reassigned": "Người được chỉ định xem xét đã thay đổi",
+        "file_copied": "Đã sao chép tệp đã duyệt",
+        "files_returned": "Xem lại các tệp đã trả về"
+      },
+      "role": {
+        "created": "Vai trò thêm",
+        "updated": "Vai trò được cập nhật",
+        "deleted": "Vai trò bị xóa",
+        "member_added": "Vai trò được trao cho thành viên",
+        "member_removed": "Vai trò lấy từ thành viên"
+      },
+      "role_package": {
+        "applied": "Gói vai trò áp dụng cho công ty"
+      },
+      "mcp": {
+        "tool": "Công cụ MCP được gọi"
+      },
+      "markup": {
+        "created": "Đã thêm đánh dấu",
+        "updated": "Đánh dấu cập nhật",
+        "deleted": "Đánh dấu đã xóa",
+        "published": "Đánh dấu đã phát hành"
+      },
+      "report": {
+        "created": "Bảng điều khiển báo cáo được tạo",
+        "updated": "Báo cáo bảng điều khiển cập nhật",
+        "deleted": "Báo cáo bảng điều khiển bị xóa",
+        "restored": "Báo cáo phiên bản bảng điều khiển được khôi phục",
+        "generated": "Bảng điều khiển báo cáo được tạo bằng AI"
+      },
+      "work": {
+        "created": "Mục công việc được tạo",
+        "updated": "Mục công việc được cập nhật",
+        "sent": "Mục công việc đã gửi",
+        "received": "Mục công việc nhận được",
+        "submitted": "Hạng mục công trình trình duyệt",
+        "responded": "Mục công việc đã trả lời",
+        "cancelled": "Mục công việc bị hủy bỏ",
+        "minutes_saved": "Biên bản cuộc họp được lưu"
+      },
+      "work_type": {
+        "created": "Loại công việc được thêm vào",
+        "updated": "Loại công việc được cập nhật",
+        "archived": "Loại công việc được lưu trữ",
+        "numbering_preset": "Áp dụng đặt trước đánh số"
+      },
+      "work_automation": {
+        "updated": "Tự động hóa công việc thay đổi"
+      },
+      "submittal": {
+        "register_imported": "Đăng ký nhập dữ liệu"
+      },
+      "schedule": {
+        "imported": "Lịch trình nhập dữ liệu",
+        "updated": "Lịch trình cập nhật",
+        "deleted": "Lịch bị xóa",
+        "link_added": "Liên kết được thêm vào hoạt động",
+        "link_removed": "Liên kết bị xóa khỏi hoạt động",
+        "summary": "Tóm tắt lịch trình được tạo"
+      },
+      "model_set": {
+        "created": "Bộ mô hình được thêm vào",
+        "updated": "Bộ mô hình được cập nhật",
+        "deleted": "Bộ mô hình đã bị xóa"
+      },
+      "clash_test": {
+        "created": "Đã thêm kiểm tra xung đột",
+        "updated": "Đã cập nhật kiểm tra xung đột",
+        "deleted": "Đã xóa kiểm tra xung đột",
+        "run": "Đã chạy kiểm tra xung đột"
+      },
+      "clash_group": {
+        "updated": "Clash nhóm cập nhật"
+      },
+      "clash": {
+        "status": "Trạng thái xung đột đã thay đổi"
+      },
+      "ids": {
+        "check": "Kiểm tra yêu cầu thông tin (IDS) chạy"
+      },
+      "form": {
+        "created": "Mẫu được tạo",
+        "saved": "Mẫu đã lưu",
+        "submitted": "Mẫu đã nộp",
+        "reviewed": "Mẫu được xem xét",
+        "returned": "Mẫu trả về",
+        "closed": "Mẫu đóng",
+        "deleted": "Mẫu bị xóa",
+        "pdf": "Mẫu PDF được tạo",
+        "attachment_added": "Tệp đính kèm được thêm vào mẫu"
+      },
+      "form_template": {
+        "created": "Mẫu biểu mẫu được thêm",
+        "updated": "Mẫu biểu mẫu được cập nhật",
+        "archived": "Mẫu biểu mẫu được lưu trữ",
+        "merged": "Mẫu biểu mẫu được hợp nhất"
+      },
+      "location": {
+        "created": "Vị trí thêm",
+        "updated": "Vị trí cập nhật",
+        "deleted": "Vị trí bị xóa",
+        "imported_csv": "Địa điểm được nhập từ CSV",
+        "import_ifc_queued": "Địa điểm nhập dữ liệu từ IFC",
+        "linked": "Liên kết vị trí thay đổi"
+      },
+      "docintel": {
+        "spec_register": "Phân tích đặc điểm kỹ thuật",
+        "spec_register_updated": "Đăng ký đặc điểm kỹ thuật cập nhật",
+        "ai_suggest": "Đề xuất khung tên (AI)"
+      },
+      "ai": {
+        "ask": "Yêu cầu trợ lý sử dụng",
+        "clash_summary": "Tóm tắt xung đột (AI)",
+        "form_template_generated": "Mẫu biểu mẫu được tạo bằng AI"
+      },
+      "cde": {
+        "settings_updated": "Thiết lập CDE đã thay đổi",
+        "transition": "Tiểu bang đã thay đổi",
+        "override": "Quy tắc ngoại lệ (với lý do)",
+        "teams_seeded": "Đã tạo nhóm thực hiện",
+        "codes_migrated": "Mã lấy từ thuộc tính",
+        "codes_applied": "Mã áp dụng cho các tệp hiện có",
+        "migration_unmapped": "Giá trị thuộc tính không được chuyển đổi thành mã",
+        "superseded": "Ấn phẩm lưu trữ (thay thế)",
+        "returned": "Tài liệu được trả lại cho nhóm của nó",
+        "withdrawn": "Rút lại bản sao được chia sẻ"
+      },
+      "audit": {
+        "exported": "Đã xuất nhật ký kiểm toán",
+        "chain_started": "Chuỗi kiểm toán bắt đầu",
+        "personal_split": "Dữ liệu cá nhân được chuyển ra khỏi chuỗi",
+        "personal_expired": "Dữ liệu cá nhân trong quá khứ bị xóa",
+        "personal_erased": "Dữ liệu cá nhân của một người bị xóa",
+        "resealed": "Kiểm toán chuỗi niêm phong lại",
+        "truncated": "Các mục kiểm toán cũ đã bị xóa (giữ lại)"
+      },
+      "sheet": {
+        "updated": "Chi tiết trang đã chỉnh sửa",
+        "settings_updated": "Thiết lập bản vẽ đã thay đổi",
+        "rescanned": "Đã đọc lại bản vẽ"
+      },
+      "sheet_set": {
+        "created": "Đã tạo bộ bản vẽ",
+        "updated": "Bảng thiết lập cập nhật",
+        "deleted": "Tập hợp bảng đã bị xóa",
+        "items_added": "Bản vẽ được thêm vào bộ",
+        "items_removed": "Tấm được gỡ bỏ khỏi bộ",
+        "published": "Đã phát hành bộ bản vẽ",
+        "downloaded": "Tải xuống tệp"
+      },
+      "doc_compare": {
+        "run": "Phiên bản so sánh",
+        "export": "So sánh xuất dữ liệu",
+        "ai_summary": "Tóm tắt so sánh (AI)",
+        "report": "Báo cáo so sánh",
+        "review_note": "So sánh được thêm vào xét duyệt"
+      },
+      "invitation": {
+        "created": "Người được mời",
+        "resent": "Thư mời được gửi lại",
+        "accepted": "Lời mời được chấp nhận",
+        "revoked": "Thư mời bị thu hồi",
+        "settings": "Thiết lập thư mời đã thay đổi"
+      },
+      "delivery_plan": {
+        "milestone_created": "Cột mốc giao hàng thêm",
+        "milestone_updated": "Cột mốc giao hàng thay đổi",
+        "milestone_deleted": "Cột mốc giao hàng bị xóa",
+        "lead_set": "Bộ chì kế hoạch giao hàng",
+        "deliverable_created": "Đã lên kế hoạch phân phối thêm",
+        "deliverable_updated": "Thay đổi giao hàng theo kế hoạch",
+        "deliverable_deleted": "Đã xóa phân phối theo kế hoạch",
+        "imported": "Kế hoạch giao hàng nhập dữ liệu",
+        "exported": "Kế hoạch giao hàng xuất dữ liệu"
+      },
+      "auth": {
+        "login": "Đăng nhập",
+        "login_failed": "Lỗi đăng nhập",
+        "locked": "Khóa đăng nhập",
+        "locks_cleared": "Khóa đăng nhập được nâng lên",
+        "password_changed": "Mật khẩu thay đổi",
+        "security_settings": "Cài đặt bảo mật đăng nhập đã thay đổi",
+        "google_settings": "Cài đặt đăng nhập Google đã thay đổi",
+        "oidc_login": "Đăng nhập bằng OpenID Connect",
+        "oidc_provider_created": "Nhà cung cấp OpenID Connect được thêm vào",
+        "oidc_provider_updated": "Nhà cung cấp OpenID Connect đã thay đổi",
+        "oidc_provider_deleted": "Nhà cung cấp OpenID Connect đã bị xóa",
+        "saml_login": "Đã đăng nhập với SAML",
+        "saml_provider_created": "Đã thêm nhà cung cấp SAML",
+        "saml_provider_updated": "Nhà cung cấp SAML đã thay đổi",
+        "saml_provider_deleted": "Đã xóa nhà cung cấp SAML",
+        "sso_domains": "Quy tắc miền đăng nhập một lần đã thay đổi",
+        "sso_break_glass": "Quản trị viên đã đăng nhập bằng mật khẩu mặc dù yêu cầu đăng nhập một lần (kính vỡ)",
+        "sso_sessions_ended": "Phiên kết thúc: yêu cầu đăng nhập một lần",
+        "sessions_ended": "Phiên chạy đã kết thúc",
+        "token_created": "Khóa truy cập được tạo",
+        "two_factor_enabled": "Bật hai yếu tố",
+        "two_factor_disabled": "Hai yếu tố tắt",
+        "two_factor_recovery_codes": "Mã phục hồi mới",
+        "two_factor_reset": "Thiết lập lại hai yếu tố bởi một quản trị viên"
+      },
+      "user": {
+        "created": "Người dùng tạo",
+        "updated": "Người dùng đã thay đổi",
+        "anonymised": "Người dùng bị xóa và giả mạo",
+        "email_changed": "Địa chỉ email đã sửa",
+        "data_exported": "Chuẩn bị xuất dữ liệu cá nhân",
+        "data_export_downloaded": "Xuất dữ liệu cá nhân đã tải xuống"
+      },
+      "privacy": {
+        "kill_switch_on": "Tất cả các kết nối bên ngoài tắt",
+        "kill_switch_off": "Kết nối bên ngoài bật lại",
+        "connection_updated": "Kết nối bên ngoài thay đổi",
+        "disposals_exported": "Hồ sơ xử lý xuất dữ liệu"
+      },
+      "security": {
+        "alert_raised": "Cảnh báo an ninh",
+        "alert_acknowledged": "Cảnh báo bảo mật được thừa nhận",
+        "alert_dismissed": "Cảnh báo an ninh bị loại bỏ",
+        "alert_settings": "Cài đặt cảnh báo bảo mật đã thay đổi"
+      },
+      "settings": {
+        "privacy_updated": "Thiết lập bảo mật đã thay đổi",
+        "mcp_updated": "Thiết lập MCP đã thay đổi",
+        "office_updated": "Cài đặt văn phòng thay đổi",
+        "office_tested": "Kiểm tra kết nối văn phòng",
+        "sheets_ocr_updated": "Cài đặt nhận dạng văn bản trang đã thay đổi",
+        "offline_updated": "Chế độ ngoại tuyến đã thay đổi"
+      },
+      "oauth": {
+        "authorize": "Yêu cầu ủy quyền OAuth",
+        "consent_granted": "Cấp quyền truy cập OAuth",
+        "consent_denied": "Truy cập OAuth bị từ chối",
+        "revoked": "Truy cập OAuth bị thu hồi",
+        "client_created": "Đã thêm ứng dụng OAuth",
+        "client_deleted": "Ứng dụng OAuth bị xóa",
+        "client_secret_rotated": "Bí mật ứng dụng OAuth được gia hạn",
+        "code_reused": "Mã OAuth được sử dụng lại",
+        "refresh_reused": "OAuth refresh token được sử dụng lại",
+        "token_issued": "Mã thông báo OAuth được phát hành",
+        "token_refreshed": "Token OAuth được làm mới"
+      },
+      "license": {
+        "installed": "Đã cài đặt bản quyền",
+        "activated": "Giấy phép kích hoạt trực tuyến",
+        "refreshed": "Giấy phép gia hạn trực tuyến",
+        "removed": "Giấy phép gỡ bỏ"
+      },
+      "retention": {
+        "completed": "Công việc lưu giữ đã xóa dữ liệu"
+      },
+      "trash": {
+        "auto_purged": "Tái chế thùng rác tự động"
+      },
+      "auto_review": {
+        "started": "Xét duyệt được bắt đầu bởi một quy tắc tự động",
+        "denied": "Tự động xem xét bị từ chối (cho phép)",
+        "failed": "Không thể bắt đầu xem lại tự động"
+      },
+      "auto_review_rule": {
+        "created": "Quy tắc xét duyệt tự động được tạo",
+        "updated": "Quy tắc xét duyệt tự động đã thay đổi",
+        "deleted": "Quy tắc xét duyệt tự động bị xóa"
+      },
+      "share": {
+        "refused": "Liên kết chia sẻ bị lớp bảo mật từ chối"
+      },
+      "documents": {
+        "exported": "Danh sách tài liệu được xuất sang Excel"
       }
     },
     "columns": {
@@ -15,317 +365,914 @@
     },
     "onBehalfOf": "thay mặt {{name}} theo ủy quyền",
     "detailKeys": {
+      "tool": "Công cụ",
       "name": "Tên",
       "title": "Tiêu đề",
       "number": "Số",
       "version": "Phiên bản",
       "email": "Email",
+      "count": "Số lượng",
+      "provider": "Phương thức đăng nhập",
+      "provisioned": "Tài khoản đã tạo",
+      "scopes": "Phạm vi",
+      "scope": "Phạm vi",
       "kind": "Loại",
       "type": "Loại",
+      "via": "Thông qua",
+      "remembered": "Thiết bị nhớ",
       "isAdmin": "Quản trị viên hệ thống",
+      "grantType": "Loại tài trợ",
       "error": "Lỗi",
       "reason": "Lý do",
       "code": "Mã",
+      "domain": "Tên miền",
+      "domains": "Tên miền",
+      "domainAllowlistEnabled": "Danh sách cho phép miền trên",
       "language": "Ngôn ngữ",
+      "issuer": "Nhà phát hành",
+      "sessionsEnded": "Phiên chạy đã kết thúc",
+      "byAdmin": "Bởi một quản trị viên",
+      "atSignIn": "Khi đăng nhập",
+      "pending": "Đang chờ",
+      "demo": "Minh họa",
+      "includeFiles": "Các tệp bao gồm",
+      "rows": "Hàng",
       "removed": "Đã tháo dỡ",
       "from": "Từ",
       "to": "Đến",
+      "expiresAt": "Hết hạn",
+      "invitation": "Thư mời",
+      "self": "Bản thân",
       "password": "Mật khẩu",
+      "clientSecretChanged": "Bí mật khách hàng đã thay đổi",
+      "redirectUris": "Chuyển hướng URI",
+      "group": "Nhóm",
+      "address": "Địa chỉ",
       "skipped": "Đã bỏ qua",
+      "mode": "Chế độ",
+      "method": "Phương pháp",
       "securityClass": "Cấp bảo mật"
     },
     "detailValues": {
       "provider": {
+        "google": "Google",
+        "oidc": "Đăng nhập một lần (OIDC)",
         "password": "Mật khẩu",
-        "autodesk": "Autodesk"
+        "autodesk": "Autodesk",
+        "totp": "Ứng dụng xác thực",
+        "recovery": "Mã phục hồi"
       }
     }
   },
   "modules": {
+    "help": {
+      "correspondence": "Thư chính thức đến và đi, chuỗi trả lời, email đã đăng ký (KEP) và email.",
+      "rfi": "RFI và thanh ghi RFI.",
+      "submittals": "Gửi các mục, gói và đăng ký submittal.",
+      "meetings": "Các cuộc họp, biên bản và hành động.",
+      "transmittals": "Máy phát và trang bìa.",
+      "issues": "Các vấn đề được nêu ra trên trang web và trong mô hình.",
+      "reviews": "Tài liệu xét duyệt và phê duyệt chuỗi.",
+      "forms": "Biểu mẫu trang web, danh sách kiểm tra và mẫu biểu mẫu.",
+      "coordination": "Bộ mô hình, kiểm tra va chạm và kiểm tra yêu cầu thông tin (IDS).",
+      "schedule": "Lịch trình, biểu đồ Gantt và 4D.",
+      "spec": "Soạn thảo đăng ký gửi từ một đặc điểm kỹ thuật PDF.",
+      "reports": "Báo cáo: một danh sách cho mỗi khu vực với xuất CSV; với mô-đun Nền tảng cũng báo cáo bảng điều khiển và mẫu."
+    },
     "messages": {
       "saved": "Đã lưu."
-    }
+    },
+    "description": "Một mô-đun đã tắt không xuất hiện trong menu, chế độ xem Công việc, cửa sổ \"+ Mới\", tab Mô hình, trợ lý Hỏi hoặc báo cáo. Dữ liệu của nó không bị xóa: các bản ghi hiện có vẫn mở, chỉ có các bản ghi mới không thể được tạo. Tài liệu luôn được bật."
   },
   "title": "Cài đặt dự án",
   "members": {
     "columns": {
       "name": "Tên",
       "email": "Email",
+      "company": "Công ty (trong dự án này)",
       "roles": "Vai trò",
       "projectAdmin": "Quản trị viên dự án"
+    },
+    "projectAdminLabel": "{{name}} quản trị dự án",
+    "remove": {
+      "title": "Xóa thành viên",
+      "confirm": "Xóa {{name}} khỏi dự án?"
     },
     "actions": {
       "remove": "Gỡ"
     },
     "add": {
       "heading": "Thêm thành viên",
-      "roleLabel": "Vai trò"
+      "options": {
+        "chooseUser": "Chọn người dùng…",
+        "noneInScope": "Không có ai để chọn — thêm bằng email"
+      },
+      "roleLabel": "Vai trò",
+      "searchPlaceholder": "Tìm kiếm theo tên hoặc email…",
+      "emailPlaceholder": "hoặc địa chỉ email chính xác",
+      "hintScope": {
+        "company": "Danh sách hiển thị người của công ty bạn. Thêm bất kỳ ai khác bằng địa chỉ email chính xác (mời những người không có tài khoản bên dưới).",
+        "projects": "Danh sách hiển thị những người trong công ty của bạn và các dự án bạn quản lý. Thêm bất cứ ai khác bằng địa chỉ email chính xác (mời những người không có tài khoản bên dưới).",
+        "everyone": "Danh sách hiển thị mọi tài khoản đang hoạt động trên máy chủ. Mời những người không có tài khoản bên dưới."
+      }
     },
     "pending": "Đã mời",
+    "pendingHint": "Chưa chấp nhận lời mời; không thể đăng nhập.",
     "invite": {
+      "heading": "Mời qua Email",
+      "email": "Địa chỉ email để mời",
+      "emailPlaceholder": "Tên@company.com",
+      "name": "Tên của người được mời",
       "namePlaceholder": "Tên (tùy chọn)",
+      "company": "Công ty của người được mời",
       "noCompany": "Chưa có đơn vị",
+      "role": "Vai trò dự án của người được mời",
+      "noRole": "Không có vai trò",
+      "team": "Nhóm công việc của người được mời",
+      "teamFromCompany": "Nhóm công việc của công ty",
+      "language": "Ngôn ngữ của thư mời",
       "languageDefault": "Ngôn ngữ hệ thống",
       "languages": {
         "en": "Tiếng Anh",
         "tr": "Tiếng Thổ Nhĩ Kỳ"
       },
+      "submit": "Mời",
+      "mailOn": "Một địa chỉ với một tài khoản được thêm vào cùng một lúc; bất cứ ai khác nhận được một email mời hợp lệ trong 14 ngày.",
+      "mailOff": "Không có máy chủ email được cấu hình: một địa chỉ với một tài khoản được thêm vào cùng một lúc; cho bất cứ ai khác, bạn nhận được một liên kết mời (hợp lệ trong 14 ngày) để bàn giao.",
+      "mailSwitchedOff": "Email bị tắt trong Trung tâm Quyền riêng tư: không có email mời nào được gửi; bạn nhận được một liên kết mời (có hiệu lực trong 14 ngày) để bàn giao.",
+      "notAllowed": "Chỉ có quản trị viên hệ thống mới có thể mời người không có tài khoản. Quản trị viên hệ thống có thể cho phép quản trị viên dự án trong Quản trị → Người dùng.",
+      "added": "{{email}} có một tài khoản và đã được thêm vào dự án.",
+      "invited": "{{email}} đã được mời.",
+      "resent": "Lời mời đến {{email}} đã được gửi lại; liên kết trước đó không còn hoạt động.",
       "status": "Trạng thái",
       "expires": "Hiệu lực đến",
+      "mailedOn": "email {{date}}",
       "statuses": {
         "open": "Mở",
         "expired": "Hết hạn",
+        "accepted": "Chấp nhận",
         "revoked": "Đã thu hồi"
       },
-      "revoke": "Thu hồi"
+      "resend": "Gửi lại",
+      "revoke": "Thu hồi",
+      "revokeTitle": "Thu hồi thư mời",
+      "revokeConfirm": "Thu hồi lời mời đến {{email}}? Liên kết ngừng hoạt động và người đó bị xóa khỏi dự án."
     },
+    "search": "Tìm kiếm tên hoặc email",
     "filter": {
+      "company": "Tất cả các công ty",
       "role": "Tất cả vai trò",
+      "state": "Tất cả thành viên",
+      "pending": "Được mời, chưa được chấp nhận",
       "admin": "Quản trị viên dự án"
     },
     "bulk": {
-      "selectOne": "Chọn {{name}}"
+      "label": "Hành động số lượng lớn",
+      "selected_one": "{{count}} thành viên được chọn",
+      "selected_other": "{{count}} thành viên được chọn",
+      "company": "Đơn vị…",
+      "setCompany": "Đặt vững chắc",
+      "role": "Vai trò…",
+      "addRole": "Thêm vai trò",
+      "removeRole": "Gỡ bỏ vai trò",
+      "clear": "Lựa chọn rõ ràng",
+      "selectAll": "Chọn tất cả các thành viên được hiển thị",
+      "selectOne": "Chọn {{name}}",
+      "selectAllText": "Chọn tất cả hiển thị"
+    },
+    "csv": {
+      "open": "Mời từ CSV",
+      "title": "Mời mọi người từ CSV",
+      "hint": "Cột: email, tên, công ty, vai trò. Những người có tài khoản được thêm vào cùng một lúc; những người khác nhận được lời mời. Không có gì được gửi cho đến khi bạn nhấn nút.",
+      "action_one": "Mời {{count}} người",
+      "action_other": "Mời {{count}} người"
+    },
+    "companyChange": {
+      "title": "Đổi công ty?",
+      "confirm": "{{name}} sẽ chuyển từ “{{from}}” thành “{{to}}”. Quyền được cấp cho công ty theo sự thay đổi.",
+      "go": "Thay đổi công ty"
+    },
+    "adminChange": {
+      "grantTitle": "Làm quản trị viên dự án?",
+      "grant": "{{name}} sẽ có thể quản lý các thành viên, quyền và cài đặt của dự án này.",
+      "revokeTitle": "Gỡ bỏ quản trị viên dự án?",
+      "revoke": "{{name}} sẽ không còn quản lý các thành viên, quyền và cài đặt của dự án này."
     }
   },
   "naming": {
-    "exampleText": "Văn bản"
+    "description": "Liên kết một tiêu chuẩn đến một thư mục trong Tài liệu → Cài đặt thư mục. Tên tệp được kiểm tra khi tải lên trong thư mục được liên kết và các thư mục con của nó.",
+    "actions": {
+      "add": "+ tiêu chuẩn"
+    },
+    "badges": {
+      "delimiter": "Dấu phân cách {{delimiter}}"
+    },
+    "example": "Ví dụ: {{example}}",
+    "empty": "Chưa xác định tiêu chuẩn.",
+    "exampleText": "Văn bản",
+    "editor": {
+      "editTitle": "Chỉnh sửa tiêu chuẩn",
+      "newTitle": "Tiêu chuẩn đặt tên mới",
+      "fields": {
+        "delimiter": "Dấu phân cách",
+        "fields": "Các trường — một trường trên mỗi dòng: \"Name | list | CODE=Description, CODE2\" · \"Name | number | 4\" (hoặc \"2-3\") · \"Name \\ text\" · thêm \"| meta\" vào cuối cho một trường không phải là một phần của tên"
+      },
+      "exampleName": "Tên ví dụ: {{example}}",
+      "defaultFields": "Dự án | list | PRJ\nĐơn vị | list | ABC, XYZ\nBộ môn | list | A, S, M, E\nLoại | list | M3, DR\nSố thứ tự | number | 4"
+    }
   },
   "templateExport": {
-    "preparing": "Đang chuẩn bị…"
+    "heading": "Xuất dưới dạng mẫu",
+    "description": "Cấu trúc của dự án này được ghi vào một tệp JSON duy nhất: các thư mục (với trạng thái và trạng thái phụ của chúng, bao gồm các thư mục “trên tệp đầu tiên” chưa được tạo), quyền thư mục theo vai trò của công ty, đặt tên tiêu chuẩn, thuộc tính và quy trình công việc phê duyệt. Hồ sơ, hồ sơ và con người không được bao gồm. Sử dụng nó với tùy chọn “Từ tệp JSON” khi tạo dự án mới.",
+    "preparing": "Đang chuẩn bị…",
+    "actions": {
+      "export": "Xuất dưới dạng mẫu (.json)"
+    }
   },
   "roles": {
+    "builtInHint": "Không thể xóa vai trò tích hợp.",
+    "remove": {
+      "title": "Xóa Vai trò",
+      "confirm": "Xóa vai trò “{{name}}”? Quyền thư mục của vai trò cũng bị xóa."
+    },
+    "messages": {
+      "grantsRemoved_one": "{{count}} quyền thư mục bị xóa.",
+      "grantsRemoved_other": "{{count}} quyền thư mục bị xóa."
+    },
+    "description": "Mỗi dự án có Viewer, Editor và Administrator sẵn sàng (cho phép trên tất cả các thư mục từ thư mục gốc). Chọn một nhóm khi thêm thành viên; các nhóm bổ sung (+ Vai trò) cũng được sử dụng trong các bước cấp quyền và phê duyệt thư mục.",
+    "actions": {
+      "applyPackage": "Áp dụng Gói Vai trò cho Công ty",
+      "add": "+ Vai trò"
+    },
     "columns": {
       "role": "Vai trò",
       "description": "Mô tả",
       "members": "Thành viên"
     },
+    "empty": "Không xác định vai trò.",
     "matrix": {
+      "heading": "Thành viên - lập bản đồ vai trò",
       "columns": {
         "member": "Thành viên"
       },
-      "noCompany": "Chưa có đơn vị"
+      "noCompany": "Chưa có đơn vị",
+      "cellLabel": "{{member}} — {{role}}"
     },
     "editor": {
+      "editTitle": "Chỉnh sửa Vai trò",
+      "newTitle": "Vai trò mới",
+      "namePlaceholder": "Ví dụ: Nhóm Kiến trúc sư tư vấn",
+      "descriptionPlaceholder": "ví dụ: Kiểm tra các tờ kiến trúc",
+      "actions": {
+        "defaultColour": "Mặc định"
+      },
       "previewName": "Xem trước"
     }
   },
   "rolePackage": {
-    "options": {
-      "choose": "Chọn…"
+    "title": "Áp dụng Gói Vai trò cho Công ty",
+    "description": "Gói này ghi quyền của công ty vào các thư mục có trạng thái ISO 19650 (Work in Progress / Shared / Published / Archived). Quyền hiện tại không bị hạ thấp hoặc xóa; một thư mục con không bao giờ có quyền thấp hơn quyền được kế thừa từ trên. Xem trước, sau đó áp dụng.",
+    "fields": {
+      "package": "Gói",
+      "ownArea": "Khu vực riêng"
     },
+    "options": {
+      "choose": "Chọn…",
+      "hasOwnArea": "Công ty có khu vực riêng của mình (ví dụ: 01-WIP / 99-Tasarımcı Ortak Alan)"
+    },
+    "stateLevel": "{{state}}: {{level}}",
     "noAccess": "Không có quyền",
+    "ownAreaLevel": "Diện tích: {{level}}",
     "notSelected": "Chưa chọn",
+    "resultHeading": "{{status}} — {{company}}",
     "status": {
       "applied": "Đã áp dụng",
       "preview": "Xem trước"
     },
+    "written_one": "{{count}} cho phép viết.",
+    "written_other": "{{count}} quyền được viết.",
+    "toWrite_one": "{{count}} cho phép sẽ được viết.",
+    "toWrite_other": "{{count}} quyền sẽ được ghi.",
+    "noMembers": "Công ty này không có thành viên nào trong dự án; quyền truy cập hiện tại không được cấp cho bất kỳ ai.",
     "columns": {
       "folder": "Thư mục",
       "state": "Trạng thái",
+      "packageLevel": "Cho phép gói",
+      "current": "Bây giờ (trực tiếp)",
       "result": "Kết quả"
     },
+    "badges": {
+      "ownArea": "khu vực riêng"
+    },
+    "inherited": "từ trên cao: {{level}}",
+    "empty": "Dự án không có thư mục với trạng thái ISO 19650. Gán trạng thái trong cài đặt thư mục.",
     "actions": {
       "preview": "Xem trước",
       "apply": "Áp dụng"
     }
   },
   "attributes": {
+    "remove": {
+      "title": "Xóa thuộc tính",
+      "confirm": "Xóa thuộc tính “{{name}}”? Giá trị trên các tệp vẫn là thuộc tính miễn phí."
+    },
+    "description": "Liên kết các thuộc tính đến một thư mục trong Documents → Folder settings. Trong thư mục được liên kết và các thư mục con của nó, chúng xuất hiện dưới dạng các cột bảng và được yêu cầu tải lên; những cái bắt buộc không thể để trống.",
+    "actions": {
+      "add": "+ thuộc tính"
+    },
     "columns": {
       "name": "Tên",
       "type": "Loại",
+      "options": "Tùy chọn",
       "required": "Bắt buộc"
     },
     "badges": {
       "required": "Bắt buộc"
     },
-    "notRequired": "Không"
+    "notRequired": "Không",
+    "empty": "Chưa xác định thuộc tính.",
+    "editor": {
+      "editTitle": "Chỉnh sửa thuộc tính",
+      "newTitle": "Thuộc tính mới",
+      "namePlaceholder": "ví dụ: Tình trạng, Sửa đổi, Ngày giao hàng",
+      "fields": {
+        "options": "Tùy chọn - một giá trị trên mỗi dòng"
+      },
+      "options": {
+        "required": "Bắt buộc (không thể để trống khi tải lên các thư mục được liên kết)"
+      },
+      "renameNotice": "Khi tên thay đổi, khóa của thuộc tính này trên các tệp của dự án cũng được cập nhật theo tên mới."
+    },
+    "freeAttributes": {
+      "label": "Thuộc tính dạng tự do",
+      "hint": "Khi bật, các tệp cũng có thể nhận được các thuộc tính không được định nghĩa. Khi tắt, chỉ những thuộc tính được định nghĩa ở trên được chấp nhận; các giá trị đã có trên tệp được giữ."
+    }
   },
   "ai": {
     "personal": {
-      "fields": {
-        "model": "Mô hình"
+      "heading": "Khóa API của riêng tôi",
+      "description": "Các khóa được mã hóa trên máy chủ với AES-256-GCM; chúng không bao giờ được hiển thị trong văn bản rõ ràng trong giao diện hoặc trong các phản hồi API. Hashing không được sử dụng, bởi vì một khóa phải được gửi đến nhà cung cấp một lần nữa không thể được phục hồi từ băm.",
+      "notAllowed": "Bạn có thể lưu khóa của bạn và kiểm tra kết nối. Để sử dụng nó với dữ liệu dự án: {{reason}}",
+      "badges": {
+        "hasKey": "Đã lưu khóa",
+        "noKey": "Không có khóa"
       },
+      "createKey": "Tạo khóa API ↗",
+      "fields": {
+        "apiKey": "Khóa API",
+        "model": "Mô hình",
+        "workspaceId": "ID không gian làm việc (tùy chọn)"
+      },
+      "replacePlaceholder": "{{masked}} · gõ một cái mới để thay thế nó",
+      "pastePlaceholder": "Dán khóa API",
       "actions": {
-        "test": "Kiểm tra"
-      }
+        "test": "Kiểm tra",
+        "deleteKey": "Xóa khóa",
+        "loadModels": "Tải mô hình"
+      },
+      "verifying": "Xác minh…",
+      "workspaceHelp": "Cần thiết khi khóa của bạn có thể hoạt động trên nhiều Không gian làm việc; được gửi dưới dạng anthropic-workspace-id với mọi yêu cầu. Tìm nó trong Bảng điều khiển nhân đạo → Không gian làm việc.",
+      "workspacePlaceholder": "wrkspc_…",
+      "loadingModels": "Đang tải mô hình…",
+      "modelsHelp": "Danh sách được tải từ Anthropic: các mô hình mà khóa của bạn có thể sử dụng."
     }
   },
   "workTypes": {
     "heading": "Loại công việc",
     "actions": {
+      "add": "+ loại mới",
       "restore": "Khôi phục",
       "archive": "Lưu trữ"
     },
     "columns": {
       "name": "Tên",
-      "category": "Loại"
+      "category": "Loại",
+      "pattern": "Mẫu số",
+      "fields": "Trường dữ liệu"
     },
     "badges": {
+      "builtIn": "Tích hợp sẵn",
       "archived": "Lưu trữ"
     },
+    "tokensHint": "Trường mẫu: {{tokens}}. Số thứ tự tăng giữa các bản ghi có mẫu giống hệt nhau (ví dụ: riêng biệt cho mỗi người gửi / người nhận / năm).",
     "editor": {
+      "editTitle": "Loại chỉnh sửa {{name}}",
+      "newTitle": "Loại công việc mới",
       "fields": {
-        "category": "Loại"
+        "key": "Khóa",
+        "category": "Loại",
+        "icon": "Biểu tượng",
+        "pattern": "Mẫu số",
+        "counterGroup": "Nhóm truy cập chia sẻ",
+        "workflow": "Quy trình làm việc mặc định",
+        "dueDays": "Thời gian đáp ứng (ngày)"
       },
+      "counterGroupPlaceholder": "(không có)",
+      "dueDaysHint": "Hạn phản hồi được tính từ ngày trình duyệt cộng số ngày này. Nếu chưa thiết lập quy trình, đơn vị phụ trách phản hồi trong một bước.",
+      "options": {
+        "incoming": "Bản ghi đến (không được gửi, được ghi nhận khi nhận)",
+        "autoResubmit": "Nộp lại Tự động (một submittal sửa đổi đi thẳng trở lại vào cùng một luồng phê duyệt; có thể được thay đổi mỗi lần)"
+      },
+      "fieldsHeading": "Trường dữ liệu",
       "columns": {
+        "key": "Khóa",
+        "label": "Nhãn",
         "type": "Loại",
+        "options": "Tùy chọn (dấu phẩy riêng)",
         "required": "Bắt buộc"
-      }
+      },
+      "actions": {
+        "addField": "+ trường"
+      },
+      "removeField": "Gỡ bỏ trường"
     }
   },
   "automation": {
+    "heading": "Tự động truyền khi xét duyệt hoàn thành",
+    "description": "Khi việc xem xét bắt đầu với mẫu xem xét đã chọn kết thúc, các tệp được phê duyệt (bản sao được phê duyệt của chúng, nếu có) được thêm vào bản truyền, một trang bìa được tạo và nó được gửi đến các công ty người nhận trong CDE. Nếu không có người nhận nào được chọn, nó sẽ được chuyển đến công ty đã bắt đầu xét duyệt.",
     "columns": {
-      "files": "Tệp"
+      "template": "Mẫu xét duyệt",
+      "on": "Bật",
+      "recipients": "Công ty nhận",
+      "purpose": "Mục đích",
+      "files": "Tệp",
+      "sendNow": "Gửi ngay lập tức"
     },
     "options": {
+      "approved": "Chỉ được chấp thuận",
       "all": "Tất cả"
-    }
+    },
+    "empty": "Không có mẫu xét duyệt. Thêm một mẫu trong tab \"Dòng công việc\"."
+  },
+  "numbering": {
+    "applied": "{{preset}} áp dụng. Số mới được đưa ra với mô hình này.",
+    "heading": "RFI và số gửi",
+    "presets": {
+      "standart": "Tiêu chuẩn",
+      "proje": "Mã dự án đầu tiên"
+    },
+    "hint": "Tiêu chuẩn: <code> {{standard}} </code> · Mã dự án đầu tiên: <code> {{project}} </code> · ZAVM: <code> {{zavm}} </code>. Bộ đếm chạy riêng cho mỗi bộ môn; {Konu} không phải là một phần của bộ đếm. {Gönderen} là công ty của người sáng tạo trong dự án này; đối với một người không có mã dự án, mã dự án là viết tắt và {Alıcı} mà không có người nhận là X."
   },
   "locations": {
+    "remove": {
+      "title": "Xóa vị trí",
+      "confirm": "Xóa “{{name}}” và các vị trí bên dưới nó?"
+    },
+    "unlink": {
+      "title": "Xóa liên kết",
+      "confirm": "{{message}} Xóa các liên kết và xóa?"
+    },
     "title": "Vị trí",
     "actions": {
-      "report": "Báo cáo"
+      "add": "+ địa điểm",
+      "report": "Báo cáo",
+      "importCsv": "Nhập CSV",
+      "fromIfc": "Tạo từ IFC"
     },
+    "description": "Trạm, khu vực, cấp, phòng hoặc phần đường dây / đường hầm với phạm vi km. Các vấn đề, biểu mẫu và tệp được liên kết với một vị trí; bộ lọc bao gồm các vị trí phụ quá.",
     "columns": {
       "name": "Tên",
       "code": "Mã",
       "type": "Loại",
+      "km": "Km",
       "ifc": "IFC"
     },
+    "empty": "Chưa có vị trí. Thêm chúng bằng tay, nhập CSV hoặc tạo chúng từ cấu trúc không gian của mô hình IFC.",
+    "new": {
+      "title": "Vị trí mới"
+    },
     "form": {
+      "namePlaceholder": "ví dụ: Ga trung tâm Pendik",
+      "codePlaceholder": "ví dụ SG1",
       "fields": {
-        "type": "Loại"
+        "type": "Loại",
+        "kmStart": "Km bắt đầu",
+        "kmEnd": "Km cuối",
+        "parent": "Vị trí cha"
+      },
+      "options": {
+        "topLevel": "- cấp cao nhất -"
       }
     },
     "detail": {
       "messages": {
         "saved": "Đã lưu."
-      }
+      },
+      "actions": {
+        "addChild": "+ địa điểm phụ"
+      },
+      "linksHeading": "Hồ sơ liên kết (bao gồm các vị trí phụ)",
+      "noLinks": "Không có vấn đề liên kết, biểu mẫu hoặc tệp."
     },
     "csv": {
+      "title": "Nhập vị trí từ CSV",
+      "description": "Dòng đầu tiên phải có tiêu đề cột <code>Mã</code>, <code>Tên</code>, <code>Loại</code>, <code>Mã cha</code>, <code>Km bắt đầu</code>, <code>Km kết thúc</code>, <code>Thứ tự</code>. Dùng dấu chấm phẩy, dấu phẩy hoặc tab để phân cách. Có thể dùng tiêu đề tiếng Anh hoặc tiếng Thổ Nhĩ Kỳ. Vị trí trùng mã sẽ được cập nhật. Nếu bất kỳ dòng nào có lỗi, hệ thống sẽ giữ nguyên dữ liệu.",
+      "template": "Mã; Tên; Loại; Mã cha; Km bắt đầu; Km kết thúc; Thứ tự",
+      "fields": {
+        "parent": "Các hàng có mã cha rỗng được thêm vào bên dưới"
+      },
+      "lineError": "Dòng {{line}}: {{message}}",
+      "result": "Đã thêm {{created}} vị trí và cập nhật {{updated}} vị trí.",
       "actions": {
         "import": "Nhập"
+      }
+    },
+    "ifc": {
+      "done": "Xong: {{created}} địa điểm được thêm vào, {{updated}} cập nhật.",
+      "failed": "Thao tác thất bại.",
+      "reading": "Đang đọc IFC …",
+      "queued": "Xếp hàng…",
+      "title": "Tạo địa điểm từ IFC",
+      "description": "Cấu trúc không gian của mô hình (Khu đất → Tòa nhà → Tầng → Không gian, cơ sở vật chất và các bộ phận trong IFC 4.3) được chuyển sang cây vị trí. Nhập dữ liệu cùng một mô hình một lần nữa cập nhật tên và không tạo bản sao.",
+      "fields": {
+        "model": "Mô hình IFC",
+        "parent": "Thêm dưới"
+      },
+      "options": {
+        "choose": "- chọn -"
       }
     }
   },
   "workflows": {
+    "remove": {
+      "title": "Xóa mẫu",
+      "confirm": "Xóa mẫu “{{name}}”? Xét duyệt trong tiến trình không bị ảnh hưởng."
+    },
+    "byAttribute": "bởi giá trị {{attribute}}",
+    "description": "Mẫu quy trình công việc phê duyệt được chọn khi xét duyệt được bắt đầu. Xét duyệt bắt đầu chạy với mẫu như tại thời điểm đó; thay đổi sau này chỉ áp dụng cho các xét duyệt mới.",
+    "actions": {
+      "add": "+ mẫu"
+    },
+    "originBadge": "{{party}} (người khởi xướng)",
+    "days_one": " · {{count}} ngày",
+    "days_other": " · {{count}} ngày",
+    "stopBadge": " · trở lại",
+    "stepSummary": "{{name}} ({{assignees}})",
+    "stepBadge": "{{n}}. {{name}}",
+    "stepRule": "{{assignees}} · {{rule}}",
+    "copySubfolder": "Sao chép thư mục con: <code> {{pattern}} </code>",
+    "empty": "Chưa xác định mẫu.",
     "editor": {
+      "editTitle": "Sửa mẫu",
+      "newTitle": "Mẫu quy trình làm việc phê duyệt mới",
+      "namePlaceholder": "Ví dụ: PAS → CNS → HLL → ZRT",
       "fields": {
         "kind": "Sử dụng",
-        "party": "Bên tham gia"
+        "originParty": "Bắt đầu đảng",
+        "party": "Bên tham gia",
+        "displayName": "Tên hiển thị",
+        "days": "Thời gian (ngày)",
+        "onRevise": "Sửa đổi / từ chối",
+        "namePattern": "Mẫu số xét duyệt (tùy chọn)",
+        "copyFolder": "Thư mục để sao chép các tệp đã được phê duyệt vào",
+        "subfolderPattern": "Mẫu thư mục con"
       },
+      "stagesHeading": "Giai đoạn (các bên)",
+      "stagesHint": "Tùy chọn. Các bước được gắn với các giai đoạn bên (Thiết kế → Nhà thầu → Tư vấn → Khách hàng). Thời gian của một giai đoạn chạy từ bước đầu tiên của nó; trong giai đoạn \"trở về\", một tệp được sửa đổi / từ chối rời khỏi chuỗi và quay trở lại trình khởi tạo.",
+      "stageN": "Giai đoạn {{n}}",
       "actions": {
-        "remove": "Gỡ"
+        "remove": "Gỡ",
+        "addStage": "+ sân khấu",
+        "addStep": "+ thêm bước",
+        "choose": "Chọn"
       },
-      "subfolderPatternPlaceholder": "{Zone}/{Discipline}/{Type}"
+      "stepsHeading": "Các bước",
+      "numberHeading": "Số và Sao chép Target",
+      "namePatternHint": "{Project}, {Year}, {Month}, {Day} và các trường file (trường thuộc tính hoặc đặt tên) có thể được sử dụng; {0000} là bộ đếm. Bộ đếm là duy nhất cho mỗi dự án và tiền tố.",
+      "namePatternPlaceholder": "{Project}-{Type}-{0000}",
+      "subfolderPatternPlaceholder": "{Zone}/{Discipline}/{Type}",
+      "copyFolderNotSet": "Không được chọn (được chọn khi bắt đầu xét duyệt)",
+      "options": {
+        "copyToBase": "Sao chép tệp có trường bị thiếu vào thư mục đích (nếu không nó không được sao chép và được báo cáo)"
+      },
+      "finalHeading": "Kết quả của Bước cuối cùng → Trạng thái phê duyệt của tệp",
+      "finalHint": "Mặc định: cùng một mã. Các tệp có trạng thái “{{approved}}” và “{{approvedWithComments}}” được sao chép vào thư mục đích.",
+      "finalMap": "{{outcome}} →"
     },
     "step": {
+      "heading": "Bước {{n}}",
       "actions": {
         "up": "Lên",
-        "down": "Xuống"
+        "down": "Xuống",
+        "removeOutcome": "Xóa kết quả",
+        "addOutcome": "+ kết quả",
+        "fillParty": "Điền với {{party}} nhãn"
       },
       "fields": {
-        "rule": "Quy tắc"
+        "name": "Tên bước",
+        "stage": "Giai đoạn",
+        "rule": "Quy tắc",
+        "assignees": "Người nhận hàng (người, công ty hoặc vai trò / nhóm)",
+        "outcomes": "Kết quả cho phép",
+        "requiredAttributes": "Thuộc tính bắt buộc trong Bước này (phân cách bằng dấu phẩy; được ghi vào tệp)"
       },
-      "codePlaceholder": "Mã"
+      "namePlaceholder": "ví dụ: xem xét CNS",
+      "stageOption": "{{n}}. {{name}}",
+      "assigneesHint": "Khi một công ty hoặc nhóm được chỉ định, một trong những thành viên của nó trả lời bằng tài khoản riêng của họ; hồ sơ cho thấy người đó và \"thay mặt cho …\" cùng nhau. Không cần tài khoản chung.",
+      "options": {
+        "byAttribute": "Cũng gán theo trường tệp (một mẫu cho tất cả các ngành)",
+        "customOutcomes": "Nhãn kết quả tùy chỉnh (ví dụ: \"İDARE ŞARTLI ONAYLANDI\")"
+      },
+      "codePlaceholder": "Mã",
+      "labelPlaceholder": "Nhãn",
+      "requiredAttributesPlaceholder": "Ví dụ: thư số, sửa đổi"
     },
     "rule": {
       "fields": {
-        "attribute": "Trường"
-      }
+        "attribute": "Trường",
+        "fallback": "Đối với các giá trị chưa khớp (tùy chọn)"
+      },
+      "attributeHint": "Thuộc tính hoặc tên trường đặt tên. Các tệp trong một lần xem xét phải thuộc cùng một người được gán.",
+      "actions": {
+        "removeValue": "Gỡ bỏ giá trị",
+        "addValue": "+ giá trị"
+      },
+      "valuePlaceholder": "Giá trị, ví dụ S"
     }
   },
   "auditLog": {
+    "description": "Mọi thay đổi, xem và tải xuống trong dự án này, mới nhất trước tiên. Các mục không thể thay đổi hoặc xóa; mỗi mục được xích với một mục trước đó (hash), vì vậy phát hiện giả mạo. Địa chỉ IP và trình duyệt của mỗi mục nhập được giữ cách xa chuỗi và bị xóa sau thời gian lưu giữ được đặt trong Trung tâm bảo mật.",
     "filters": {
       "from": "Từ",
       "to": "Đến",
       "action": "Thao tác",
       "person": "Cá nhân",
       "all": "Tất cả",
+      "target": "Chỉ có các mục khoảng {{id}}.",
       "clear": "Hiện tất cả"
     },
+    "groups": {
+      "file": "Tất cả các hành động tệp",
+      "cde": "Tất cả các hành động của nhà nước",
+      "folder": "Tất cả các hành động thư mục",
+      "member": "Tất cả hoạt động của thành viên",
+      "role": "Tất cả Vai trò hành động",
+      "review": "Tất cả hành động xét duyệt",
+      "issue": "Tất cả các vấn đề hành động",
+      "project": "Tất cả các hoạt động của dự án",
+      "audit": "Hành động kiểm toán nhật ký",
+      "invitation": "Tất cả các hành động mời"
+    },
+    "columns": {
+      "client": "Địa chỉ IP"
+    },
+    "onlyThisTarget": "Chỉ hiển thị các mục về điều này",
     "downloadCsv": "Tải CSV",
+    "empty": "Không có mục nào khớp với bộ lọc.",
     "more": "Xem thêm",
+    "chain": {
+      "heading": "Kiểm tra chuỗi",
+      "check": "Kiểm tra chuỗi",
+      "ok_one": "Chính xác: Đã kiểm tra mục nhập {{count}}",
+      "ok_other": "Chính xác: {{count}} mục đã kiểm tra",
+      "broken": "Bị hỏng tại mục {{id}}: {{reason}}",
+      "head": "Mới nhất băm {{hash}} …",
+      "reasons": {
+        "missing_hash": "nhập mà không cần băm",
+        "prev_mismatch": "mục nhập bị thiếu hoặc không theo thứ tự",
+        "hash_mismatch": "mục đã được thay đổi",
+        "personal_mismatch": "địa chỉ IP, trình duyệt hoặc email của mục nhập đã được thay đổi",
+        "reseal_archive_mismatch": "kho lưu trữ của một con dấu lại đã được thay đổi",
+        "truncation_mismatch": "sự bắt đầu của chuỗi không được bao phủ bởi một điểm kiểm soát duy trì"
+      },
+      "truncated": "Bắt đầu sau khi cắt giảm duy trì {{date}}"
+    },
     "personalRemoved": {
       "retention": "đã xóa theo thời hạn lưu",
       "erased": "đã xóa theo yêu cầu"
     }
   },
   "closeout": {
+    "heading": "Lưu trữ đóng",
+    "description": "Khi dự án kết thúc (ISO 19650-2 §5.8.1) xây dựng một ZIP của thông tin dự án: các tệp đã phát hành và lưu trữ trong các thư mục của chúng, bản kê khai của mọi phiên bản (mã tài liệu, vùng chứa, sửa đổi, tính phù hợp, trạng thái, trạng thái, SHA-256, phê duyệt, liên kết chồng chéo, kiểm tra tên), nhật ký kiểm tra tên), kiểm tra chuỗi kiểm tra và SHA256SUMS. Kho lưu trữ được xây dựng trong nền; nó có thể được tải xuống trong {{days}} ngày, sau đó tệp của nó bị xóa.",
+    "options": {
+      "includeShared": "Bao gồm thông tin được chia sẻ",
+      "versions": "Phiên bản",
+      "latest": "Phiên bản hiện tại của mỗi tệp",
+      "all": "Tất cả các phiên bản",
+      "closeProject": "Đóng dự án (Chỉ đọc) Khi kho lưu trữ hoàn tất"
+    },
+    "estimate": "{{files}} tệp, {{versions}} phiên bản, {{size}}.",
+    "limit": "Giới hạn: {{size}}.",
+    "create": "Tạo Close-out Archive",
+    "scope": "Phát hành và lưu trữ",
+    "scopeWithShared": "Chia sẻ, Phát hành và Lưu trữ",
+    "counts": "{{files}} phiên bản, {{size}}",
+    "auditHead": "Kiểm toán mục {{id}}, băm {{hash}} …",
     "download": "Tải xuống",
+    "expires": "Tải về cho đến khi {{date}}",
+    "closedSince": "Dự án đã đóng cửa (chỉ đọc) kể từ {{date}} ({{name}}). Các tệp có thể được xem và tải xuống; tải lên và thay đổi bị từ chối.",
     "columns": {
       "created": "Đã tạo",
+      "contents": "Nội dung",
       "status": "Trạng thái",
       "actions": "Thao tác"
     },
     "status": {
       "queued": "Đang chờ",
+      "running": "Đang xử lý {{done}}/{{total}} tệp",
+      "progress": "Tiến độ",
       "done": "Sẵn sàng",
-      "failed": "Thất bại"
+      "problems_one": "Sẵn sàng, tệp {{count}} bị thiếu hoặc thay đổi",
+      "problems_other": "Sẵn sàng, {{count}} tệp bị thiếu hoặc thay đổi",
+      "failed": "Thất bại",
+      "expired": "Hết hạn (tệp bị xóa)"
+    },
+    "close": {
+      "action": "Đóng dự án",
+      "title": "Kết thúc dự án?",
+      "confirm": "Dự án trở thành chỉ đọc: các tệp vẫn có thể được xem và tải xuống, nhưng không ai có thể tải lên hoặc thay đổi bất cứ điều gì. Chỉ có quản trị viên hệ thống mới có thể mở lại nó."
+    },
+    "reopen": {
+      "action": "Mở lại dự án",
+      "title": "Mở lại dự án?",
+      "reason": "Lý do (ghi lại trong nhật ký kiểm toán, tùy chọn)"
     },
     "remove": {
-      "action": "Xóa tệp"
+      "action": "Xóa tệp",
+      "title": "Xóa tệp nén?",
+      "confirm": "ZIP được xóa ngay bây giờ thay vì vào cuối thời gian tải xuống. Bản ghi của kho lưu trữ vẫn nằm trong danh sách và trong nhật ký kiểm tra."
     }
   },
   "companies": {
+    "heading": "Các công ty về dự án này",
+    "hint": "Chỉ những công ty này xuất hiện trong danh sách của dự án (công ty thành viên, nhóm thực hiện, quyền, người nhận phát hành và ghi lại). Các công ty dự án khác không được liệt kê ở đây hoặc trong danh sách dưới đây.",
     "columns": {
       "name": "Đơn vị",
       "code": "Mã"
     },
+    "empty": "Chưa có công ty nào tham gia vào dự án này.",
+    "add": {
+      "label": "Công ty cần thêm vào dự án",
+      "choose": "Chọn một công ty…"
+    },
     "remove": {
+      "title": "Xóa công ty",
+      "confirm": "Xóa {{name}} khỏi dự án này? Nó vẫn nằm trong danh sách công ty.",
       "action": "Gỡ"
+    },
+    "gaps": {
+      "none": "Dự án này không có công ty. Thêm chúng trước tiên cho các công ty thành viên, nhóm thực hiện, quyền và người nhận hồ sơ.",
+      "withoutCode_one": "{{count}} công ty không có mã ngắn ({{names}}): số sử dụng một mã được làm từ tên của nó. Một quản trị viên đặt nó trong Quản trị → Các công ty.",
+      "withoutCode_other": "{{count}} công ty không có mã ngắn ({{names}}): số sử dụng mã được tạo từ tên của họ. Một quản trị viên đặt chúng trong Quản trị → Công ty.",
+      "membersWithoutCompany_one": "{{count}} thành viên chưa có công ty nào được chọn.",
+      "membersWithoutCompany_other": "{{count}} thành viên không có công ty nào được chọn.",
+      "noCodeBadge": "Không có mã"
+    },
+    "create": {
+      "name": "Tên công ty mới",
+      "code": "Mã (tùy chọn)",
+      "action": "Thêm theo tên",
+      "hint": "Một công ty không có trong danh sách trên được thêm vào bằng tên đầy đủ của nó. Nếu một công ty có tên đó đã tồn tại, công ty đó được thêm vào."
     }
   },
   "export": {
+    "heading": "Dự án xuất dữ liệu đầy đủ",
+    "description": "Lấy dữ liệu của dự án ra khỏi NNI-CDE ở định dạng mở: một ZIP với cây thư mục, mọi phiên bản của mọi tệp có thuộc tính, mã tài liệu, mã phù hợp và mã sửa đổi, trạng thái CDE và SHA-256, các vấn đề là BCF 3.0, xét duyệt với các bước phê duyệt, truyền tải, nhật ký kiểm toán (CSV và JSON), thành viên, vai trò, nhóm thực hiện, quyền nhóm thực hiện và quyền thư mục, danh sách kiểm tra và danh sách kiểm tra tổng kiểm tra. Nó có thể được khôi phục vào một cài đặt NNI-CDE khác. Việc xuất dữ liệu được xây dựng trong nền và bạn nhận được thông báo khi nó đã sẵn sàng; nó có thể được tải xuống trong {{days}} ngày, sau đó tệp của nó bị xóa. Nó cũng giữ các tác phẩm (RFI, submittals, cuộc họp, thư từ) và dữ liệu của các mô-đun đã cài đặt (biểu mẫu, chương trình, bảng điều khiển) dưới dạng tệp định dạng mở; khôi phục mang lại các tài liệu, thư mục, thành viên và vấn đề, phần còn lại ở trong gói dưới dạng hồ sơ.",
+    "scope": {
+      "full": "Phạm vi: toàn bộ dự án (bạn là quản trị viên hệ thống).",
+      "visible": "Phạm vi: những gì bạn có thể thấy trong dự án này (quyền truy cập thư mục và áp dụng quy tắc WIP của nhóm thực hiện). Xuất dữ liệu của quản trị viên hệ thống giữ mọi thứ.",
+      "fullShort": "Toàn bộ dự án",
+      "visibleShort": "Những gì các nhà xuất dữ liệu có thể thấy"
+    },
+    "estimate": "Files: {{files}} ({{versions}} versions, {{size}}).",
+    "limit": "Giới hạn: {{size}}.",
+    "module": "{{module}}: {{items}} hồ sơ, {{size}} file đính kèm",
+    "moduleEstimateFailed": "(không thể tính: {{error}})",
+    "create": "Tạo Export",
     "columns": {
       "created": "Đã tạo",
+      "contents": "Nội dung",
       "status": "Trạng thái",
       "actions": "Thao tác"
     },
+    "counts": "{{files}} tệp, {{versions}} phiên bản, {{topics}} vấn đề, {{size}}",
+    "countsPending": "{{versions}} phiên bản, {{size}}",
     "download": "Tải xuống",
+    "expires": "Có thể được tải về cho đến khi {{date}}",
     "remove": {
+      "title": "Xóa tệp xuất dữ liệu",
+      "confirm": "Xóa ZIP của xuất dữ liệu này ngay bây giờ? Hàng vẫn nằm trong danh sách.",
       "action": "Xóa tệp"
     },
     "status": {
       "queued": "Đã xếp hàng",
+      "running": "Đang xử lý {{done}}/{{total}} phiên bản",
+      "progress": "Tiến độ xuất dữ liệu",
       "failed": "Thất bại",
       "expired": "Hết hạn",
-      "done": "Sẵn sàng"
+      "done": "Sẵn sàng",
+      "problems_one": "Sẵn sàng, tệp {{count}} bị thiếu hoặc thay đổi",
+      "problems_other": "Sẵn sàng, {{count}} tệp bị thiếu hoặc thay đổi",
+      "moduleFailures_one": "Thiếu dữ liệu của mô-đun {{count}} (xem manifest.json)",
+      "moduleFailures_other": "Thiếu dữ liệu của {{count}} mô-đun (xem manifest.json)"
     }
   },
   "menuAccess": {
+    "title": "Thực đơn và quyền",
+    "help": "Mỗi phần của menu dự án: cho dù nó hiển thị trong menu và ở cấp độ nào nó mở ra cho từng vai trò dự án và cho các thành viên khác. Máy chủ cũng thực thi nó; quyền thư mục và mô-đun vẫn được áp dụng. Quản trị dự án không bao giờ bị hạn chế.",
+    "others": "Thành viên khác",
+    "columns": {
+      "entry": "Phần",
+      "inMenu": "Trong trình đơn"
+    },
+    "inMenuOf": "Hiển thị {{name}} trong menu",
+    "levelOf": "{{entry}}: truy cập {{role}}",
     "levels": {
+      "edit": "Có thể chỉnh sửa",
+      "view": "Có thể xem",
       "none": "Không có quyền"
-    }
+    },
+    "alwaysOn": "Luôn bật (quyền thư mục áp dụng cho các tài liệu).",
+    "adminsOnly": "Chỉ có quản trị viên dự án mới thấy nó.",
+    "unsaved": "Có những thay đổi chưa được lưu."
   },
   "autoReviews": {
+    "description": "Một quy tắc bắt đầu xét duyệt với một mẫu xét duyệt khi các tệp đến các thư mục của nó: tải lên tệp mới, phiên bản mới, bản sao hoặc di chuyển vào thư mục. Các tệp đến trong vòng 60 giây trở thành một xét duyệt (một cho mỗi người bắt đầu nó). Nhập Forma Sync không kích hoạt quy tắc.",
+    "empty": "Chưa có quy tắc xem xét tự động nào.",
     "actions": {
+      "add": "Thêm quy tắc",
       "edit": "Sửa",
+      "enable": "Bật",
+      "disable": "Tắt",
       "delete": "Xóa",
       "test": "Kiểm tra",
+      "runs": "Chạy gần đây",
+      "addFolder": "Thêm thư mục đã chọn",
+      "findFolders": "Tìm kiếm",
+      "addFound": "Thêm {{count}} thư mục",
       "remove": "Gỡ"
     },
+    "remove": {
+      "title": "Xóa Quy tắc",
+      "confirm": "Xóa các quy tắc “{{name}}”? Nhận xét nó bắt đầu ở lại."
+    },
     "fields": {
+      "name": "Tên Quy tắc",
       "folders": "Thư mục",
-      "initiator": "Người khởi tạo"
+      "includeSubfolders": "Thư mục con",
+      "events": "Sự kiện",
+      "template": "Mẫu xét duyệt",
+      "title": "Tiêu đề đợt xét duyệt",
+      "initiator": "Người khởi tạo",
+      "enabled": "Bật"
     },
     "events": {
-      "version": "Phiên bản mới"
+      "upload": "Tải lên (file mới)",
+      "version": "Phiên bản mới",
+      "copy": "Sao chép vào thư mục",
+      "move": "Di chuyển vào thư mục"
     },
+    "initiator": {
+      "uploader": "Người đã tải lên / sao chép / di chuyển tệp",
+      "owner": "Chủ sở hữu quy tắc ({{name}})",
+      "ownerYou": "Chủ sở hữu quy tắc (bạn)"
+    },
+    "titleHelp": "Trình giữ chỗ: {discipline}, {file}, {folder}, {date}, {count}, {rule} và các trường đặt tên như {Discipline}. Trống rỗng: số xét duyệt của mẫu, không phải là tên quy tắc.",
+    "titlePlaceholder": "{discipline} Xét duyệt tự động",
+    "pathHelp": "Thêm nhiều thư mục cùng một lúc theo đường dẫn của chúng từ thư mục gốc của dự án: * khớp với tên thư mục, ** bất kỳ số lượng thư mục nào. Ví dụ: **/01-Paylaşılan (Được chia sẻ để xem xét) / ** / ** / ARC",
+    "pathPlaceholder": "**/Chia sẻ để xem lại/**",
+    "foundFolders": "{{count}} thư mục phù hợp.",
+    "noFolders": "Chọn ít nhất một thư mục.",
+    "noTemplates": "Chưa có mẫu xem xét nào: thêm một mẫu trong Luồng công việc trước.",
+    "summary": "{{folders}} thư mục · {{events}} · {{template}}",
+    "owner": "Chủ đầu tư: {{name}}",
     "off": "Tắt",
+    "lastRun": "Lần chạy cuối {{at}}: {{status}} ({{count}} file)",
     "status": {
       "pending": "Đang chờ",
       "started": "Đã bắt đầu xét duyệt",
+      "denied": "bị từ chối (cho phép)",
+      "failed": "không thể bắt đầu",
       "skipped": "Đã bỏ qua"
     },
     "test": {
-      "folders": "{{count}} thư mục"
+      "title": "Điều gì sẽ kích hoạt",
+      "folders": "{{count}} thư mục",
+      "files": "{{count}} tệp đang ở trong các thư mục này bây giờ (một phiên bản mới của bất kỳ trong số họ sẽ bắt đầu xem xét).",
+      "sampleTitle": "Tiêu đề xét duyệt: {{title}}",
+      "noTitle": "Xem lại tiêu đề: số của mẫu",
+      "none": "Không có thư mục."
     },
     "runs": {
+      "title": "Chạy gần đây",
+      "empty": "Quy tắc vẫn chưa nhận được bất kỳ tệp nào.",
       "openReview": "Mở đợt xét duyệt"
     }
   },
   "letterhead": {
-    "title": "Tiêu đề"
+    "heading": "Tiêu đề chính thức",
+    "description": "Được in trên mỗi trang của các chữ cái gửi đi: logo và tiêu đề ở trên cùng, các dòng như địa chỉ ở dưới cùng. Khi tắt, các chữ cái được in tên công ty người gửi như trước.",
+    "enabled": "Sử dụng tiêu đề thư trên thư đi",
+    "logoLeft": "Logo bên trái",
+    "logoRight": "Logo bên phải",
+    "noLogo": "Không có logo",
+    "logoHelp": "PNG, JPEG hoặc SVG. SVG và hình ảnh lớn được chuyển đổi sang PNG có độ phân giải cao; một logo với nền trong suốt được khuyến khích.",
+    "logoUnreadable": "Không thể đọc logo; hãy chọn tệp PNG, JPEG hoặc SVG.",
+    "title": "Tiêu đề",
+    "footer": "Dòng Footer",
+    "footerHelp": "Mỗi dòng được in riêng ở cuối trang (tối đa {{max}} dòng): địa chỉ, cơ quan thuế, điện thoại…",
+    "preview": "Mẫu PDF",
+    "saved": "Đầu thư đã được lưu."
   }
 }

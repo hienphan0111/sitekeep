@@ -1,5 +1,67 @@
 {
+  "errors": {
+    "aiOff": "AI đã bị tắt bởi người quản trị hệ thống.",
+    "aiProjectOff": "AI bị tắt trong dự án này.",
+    "noProvider": "Không có nhà cung cấp AI nào được định cấu hình (Quản trị → AI và MCP).",
+    "promptCaptured": "Nhắc bị bắt (mô hình không được gọi).",
+    "noEmbeddingsHere": "Không nhúng vào đường dẫn này.",
+    "candidateInvalid": "Câu trả lời đã không vượt qua xác nhận của ứng dụng.",
+    "hostEmpty": "Mục nhập trống.",
+    "hostInvalidRange": "Phạm vi IP không hợp lệ: {{entry}}",
+    "hostInvalidName": "Tên máy không hợp lệ: {{entry}}",
+    "clientLocalOnly": "Chế độ cục bộ hoàn toàn: nội dung dự án không thể được gửi đến máy khách AI được kết nối (Claude, ChatGPT …). Quản trị viên có thể bật cài đặt \"Cho phép máy khách AI bên ngoài\".",
+    "clientProjectNoExternal": "Dự án này không cho phép trí tuệ nhân tạo bên ngoài; nội dung dự án không thể được gửi đến một máy khách AI được kết nối (Claude, ChatGPT…).",
+    "adminOnly": "Thao tác này yêu cầu quyền quản trị hệ thống.",
+    "urlScheme": "Địa chỉ phải bắt đầu với http:// hoặc https://.",
+    "writeTokensDisabled": "Quản trị viên hệ thống đã tắt access token với quyền ghi.",
+    "summaryFailed": "Không thể tạo bản tóm tắt."
+  },
+  "messages": {
+    "invalidAddress": "địa chỉ sai",
+    "aiOffSystem": "AI bị tắt trên toàn hệ thống.",
+    "aiOffProject": "AI bị tắt trong dự án này.",
+    "noProviderSelected": "Chưa chọn nhà cung cấp.",
+    "localOnlySelectedExternal": "Chế độ địa phương hoàn toàn: nhà cung cấp được chọn nằm ngoài mạng.",
+    "projectNoExternal": "Dự án không cho phép các nhà cung cấp bên ngoài.",
+    "systemNoExternal": "Chế độ hệ thống không cho phép các nhà cung cấp bên ngoài.",
+    "queueClient": "{{client}} (hàng đợi tác vụ)",
+    "aiClient": "AI khách hàng",
+    "noAnswer": "Tôi không thể trả lời câu hỏi này trong giới hạn bước. Hãy thử thu hẹp câu hỏi (ví dụ: bằng cách đặt tên thư mục, bộ môn hoặc trạng thái)."
+  },
   "entities": {
-    "question": "Câu hỏi"
+    "question": "Câu hỏi",
+    "task": "Công việc",
+    "provider": "Nhà cung cấp"
+  },
+  "steps": {
+    "reading": "Đang đọc câu hỏi…",
+    "tool": "Công Cụ: {{tool}} …",
+    "fetching": "Đang lấy dữ liệu…",
+    "writing": "Đang viết câu trả lời…",
+    "evaluating": "Đánh giá kết quả…",
+    "refusedTool": "Công cụ từ chối: {{tool}}"
+  },
+  "summary": {
+    "today": "Tóm tắt của trang hôm nay"
+  },
+  "notifications": {
+    "taskDone": "Nhiệm vụ AI đã hoàn thành: {{label}}",
+    "taskDoneBy": "Hoàn thành nhiệm vụ AI ({{client}}): {{label}}"
+  },
+  "features": {
+    "reportGenerate": "Tạo bảng điều khiển báo cáo",
+    "reportRepair": "Truy vấn báo cáo sửa chữa",
+    "formFlow": "Dòng phê duyệt mẫu (từ Mô tả)",
+    "formFieldsNaming": "Tên trường biểu mẫu PDF",
+    "formTemplateFromText": "Mẫu biểu mẫu từ một câu",
+    "letterTranslate": "Dịch thư",
+    "docCompareSummary": "Tóm tắt so sánh tài liệu",
+    "modelAsk": "Hỏi người mẫu",
+    "ask": "Hỏi",
+    "minutesActions": "Trích xuất hành động từ Phút",
+    "rfiDraft": "Dự thảo RFI",
+    "todaySummary": "Hôm nay tóm tắt",
+    "recordFromFile": "Ghi lại bản nháp từ tệp",
+    "paramChange": "Thay đổi tham số (từ một câu)"
   }
 }

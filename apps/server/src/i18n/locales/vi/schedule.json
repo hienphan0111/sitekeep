@@ -1,11 +1,68 @@
 {
   "entities": {
     "schedule": "Tiến độ",
+    "link": "Liên kết",
     "file": "Tệp",
     "folder": "Thư mục",
-    "issue": "Vấn đề"
+    "issue": "Vấn đề",
+    "modelVersion": "Phiên bản mô hình"
+  },
+  "errors": {
+    "plannerOnly": "Chỉ có quản trị viên dự án (quyền lập kế hoạch) mới có thể thay đổi Lịch biểu.",
+    "multipartExpected": "cần multipart/form-data.",
+    "noFile": "Không có tệp nào được gửi.",
+    "mappingFormat": "Trường ánh xạ phải có dạng {\"code\": 0, \"name\": 1, …}."
+  },
+  "parse": {
+    "notZip": "Không phải là tệp ZIP/XLSX hợp lệ.",
+    "zipDirectoryCorrupt": "Thư mục ZIP bị hỏng.",
+    "zipEntryCorrupt": "Mục ZIP bị hỏng.",
+    "zipCompression": "Không hỗ trợ nén ZIP ({{method}})."
+  },
+  "warnings": {
+    "duplicateKey": "Khóa hoạt động trùng lặp bị bỏ qua: {{key}}",
+    "duplicateCode": "Mã “{{code}}” được sử dụng bởi nhiều hơn một hoạt động; hồ sơ {{n}} đã được nhập dữ liệu là “{{newCode}}”.",
+    "finishBeforeStart": "{{code}}: kết thúc trước khi bắt đầu; kết thúc thiết lập để bắt đầu.",
+    "danglingDependency": "Phụ thuộc vào một hoạt động bị bỏ qua ({{pred}} → {{succ}}).",
+    "xerProjects": "XER chứa {{count}} dự án; chỉ có {{name}} dự án đầu tiên được nhập dữ liệu.",
+    "dateUnreadable": "Không đọc được ngày tháng: “{{value}}”",
+    "predecessorNotFound": "Không tìm thấy: “{{token}}”",
+    "formulasFailed_one": "Không thể tính được công thức {{count}} ({{cells}}); mở và lưu tệp trong Excel hoặc thay thế các công thức bằng các giá trị.",
+    "formulasFailed_other": "{{count}} công thức không thể được tính toán ({{cells}}); mở và lưu tệp trong Excel hoặc thay thế các công thức bằng các giá trị."
+  },
+  "columns": {
+    "fallback": "Cột {{n}}"
   },
   "links": {
+    "elements_one": "Phần tử V {{version}} · {{count}}",
+    "elements_other": "V {{version}} · {{count}} yếu tố",
     "work": "Công việc"
+  },
+  "summary": {
+    "aiNotRequested": "Không yêu cầu tóm tắt AI.",
+    "aiFailed": "Không thể lấy được bản tóm tắt AI.",
+    "overview": "{{programme}} (v {{version}}), ngày dữ liệu {{dataDate}}: {{activities}} hoạt động — {{complete}} hoàn thành, {{inProgress}} đang tiến hành, {{notStarted}} chưa bắt đầu; {{late}} trễ.",
+    "finishVariance_one": "Dự án hoàn thành {{finish}}; {{days}} ngày so với đường cơ sở.",
+    "finishVariance_other": "Dự án hoàn thành {{finish}}; {{days}} ngày so với đường cơ sở.",
+    "finishSameAsBaseline": "Dự án hoàn thành {{finish}}; giống như đường cơ sở.",
+    "finish": "Dự án hoàn thành {{finish}}.",
+    "criticalOpen_one": "{{n}} hoạt động không đầy đủ trên con đường tới hạn.",
+    "criticalOpen_other": "{{n}} hoạt động không đầy đủ trên con đường quan trọng.",
+    "finishSlip_one": "Dự án hoàn thành thay đổi {{days}} ngày so với v {{version}}.",
+    "finishSlip_other": "Hoàn thành dự án thay đổi {{days}} ngày so với v {{version}}.",
+    "slipped_one": "{{n}} hoạt động trượt so với v {{version}}.",
+    "slipped_other": "{{n}} hoạt động trượt so với v {{version}}.",
+    "slippedTop_one": "{{n}} hoạt động trượt so với v {{version}}; trượt lớn nhất {{code}} {{name}} ({{days}} ngày).",
+    "slippedTop_other": "{{n}} hoạt động trượt so với v {{version}}; trượt lớn nhất {{code}} {{name}} ({{days}} ngày).",
+    "noSlips": "Không có hoạt động trượt so với v {{version}}.",
+    "improved_one": "{{n}} hoạt động đã được đưa ra.",
+    "improved_other": "{{n}} hoạt động đã được đưa ra.",
+    "becameCritical": "Đã trở nên quan trọng: {{list}}.",
+    "noLongerCritical": "Không còn quan trọng: {{list}}.",
+    "addedRemoved": "Các hoạt động đã thêm: {{added}}, xóa: {{removed}}.",
+    "topLate": "Trì hoãn nhiều nhất: {{list}}.",
+    "lateItem": "{{code}} {{name}} ({{days}} ngày)",
+    "lookahead_one": "{{n}} hoạt động bắt đầu hoặc tiếp tục trong 3 tuần tới.",
+    "lookahead_other": "{{n}} hoạt động bắt đầu hoặc tiếp tục trong 3 tuần tới."
   }
 }

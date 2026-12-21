@@ -1,22 +1,86 @@
 {
+  "framed": "Vì lý do bảo mật, trang này không thể được mở bên trong một trang khác.",
   "consent": {
+    "failed": {
+      "title": "Ứng dụng không thể kết nối"
+    },
+    "request": "<b> {{name}} </b> muốn truy cập vào tài khoản của bạn",
+    "intro": "Nếu bạn chấp thuận, ứng dụng có thể làm như sau như <b> {{name}} </b> ({{email}}), với sự cho phép của bạn:",
+    "after": "Sau khi phê duyệt, trình duyệt sẽ trở lại <b> {{target}} </b>. Bạn có thể xóa quyền truy cập bất cứ lúc nào trong Tài khoản của tôi → Ứng dụng được kết nối.",
     "actions": {
-      "approve": "Phê duyệt"
-    }
+      "deny": "Từ chối",
+      "approve": "Phê duyệt",
+      "switchAccount": "Đăng nhập bằng tài khoản khác"
+    },
+    "notYou": "Không phải anh?",
+    "redirecting": "Đang chuyển hướng…"
   },
   "opencde": {
+    "errors": {
+      "missingKey": "Liên kết không đầy đủ. Bắt đầu lại hành động từ ứng dụng."
+    },
+    "returning": {
+      "title": "Quay lại ứng dụng",
+      "description": "{{client}} sẽ tiếp tục hành động. Bạn có thể đóng tab này."
+    },
+    "failed": {
+      "title": "Không thể mở trang"
+    },
+    "done": {
+      "title": "Hành động này đã hoàn tất",
+      "description": "Để tải lên hoặc chọn lại, hãy bắt đầu lại hành động từ ứng dụng."
+    },
     "options": {
+      "selectFolder": "Chọn một thư mục…",
+      "selectProject": "Chọn một dự án…",
       "notSelected": "Chưa chọn"
     },
     "actions": {
-      "cancel": "Hủy"
+      "cancel": "Hủy",
+      "startUpload": "Bắt đầu tải lên",
+      "sendSelection": "Gửi lựa chọn",
+      "sendSelectionCount": "Gửi lựa chọn ({{n}})"
     },
     "upload": {
+      "frameTitle": "Tải lên từ một ứng dụng bên ngoài",
+      "request_one": "<b> {{client}} </b> muốn tải tệp {{count}} lên CDE",
+      "request_other": "<b> {{client}} </b> muốn tải lên {{count}} tệp vào CDE",
+      "intro": "Tải lên như {{name}} với quyền thư mục của bạn. Khi hoàn tất, trình duyệt sẽ trở lại <b> {{target}} </b>.",
       "fields": {
         "targetFolder": "Thư mục đích",
-        "revision": "Lần sửa đổi"
+        "revision": "Lần sửa đổi",
+        "suitability": "Trạng thái / tính phù hợp"
       },
-      "noStandard": "Thư mục chưa có quy tắc đặt tên."
+      "noWritable": "Bạn không có thư mục nào trong dự án này mà bạn có thể tải lên.",
+      "standard": "Tiêu chuẩn đặt tên: {{name}}",
+      "noStandard": "Thư mục chưa có quy tắc đặt tên.",
+      "columns": {
+        "incoming": "Tệp đến",
+        "cdeName": "Tên trong CDE"
+      },
+      "newVersion": "Phiên bản mới (V {{version}})",
+      "matches": "Phù hợp với tiêu chuẩn",
+      "placeholder": {
+        "revision": "Ví dụ C01",
+        "comment": "Điều gì đã thay đổi trong phiên bản này?"
+      },
+      "errors": {
+        "emptyName": "Tên không thể để trống.",
+        "keepExtension": "Phần mở rộng phải ở lại. {{ext}}."
+      },
+      "footnote": "Các tệp được gửi thẳng từ ứng dụng đến máy chủ này; không có dữ liệu rời khỏi. Việc tải lên đi qua các quy tắc tương tự như tải lên bình thường (đặt tên, thuộc tính, chuẩn bị mô hình IFC, thông báo, nhật ký kiểm toán)."
+    },
+    "select": {
+      "frameTitle": "Chọn tài liệu cho một ứng dụng bên ngoài",
+      "request": "<b> {{client}} </b> yêu cầu bạn chọn tài liệu từ CDE",
+      "description": "Các chi tiết và liên kết tải xuống của các tài liệu bạn chọn được chuyển đến ứng dụng. Các tệp bạn không có quyền không được liệt kê.",
+      "placeholder": "Tìm kiếm trong tên tệp",
+      "options": {
+        "onlyExts": "Chỉ có {{exts}} tệp"
+      },
+      "empty": "Không có tài liệu.",
+      "pickFolder": "Chọn thư mục hoặc tìm kiếm.",
+      "noDownload": "Bạn không thể tải xuống này; chỉ có chi tiết của nó được truyền lại."
     }
   }
 }

@@ -1,5 +1,66 @@
 {
+  "queue": {
+    "indexNotCreated": "Chỉ mục chưa được tạo.",
+    "indexFailed": "Không thể tạo chỉ mục.",
+    "ifcTimeout": "Việc chuyển đổi IFC bị trì hoãn.",
+    "ifcExit": "Quá trình chuyển đổi IFC kết thúc với mã {{code}}.",
+    "noModelConverter": "Không có mô-đun nào chuyển đổi. {{ext}} tệp thành IFC; tệp được giữ nhưng không có chế độ xem mô hình.",
+    "ifcReaderError": "Không thể đọc mô hình (lỗi đầu đọc IFC). Xuất lại từ công cụ tác giả dưới dạng IFC (IFC4 hoặc IFC2x3) và tải lên.",
+    "unknownError": "Công việc không thành công vì một lý do không rõ. Chi tiết nằm trong nhật ký máy chủ.",
+    "retrying": "Không thể đọc tệp (lưu trữ hoặc mạng không khả dụng); việc chuyển đổi sẽ được thử lại tự động."
+  },
+  "spatial": {
+    "versionNotFound": "Không tìm thấy phiên bản IFC.",
+    "timeout": "Đang đọc IFC địa điểm đã hết thời gian.",
+    "exit": "Quá trình định vị IFC kết thúc với mã {{code}}."
+  },
+  "clash": {
+    "timeLimit": "Thử nghiệm va chạm vượt quá giới hạn thời gian {{minutes}} phút của nó. Thu hẹp các lựa chọn (tệp, lớp hoặc bộ lọc thuộc tính).",
+    "tooManyElements": "Quá nhiều phần tử trong vùng chọn ({{count}}; giới hạn {{limit}} mỗi bên). Thu hẹp nó bằng một lớp hoặc bộ lọc tệp.",
+    "tooManyElementsAB": "Quá nhiều phần tử trong vùng chọn (A: {{a}}, B: {{b}}; giới hạn {{limit}} mỗi bên). Thu hẹp nó bằng một lớp hoặc bộ lọc tệp.",
+    "geometryTooLarge": "Hình dạng của các phần tử được chọn quá lớn (vượt quá giới hạn {{limit}} tam giác). Thu hẹp các lựa chọn.",
+    "tooManyPairs": "Quá nhiều cặp ứng cử viên trong giai đoạn rộng (> {{limit}}). Thu hẹp các lựa chọn hoặc giảm dung sai.",
+    "tooManyClashes": "Tìm thấy quá nhiều xung đột (> {{limit}}). Thu hẹp các lựa chọn; kết quả không được lưu.",
+    "failed": "Kiểm tra xung đột thất bại: {{reason}}"
+  },
   "ids": {
-    "empty": "Trống"
+    "restriction": "hạn chế",
+    "empty": "Trống",
+    "entityExpected": "Lớp {{expected}} dự kiến, {{found}} tìm thấy",
+    "predefinedTypeExpected": "Dự kiến loại được xác định trước {{expected}}, tìm thấy {{found}}",
+    "attributeProhibited": "Thuộc tính {{name}} không được có mặt",
+    "attributeMissing": "Thuộc tính {{name}} trống hoặc thiếu",
+    "valueExpected": "{{name}} = “{{value}}”; dự kiến là {{expected}}",
+    "propertyProhibited": "{{name}} không được có mặt",
+    "propertyMissing": "Tài sản {{name}} bị thiếu hoặc trống",
+    "dataTypeExpected": "{{name}} kiểu dữ liệu {{type}}; dự kiến {{expected}}",
+    "schemaSkipped": "Sơ đồ mô hình {{schema}}; đặc điểm kỹ thuật là cho {{versions}}.",
+    "applicabilityUnsupported": "Khả năng ứng dụng chứa một khía cạnh không được hỗ trợ.",
+    "prohibited": "Không có phần tử nào có thể khớp với đặc tả này",
+    "noApplicable": "Không có yếu tố áp dụng; đặc điểm kỹ thuật mong đợi ít nhất một.",
+    "unsupportedFacets": "Khía cạnh không được đánh giá: {{facets}}",
+    "failed": "Kiểm tra yêu cầu thông tin (IDS) không thành công: {{reason}}"
+  },
+  "paramChange": {
+    "notBoolean": "“{{value}}” không phải là giá trị có/không.",
+    "notNumberTyped": "“{{value}}” không phải là một con số; tài sản là số ({{type}}).",
+    "notInteger": "“{{value}}” không phải là số nguyên ({{type}}).",
+    "notNumber": "“{{value}}” không phải là số.",
+    "kindNotEditable": "Loại tài sản này ({{kind}}) không thể thay đổi; chỉ có các thuộc tính có giá trị đơn và được liệt kê.",
+    "elementNotFound": "Yếu tố không tìm thấy trong mô hình.",
+    "duplicate": "Thuộc tính giống nhau của cùng một phần tử xuất hiện hai lần trong yêu cầu.",
+    "quantity": "Số lượng (Qto) có nguồn gốc từ hình học và không thể thay đổi.",
+    "valueUpdated": "Giá trị được cập nhật.",
+    "typeOverridden": "Gõ giá trị bị ghi đè lên phần tử.",
+    "typeOverriddenNewSet": "Giá trị kiểu được ghi đè lên phần tử với một thuộc tính mới được đặt.",
+    "typeChanged": "Thay đổi về loại ({{count}} yếu tố bị ảnh hưởng).",
+    "typePropertyAdded": "Thuộc tính được thêm vào loại (các yếu tố {{count}} bị ảnh hưởng).",
+    "typeSetAdded": "Tập hợp thuộc tính được thêm vào loại (các yếu tố {{count}} bị ảnh hưởng).",
+    "propertyAdded": "Thêm tài sản.",
+    "setAndPropertyAdded": "Tập hợp thuộc tính và thuộc tính được thêm vào.",
+    "sharedSetSplit": "{{note}} Tập hợp thuộc tính dùng chung được tách ra cho phần tử này.",
+    "typeConflict": "Các giá trị khác nhau đã được yêu cầu cho các phần tử cùng kiểu; nó không thể thay đổi trên kiểu. Dùng tùy chọn ghi vào phần tử.",
+    "notApplied": "Không thể áp dụng.",
+    "ifcOpenFailed": "Không thể mở tệp IFC."
   }
 }

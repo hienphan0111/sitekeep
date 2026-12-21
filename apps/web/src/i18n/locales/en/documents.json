@@ -1340,7 +1340,7 @@
       "recipients": "To recipients"
     },
     "disabledNotice": "External links are switched off by the administrator. You can still copy a link for project members.",
-    "membersHint": "Project members open this link in SiteKeep. They see the file only if their folder permissions allow it.",
+    "membersHint": "Project members open this link in NNI-CDE. They see the file only if their folder permissions allow it.",
     "copied": "Copied",
     "copyAll": "Copy all links",
     "externalHint": "Anyone who has the link can download these files until it expires. Add a password and send it separately.",
@@ -1368,7 +1368,7 @@
     "passwordSeparately": "Send the password separately, not in the same message as the link.",
     "anyoneWithLink": "Anyone with the link",
     "mailed": "E-mailed",
-    "onceNote": "The link is shown only now: SiteKeep keeps just a fingerprint of it. Copy it before you close this window.",
+    "onceNote": "The link is shown only now: NNI-CDE keeps just a fingerprint of it. Copy it before you close this window.",
     "another": "Create another",
     "existing": "Links for these files",
     "columns": {

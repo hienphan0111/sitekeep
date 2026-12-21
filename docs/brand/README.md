@@ -1,3 +1,7 @@
+# NNI-CDE
+
+The login screen uses the [NNI company logo](../../apps/web/public/brand/nni.png). Compact surfaces use the NNI monogram in [the icon directory](../../apps/web/public/icons). The remaining guidelines on this page document the upstream brand.
+
 # SiteKeep brand files
 
 The SiteKeep name, logo and mark are trademarks of 7Dimensions OÜ. The code is AGPL-3.0; the brand is not.
@@ -22,10 +26,7 @@ The keyhole in the top archive layer stands for "your data stays with you, safe"
 
 ## Files
 
-The SVGs are in the application's static folder: [apps/web/public/brand](../../apps/web/public/brand); the application
-serves them from `/brand/<file>` (tab icon `/brand/sitekeep-favicon.svg`). The mark and wordmark in the interface
-are drawn by [BrandMark.tsx](../../apps/web/src/shared/ui/BrandMark.tsx) (same shapes as `sitekeep-mark.svg` at every
-size; on the dark top bar and in the dark theme it uses the lighter navy of the `-dark` files).
+The original SVGs are archived in [upstream](upstream). They are kept for reference outside the web application's public assets.
 
 | File | Use |
 |---|---|
@@ -60,7 +61,7 @@ The SVGs are generated from Liberation Sans with [make_brand.py](make_brand.py);
 
 ```bash
 pip install fonttools
-python docs/brand/make_brand.py . apps/web/public/brand
+python docs/brand/make_brand.py . docs/brand/upstream
 ```
 
 The preview (`preview.png`) is updated by hand.

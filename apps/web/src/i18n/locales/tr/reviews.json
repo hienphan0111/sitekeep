@@ -157,7 +157,7 @@
   },
   "external": {
     "number": "ACC No. {{number}}",
-    "readOnly": "Autodesk ACC'den getirildi ({{status}}); burada salt okunur, adımları ACC'de yürütülür. SiteKeep'te kimseye bildirim ya da hatırlatma gitmez.",
+    "readOnly": "Autodesk ACC'den getirildi ({{status}}); burada salt okunur, adımları ACC'de yürütülür. NNI-CDE'te kimseye bildirim ya da hatırlatma gitmez.",
     "workflow": "iş akışı {{name}}",
     "createdBy": "Başlatan",
     "approvedBy": "Onaylayan",
@@ -166,10 +166,10 @@
     "steps": "ACC'deki adımlar",
     "by": "Kim",
     "files": "ACC'deki dosyalar ({{count}})",
-    "waiting": "Henüz SiteKeep'te olmayan dosya: {{count}}. Her biri geldiğinde bağlanır (Autodesk'ten Getir ya da klasör eşlemesi).",
-    "linked": "SiteKeep'te",
-    "linkedOther": "SiteKeep'te v{{version}} (bu sürüm SiteKeep'te yok)",
-    "linkedCopy": "SiteKeep'te (onaylı kopya)",
+    "waiting": "Henüz NNI-CDE'te olmayan dosya: {{count}}. Her biri geldiğinde bağlanır (Autodesk'ten Getir ya da klasör eşlemesi).",
+    "linked": "NNI-CDE'te",
+    "linkedOther": "NNI-CDE'te v{{version}} (bu sürüm NNI-CDE'te yok)",
+    "linkedCopy": "NNI-CDE'te (onaylı kopya)",
     "fileWaiting": "Dosya Bekleniyor"
   },
   "workspace": {

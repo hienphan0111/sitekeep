@@ -8,10 +8,17 @@
     "task_team_wip": "WIP của nhóm thực hiện"
   },
   "antetField": {
+    "projectNo": "Dự án không",
     "projectName": "Tên dự án",
+    "drawingNo": "Vẽ không",
+    "docNo": "Tài liệu không",
+    "sheetNo": "Số bản vẽ",
+    "title": "Tiêu đề trang",
     "revision": "Lần sửa đổi",
     "date": "Ngày",
     "scale": "Tỷ lệ",
+    "drawnBy": "Vẽ bởi",
+    "checkedBy": "Kiểm tra bởi",
     "approvedBy": "Người phê duyệt",
     "discipline": "Bộ môn",
     "status": "Trạng thái",
@@ -27,15 +34,27 @@
   },
   "attributeType": {
     "text": "Văn bản",
+    "list": "Thả xuống danh sách",
     "date": "Ngày",
     "number": "Số"
   },
   "bcfImportState": {
     "new": "Mới",
+    "update": "Sẽ cập nhật",
+    "unchanged": "Không Thay đổi",
     "conflict": "Xung đột"
   },
   "clashGroupBy": {
-    "storey": "Theo tầng"
+    "elementA": "Theo phần tử A",
+    "storey": "Theo tầng",
+    "classPair": "Theo cặp lớp",
+    "system": "Theo hệ thống"
+  },
+  "deliveryStatus": {
+    "pending": "Chuẩn bị",
+    "sent": "Đã gửi",
+    "delivered": "Đã chuyển giao",
+    "failed": "Chưa giao hàng"
   },
   "diffRegion": {
     "added": "Đã thêm",
@@ -49,18 +68,76 @@
     "archived": "Lưu trữ"
   },
   "formItemType": {
+    "yes_no": "Có / không / không áp dụng",
     "text": "Văn bản",
+    "number": "Số lượng (có đơn vị)",
+    "km": "Km (chuỗi)",
     "date": "Ngày",
+    "choice": "Lựa chọn duy nhất",
+    "multi_choice": "Nhiều lựa chọn",
+    "signature": "Chữ ký",
     "photo": "Ảnh",
-    "location": "Vị trí"
+    "location": "Vị trí",
+    "file": "Tệp tham khảo",
+    "table": "Bảng (hàng lặp lại)",
+    "score": "Điểm (tính toán)"
   },
   "formStatus": {
     "draft": "Bản nháp",
+    "submitted": "Đã gửi",
     "in_review": "Đang xét duyệt",
     "closed": "Đã đóng"
   },
+  "formTemplateOrigin": {
+    "pdf": "PDF mẫu",
+    "library": "Mẫu thư viện",
+    "manual": "Được xây dựng bằng tay"
+  },
   "ifcClass": {
-    "IfcMember": "Thành viên"
+    "IfcWall": "Tường",
+    "IfcWallStandardCase": "Tường",
+    "IfcWallElementedCase": "Tường",
+    "IfcCurtainWall": "Tường rèm",
+    "IfcDoor": "Cửa",
+    "IfcDoorStandardCase": "Cửa",
+    "IfcWindow": "Cửa sổ",
+    "IfcWindowStandardCase": "Cửa sổ",
+    "IfcSlab": "Sàn",
+    "IfcSlabStandardCase": "Sàn",
+    "IfcRoof": "Mái",
+    "IfcColumn": "Cột",
+    "IfcColumnStandardCase": "Cột",
+    "IfcBeam": "Dầm",
+    "IfcBeamStandardCase": "Dầm",
+    "IfcMember": "Thành viên",
+    "IfcPlate": "Tấm",
+    "IfcStair": "Cầu thang",
+    "IfcStairFlight": "Chuyến bay",
+    "IfcRamp": "Đường dốc",
+    "IfcRampFlight": "Chuyến bay Ramp",
+    "IfcRailing": "Lan can",
+    "IfcCovering": "Bao gồm",
+    "IfcFooting": "Chân",
+    "IfcPile": "Cọc",
+    "IfcFurnishingElement": "Nội thất",
+    "IfcFurniture": "Nội thất",
+    "IfcBuildingElementProxy": "Yếu tố chung",
+    "IfcPipeSegment": "Ống",
+    "IfcPipeFitting": "Lắp ống",
+    "IfcDuctSegment": "Ống gió",
+    "IfcDuctFitting": "Lắp ống",
+    "IfcFlowSegment": "Ống / ống dẫn",
+    "IfcFlowFitting": "Lắp",
+    "IfcFlowTerminal": "Thiết bị đầu cuối",
+    "IfcAirTerminal": "Trạm hàng không",
+    "IfcSanitaryTerminal": "Thiết bị vệ sinh",
+    "IfcLightFixture": "Đèn chiếu sáng",
+    "IfcCableCarrierSegment": "Khay cáp",
+    "IfcValve": "Van",
+    "IfcPump": "Bơm",
+    "IfcTransportElement": "Yếu tố vận chuyển",
+    "IfcSpace": "Không gian",
+    "IfcOpeningElement": "Khai trương"
   },
   "issuePriority": {
     "low": "Thấp",
@@ -74,6 +151,10 @@
     "in_review": "Đang xét duyệt",
     "closed": "Đã đóng"
   },
+  "letterLayout": {
+    "columns": "Side by Side (hai cột)",
+    "stacked": "Xếp chồng"
+  },
   "level": {
     "none": "Không có quyền",
     "view": "Xem",
@@ -85,24 +166,56 @@
   },
   "locationLinkKind": {
     "issue": "Vấn đề",
+    "form": "Biểu mẫu",
     "file": "Tệp"
+  },
+  "modelAgg": {
+    "count": "Số lượng",
+    "sum": "Tổng",
+    "avg": "Trung bình",
+    "min": "Tối thiểu",
+    "max": "Tối đa"
   },
   "modelChange": {
     "added": "Đã thêm",
     "changed": "Đã thay đổi",
     "removed": "Đã tháo dỡ"
   },
+  "modelOp": {
+    "=": "=",
+    "!=": "≠",
+    "contains": "chứa",
+    ">": ">",
+    "<": "<",
+    ">=": "≥",
+    "<=": "≤",
+    "exists": "tồn tại",
+    "missing": "thiếu"
+  },
   "newRecordKind": {
+    "gelen-yazi": "Thư đến",
+    "giden-yazi": "Thư gửi đi",
     "rfi": "RFI",
     "submittal": "Hồ sơ trình duyệt",
     "meeting": "Cuộc họp",
     "action": "Thao tác",
     "transmittal": "Phiếu chuyển giao",
     "issue": "Vấn đề",
-    "review": "Bắt đầu xét duyệt"
+    "form": "Biểu mẫu",
+    "review": "Bắt đầu xét duyệt",
+    "param-change": "Thay đổi tham số",
+    "upload": "Tải lên tài liệu"
+  },
+  "oauthClientType": {
+    "public": "Khách hàng công cộng",
+    "confidential": "Khách hàng bí mật"
   },
   "oauthScope": {
-    "read": "Đã đọc"
+    "bcf": "BCF vấn đề",
+    "documents": "OpenCDE tài liệu",
+    "documents:read": "OpenCDE tài liệu (đọc)",
+    "read": "Đã đọc",
+    "write": "Viết"
   },
   "outcomeKind": {
     "approved": "Phê duyệt",
@@ -118,30 +231,60 @@
     "revise_resubmit": "Chỉnh sửa và trình lại",
     "rejected": "Từ chối"
   },
+  "paramChangeOwnership": {
+    "revit": "Cũng được áp dụng trong Revit",
+    "cde_only": "Chỉ CDE"
+  },
+  "paramChangeSource": {
+    "selection": "Từ sự lựa chọn",
+    "query": "Từ Truy vấn",
+    "ai": "Từ một câu"
+  },
   "paramChangeStatus": {
     "draft": "Bản nháp",
+    "pending": "Đang chờ phê duyệt",
     "approved": "Đã phê duyệt",
+    "applying": "Áp dụng",
     "applied": "Đã áp dụng",
     "rejected": "Từ chối",
-    "cancelled": "Đã hủy"
+    "cancelled": "Đã hủy",
+    "authoring": "Áp dụng trong Revit",
+    "values_lost": "Giá trị bị mất"
   },
   "paramItemResult": {
+    "pending": "Đang chờ",
     "ok": "Đồng ý",
     "failed": "Thất bại",
+    "lost": "Mất",
     "skipped": "Đã bỏ qua"
   },
   "paramItemSource": {
-    "type": "Loại"
+    "instance": "Đối tượng",
+    "type": "Loại",
+    "missing": "Để thêm"
+  },
+  "paramTypeMode": {
+    "instance": "Viết thư cho Instance",
+    "type": "Thay đổi về loại"
   },
   "paramValueType": {
     "text": "Văn bản",
-    "number": "Số"
+    "number": "Số",
+    "boolean": "Có / không",
+    "enum": "Tùy chọn"
   },
   "party": {
+    "client": "Khách hàng / nhà tuyển dụng",
     "consultant": "Tư vấn",
     "contractor": "Nhà thầu",
     "designer": "Đơn vị thiết kế",
+    "subcontractor": "Nhà thầu phụ / nhà cung cấp",
     "other": "Khác"
+  },
+  "pdfDetection": {
+    "acroform": "PDF có thể điền (AcroForm)",
+    "text": "PDF với lớp văn bản",
+    "scanned": "Đã quét PDF"
   },
   "projectModule": {
     "correspondence": "Công văn",
@@ -171,11 +314,15 @@
     "locations": "Vị trí",
     "schedule": "Tiến độ",
     "coordination": "Xung đột",
+    "doccompare": "So sánh tài liệu",
     "spec": "Phân tích chỉ dẫn kỹ thuật",
-    "models": "Mô hình"
+    "models": "Mô hình",
+    "project": "Dự án và hoạt động"
   },
   "reportSharing": {
     "private": "Chỉ tôi",
+    "project": "Tất cả thành viên dự án",
+    "company": "Công ty",
     "admins": "Quản trị viên dự án"
   },
   "reportValue": {
@@ -193,6 +340,7 @@
     },
     "derivativeStatus": {
       "none": "Không có",
+      "pending": "Đang chờ",
       "processing": "Đang xử lý",
       "ready": "Sẵn sàng",
       "failed": "Thất bại"
@@ -215,14 +363,50 @@
     "client": "Chủ đầu tư",
     "other": "Khác"
   },
+  "rolePackageAction": {
+    "create": "Một sự cho phép mới sẽ được viết",
+    "upgrade": "Quyền hiện tại sẽ được nâng lên",
+    "unchanged": "Quyền tương tự đã tồn tại",
+    "kept_higher": "Một sự cho phép cao hơn được giữ",
+    "covered_by_inherited": "Đã kế thừa từ thư mục cha",
+    "rejected_lower_than_inherited": "Không thể thấp hơn quyền của thư mục mẹ",
+    "no_grant": "Không có quyền truy cập"
+  },
+  "ruleTarget": {
+    "code": "Mã hoạt động",
+    "wbs": "Phân tích công việc (WBS)"
+  },
   "scheduleSource": {
+    "mspdi": "Dự án MS XML",
+    "xer": "Primavera P6 XC",
+    "csv": "CSV",
     "xlsx": "Excel"
   },
   "simMode": {
-    "planned": "Theo kế hoạch"
+    "planned": "Theo kế hoạch",
+    "actual": "Thực tế"
+  },
+  "stageRevise": {
+    "stop": "Một tệp được đánh dấu sửa đổi / từ chối dừng chuỗi và trở về bộ khởi động",
+    "continue": "Chuyển sang giai đoạn tiếp theo ngay cả khi đánh dấu sửa đổi / từ chối"
+  },
+  "stepRule": {
+    "any": "bất kỳ ai là đủ",
+    "all": "Mọi người phải trả lời"
+  },
+  "todayMineGroup": {
+    "tasks": "Đang chờ phê duyệt của tôi",
+    "works": "Công việc giao cho tôi",
+    "actions": "Hành động của tôi",
+    "replies": "Thư đang chờ trả lời",
+    "receipts": "Đang chờ xác nhận",
+    "forms": "Biểu mẫu để điền",
+    "issues": "Các vấn đề được giao cho tôi"
   },
   "transmittalPurpose": {
-    "bilgi": "Để tham khảo"
+    "bilgi": "Để tham khảo",
+    "onay": "Để phê duyệt",
+    "uygulama": "Đối với xây dựng"
   },
   "workflowKind": {
     "review": "Xét duyệt hồ sơ",
@@ -244,41 +428,82 @@
   "workCategory": {
     "correspondence": "Công văn",
     "transmittal": "Phiếu chuyển giao",
+    "generic": "Công việc chung",
     "rfi": "RFI",
+    "submittal": "Mục trình duyệt",
+    "submittal_package": "Gói hồ sơ trình duyệt",
     "meeting": "Cuộc họp",
     "action": "Thao tác"
   },
   "workFieldType": {
     "text": "Văn bản",
+    "textarea": "Văn bản dài",
     "date": "Ngày",
     "number": "Số",
-    "list": "Danh sách"
+    "list": "Danh sách",
+    "boolean": "Có / không"
   },
   "workLinkRole": {
-    "kaynak": "Nguồn"
+    "ilgi": "Tham khảo",
+    "ek": "Tệp đính kèm",
+    "kaynak": "Nguồn",
+    "kapak": "Bìa"
   },
   "yesNo": {
     "yes": "Có",
-    "no": "Không"
+    "no": "Không",
+    "na": "N/A"
   },
   "workTypeText": {
     "gelen-yazi": {
+      "name": "Thư đến",
       "fields": {
-        "proje_kodu": "Mã dự án"
+        "sayi": "Tham khảo của người gửi không",
+        "tarih": "Thư ngày",
+        "konu": "Chủ đề",
+        "ozet": "Tóm tắt / Ghi chú",
+        "proje_kodu": "Mã dự án",
+        "seri": "Thư loạt",
+        "departman": "Phòng",
+        "sube": "Nhánh"
+      },
+      "help": {
+        "sayi": "Số trên thư (ví dụ: E-12345678-000-1234)",
+        "proje_kodu": "Mã dự án của khách hàng, ví dụ: P.87.1019",
+        "seri": "Ví dụ L25"
       },
       "statuses": {
         "taslak": "Bản nháp",
+        "gonderildi": "Đã gửi",
+        "alindi": "Đã nhận",
+        "cevaplandi": "Đã trả lời",
         "kapandi": "Đã đóng",
         "arsivlendi": "Lưu trữ",
         "iptal": "Đã hủy"
       }
     },
     "giden-yazi": {
+      "name": "Thư gửi đi",
       "fields": {
-        "proje_kodu": "Mã dự án"
+        "belge_no": "Tài liệu không",
+        "tarih": "Thư ngày",
+        "konu": "Chủ đề",
+        "ozet": "Tóm tắt / Ghi chú",
+        "proje_kodu": "Mã dự án",
+        "seri": "Thư loạt",
+        "departman": "Phòng",
+        "sube": "Nhánh"
+      },
+      "help": {
+        "belge_no": "Số tài liệu của bức thư; in dưới dạng Tài liệu số trên thư chính thức PDF",
+        "proje_kodu": "Mã dự án của khách hàng, ví dụ: P.87.1019",
+        "seri": "Ví dụ L25"
       },
       "statuses": {
         "taslak": "Bản nháp",
+        "gonderildi": "Đã gửi",
+        "alindi": "Đã nhận",
+        "cevaplandi": "Đã trả lời",
         "kapandi": "Đã đóng",
         "arsivlendi": "Lưu trữ",
         "iptal": "Đã hủy"
@@ -287,10 +512,14 @@
     "transmittal": {
       "name": "Phiếu chuyển giao",
       "fields": {
+        "amac": "Mục đích",
         "not": "Ghi chú"
       },
+      "help": {},
       "statuses": {
         "taslak": "Bản nháp",
+        "gonderildi": "Đã gửi",
+        "alindi": "Đã nhận",
         "kapandi": "Đã đóng"
       }
     },
@@ -300,23 +529,48 @@
         "soru": "Câu hỏi",
         "kategori": "Danh mục",
         "disiplin": "Bộ môn",
-        "oncelik": "Ưu tiên"
+        "oncelik": "Ưu tiên",
+        "maliyet_etkisi": "Chi phí tác động",
+        "takvim_etkisi": "Tác động lịch trình",
+        "onerilen_cozum": "Đề xuất giải pháp",
+        "model_elemanlari": "Các yếu tố mô hình liên quan",
+        "resmi_cevap": "Phản hồi chính thức"
+      },
+      "help": {
+        "model_elemanlari": "ID phần tử / GUID; liên kết tờ như tài liệu tham khảo",
+        "resmi_cevap": "Điền từ quy trình làm việc khi được trả lời"
       },
       "statuses": {
         "taslak": "Bản nháp",
         "acik": "Mở",
+        "cevaplandi": "Đã trả lời",
         "kapandi": "Đã đóng",
         "iptal": "Đã hủy"
       }
     },
     "submittal-kalemi": {
+      "name": "Mục trình duyệt",
       "fields": {
+        "bolum_kodu": "Mã mục Spec",
+        "bolum_adi": "Tiêu đề mục Spec",
         "tur": "Loại",
         "disiplin": "Bộ môn",
-        "aciklama": "Mô tả"
+        "aciklama": "Mô tả",
+        "sayfa": "Trang chỉ dẫn kỹ thuật",
+        "alinti": "Spec trích đoạn",
+        "sahada_gerekli": "Yêu cầu trên trang web",
+        "temin_suresi": "Thời gian dẫn (Ngày)",
+        "faaliyet": "Lịch hoạt động"
+      },
+      "help": {
+        "bolum_kodu": "Phần đặc điểm kỹ thuật, ví dụ: 05 12 00",
+        "sahada_gerekli": "Ngày tài liệu phải có mặt tại chỗ; nếu trống, bắt đầu hoạt động được liên kết",
+        "temin_suresi": "Ngày cần thiết để sản xuất và giao hàng sau khi phê duyệt",
+        "faaliyet": "Mã hoạt động trong lịch trình (Mô-đun Lập kế hoạch)"
       },
       "statuses": {
         "taslak": "Bản nháp",
+        "incelemede": "Đang xem xét",
         "onaylandi": "Đã phê duyệt",
         "notlu_onay": "Đã duyệt kèm ý kiến",
         "goruldu": "Đã xem xét",
@@ -327,12 +581,20 @@
       }
     },
     "submittal-paketi": {
+      "name": "Gói hồ sơ trình duyệt",
       "fields": {
+        "bolum": "Phần",
         "disiplin": "Bộ môn",
         "aciklama": "Mô tả"
       },
+      "help": {
+        "bolum": "Loại mã (MOS, UCZ …) hoặc mã phần đặc điểm kỹ thuật"
+      },
       "statuses": {
         "taslak": "Bản nháp",
+        "incelemede": "Đang xem xét",
+        "revize": "Đang chờ sửa đổi",
+        "kismen": "Được chấp thuận một phần",
         "onaylandi": "Đã phê duyệt",
         "reddedildi": "Từ chối",
         "kapandi": "Đã đóng"
@@ -341,19 +603,29 @@
     "toplanti": {
       "name": "Cuộc họp",
       "fields": {
+        "tur": "Loại cuộc họp",
         "tarih": "Ngày",
         "saat": "Thời gian",
-        "yer": "Vị trí"
+        "yer": "Vị trí",
+        "cevrimici": "Liên kết trực tuyến"
+      },
+      "help": {
+        "saat": "Ví dụ 10:00"
       },
       "statuses": {
+        "planlandi": "Đã lên lịch",
+        "yapildi": "Phút chuẩn bị",
+        "kapandi": "Biên bản công bố",
         "iptal": "Đã hủy"
       }
     },
     "aksiyon": {
       "name": "Thao tác",
       "fields": {
-        "aciklama": "Mô tả"
+        "aciklama": "Mô tả",
+        "karar": "Quyết định"
       },
+      "help": {},
       "statuses": {
         "acik": "Mở",
         "kapandi": "Đã đóng",
@@ -363,37 +635,91 @@
   },
   "workStatus": {
     "taslak": "Bản nháp",
+    "gonderildi": "Đã gửi",
+    "alindi": "Đã nhận",
+    "cevaplandi": "Đã trả lời",
     "kapandi": "Đã đóng",
     "arsivlendi": "Lưu trữ",
     "iptal": "Đã hủy",
     "acik": "Mở",
+    "incelemede": "Đang xem xét",
     "onaylandi": "Đã phê duyệt",
     "notlu_onay": "Đã duyệt kèm ý kiến",
     "goruldu": "Đã xem xét",
     "revize": "Chỉnh sửa và trình lại",
-    "reddedildi": "Từ chối"
+    "reddedildi": "Từ chối",
+    "kismen": "Được chấp thuận một phần",
+    "planlandi": "Đã lên lịch",
+    "yapildi": "Phút chuẩn bị"
   },
   "seededText": {
     "Proje Dosyaları": "Hồ sơ dự án",
+    "Gönderim formları": "Trang bìa phiếu chuyển giao",
+    "Yazılar": "Công văn",
+    "Gelen belgeler": "Tài liệu đến",
     "Transmittaller": "Phiếu chuyển giao",
     "01-WIP (Çalışmada)": "01-WIP (Đang thực hiện)",
     "02-SHARED (Paylaşılan)": "02-SHARED (Đã chia sẻ)",
     "03-PUBLISHED (Yayınlanan)": "03-PUBLISHED (Đã phát hành)",
     "04-ARCHIVED (Arşiv)": "04-ARCHIVED (Lưu trữ)",
     "Görüntüleyici": "trình xem",
+    "Dosyaları görüntüler ve indirir; yükleme yok.": "Xem và tải xuống tệp; không tải lên.",
+    "Düzenleyici": "Người chỉnh sửa",
+    "Dosya yükler ve düzenler.": "Tải lên và chỉnh sửa tệp.",
     "Yönetici": "Quản trị viên",
+    "Klasör yetkilerini yönetir ve proje ayarlarına girer.": "Quản lý quyền thư mục và mở cài đặt dự án.",
+    "G - Genel": "G - tổng quát",
+    "A - Mimari": "A - kiến trúc",
+    "S - Statik": "S - kết cấu",
+    "M - Mekanik": "M - cơ khí",
+    "E - Elektrik": "E - điện",
+    "I - Altyapı": "I - cơ sở hạ tầng",
+    "H - Harita": "H - khảo sát",
+    "Z - Zemin": "Z - địa kỹ thuật",
+    "P - Peyzaj": "P - Phong cảnh",
+    "Tasarım Koordinasyonu": "Phối hợp thiết kế",
+    "Saha Uygulaması": "Thực hiện trang web",
     "Malzeme": "Vật liệu",
     "Diğer": "Khác",
     "Düşük": "Thấp",
     "Normal": "Bình thường",
     "Yüksek": "Cao",
+    "Acil": "Khẩn cấp",
     "Yok": "Không có",
     "Var": "Có",
+    "Belirsiz": "Không rõ ràng",
+    "MOS - Malzeme Onay": "MOS - phê duyệt vật liệu",
+    "NUM - Numune": "SỐ - mẫu",
+    "UCZ - Uygulama / Atölye Çizimi": "UCZ - Bản vẽ triển khai thi công",
+    "YB - Yöntem Beyanı": "YB - tuyên bố phương pháp",
+    "IP - İş Programı": "IP - chương trình công tác",
+    "ISG - İSG": "ISG - HSE",
+    "TR - Teknik Rapor": "TR - báo cáo kỹ thuật",
+    "PMR - Periyodik Muayene": "PMR - kiểm tra định kỳ",
+    "KS - Kalite": "KS - chất lượng",
+    "IKOF - İmalat Kontrol Onay Formu": "IKOF - Mẫu văn bản chấp thuận kiểm tra công trình",
+    "BAS - Bilgi Amaçlı": "BAS - thông tin",
+    "MKF - Saha Malzeme Kabul": "MKF - Nhận tài liệu trang web",
+    "Malzeme Onay": "Phê duyệt vật liệu",
+    "Numune": "Mẫu",
+    "Uygulama / Atölye Çizimi": "Bản vẽ triển khai thi công",
+    "Yöntem Beyanı": "Tuyên bố phương pháp",
+    "İş Programı": "Chương trình làm việc",
+    "İSG": "HSE",
+    "Teknik Rapor": "Báo cáo kỹ thuật",
+    "Periyodik Muayene": "Kiểm tra định kỳ",
     "Kalite": "Chất lượng",
+    "İmalat Kontrol Onay Formu": "Mẫu chấp thuận kiểm tra công việc",
     "Bilgi Amaçlı": "Để tham khảo",
+    "Saha Malzeme Kabul": "Nhận tài liệu trang web",
     "Koordinasyon": "Phối hợp",
+    "İlerleme": "Tiến độ",
     "Tasarım": "Thiết kế",
+    "BIM": "BIM",
     "bilgi": "Để tham khảo",
-    "Saha": "Công trường"
+    "onay": "Để phê duyệt",
+    "uygulama": "Đối với xây dựng",
+    "Saha": "Công trường",
+    "Form": "Biểu mẫu"
   }
 }

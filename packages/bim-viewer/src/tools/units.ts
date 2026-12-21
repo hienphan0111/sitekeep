@@ -15,7 +15,7 @@ const formatters = new Map<string, Intl.NumberFormat>();
  */
 export function formatNumberTr(value: number, decimals = 2): string {
   if (!Number.isFinite(value)) return "—";
-  const locale = viewerLanguage() === "tr" ? "tr-TR" : "en-GB";
+  const locale = viewerLanguage() === "tr" ? "tr-TR" : viewerLanguage() === "vi" ? "vi-VN" : "en-GB";
   let f = formatters.get(`${locale}:${decimals}`);
   if (!f) {
     f = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });

@@ -1,24 +1,80 @@
 {
   "page": {
+    "badges": {
+      "baseline": "Đường cơ sở"
+    },
     "actions": {
       "import": "Nhập",
       "more": "Thao tác",
       "compare": "So sánh",
-      "summary": "Tổng hợp"
-    }
+      "summary": "Tổng hợp",
+      "sCurve": "Đường cong S",
+      "sim4d": "Mô phỏng 4D",
+      "cost": "Chi phí (5D)",
+      "makeBaseline": "Tạo đường cơ sở"
+    },
+    "costHint": "Đơn giá, quy tắc chi phí, dòng tiền",
+    "empty": "Chưa có lịch trình trong dự án này. Quản trị viên dự án có thể nhập một lịch trình."
   },
   "view": {
     "actions": {
       "today": "Hôm nay"
     }
   },
+  "drawer": {
+    "actions": {
+      "showInModel": "Hiển thị trong mô hình"
+    }
+  },
   "import": {
+    "title": "Lịch nhập",
+    "description": "MS Project XML (.xml), Primavera P6 (.xer), Excel (.xlsx) hoặc CSV. Một phiên bản mới của cùng một lịch trình sẽ trở thành một phiên bản mới của lịch trình đã chọn; phiên bản đầu tiên được coi là đường cơ sở.",
+    "stats": "{{activities}} hoạt động · {{summaries}} tóm tắt WBS · {{dependencies}} phụ thuộc",
+    "mappingHeading": "Lập bản đồ cột",
     "previewHeading": "Xem trước",
+    "options": {
+      "none": "- không -",
+      "newSchedule": "Lịch mới",
+      "newVersion": "{{name}} - phiên bản mới (v {{version}})",
+      "makeBaseline": "Biến phiên bản này thành đường cơ sở"
+    },
+    "actions": {
+      "basicFields": "Chỉ các trường cơ bản",
+      "otherFields": "Các lĩnh vực khác (WBS, đường cơ sở, thực tế, quan trọng, tài nguyên …)"
+    },
+    "warnings_one": "{{count}} cảnh báo",
+    "warnings_other": "{{count}} cảnh báo",
     "fields": {
-      "target": "Đích"
+      "target": "Đích",
+      "name": "Tên lịch trình",
+      "dataDate": "Ngày cập nhật dữ liệu"
     }
   },
   "compare": {
-    "critical": "Nghiêm trọng"
+    "title": "So sánh phiên bản - {{name}} v {{version}}",
+    "fields": {
+      "from": "So sánh với"
+    },
+    "empty": "Không có phiên bản nào khác để so sánh.",
+    "projectFinish": "Hoàn thành dự án {{days}} ngày",
+    "slipped_one": "{{count}} trượt",
+    "slipped_other": "{{count}} trượt",
+    "improved_one": "{{count}} đưa ra",
+    "improved_other": "{{count}} đưa ra",
+    "becameCritical_one": "{{count}} trở nên quan trọng",
+    "becameCritical_other": "{{count}} trở nên quan trọng",
+    "addedRemoved": "{{added}} thêm · {{removed}} gỡ bỏ",
+    "columns": {
+      "fromFinish": "Kết thúc trước",
+      "toFinish": "Kết thúc mới",
+      "startSlip": "Bắt đầu trượt",
+      "finishSlip": "Kết thúc trượt"
+    },
+    "critical": "Nghiêm trọng",
+    "becameCriticalList": "Trở nên quan trọng:",
+    "noLongerCriticalList": "Không còn quan trọng:"
+  },
+  "summary": {
+    "title": "Tóm tắt trạng thái — {{name}} v {{version}}"
   }
 }

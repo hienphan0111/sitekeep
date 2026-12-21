@@ -171,7 +171,7 @@
     "viewer": {
       "motor": {
         "title": "Viewer Engine",
-        "body": "IFC (OpenBIM) is SiteKeep's own viewer: IFC and converted Revit models. The Autodesk tab shows, in Autodesk's viewer, a file whose copy is in ACC: open it from Documents with “Open in Autodesk”. The tab you chose last is remembered."
+        "body": "IFC (OpenBIM) is NNI-CDE's own viewer: IFC and converted Revit models. The Autodesk tab shows, in Autodesk's viewer, a file whose copy is in ACC: open it from Documents with “Open in Autodesk”. The tab you chose last is remembered."
       },
       "models": {
         "title": "Models",
@@ -362,7 +362,7 @@
     "pages": {
       "general": {
         "title": "Help",
-        "body": "SiteKeep keeps your project's documents, work, issues and models in one place. Pick a page from the menu on the left; Help at the top right of every page opens this panel for that page.",
+        "body": "NNI-CDE keeps your project's documents, work, issues and models in one place. Pick a page from the menu on the left; Help at the top right of every page opens this panel for that page.",
         "tip1": "Search everything in the project with Ctrl+K.",
         "tip2": "Press ? to see all keyboard shortcuts.",
         "tip3": "Deleted something by mistake? Press \"Undo\" on the note at the bottom."
