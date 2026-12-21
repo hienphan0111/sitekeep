@@ -1,0 +1,355 @@
+{
+  "language": {
+    "title": "Ngôn ngữ",
+    "choose": "Ngôn ngữ {{language}}",
+    "beta": "thử nghiệm"
+  },
+  "nav": {
+    "items": {
+      "bugun": "Hôm nay",
+      "isler": "Công việc",
+      "dokumanlar": "Hồ sơ",
+      "model": "Mô hình",
+      "raporlar": "Báo cáo",
+      "ayarlar": "Cài đặt dự án"
+    },
+    "workSections": {
+      "yazismalar": "Công văn",
+      "yazismalarNew": "Tạo công văn",
+      "bilgiTalepleri": "Yêu cầu thông tin",
+      "bilgiTalepleriNew": "Tạo RFI",
+      "teknikOnaylar": "Hồ sơ trình duyệt",
+      "teknikOnaylarNew": "Tạo hồ sơ trình duyệt",
+      "toplantilar": "Cuộc họp",
+      "toplantilarNew": "Tạo cuộc họp",
+      "gonderimler": "Phiếu chuyển giao",
+      "gonderimlerNew": "Tạo phiếu chuyển giao"
+    },
+    "quickFilters": {
+      "rfi": "RFI",
+      "submittal": "Hồ sơ trình duyệt",
+      "meeting": "Cuộc họp",
+      "action": "Thao tác",
+      "rfiLog": "Sổ theo dõi RFI",
+      "register": "Sổ hồ sơ trình duyệt",
+      "awaiting": "Chờ trả lời",
+      "unmailed": "Chưa gửi email",
+      "archived": "Lưu trữ",
+      "cancelled": "Đã hủy"
+    },
+    "hubViews": {
+      "bana": "Giao cho tôi",
+      "tum": "Tất cả công việc",
+      "yazismalar": "Công văn",
+      "bilgiTalepleri": "Yêu cầu thông tin",
+      "teknikOnaylar": "Hồ sơ trình duyệt",
+      "toplantilar": "Cuộc họp",
+      "gonderimler": "Phiếu chuyển giao",
+      "sorunlar": "Vấn đề",
+      "incelemeler": "Xét duyệt",
+      "formlar": "Biểu mẫu",
+      "fotograflar": "Ảnh"
+    },
+    "modelTabs": {
+      "viewer": "trình xem",
+      "coordination": "Phối hợp",
+      "schedule": "Tiến độ",
+      "params": "Thay đổi tham số"
+    },
+    "settingsTabs": {
+      "uyeler": "Thành viên",
+      "roller": "Vai trò",
+      "moduller": "Mô-đun",
+      "konumlar": "Vị trí",
+      "sablon": "Mẫu",
+      "yapayZeka": "AI",
+      "isimlendirme": "Quy tắc đặt tên",
+      "isAkislari": "Quy trình",
+      "otomatikInceleme": "Quy tắc xét duyệt tự động",
+      "isTipleri": "Loại công việc",
+      "sorunAlanlari": "Trường thông tin vấn đề",
+      "oznitelikler": "Thuộc tính",
+      "cde": "CDE",
+      "aktivite": "Nhật ký thao tác",
+      "sistemDurumu": "Trạng thái hệ thống",
+      "kapanis": "Đóng dự án",
+      "disaAktarma": "Xuất"
+    },
+    "hub": {
+      "views": "Chế độ xem",
+      "savedViews": "Chế độ xem đã lưu",
+      "saveView": "Lưu chế độ xem",
+      "manageViews": "Sửa chế độ xem",
+      "newRecord": "+ Tạo mới",
+      "filters": "Bộ lọc",
+      "clearFilters": "Xóa bộ lọc",
+      "shareWithProject": "Chia sẻ với dự án"
+    },
+    "ask": "Đặt câu hỏi…",
+    "showAdvanced": "Hiện cài đặt nâng cao"
+  },
+  "projectNav": {
+    "groups": {
+      "work": "Công việc",
+      "model": "Mô hình và phối hợp",
+      "planning": "Kế hoạch và phân tích",
+      "admin": "Quản trị"
+    },
+    "items": {
+      "today": "Hôm nay",
+      "works": "Công việc",
+      "files": "Hồ sơ",
+      "sheets": "Bản vẽ",
+      "deliveryPlan": "Kế hoạch chuyển giao",
+      "reviews": "Xét duyệt",
+      "forms": "Biểu mẫu",
+      "viewer": "Trình xem mô hình",
+      "coordination": "Phối hợp",
+      "issues": "Vấn đề",
+      "paramChanges": "Thay đổi tham số",
+      "schedule": "Tiến độ",
+      "contracts": "Hợp đồng và thanh toán",
+      "quantities": "Khối lượng",
+      "locations": "Vị trí",
+      "reports": "Báo cáo",
+      "spec": "Phân tích chỉ dẫn kỹ thuật",
+      "deleted": "Thùng rác",
+      "settings": "Cài đặt dự án",
+      "sistemDurumu": "Trạng thái hệ thống",
+      "formaEsitleme": "Đồng bộ Forma",
+      "delegations": "Ủy quyền",
+      "bridges": "Liên kết dự án",
+      "assets": "Tài sản"
+    }
+  },
+  "topbar": {
+    "homeLabel": "Trang chủ SiteKeep",
+    "tour": "Hướng dẫn",
+    "myTasks": "Việc của tôi",
+    "project": "Dự án",
+    "chooseProject": "Chọn dự án",
+    "projects": "Dự án",
+    "allProjects": "Xem tất cả dự án",
+    "searchPages": "Tìm trang hoặc dự án",
+    "searchProjects": "Tìm dự án",
+    "search": "Tìm kiếm",
+    "noResults": "Không tìm thấy kết quả.",
+    "accountSettings": "Cài đặt tài khoản",
+    "systemAdmin": "Quản trị hệ thống",
+    "signOut": "Đăng xuất",
+    "about": "Giới thiệu SiteKeep",
+    "update": "Có bản cập nhật {{version}}",
+    "updateDismiss": "Ẩn thông báo cập nhật",
+    "help": "Trợ giúp cho trang này",
+    "shortcuts": "Phím tắt"
+  },
+  "projectShell": {
+    "navLabel": "Điều hướng dự án",
+    "closeMenu": "Đóng trình đơn dự án",
+    "openMenu": "Trình đơn dự án",
+    "ask": "Hỏi về dự án",
+    "dismissMenu": "Đóng trình đơn",
+    "projectAdmin": "Quản trị viên dự án",
+    "projectMember": "Thành viên dự án",
+    "expand": "Mở rộng trình đơn",
+    "collapse": "Thu gọn trình đơn",
+    "expandShort": "Mở rộng",
+    "breadcrumbs": "Vị trí",
+    "projects": "Dự án"
+  },
+  "app": {
+    "loading": "Đang tải SiteKeep…"
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "unreadLabel": "Thông báo ({{count}} chưa đọc)",
+    "actions": {
+      "readAll": "Đánh dấu tất cả đã đọc",
+      "seeAll": "Xem tất cả",
+      "settings": "Cài đặt thông báo",
+      "readAllFiltered": "Đánh dấu đã đọc",
+      "clearFilters": "Xóa bộ lọc",
+      "myTasks": "Đến việc của tôi",
+      "more": "Xem thêm"
+    },
+    "otherProject": "Dự án khác",
+    "empty": "Chưa có thông báo.",
+    "allTitle": "Tất cả thông báo",
+    "accountLink": "Tất cả cài đặt tài khoản",
+    "filter": {
+      "project": "Dự án",
+      "allProjects": "Tất cả dự án",
+      "noProject": "Chưa có dự án",
+      "state": "Trạng thái",
+      "allStates": "Đã đọc và chưa đọc",
+      "unread": "Chưa đọc",
+      "read": "Đã đọc",
+      "type": "Loại",
+      "allTypes": "Tất cả loại",
+      "otherType": "Khác"
+    }
+  },
+  "privacyBanner": {
+    "link": "Trung tâm quyền riêng tư"
+  },
+  "assignee": {
+    "types": {
+      "user": "Cá nhân",
+      "company": "Đơn vị",
+      "role": "Vai trò / Nhóm"
+    },
+    "deletedRole": "(vai trò đã xóa)",
+    "roleMembers_one": "{{name}} ({{count}} người)",
+    "roleMembers_other": "{{name}} ({{count}} người)",
+    "none": "Chưa giao việc",
+    "remove": "Gỡ",
+    "choose": "Chọn…"
+  },
+  "filterBar": {
+    "placeholder": "Tìm kiếm…",
+    "search": "Tìm kiếm",
+    "removeFilter": "Bỏ bộ lọc {{filter}}",
+    "remove": "Gỡ"
+  },
+  "location": {
+    "field": "Vị trí",
+    "none": "— Chưa có vị trí —"
+  },
+  "moreMenu": {
+    "label": "Thêm"
+  },
+  "attribute": {
+    "invalid": "{{value}} (không hợp lệ)"
+  },
+  "recordCard": {
+    "due": "Hạn {{date}}"
+  },
+  "offline": {
+    "badge": {
+      "offline": "Ngoại tuyến",
+      "syncing": "Chờ gửi",
+      "attention": "Kiểm tra đồng bộ"
+    },
+    "status": {
+      "pending": "Đang chờ",
+      "error": "Thất bại",
+      "conflict": "Xung đột"
+    },
+    "kinds": {
+      "issue_create": "Tạo vấn đề",
+      "issue_update": "Thay đổi vấn đề",
+      "issue_comment": "Ý kiến về vấn đề",
+      "issue_photo": "Ảnh vấn đề",
+      "form_update": "Giá trị biểu mẫu",
+      "form_submit": "Nộp biểu mẫu",
+      "form_photo": "Ảnh biểu mẫu"
+    },
+    "conflict": {
+      "title": "Đã thay đổi trên máy chủ.",
+      "theirs": "Giữ bản trên máy chủ",
+      "mine": "Gửi bản của tôi"
+    },
+    "page": {
+      "title": "Đồng bộ",
+      "sendNow": "Gửi ngay",
+      "retry": "Thử lại",
+      "discard": "Bỏ",
+      "discardTitle": "Bỏ thay đổi",
+      "discardAll": "Bỏ tất cả",
+      "discardAllTitle": "Bỏ mọi thay đổi",
+      "empty": "Không có mục chờ gửi.",
+      "withPhoto": "Có ảnh hoặc tệp.",
+      "open": "Mở"
+    }
+  },
+  "search": {
+    "title": "Tìm trong dự án",
+    "open": "Tìm kiếm",
+    "results": "Kết quả tìm kiếm",
+    "searching": "Đang tìm…",
+    "none": "Không tìm thấy kết quả.",
+    "groups": {
+      "files": "Tệp",
+      "issues": "Vấn đề",
+      "works": "Công việc",
+      "elements": "Cấu kiện mô hình"
+    }
+  },
+  "columnChooser": {
+    "button": "Cột",
+    "hint": "Chọn cột hiển thị",
+    "reset": "Hiện tất cả"
+  },
+  "shortcuts": {
+    "title": "Phím tắt",
+    "list": "Mở / đóng danh sách",
+    "ask": "Hỏi về dự án",
+    "tab": "Di chuyển giữa nút và trường",
+    "then": "sau đó",
+    "go": {
+      "today": "Đến trang Hôm nay",
+      "works": "Đến công việc",
+      "files": "Đến hồ sơ",
+      "issues": "Đến vấn đề",
+      "viewer": "Đến trình xem mô hình",
+      "reports": "Đến báo cáo"
+    },
+    "feedback": "Mở / đóng bảng góp ý"
+  },
+  "feedback": {
+    "open": "Góp ý",
+    "tab": "Góp ý",
+    "title": "Góp ý",
+    "close": "Đóng",
+    "cancel": "Hủy",
+    "send": "Gửi",
+    "sending": "Đang gửi…",
+    "kinds": {
+      "problem": {
+        "title": "Báo sự cố",
+        "titlePlaceholder": "Mô tả ngắn lỗi gặp phải"
+      },
+      "idea": {
+        "title": "Đề xuất / góp ý",
+        "titlePlaceholder": "Tóm tắt ý tưởng hoặc câu hỏi"
+      }
+    },
+    "categories": {
+      "bug": "Lỗi",
+      "idea": "Đề xuất",
+      "question": "Câu hỏi",
+      "ux": "Trải nghiệm / thiết kế",
+      "other": "Khác"
+    },
+    "form": {
+      "kind": "Loại",
+      "category": "Danh mục",
+      "title": "Tiêu đề",
+      "optional": "(tùy chọn)",
+      "message": "Mô tả",
+      "images": "Ảnh",
+      "pick": "Chọn ảnh,",
+      "dropOrPaste": "kéo thả hoặc dán (Ctrl+V)",
+      "screenshot": "Thêm ảnh chụp trang này",
+      "capturing": "Đang chụp màn hình…",
+      "screenshotTag": "Ảnh chụp màn hình",
+      "remove": "Loại {{name}}"
+    },
+    "context": {
+      "title": "Gửi kèm lời nhắn",
+      "page": "Trang",
+      "project": "Dự án",
+      "version": "Phiên bản",
+      "devBuild": "Bản phát triển",
+      "browser": "Trình duyệt",
+      "language": "Ngôn ngữ",
+      "screen": "Màn hình · cửa sổ"
+    }
+  },
+  "theme": {
+    "title": "Giao diện",
+    "system": "Hệ thống",
+    "light": "Sáng",
+    "dark": "Tối"
+  }
+}

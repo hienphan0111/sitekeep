@@ -1,0 +1,587 @@
+{
+  "list": {
+    "title": "Dự án",
+    "description": "Chọn dự án để truy cập hồ sơ, mô hình và quy trình của bạn.",
+    "actions": {
+      "new": "Tạo dự án",
+      "refresh": "Làm mới danh sách",
+      "copyName": "Sao chép tên dự án"
+    },
+    "searchPlaceholder": "Tìm theo mã, tên hoặc mô tả dự án",
+    "filterLabel": "Lọc dự án",
+    "count_one": "{{count}} dự án",
+    "count_other": "{{count}} dự án",
+    "filteredCount_one": "{{shown}} / {{count}} dự án",
+    "filteredCount_other": "{{shown}} / {{count}} dự án",
+    "columns": {
+      "project": "Dự án",
+      "description": "Mô tả",
+      "myRole": "Vai trò của tôi",
+      "created": "Đã tạo",
+      "actions": "Thao tác"
+    },
+    "copyNameLabel": "Sao chép tên dự án {{name}}",
+    "status": {
+      "projectAdmin": "Quản trị viên dự án",
+      "member": "Thành viên"
+    },
+    "emptyFiltered": "Không có dự án phù hợp.",
+    "empty": "Chưa có dự án",
+    "emptyAdminHint": "Tạo dự án đầu tiên để bắt đầu.",
+    "emptyMemberHint": "Liên hệ quản trị viên để được thêm vào dự án."
+  },
+  "delete": {
+    "title": "Xóa dự án",
+    "label": "Xóa dự án {{name}}",
+    "confirm": "Bạn có chắc muốn xóa dự án <b>{{name}}</b>?",
+    "hint": "Dự án và dữ liệu liên quan sẽ bị gỡ khỏi danh sách dự án của người dùng.",
+    "deleting": "Đang xóa…",
+    "actions": {
+      "confirm": "Xác nhận xóa dự án"
+    }
+  },
+  "wizard": {
+    "title": "Tạo dự án",
+    "steps": {
+      "template": "Mẫu",
+      "details": "Chi tiết dự án",
+      "companies": "Đơn vị",
+      "preview": "Xem trước"
+    },
+    "template": {
+      "lead": "Mẫu thiết lập đồng thời thư mục, phân quyền, quy tắc đặt tên, thuộc tính và quy trình phê duyệt.",
+      "folders_one": "{{count}} thư mục",
+      "folders_other": "{{count}} thư mục",
+      "onDemand_one": "+{{count}} thư mục khi có tệp đầu tiên",
+      "onDemand_other": "+{{count}} thư mục khi có tệp đầu tiên",
+      "workflows_one": "{{count}} quy trình",
+      "workflows_other": "{{count}} quy trình",
+      "fromFile": {
+        "title": "Từ tệp JSON",
+        "description": "Mẫu xuất từ dự án khác (.json)",
+        "actions": {
+          "change": "Thay đổi",
+          "choose": "Chọn tệp"
+        }
+      },
+      "blank": {
+        "title": "Dự án trống",
+        "description": "Chỉ tạo thư mục gốc. Bạn có thể cấu hình phần còn lại sau."
+      }
+    },
+    "details": {
+      "fields": {
+        "code": "Mã dự án",
+        "name": "Tên dự án"
+      },
+      "codeHint": "Mã này dùng trong quy tắc đặt tên và không được chứa dấu phân cách (-).",
+      "namePlaceholder": "Ví dụ Trung tâm thương mại An Bình"
+    },
+    "companies": {
+      "lead": "Gán một đơn vị cho từng vai trò để cấp quyền thư mục và giao bước duyệt. Nếu bỏ trống, hệ thống bỏ qua quyền và chuyển bước duyệt cho quản trị viên dự án. Mã đơn vị dùng khi đặt tên hồ sơ.",
+      "empty": "Mẫu này chưa có vai trò.",
+      "columns": {
+        "role": "Vai trò",
+        "company": "Đơn vị",
+        "code": "Mã"
+      },
+      "options": {
+        "leaveEmpty": "— để trống —",
+        "newCompany": "+ Tạo đơn vị…"
+      },
+      "companyNamePlaceholder": "Tên đơn vị",
+      "companyCodeHint": "Mã đơn vị (2–8 chữ hoặc số, tùy chọn)"
+    },
+    "preview": {
+      "dimensions": {
+        "heading": "Thông số cấu trúc",
+        "hint": "Mỗi dòng là một thư mục. Sửa danh sách theo dự án rồi cập nhật bản xem trước."
+      },
+      "actions": {
+        "refresh": "Cập nhật bản xem trước"
+      },
+      "loading": "Đang chuẩn bị bản xem trước…",
+      "stats": {
+        "foldersNow_one": "thư mục tạo ngay",
+        "foldersNow_other": "thư mục tạo ngay",
+        "foldersOnDemand_one": "thư mục khi có tệp đầu tiên",
+        "foldersOnDemand_other": "thư mục khi có tệp đầu tiên",
+        "grants_one": "quyền của đơn vị",
+        "grants_other": "quyền của đơn vị",
+        "workflows_one": "quy trình phê duyệt",
+        "workflows_other": "quy trình phê duyệt",
+        "namingStandards_one": "quy tắc đặt tên",
+        "namingStandards_other": "Quy tắc đặt tên",
+        "attributes_one": "thuộc tính",
+        "attributes_other": "Thuộc tính"
+      },
+      "onDemandHint": "Thư mục hiển thị mờ sẽ được tạo khi có tệp đầu tiên hoặc khi bạn mở và chọn tạo thư mục.",
+      "allRoles": "Tất cả vai trò",
+      "namingStandard": "quy tắc đặt tên",
+      "badges": {
+        "gate": "Chỉ qua xét duyệt"
+      },
+      "grant": "{{role}}: {{level}}",
+      "collapse": "Thu gọn {{name}}",
+      "expand": "Mở rộng {{name}}"
+    },
+    "errors": {
+      "templateProblem": "Mẫu có lỗi. {{errors}}",
+      "invalidJson": "Tệp JSON không hợp lệ."
+    },
+    "progress": "Bước {{current}} / {{total}}",
+    "creating": "Đang tạo…",
+    "actions": {
+      "create": "Tạo dự án"
+    }
+  },
+  "setup": {
+    "entry": {
+      "lead": "Thiết lập từng bước hoặc tạo nhanh từ mẫu và chỉnh sửa sau.",
+      "wizard": "Thiết lập từng bước",
+      "wizardHint": "11 bước để chọn ngôn ngữ, mẫu, các bên, nhóm thực hiện, nhân sự, thư mục, mã hồ sơ, quy trình và quy tắc ISO 19650.",
+      "quick": "Tạo nhanh",
+      "quickHint": "Chọn mẫu, tên và mã dự án. Nếu chưa gán đơn vị, quản trị viên có thể nhận bước duyệt. Để phân vai từng bên, chọn Thiết lập từng bước.",
+      "copy": "Sao chép dự án",
+      "copyHint": "Sao chép thư mục, quy tắc đặt tên, vai trò, biểu mẫu và cài đặt. Có thể sao chép cả thành viên."
+    },
+    "quick": {
+      "template": "Mẫu",
+      "companyTemplate": "{{name}} (mẫu của đơn vị)"
+    },
+    "stepsLabel": "Các bước thiết lập",
+    "steps": {
+      "language": "Ngôn ngữ",
+      "template": "Mẫu",
+      "basics": "Thông tin dự án",
+      "parties": "Các bên và nhóm thực hiện",
+      "people": "Nhân sự và vai trò",
+      "folders": "Cấu trúc thư mục",
+      "naming": "Mã hồ sơ",
+      "codes": "Mã sửa đổi và mã mục đích sử dụng",
+      "workflows": "Quy trình",
+      "rules": "Quy tắc ISO 19650",
+      "summary": "Tổng hợp"
+    },
+    "stepHeading": "Bước {{current}} / {{total}} · {{name}}",
+    "restored": "Đã khôi phục thiết lập đang làm dở trên trình duyệt này.",
+    "actions": {
+      "startOver": "Làm lại"
+    },
+    "leads": {
+      "language": "Ngôn ngữ đặt tên thư mục, quy trình và danh sách của dự án. Mỗi người vẫn dùng ngôn ngữ giao diện đã chọn.",
+      "template": "Mẫu gồm thư mục, phân quyền, quy tắc đặt tên, quy trình và cấu hình ISO 19650. Các phần cần mô-đun Enterprise chưa cài sẽ được bỏ qua.",
+      "basics": "Nên dùng mã dự án ngắn vì mã này sẽ có trong mã hồ sơ.",
+      "parties": "Gán đơn vị cho từng bên để cấp quyền thư mục và giao bước duyệt. Mỗi nhóm thực hiện có khu vực WIP riêng. Chọn bên nhận nhiệm vụ chính.",
+      "people": "Thêm người có tài khoản SiteKeep vào đơn vị, nhóm thực hiện và vai trò tương ứng.",
+      "folders": "Có thể thêm thư mục con hoặc bỏ các thư mục không mang trạng thái ISO 19650.",
+      "naming": "Mỗi hồ sơ có mã duy nhất ngay từ WIP. Chỉnh danh mục mã và kiểm tra tên mẫu.",
+      "codes": "Mỗi phiên bản có mã sửa đổi và mã mục đích riêng. Bộ mã ISO mẫu dùng P01 / C01. Kiểu cũ dùng R00, R01…",
+      "workflows": "Chọn người duyệt ở mỗi bước trong bảng chuyển trạng thái và quy trình mẫu. Có thể giao cho nhóm thực hiện, vai trò hoặc quản trị viên dự án.",
+      "rules": "Bật kiểm soát để áp dụng bảng chuyển trạng thái từ đầu. Có thể giới hạn quyền xem WIP trong từng nhóm.",
+      "summary": "Máy chủ kiểm tra toàn bộ cấu hình trước khi tạo dự án."
+    },
+    "language": {
+      "legend": "Ngôn ngữ dự án",
+      "hint": {
+        "vi": "Mẫu ISO 19650 tiếng Việt có bốn nhóm và hai bước duyệt trước khi phát hành.",
+        "en": "Tên thư mục tiếng Anh, mã bộ môn A, S, M…",
+        "tr": "Tên thư mục tiếng Thổ Nhĩ Kỳ, mã bộ môn ba chữ cái (MIM, INS…)."
+      },
+      "uiNote": "Mỗi người tự chọn ngôn ngữ giao diện trong tài khoản."
+    },
+    "template": {
+      "listLabel": "Mẫu",
+      "partCount_one": "{{count}} phần",
+      "partCount_other": "{{count}} phần",
+      "brings": "Nội dung mẫu “{{name}}”",
+      "slots_one": "{{count}} bên gồm {{names}}",
+      "slots_other": "{{count}} bên gồm {{names}}",
+      "naming_one": "{{count}} quy tắc đặt tên",
+      "naming_other": "{{count}} quy tắc đặt tên",
+      "workflowList_one": "{{count}} quy trình",
+      "workflowList_other": "{{count}} quy trình",
+      "isoRules": "Áp dụng ngay các quy tắc chuyển trạng thái, WIP theo nhóm và mã hồ sơ duy nhất"
+    },
+    "parts": {
+      "part": "Phần",
+      "appliedBy": "Áp dụng bởi",
+      "include": "Bao gồm",
+      "core": "SiteKeep Community",
+      "byModule": "SiteKeep {{module}}",
+      "requiresModule": "Yêu cầu SiteKeep {{module}}",
+      "willSkip": "Máy chủ sẽ bỏ qua phần này và áp dụng phần còn lại.",
+      "always": "Luôn luôn",
+      "expected": "Dự kiến",
+      "willApply": "Sẽ áp dụng",
+      "names": {
+        "roles": "Vai trò dự án",
+        "issues": "Loại vấn đề",
+        "transmittal": "Cài đặt phiếu chuyển giao",
+        "rfi": "Cài đặt RFI",
+        "submittals": "Cài đặt hồ sơ trình duyệt",
+        "meetings": "Mẫu cuộc họp",
+        "forms": "Mẫu biểu"
+      },
+      "reasons": {
+        "module_not_installed": "Chưa cài mô-đun",
+        "module_off": "Đã tắt",
+        "unsupported": "Phiên bản mô-đun đã cài chưa hỗ trợ",
+        "error": "Thất bại"
+      }
+    },
+    "basics": {
+      "codeHint": "Chỉ dùng chữ và số, không dùng dấu phân cách ({{delimiter}}).",
+      "codeHintPlain": "Chỉ dùng chữ và số.",
+      "startDate": "Ngày bắt đầu",
+      "endDate": "Ngày kết thúc",
+      "location": "Vị trí",
+      "locationPlaceholder": "Địa chỉ công trường",
+      "client": "Chủ đầu tư",
+      "csbProjectCode": "Mã dự án ÇŞB (EK-1)",
+      "csbProjectCodeHint": "Sáu ký tự do cơ quan có thẩm quyền cấp (ví dụ 270001) cho trường Proje Kodu theo ÇŞB 2026. Để trống nếu chưa có."
+    },
+    "parties": {
+      "team": "Nhóm thực hiện",
+      "lead": "Trưởng nhóm",
+      "hasTeam": "Nhóm thực hiện",
+      "isLead": "Trưởng nhóm",
+      "companyFor": "Đơn vị của {{party}}",
+      "codeFor": "Mã của {{party}}",
+      "teamsHint": "Nhóm của bên nhận nhiệm vụ chính cho phép chia sẻ thông tin. Bên chưa gán đơn vị sẽ không có nhóm.",
+      "addHeading": "Thêm bên tham gia",
+      "partyName": "Tên bên tham gia",
+      "partyType": "Loại bên tham gia",
+      "add": "Thêm bên"
+    },
+    "people": {
+      "emails": "Địa chỉ email",
+      "emailsPlaceholder": "Nhập địa chỉ, phân cách bằng dấu phẩy hoặc xuống dòng",
+      "add": "Thêm",
+      "hint": "Thêm tài khoản hiện có và mời người chưa có tài khoản nếu bật bên dưới. Bỏ qua hộp thư chung như info@, noreply@…",
+      "empty": "Chưa thêm ai. Bạn có thể thêm sau ở Cài đặt dự án → Thành viên.",
+      "email": "Email",
+      "party": "Bên tham gia",
+      "partyFor": "Bên của {{email}}",
+      "roles": "Vai trò dự án",
+      "rolesChosen_one": "{{count}} vai trò",
+      "rolesChosen_other": "{{count}} vai trò",
+      "rolesNone": "Chọn vai trò",
+      "noRoles": "Mẫu chưa có vai trò cho bên này.",
+      "admin": "Quản trị viên",
+      "isAdmin": "Quản trị viên dự án",
+      "ownCompany": "Đơn vị của họ",
+      "noAccount": "Email chưa có tài khoản SiteKeep. Đã tắt lời mời nên không thêm.",
+      "groupAddress": "Bỏ qua hộp thư chung.",
+      "invite": "Mời người chưa có tài khoản",
+      "inviteLanguage": "Ngôn ngữ thư mời",
+      "inviteLanguageDefault": "Ngôn ngữ hệ thống",
+      "languages": {
+        "en": "Tiếng Anh",
+        "tr": "Tiếng Thổ Nhĩ Kỳ"
+      },
+      "inviteHint": "Họ sẽ tham gia với tư cách thành viên được mời qua email hoặc liên kết bạn gửi. Lời mời có hiệu lực 14 ngày.",
+      "noInviteHint": "Chỉ liệt kê người chưa có tài khoản, chưa thêm họ vào dự án.",
+      "willInvite": "Chưa có tài khoản, sẽ mời",
+      "namePlaceholder": "Tên (tùy chọn)",
+      "nameFor": "Tên của {{email}}",
+      "import": {
+        "choose": "Nhập CSV / Excel…",
+        "file": "Tệp nhân sự (CSV hoặc Excel)",
+        "hint": "Các cột gồm E-mail, Name, Company (hoặc Party), Role, Task team. Dòng đầu là tiêu đề.",
+        "reading": "Đang đọc tệp…",
+        "tooBig": "Tệp lớn hơn 2 MB.",
+        "summary_one": "{{file}} có {{count}} dòng, có thể thêm {{usable}}.",
+        "summary_other": "{{file}} có {{count}} dòng, có thể thêm {{usable}}.",
+        "line": "Dòng",
+        "outcome": "Kết quả",
+        "outcomes": {
+          "error": "Chưa thêm",
+          "group_address": "Bỏ qua hộp thư chung",
+          "added": "Đã thêm tài khoản hiện có",
+          "invite": "Đã mời người chưa có tài khoản",
+          "no_account": "Chưa có tài khoản, chỉ liệt kê"
+        },
+        "add_one": "Thêm {{count}} người",
+        "add_other": "Thêm {{count}} người"
+      }
+    },
+    "folders": {
+      "addHeading": "Thêm thư mục",
+      "parent": "Bên dưới",
+      "chooseParent": "Chọn thư mục",
+      "name": "Tên thư mục",
+      "add": "Thêm thư mục",
+      "removeHeading": "Loại thư mục khỏi mẫu",
+      "removeLabel": "Thư mục",
+      "chooseRemove": "Chọn thư mục",
+      "leaveOut": "Bỏ qua",
+      "keep": "Giữ lại",
+      "limits": "Giữ thư mục mang trạng thái ISO 19650, thư mục tự sinh và các thư mục dùng để lưu trữ, nhận bản duyệt hoặc lưu biên bản.",
+      "preview": "Cây thư mục",
+      "counts": "Tạo ngay {{now}} thư mục, tạo {{later}} thư mục khi có tệp đầu tiên."
+    },
+    "naming": {
+      "none": "Mẫu chưa có quy tắc đặt tên.",
+      "fields_one": "{{count}} trường, phân cách bằng {{delimiter}}",
+      "fields_other": "{{count}} trường, phân cách bằng {{delimiter}}",
+      "show": "Các trường của",
+      "field": "Trường",
+      "type": "Loại",
+      "values": "Mã",
+      "types": {
+        "list": "Danh sách",
+        "text": "Văn bản",
+        "number": "Số"
+      },
+      "codesOf": "Mã của {{field}}",
+      "codesHint_one": "{{count}} mã. Mỗi dòng ghi mã trước, mô tả sau.",
+      "codesHint_other": "{{count}} mã. Mỗi dòng ghi mã trước, mô tả sau.",
+      "fromParties": "từ mã dự án và các bên",
+      "digits_one": "{{count}} chữ số",
+      "digits_other": "{{count}} chữ số",
+      "freeText": "Văn bản tự do",
+      "sample": "Tên mẫu",
+      "sampleOk": "Tên mẫu đúng quy tắc.",
+      "textLength_one": "{{count}} ký tự",
+      "textLength_other": "{{count}} ký tự",
+      "charset": {
+        "alphanumeric": "A–Z, 0–9",
+        "alphabetic": "A–Z",
+        "numeric": "0–9"
+      },
+      "suggested": "Đề xuất {{codes}}",
+      "dependsOn": "Phụ thuộc vào {{field}}",
+      "notInCode": "không thuộc mã hồ sơ",
+      "fromCsbCode": "từ mã dự án ÇŞB",
+      "maxLength": "Tối đa {{count}} ký tự, không tính đuôi tệp."
+    },
+    "codes": {
+      "suitability": "Mã mục đích sử dụng",
+      "revision": "Lần sửa đổi",
+      "customHint": "Có thể thiết lập mã mục đích riêng trong Cài đặt dự án → CDE."
+    },
+    "workflows": {
+      "transitions": "Chuyển trạng thái (ISO 19650)",
+      "transitionWorkflow": "Quy trình cho {{transition}}",
+      "team": "Nhóm {{name}}",
+      "role": "Vai trò {{name}}",
+      "days": "Số ngày",
+      "rule": "Quy tắc",
+      "approvers": "Người duyệt",
+      "removeApprover": "Loại {{name}}",
+      "addApprover": "+ Thêm người duyệt…",
+      "addApproverTo": "Thêm người duyệt cho {{step}}",
+      "byAttribute": "và theo {{attribute}} của tệp"
+    },
+    "rules": {
+      "enforceOff": "Đang tắt. Quy tắc được lưu và quản trị viên có thể bật sau.",
+      "adminSeesWipHint": "Khi chỉ nhóm phụ trách được xem WIP, quản trị viên ngoài nhóm chỉ có thể xem nếu bật mục này."
+    },
+    "summary": {
+      "project": "Dự án",
+      "language": "Ngôn ngữ",
+      "template": "Mẫu",
+      "dates": "Ngày tháng",
+      "people": "Nhân sự",
+      "teams": "Nhóm thực hiện",
+      "noCompany": "chưa có đơn vị nên chưa có nhóm",
+      "check": "Kiểm tra",
+      "ready": "Cấu hình hợp lệ. Có thể tạo dự án.",
+      "parts": "Thành phần mẫu",
+      "invitations": "Lời mời",
+      "inviteOn": "Mời người chưa có tài khoản ({{language}})",
+      "inviteOff": "Đang tắt. Không thêm người chưa có tài khoản.",
+      "peopleCheck": "Nhân sự"
+    },
+    "report": {
+      "created": "Đã tạo dự án {{code}} · {{name}}.",
+      "parts": "Nội dung đã thiết lập",
+      "status": "Trạng thái",
+      "notes": "Ghi chú",
+      "count_one": "({{count}} bản ghi)",
+      "count_other": "({{count}} bản ghi)",
+      "statuses": {
+        "applied": "Đã áp dụng",
+        "partial": "Đã áp dụng một phần",
+        "skipped": "Đã bỏ qua",
+        "failed": "Thất bại"
+      },
+      "people": "Nhân sự",
+      "personStatus": {
+        "added": "Đã thêm",
+        "no_account": "Chưa có tài khoản",
+        "group_address": "Hộp thư chung",
+        "invite": "Sẽ mời",
+        "invited": "Đã mời"
+      },
+      "open": "Mở dự án",
+      "moduleSteps": "Các bước mô-đun"
+    },
+    "problems": {
+      "language": "Chọn ngôn ngữ dự án.",
+      "template": "Chọn mẫu.",
+      "templateLoading": "Đang tải mẫu…",
+      "codeRequired": "Nhập mã dự án.",
+      "codeChars": "Mã dự án chỉ được chứa chữ, số, dấu gạch dưới và dấu chấm.",
+      "codeLength": "Mã dự án dài quá 40 ký tự.",
+      "nameRequired": "Nhập tên dự án.",
+      "teamSlot": "Không xác định được bên của nhóm {{slot}}.",
+      "slotCode": "Mã bên {{code}} chỉ được chứa chữ in hoa và số.",
+      "emailRequired": "Điền hoặc xóa các dòng email trống.",
+      "standard": "Mẫu thiếu quy tắc đặt tên {{name}}."
+    },
+    "copy": {
+      "lead": "Tạo dự án mới từ cấu trúc của dự án bạn quản trị. Không sao chép tệp và bản ghi.",
+      "source": "Dự án nguồn",
+      "chooseSource": "Chọn dự án",
+      "members": "Sao chép cả thành viên, đơn vị và vai trò",
+      "notCopied": "Không sao chép tệp, bản ghi, lịch sử. Chỉ sao chép thành viên nếu đánh dấu ở trên."
+    }
+  },
+  "restore": {
+    "action": "Khôi phục dự án",
+    "title": "Khôi phục từ bản xuất",
+    "hint": "Tải gói ZIP xuất từ SiteKeep để tạo dự án mới gồm tệp, phiên bản, mã, thư mục, trạng thái, quyền, vai trò, nhóm và vấn đề. Thành viên được đối chiếu theo email. Người chưa có tài khoản chỉ được liệt kê. Gói bị thay đổi hoặc hỏng sẽ bị từ chối.",
+    "file": "Gói dữ liệu (ZIP)",
+    "code": "Mã dự án mới",
+    "name": "Tên dự án (để trống để dùng tên trong gói)",
+    "start": "Tải lên và khôi phục",
+    "uploading": "Đang tải lên…",
+    "verifying": "Đang kiểm tra tổng kiểm {{done}} / {{total}}",
+    "importing": "Đang khôi phục {{done}} / {{total}} phiên bản",
+    "queued": "Đã xếp hàng",
+    "failed": "Khôi phục thất bại. {{error}}",
+    "done": "Đã khôi phục dự án {{code}} với {{files}} tệp, {{versions}} phiên bản, {{topics}} vấn đề và {{members}} thành viên.",
+    "unknownUsers": "Người chưa có tài khoản trên hệ thống. Hãy thêm họ và gán vai trò.",
+    "unknownCompanies": "Các đơn vị chưa khớp",
+    "skippedGrants_one": "Đã bỏ qua {{count}} quyền thư mục vì không khớp người, đơn vị hoặc vai trò.",
+    "skippedGrants_other": "Đã bỏ qua {{count}} quyền thư mục vì không khớp người, đơn vị hoặc vai trò.",
+    "missingVersions": "Có {{count}} phiên bản thiếu dữ liệu trong gói.",
+    "warnings": "Ghi chú",
+    "open": "Mở dự án",
+    "close": "Đóng"
+  },
+  "bridges": {
+    "title": "Liên kết giữa các dự án",
+    "help": "Thư mục, vấn đề, bảng tổng hợp và biểu mẫu đã duyệt từ dự án khác chỉ cho phép đọc. Người quản trị cả hai dự án có thể chia sẻ. Mỗi bên đều có thể thu hồi.",
+    "off": "Liên kết giữa các dự án đang tắt. Quản trị viên có thể bật tại Trung tâm quyền riêng tư → Kết nối bên ngoài.",
+    "incoming": "Chia sẻ đến dự án này",
+    "outgoing": "Chia sẻ từ dự án này",
+    "noIncoming": "Chưa có dữ liệu chia sẻ đến dự án này.",
+    "noFiles": "Thư mục chia sẻ chưa có tệp.",
+    "noView": "Không thể hiển thị mục này vì mô-đun tương ứng chưa bật.",
+    "from": "từ {{project}}",
+    "readOnly": "Chỉ đọc",
+    "revoked": "Đã thu hồi ({{at}})",
+    "choose": "Chọn…",
+    "noTargets": "Bạn không quản trị dự án nào khác",
+    "share": "Chia sẻ",
+    "downloadOf": "Tải {{name}}",
+    "kinds": {
+      "folder": "Thư mục",
+      "issue": "Vấn đề"
+    },
+    "fields": {
+      "kind": "Nội dung chia sẻ",
+      "source": "Từ dự án này",
+      "target": "Dự án đích"
+    },
+    "columns": {
+      "name": "Tệp",
+      "path": "Thư mục con",
+      "version": "Phiên bản",
+      "size": "Kích thước",
+      "download": "Tải xuống"
+    },
+    "revoke": {
+      "title": "Thu hồi chia sẻ",
+      "message": "Ngừng hiển thị {{label}} trong {{project}}?",
+      "action": "Thu hồi",
+      "label": "Ngừng chia sẻ {{label}}"
+    }
+  },
+  "assets": {
+    "title": "Tài sản",
+    "help": "Hồ sơ thiết bị và lắp đặt gồm mã, vị trí, trạng thái, cấu kiện và hồ sơ liên quan.",
+    "new": "+ Tạo tài sản",
+    "export": "Tải CSV",
+    "search": "Tìm mã, tên, vị trí hoặc số sê-ri",
+    "allStatuses": "Tất cả trạng thái",
+    "empty": "Chưa có tài sản. Thêm tài sản hoặc liên kết cấu kiện bằng GlobalId.",
+    "noMatch": "Không có tài sản phù hợp.",
+    "actions": "Thao tác",
+    "showInModel": "Hiện trên mô hình",
+    "documentsCount_one": "{{count}} hồ sơ",
+    "documentsCount_other": "{{count}} hồ sơ",
+    "editOf": "Mở tài sản {{code}}",
+    "deleteOf": "Xóa tài sản {{code}}",
+    "removeDoc": "Bỏ liên kết {{name}}",
+    "noDocs": "Chưa liên kết hồ sơ.",
+    "docSearch": "Tìm và liên kết hồ sơ",
+    "fields": {
+      "code": "Mã",
+      "name": "Tên",
+      "category": "Danh mục",
+      "status": "Trạng thái",
+      "location": "Vị trí",
+      "modelGuid": "Cấu kiện (GlobalId)",
+      "manufacturer": "Nhà sản xuất",
+      "modelNo": "Mô hình",
+      "serialNo": "Số sê-ri",
+      "installedOn": "Ngày lắp đặt",
+      "warrantyUntil": "Hết bảo hành",
+      "notes": "Ghi chú",
+      "documents": "Hồ sơ"
+    },
+    "status": {
+      "planned": "Theo kế hoạch",
+      "installed": "Đã lắp đặt",
+      "in_service": "Đang sử dụng",
+      "out_of_service": "Ngừng sử dụng",
+      "removed": "Đã tháo dỡ"
+    },
+    "dialog": {
+      "new": "Tạo tài sản",
+      "edit": "Tài sản {{code}}"
+    },
+    "delete": {
+      "title": "Xóa tài sản",
+      "message": "Xóa {{code}} · {{name}}? Không thể hoàn tác.",
+      "action": "Xóa"
+    }
+  },
+  "gettingStarted": {
+    "title": "Bắt đầu",
+    "progress": "Đã xong {{done}} / {{total}}",
+    "hide": "Ẩn",
+    "done": "Hoàn tất",
+    "steps": {
+      "members": {
+        "title": "Thêm thành viên",
+        "body": "Mời các bên tham gia, chọn đơn vị và vai trò.",
+        "action": "Thêm thành viên"
+      },
+      "folderStructure": {
+        "title": "Thiết lập cấu trúc thư mục",
+        "body": "Tạo thư mục theo bộ môn hoặc khu vực và phân quyền từng thư mục.",
+        "action": "Đến thư mục"
+      },
+      "naming": {
+        "title": "Thiết lập quy tắc đặt tên",
+        "body": "Chọn quy tắc đặt tên (ISO 19650, ÇŞB…) để kiểm tra khi tải lên.",
+        "action": "Mở quy tắc đặt tên"
+      },
+      "upload": {
+        "title": "Tải tệp đầu tiên",
+        "body": "Tải lên bản vẽ, mô hình hoặc tài liệu. Hệ thống tự lưu các phiên bản.",
+        "action": "Tải tệp lên"
+      },
+      "review": {
+        "title": "Bắt đầu xét duyệt lần đầu",
+        "body": "Trình tệp theo quy trình duyệt. Mọi bước và quyết định đều được ghi lại.",
+        "action": "Bắt đầu xét duyệt"
+      }
+    }
+  }
+}

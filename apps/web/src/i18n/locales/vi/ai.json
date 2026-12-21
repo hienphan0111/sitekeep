@@ -1,0 +1,52 @@
+{
+  "actions": {
+    "cancel": "Hủy"
+  },
+  "mode": {
+    "options": {
+      "off": "Tắt"
+    }
+  },
+  "presets": {
+    "cost": {
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Cao"
+    }
+  },
+  "modelAsk": {
+    "aria": {
+      "model": "Mô hình",
+      "question": "Câu hỏi"
+    },
+    "messages": {
+      "searching": "Đang tìm…"
+    },
+    "badges": {
+      "ai": "AI",
+      "filter": "Lọc"
+    },
+    "unnamed": "(chưa đặt tên)",
+    "display": {
+      "options": {
+        "color": "Màu",
+        "none": "Ẩn"
+      }
+    },
+    "fields": {
+      "type": "Loại",
+      "name": "Tên",
+      "material": "Vật liệu",
+      "storey": "Tầng",
+      "class": "Lớp"
+    }
+  },
+  "filterBuilder": {
+    "aria": {
+      "addClass": "Thêm cấp",
+      "field": "Trường",
+      "value": "Giá trị"
+    },
+    "placeholder": "Giá trị"
+  }
+}

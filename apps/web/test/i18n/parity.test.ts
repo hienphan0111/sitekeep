@@ -130,7 +130,13 @@ describe("switching language", () => {
       expect(i18n.t("labels:issueStatus.open")).toBe("Açık");
       expect(formatDay("2026-10-24")).toBe("24.10.2026");
       expect(formatNumber(1234.5)).toBe("1.234,5");
-      expect(await setLanguage("xx", { persist: false })).toBe("en");
+      expect(await setLanguage("xx", { persist: false })).toBe("vi");
+      expect(await setLanguage("vi-VN", { persist: false })).toBe("vi");
+      expect(currentIntlLocale()).toBe("vi-VN");
+      expect(i18n.t("cde:states.published")).toBe("Đã phát hành");
+      expect(i18n.t("documents:startReview.title")).toBe("Bắt đầu xét duyệt");
+      expect(i18n.t("coordination:bcfImport.title")).toBe("Nhập BCF");
+      expect(i18n.t("labels:issueStatus.open")).toBe("Đang mở");
       expect(await setLanguage("tr-TR", { persist: false })).toBe("tr");
     } finally {
       await setLanguage("tr", { persist: false });

@@ -1,0 +1,131 @@
+{
+  "errors": {
+    "archiveFolderUnknown": "Thư mục lưu trữ không thuộc dự án.",
+    "namingStandardUnknown": "Quy tắc đặt tên không thuộc dự án.",
+    "duplicateTransition": "Quy tắc chuyển {{transition}} bị lặp.",
+    "sameState": "Quy tắc {{transition}} không thay đổi trạng thái.",
+    "workflowOnlyForReview": "Chỉ được gán quy trình xét duyệt cho chuyển đổi qua xét duyệt ({{transition}}).",
+    "workflowUnknown": "Quy tắc chuyển tham chiếu đến quy trình ngoài dự án."
+  },
+  "documentCode": {
+    "taken": "Mã {{code}} đã thuộc về hồ sơ {{path}}. Hãy dùng mã khác hoặc tải phiên bản mới của hồ sơ đó.",
+    "renameLocked": "Hồ sơ đã có bản chia sẻ ({{path}}). Chỉ quản trị viên dự án mới được đổi tên và phải nêu lý do.",
+    "renameReasonRequired": "Phải nêu lý do khi đổi tên hồ sơ đã chia sẻ."
+  },
+  "teams": {
+    "errors": {
+      "reasonRequired": "Thư mục WIP thuộc nhóm “{{team}}”. Cần nêu lý do cấp ngoại lệ cho người ngoài nhóm.",
+      "notWip": "Chỉ thư mục WIP mới được giao cho nhóm thực hiện."
+    },
+    "entities": {
+      "team": "Nhóm thực hiện"
+    }
+  },
+  "codes": {
+    "errors": {
+      "suitabilityUnknown": "Mã mục đích {{value}} không thuộc bộ mã {{scheme}}. Mã hợp lệ gồm {{allowed}}.",
+      "suitabilityState": "Không dùng được mã mục đích {{value}} khi {{state}}. Mã hợp lệ gồm {{allowed}}.",
+      "revisionFormat": "Mã sửa đổi {{value}} sai quy tắc {{scheme}}. Dạng hợp lệ là {{allowed}}.",
+      "revisionState": "Không thể dùng mã sửa đổi {{value}} ở trạng thái {{state}}. Dạng hợp lệ là {{allowed}}.",
+      "reasonRequired": "Phải nêu lý do khi sửa mã ở trạng thái {{state}}.",
+      "adminRequired": "Chỉ quản trị viên dự án được sửa mã ở trạng thái {{state}}.",
+      "noEditPermission": "Cần quyền chỉnh sửa thư mục để đổi mã phiên bản này."
+    },
+    "states": {
+      "wip": "Đang thực hiện",
+      "shared": "Đã chia sẻ",
+      "published": "Đã phát hành",
+      "archived": "Lưu trữ",
+      "none": "thư mục chưa có trạng thái"
+    },
+    "schemes": {
+      "iso_uk_na": "ISO 19650 UK NA",
+      "legacy_r": "kiểu cũ R00",
+      "custom": "Tùy chỉnh",
+      "letter_rev": "sửa đổi theo chữ cái"
+    },
+    "fields": {
+      "suitability": "Mục đích sử dụng",
+      "revision": "Lần sửa đổi"
+    }
+  },
+  "transitions": {
+    "uploadNeedsReview": "Không thể ghi trực tiếp vào {{state}}. Hồ sơ phải chuyển từ {{from}} qua {{workflow}}. Hãy tải lên WIP rồi trình duyệt.",
+    "uploadForbidden": "Quy tắc ISO 19650 của dự án không cho phép ghi trực tiếp vào {{state}}.",
+    "moveNeedsReview": "Chỉ được chuyển từ {{from}} sang {{to}} qua {{workflow}}. Không thể di chuyển trực tiếp.",
+    "moveAutomatic": "Chỉ hệ thống được chuyển từ {{from}} sang {{to}}.",
+    "moveForbidden": "Quy tắc ISO 19650 của dự án không cho phép chuyển từ {{from}} sang {{to}}.",
+    "leaveForbidden": "Không thể di chuyển hồ sơ ở trạng thái {{from}} ra ngoài các trạng thái CDE.",
+    "reasonRequired": "Phải nêu lý do chuyển trạng thái.",
+    "namedWorkflow": "quy trình xét duyệt “{{name}}”",
+    "anyReview": "một đợt xét duyệt đã được chấp thuận",
+    "reviewNotAllowed": "Dự án không cho phép xét duyệt từ {{from}} sang {{to}}.",
+    "reviewWrongWorkflow": "Để chuyển từ {{from}} sang {{to}}, hãy chọn {{workflow}} theo quy tắc của dự án.",
+    "overrideReasonRequired": "Phải nêu lý do dùng ngoại lệ.",
+    "overrideSameFolder": "Tệp đã ở trong thư mục này."
+  },
+  "notifications": {
+    "returned": "{{name}} bị trả lại sau đợt {{review}}",
+    "outcome": {
+      "rejected": "Đã từ chối. Hồ sơ trở về WIP với mã S0.",
+      "revise": "Chỉnh sửa và trình lại. Hồ sơ trở về WIP với mã S0."
+    }
+  },
+  "deliveryPlan": {
+    "entities": {
+      "milestone": "Mốc chuyển giao",
+      "deliverable": "Sản phẩm dự kiến",
+      "team": "Nhóm thực hiện"
+    },
+    "errors": {
+      "notAllowed": "Chỉ quản trị viên dự án và trưởng nhóm “{{team}}” được sửa kế hoạch của nhóm.",
+      "noTeam": "Chọn nhóm chịu trách nhiệm về sản phẩm.",
+      "codeRequired": "Nhập mã hồ sơ dự kiến.",
+      "titleRequired": "Nhập tiêu đề sản phẩm.",
+      "codeTaken": "Đã có mã {{code}} trong kế hoạch của dự án.",
+      "codeNaming": "Mã {{code}} không đúng quy tắc “{{standard}}”. {{errors}}",
+      "dueOrder": "Hạn phát hành ({{published}}) sớm hơn hạn chia sẻ ({{shared}}).",
+      "milestoneUnknown": "Mốc này không thuộc dự án.",
+      "milestoneTaken": "Đã có mốc tên “{{name}}”.",
+      "suitabilityUnknown": "Mã mục đích {{value}} không thuộc dự án.",
+      "revisionUnknown": "Mã sửa đổi {{value}} sai quy tắc của dự án.",
+      "leadNotMember": "Trưởng nhóm phải là thành viên của nhóm.",
+      "fileType": "Chọn tệp Excel (.xlsx) hoặc CSV.",
+      "fileUnreadable": "Không đọc được bảng tính.",
+      "noCodeColumn": "Hàng đầu phải có cột mã hồ sơ (“Mã hồ sơ” hoặc “Document Code”).",
+      "empty": "Không có dòng dữ liệu dưới tiêu đề.",
+      "tooManyRows": "Tệp có hơn {{max}} dòng.",
+      "rowTeamUnknown": "Nhóm “{{team}}” không thuộc dự án.",
+      "rowDate": "{{column}} có giá trị “{{value}}” sai định dạng ngày. Dùng YYYY-MM-DD hoặc DD.MM.YYYY.",
+      "rowTarget": "{{milestone}}: {{error}}",
+      "rowDuplicate": "Mã hồ sơ {{code}} bị lặp trong tệp."
+    },
+    "columns": {
+      "code": "Mã hồ sơ",
+      "title": "Tiêu đề",
+      "team": "Nhóm thực hiện",
+      "discipline": "Bộ môn",
+      "docType": "Loại",
+      "dueShared": "Hạn chia sẻ",
+      "duePublished": "Hạn phát hành",
+      "notes": "Ghi chú",
+      "status": "Trạng thái",
+      "late": "Trễ hạn",
+      "document": "Hồ sơ"
+    },
+    "statuses": {
+      "not_started": "Chưa bắt đầu",
+      "wip": "Đang thực hiện",
+      "shared": "Đã chia sẻ",
+      "published": "Đã phát hành"
+    },
+    "late": {
+      "shared": "Chưa chia sẻ đúng hạn",
+      "published": "Chưa phát hành đúng hạn"
+    },
+    "sheetName": "Kế hoạch chuyển giao thông tin",
+    "fileName": "ke-hoach-chuyen-giao",
+    "milestonesSheet": "Mốc chuyển giao",
+    "noTeam": "(chưa có nhóm)"
+  }
+}

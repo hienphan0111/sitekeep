@@ -65,7 +65,7 @@ export function ProjectSetupWizard({ onCancel, onCreated }: { onCancel(): void; 
   const { t, i18n } = useTranslation(["projects", "common"]);
   const { user } = useAuth();
   const userId = user?.id ?? "anonymous";
-  const uiLanguage = i18n.language.slice(0, 2) === "tr" ? "tr" : "en";
+  const uiLanguage = i18n.language.split("-")[0] ?? "en";
   const [restored] = useState<SetupDraft | null>(() => loadDraft(userId));
   const [draft, setDraft] = useState<SetupDraft>(() => restored ?? emptyDraft(uiLanguage));
   const [showRestored, setShowRestored] = useState(!!restored && restored.step > 0);

@@ -1,0 +1,25 @@
+{
+  "antet": {
+    "revisionTable": "bảng sửa đổi"
+  },
+  "columns": {
+    "no": "Số",
+    "page": "Trang",
+    "type": "Loại",
+    "discipline": "Bộ môn",
+    "description": "Mô tả",
+    "confidence": "Độ tin cậy"
+  },
+  "export": {
+    "fileSuffix": "Hồ sơ trình duyệt",
+    "sheet": "Hồ sơ trình duyệt"
+  },
+  "register": {
+    "types": {
+      "ip": "Tiến độ"
+    }
+  },
+  "suggest": {
+    "revisionAttributeName": "Lần sửa đổi"
+  }
+}

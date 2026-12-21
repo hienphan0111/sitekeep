@@ -1,6 +1,6 @@
 /**
  * ISO19650 acceptance scenario (ISO-13, docs/compliance/ISO19650.md "Acceptance scenario"): one
- * project created from the ISO 19650 template ("iso19650-temel", enforcement on) walked through the
+ * project created from the ISO 19650 templates (basic and Vietnamese, enforcement on) walked through the
  * acceptance criteria of ISO-1 … ISO-5 in sequence, as four parties (client, consultant, designer,
  * contractor) would use it:
  *
@@ -34,20 +34,6 @@ let handle: DbHandle;
 let app: FastifyInstance;
 let dataDir: string;
 const PW = "Sifre-1234567";
-
-beforeAll(async () => {
-  dataDir = mkdtempSync(path.join(os.tmpdir(), "7dcde-iso-acceptance-"));
-  handle = await openDb("memory://");
-  const storage = new LocalStorage(path.join(dataDir, "storage"));
-  app = await buildApp({ db: handle.db, storage, jobs: new JobQueue(handle.db, storage) });
-  await handle.db.insert(users).values({ email: "admin@7d.test", name: "Admin", passwordHash: await hashPassword(PW), isAdmin: true });
-});
-
-afterAll(async () => {
-  await app.close();
-  await handle.close();
-  rmSync(dataDir, { recursive: true, force: true });
-});
 
 async function login(email: string): Promise<string> {
   const res = await app.inject({ method: "POST", url: "/api/v1/auth/login", payload: { email, password: PW } });
@@ -108,7 +94,26 @@ async function actionsOn(targetId: string) {
   return rows.map((r) => r.action);
 }
 
-describe("ISO19650-1 12 / -2 5.1.7 acceptance: one ISO template project, enforcement on", () => {
+const acceptanceTemplates = [
+  ["iso19650-temel", "Tasarımcı", "Yüklenici", "ISO 19650 Kodlama"],
+  ["iso19650-vi", "Đơn vị thiết kế", "Nhà thầu", "Mã hồ sơ ISO 19650"],
+] as const;
+
+describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (templateId, designerFolder, contractorFolder, standardName) => {
+  beforeAll(async () => {
+    dataDir = mkdtempSync(path.join(os.tmpdir(), "7dcde-iso-acceptance-"));
+    handle = await openDb("memory://");
+    const storage = new LocalStorage(path.join(dataDir, "storage"));
+    app = await buildApp({ db: handle.db, storage, jobs: new JobQueue(handle.db, storage) });
+    await handle.db.insert(users).values({ email: "admin@7d.test", name: "Admin", passwordHash: await hashPassword(PW), isAdmin: true });
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await handle.close();
+    rmSync(dataDir, { recursive: true, force: true });
+  });
+
   let admin: Api, client: Api, consultant: Api, designer: Api, contractor: Api;
   let pid: string;
   let settings: CdeSettingsDto;
@@ -164,7 +169,7 @@ describe("ISO19650-1 12 / -2 5.1.7 acceptance: one ISO template project, enforce
       const u = await admin.post("/users", { email: `${who}@iso.test`, name: who, password: PW, companyId: c.body.id });
       expect(u.status, JSON.stringify(u.body)).toBe(200);
     }
-    const r = await admin.post("/projects/from-template", { code: "ACC", name: "ISO acceptance", templateId: "iso19650-temel", slotCompanies });
+    const r = await admin.post("/projects/from-template", { code: "ACC", name: "ISO acceptance", templateId, language: templateId === "iso19650-vi" ? "vi" : "tr", slotCompanies });
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     pid = r.body.id;
     for (const [, who] of parties) expect((await admin.post(`${P()}/members`, { email: `${who}@iso.test` })).status).toBe(200);
@@ -190,15 +195,16 @@ describe("ISO19650-1 12 / -2 5.1.7 acceptance: one ISO template project, enforce
     F.published = top("published");
     F.archived = top("archived");
     expect(settings.archiveFolderId).toBe(F.archived);
-    F.wipDesigner = all.find((f) => f.parentId === F.wip && f.name === "Tasarımcı")!.id;
-    F.wipContractor = all.find((f) => f.parentId === F.wip && f.name === "Yüklenici")!.id;
+    F.wipDesigner = all.find((f) => f.parentId === F.wip && f.name === designerFolder)!.id;
+    F.wipContractor = all.find((f) => f.parentId === F.wip && f.name === contractorFolder)!.id;
     const teams = (await admin.get(`${P()}/roles`)).body.filter((t: { kind: string }) => t.kind === "task_team");
     expect(teams.map((t: { code: string }) => t.code).sort()).toEqual(["IDR", "MSV", "TSR", "YKL"]);
 
     // Configuration step (docs/compliance/ISO19650.md "How to enable"): register document codes
     // from WIP on, with the template's naming standard as the project's container standard.
     const standards = (await admin.get(`${P()}/naming-standards`)).body as { id: string; definition: { name: string } }[];
-    const iso = standards.find((s) => s.definition.name === "ISO 19650 Kodlama")!;
+    const iso = standards.find((s) => s.definition.name === standardName)!;
+    if (templateId === "iso19650-vi") expect(settings.containerStandardId).toBe(iso.id);
     expect((await admin.put(`${P()}/cde/settings`, { containerStandardId: iso.id })).status).toBe(200);
     settings = (await admin.get(`${P()}/cde/settings`)).body;
     expect(settings).toMatchObject({ enforceTransitions: true, containerStandardId: iso.id });

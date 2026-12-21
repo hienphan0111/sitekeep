@@ -100,6 +100,7 @@ describe("server translation files", () => {
 
 describe("language of a reader", () => {
   it("follows Accept-Language with quality values and falls back", () => {
+    expect(fromAcceptLanguage("vi-VN,vi;q=0.9,en;q=0.8")).toBe("vi");
     expect(fromAcceptLanguage("tr-TR,tr;q=0.9,en;q=0.8")).toBe("tr");
     expect(fromAcceptLanguage("de-DE,en;q=0.5")).toBe("en");
     expect(fromAcceptLanguage("de-DE")).toBeNull();
@@ -147,6 +148,7 @@ describe("errors and notifications per reader", () => {
   it("answers an error in the web app's language, else the profile's, else Accept-Language", async () => {
     const bad = (lang?: string) =>
       app.inject({ method: "PATCH", url: "/api/v1/me/prefs", headers: { cookie, ...(lang ? { "accept-language": lang } : {}) }, payload: { language: "Türkçe" } });
+    expect((await bad("vi-VN")).json().message).toBe("Yêu cầu không hợp lệ.");
     expect((await bad("en")).json().message).toBe("Invalid request.");
     expect((await bad("tr-TR,tr;q=0.9")).json().message).toBe("Geçersiz istek.");
     // No header: the profile decides (tests run with CDE_DEFAULT_LANGUAGE=tr).

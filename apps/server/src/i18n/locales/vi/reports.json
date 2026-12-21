@@ -1,0 +1,219 @@
+{
+  "datasets": {
+    "files": {
+      "label": "Tệp",
+      "fields": {
+        "name": "Tên tệp",
+        "folder": "Thư mục",
+        "folderPath": "Đường dẫn thư mục",
+        "folderState": "Trạng thái ISO 19650",
+        "uploader": "Người tải lên gần nhất",
+        "securityClass": "Cấp bảo mật"
+      }
+    },
+    "versions": {
+      "fields": {
+        "file": "Tên tệp",
+        "folderPath": "Đường dẫn thư mục",
+        "folderState": "Trạng thái ISO 19650",
+        "version": "Số phiên bản",
+        "uploader": "Người tải lên",
+        "uploaderCompany": "Đơn vị tải lên",
+        "uploadedAt": "Ngày tải lên"
+      }
+    },
+    "markups": {
+      "label": "Đánh dấu",
+      "fields": {
+        "file": "Tên tệp",
+        "folderPath": "Đường dẫn thư mục",
+        "folderState": "Trạng thái ISO 19650",
+        "version": "Số phiên bản",
+        "page": "Trang",
+        "createdAt": "Đã tạo",
+        "updatedAt": "Đã cập nhật",
+        "status": "Trạng thái"
+      }
+    },
+    "issues": {
+      "label": "Vấn đề",
+      "fields": {
+        "number": "Số",
+        "title": "Tiêu đề",
+        "status": "Trạng thái",
+        "priority": "Ưu tiên",
+        "type": "Loại",
+        "assignee": "Người phụ trách",
+        "createdBy": "Người tạo",
+        "dueDate": "Hạn xử lý",
+        "createdAt": "Đã tạo",
+        "updatedAt": "Đã cập nhật"
+      }
+    },
+    "activity": {
+      "fields": {
+        "at": "Thời gian",
+        "action": "Thao tác"
+      }
+    },
+    "members": {
+      "label": "Thành viên dự án",
+      "fields": {
+        "name": "Tên",
+        "company": "Đơn vị"
+      }
+    },
+    "models": {
+      "fields": {
+        "file": "Tên tệp",
+        "folderPath": "Đường dẫn thư mục",
+        "version": "Số phiên bản",
+        "uploadedAt": "Ngày tải lên",
+        "uploader": "Người tải lên",
+        "uploaderCompany": "Đơn vị tải lên"
+      }
+    },
+    "workCommon": {
+      "fields": {
+        "number": "Số",
+        "title": "Tiêu đề",
+        "status": "Trạng thái",
+        "assignee": "Người phụ trách",
+        "createdBy": "Người tạo",
+        "dueDate": "Hạn xử lý",
+        "createdAt": "Đã tạo",
+        "closedAt": "Đã đóng",
+        "discipline": "Bộ môn"
+      }
+    },
+    "works": {
+      "fields": {
+        "category": "Danh mục"
+      }
+    },
+    "correspondence": {
+      "label": "Công văn"
+    },
+    "rfis": {
+      "label": "Yêu cầu thông tin",
+      "fields": {
+        "rfiCategory": "Danh mục",
+        "priority": "Ưu tiên"
+      }
+    },
+    "submittals": {
+      "label": "Hồ sơ trình duyệt",
+      "fields": {
+        "kind": "Loại",
+        "rev": "Lần sửa đổi"
+      }
+    },
+    "meetings": {
+      "label": "Cuộc họp",
+      "fields": {
+        "actionCount": "Thao tác"
+      }
+    },
+    "actions": {
+      "label": "Thao tác",
+      "fields": {
+        "title": "Thao tác",
+        "meetingTitle": "Cuộc họp"
+      }
+    },
+    "transmittals": {
+      "label": "Phiếu chuyển giao",
+      "fields": {
+        "fileCount": "Tệp"
+      }
+    },
+    "reviews": {
+      "label": "Xét duyệt",
+      "fields": {
+        "number": "Số",
+        "name": "Tên",
+        "status": "Trạng thái",
+        "currentStep": "Bước hiện tại",
+        "fileCount": "Tệp",
+        "targetFolder": "Thư mục đích",
+        "startedBy": "Người khởi tạo",
+        "startedAt": "Bắt đầu",
+        "completedAt": "Kết thúc"
+      }
+    },
+    "reviewFiles": {
+      "fields": {
+        "reviewName": "Xét duyệt",
+        "file": "Tên tệp",
+        "version": "Số phiên bản"
+      }
+    },
+    "workflowSteps": {
+      "fields": {
+        "workflow": "Quy trình",
+        "stepName": "Bước",
+        "responsible": "Phụ trách"
+      }
+    },
+    "locations": {
+      "label": "Vị trí",
+      "fields": {
+        "name": "Tên",
+        "code": "Mã",
+        "type": "Loại",
+        "formCount": "Biểu mẫu",
+        "issueCount": "Vấn đề"
+      }
+    },
+    "docComparisons": {
+      "fields": {
+        "file": "Tên tệp",
+        "folderPath": "Đường dẫn thư mục",
+        "fromVersion": "Phiên bản cũ",
+        "toVersion": "Phiên bản mới",
+        "status": "Trạng thái",
+        "added": "Đã thêm",
+        "removed": "Đã tháo dỡ",
+        "changed": "Đã thay đổi",
+        "antetChanges": "Thay đổi khung tên"
+      }
+    },
+    "specRegisters": {
+      "fields": {
+        "version": "Số phiên bản",
+        "kind": "Loại",
+        "discipline": "Bộ môn",
+        "page": "Trang",
+        "updatedAt": "Đã cập nhật"
+      }
+    }
+  },
+  "values": {
+    "subject": {
+      "review": "Xét duyệt hồ sơ",
+      "rfi": "RFI",
+      "submittal": "Hồ sơ trình duyệt"
+    },
+    "stepStatus": {
+      "running": "Đang chạy",
+      "done": "Hoàn tất",
+      "cancelled": "Đã hủy"
+    },
+    "compareStatus": {
+      "running": "Đang chạy",
+      "done": "Hoàn tất",
+      "failed": "Thất bại"
+    },
+    "specDiscipline": {
+      "GNL": "Chung"
+    },
+    "specKind": {
+      "IP": "Tiến độ",
+      "ISG": "An toàn và sức khỏe"
+    }
+  },
+  "lists": {
+    "yes": "Có",
+    "no": "Không"
+  }
+}

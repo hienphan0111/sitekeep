@@ -144,7 +144,9 @@ function test() {
     const own = files.filter((f) => f.startsWith(`${suite}/`)).map((f) => path.relative(suite, f));
     if (!own.length) continue;
     console.log(`\n== ${suite}: ${own.length} file(s) with ${TAG} tests`);
-    const r = spawnSync("npx", ["vitest", "run", ...own, "-t", TAG], { cwd: path.join(ROOT, suite), stdio: "inherit", env: process.env });
+    // Invoke the installed CLI directly. On Windows npx is a .cmd wrapper.
+    const cli = fileURLToPath(new URL("./vitest.mjs", import.meta.resolve("vitest/package.json")));
+    const r = spawnSync(process.execPath, [cli, "run", ...own, "-t", TAG], { cwd: path.join(ROOT, suite), stdio: "inherit", env: process.env });
     if (r.status !== 0) ok = false;
   }
   return ok;

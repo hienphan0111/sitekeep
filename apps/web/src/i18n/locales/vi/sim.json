@@ -1,0 +1,47 @@
+{
+  "rule": {
+    "fields": {
+      "storey": "Tầng",
+      "class": "Lớp"
+    },
+    "valuePlaceholder": "Giá trị"
+  },
+  "linkRules": {
+    "fields": {
+      "model": "Mô hình"
+    }
+  },
+  "cost": {
+    "tabs": {
+      "summary": "Tổng hợp"
+    },
+    "summary": {
+      "kpis": {
+        "elements": "Cấu kiện"
+      },
+      "groups": {
+        "storey": "Theo tầng",
+        "class": "Theo lớp"
+      }
+    },
+    "columns": {
+      "element": "Cấu kiện",
+      "rule": "Quy tắc"
+    }
+  },
+  "poz": {
+    "badge": "Đề xuất",
+    "columns": {
+      "select": "Chọn",
+      "source": "Nguồn"
+    },
+    "source": {
+      "ai": "AI"
+    },
+    "learned": {
+      "decisions": {
+        "rejected": "Từ chối"
+      }
+    }
+  }
+}

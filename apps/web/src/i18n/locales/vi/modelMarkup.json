@@ -1,0 +1,34 @@
+{
+  "title": "Đánh dấu",
+  "panel": "Đánh dấu",
+  "actions": {
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "undo": "Hoàn tác",
+    "share": "Chia sẻ với dự án",
+    "delete": "Xóa",
+    "send": "Gửi"
+  },
+  "kind": {
+    "drawing": "Bản vẽ"
+  },
+  "status": {
+    "open": "Mở",
+    "closed": "Đã đóng"
+  },
+  "visibility": {
+    "project": "Dự án"
+  },
+  "fields": {
+    "title": "Tiêu đề",
+    "colour": "Màu",
+    "visibility": "Hiển thị",
+    "description": "Mô tả",
+    "priority": "Ưu tiên"
+  },
+  "colour": "Màu {{colour}}",
+  "olderBadge": "V{{version}}",
+  "issueTitle": "Tạo vấn đề từ đánh dấu",
+  "comments": "Ý kiến",
+  "noComments": "Chưa có ý kiến."
+}

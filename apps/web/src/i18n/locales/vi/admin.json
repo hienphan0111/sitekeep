@@ -1,0 +1,420 @@
+{
+  "title": "Quản trị",
+  "messages": {
+    "saved": "Đã lưu."
+  },
+  "tabs": {
+    "privacy": "Trung tâm quyền riêng tư",
+    "status": "Trạng thái hệ thống",
+    "forma": "Đồng bộ Forma",
+    "projects": "Dự án",
+    "feedback": "Góp ý"
+  },
+  "users": {
+    "actions": {
+      "exportCsv": "Xuất CSV"
+    },
+    "columns": {
+      "systemAdmin": "Quản trị viên hệ thống"
+    },
+    "pending": "Đã mời",
+    "personal": {
+      "emailTitle": "Địa chỉ email",
+      "download": "Tải xuống",
+      "columns": {
+        "status": "Trạng thái",
+        "size": "Kích thước"
+      },
+      "status": {
+        "queued": "Đang chờ",
+        "done": "Sẵn sàng",
+        "failed": "Thất bại"
+      },
+      "anonymiseContinue": "Tiếp tục"
+    },
+    "filter": {
+      "label": "Lọc",
+      "pending": "Đã mời"
+    }
+  },
+  "companies": {
+    "title": "Đơn vị",
+    "columns": {
+      "people": "Nhân sự",
+      "projects": "Dự án",
+      "actions": "Thao tác"
+    },
+    "placeholder": {
+      "name": "Tên đơn vị"
+    },
+    "projectFilter": {
+      "label": "Dự án"
+    },
+    "edit": {
+      "name": "Tên đơn vị"
+    }
+  },
+  "newUser": {
+    "fields": {
+      "systemAdmin": "Quản trị viên hệ thống"
+    }
+  },
+  "capacity": {
+    "badges": {
+      "needed": "Bắt buộc"
+    },
+    "status": {
+      "running": "Đang chạy",
+      "passed": "Hoàn tất",
+      "failed": "Lỗi",
+      "stepPassed": "Đạt"
+    },
+    "actions": {
+      "reports": "Báo cáo",
+      "report": "Báo cáo"
+    },
+    "runs": {
+      "columns": {
+        "test": "Kiểm tra"
+      }
+    }
+  },
+  "systemStatus": {
+    "title": "Trạng thái hệ thống",
+    "badges": {
+      "up": "Lên",
+      "down": "Xuống",
+      "failed": "Không đạt {{n}}"
+    },
+    "health": {
+      "licenceLoading": "Đang tải…"
+    },
+    "queue": {
+      "columns": {
+        "target": "Đích"
+      },
+      "status": {
+        "queued": "Đang chờ",
+        "running": "Đang chạy",
+        "done": "Hoàn tất",
+        "failed": "Thất bại"
+      }
+    },
+    "demo": {
+      "kinds": {
+        "preview": "Xem trước"
+      },
+      "sources": {
+        "preview": "Xem trước"
+      }
+    },
+    "recentErrors": {
+      "columns": {
+        "source": "Nguồn"
+      },
+      "levels": {
+        "info": "Thông tin",
+        "warn": "Cảnh báo",
+        "error": "Lỗi"
+      }
+    },
+    "failedJobs": {
+      "columns": {
+        "error": "Lỗi",
+        "project": "Dự án",
+        "file": "Tệp",
+        "created": "Đã tạo",
+        "finished": "Đã kết thúc"
+      },
+      "retry": "Thử lại",
+      "clear": "Xóa hết",
+      "clearGroup": "Xóa tất cả",
+      "previous": "Trước",
+      "kinds": {
+        "version_preview": "Xem trước"
+      }
+    }
+  },
+  "privacy": {
+    "tabs": {
+      "summary": "Tổng hợp"
+    },
+    "summary": {
+      "fields": {
+        "files": "Tệp"
+      }
+    },
+    "aiModes": {
+      "off": "Tắt"
+    },
+    "location": {
+      "cloud": "Đám mây"
+    },
+    "connections": {
+      "badges": {
+        "off": "Tắt"
+      }
+    },
+    "log": {
+      "redactions": {
+        "eposta": "Email"
+      },
+      "actions": {
+        "downloadCsv": "Tải CSV"
+      },
+      "columns": {
+        "details": "Chi tiết"
+      },
+      "badges": {
+        "ok": "Đồng ý"
+      }
+    },
+    "retention": {
+      "days_one": "{{count}} ngày",
+      "days_other": "{{count}} ngày",
+      "disposalCsv": "Tải CSV"
+    },
+    "notice": {
+      "actions": {
+        "preview": "Xem trước"
+      }
+    }
+  },
+  "ai": {
+    "queue": {
+      "days_one": "{{count}} ngày",
+      "days_other": "{{count}} ngày"
+    }
+  },
+  "office": {
+    "editorNames": {
+      "none": "Tắt"
+    },
+    "converterNames": {
+      "auto": "Tự động",
+      "none": "Tắt"
+    },
+    "overview": {
+      "title": "Trạng thái",
+      "off": "Tắt"
+    }
+  },
+  "oauth": {
+    "apps": {
+      "columns": {
+        "scopes": "Phân quyền"
+      }
+    },
+    "dialog": {
+      "fields": {
+        "scopes": "Phân quyền"
+      }
+    }
+  },
+  "forma": {
+    "title": "Đồng bộ Forma",
+    "status": {
+      "ok": "Đồng ý",
+      "warn": "Cảnh báo"
+    },
+    "fileActions": {
+      "new": "Mới",
+      "version": "Phiên bản",
+      "skipped": "Đã bỏ qua",
+      "error": "Lỗi"
+    },
+    "mappings": {
+      "columns": {
+        "cde": "CDE",
+        "lastRun": "Lần chạy cuối"
+      }
+    },
+    "recent": {
+      "columns": {
+        "action": "Thao tác"
+      }
+    },
+    "addDialog": {
+      "fields": {
+        "kinds": "Loại tệp"
+      }
+    }
+  },
+  "license": {
+    "status": {
+      "active": "Đang hoạt động",
+      "read_only": "Chỉ đọc"
+    },
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "fields": {
+      "modules": "Mô-đun",
+      "validUntil": "Hiệu lực đến"
+    },
+    "moduleNames": {
+      "field": "Trường",
+      "ai": "AI",
+      "manage": "Quản lý"
+    }
+  },
+  "invitations": {
+    "title": "Lời mời"
+  },
+  "security": {
+    "saved": "Đã lưu."
+  },
+  "securityLog": {
+    "filters": {
+      "type": "Loại",
+      "project": "Dự án"
+    },
+    "columns": {
+      "project": "Dự án"
+    }
+  },
+  "securityAlerts": {
+    "columns": {
+      "time": "Thời gian",
+      "person": "Cá nhân",
+      "status": "Trạng thái"
+    },
+    "status": {
+      "open": "Mở"
+    },
+    "settings": {
+      "rules": "Quy tắc",
+      "email": "Email"
+    }
+  },
+  "oidc": {
+    "saved": "Đã lưu.",
+    "noCompany": "Chưa có đơn vị",
+    "actions": {
+      "test": "Kiểm tra"
+    }
+  },
+  "saml": {
+    "sections": {
+      "attributes": "Thuộc tính"
+    }
+  },
+  "ssoDomains": {
+    "requiredShort": "Bắt buộc"
+  },
+  "updates": {
+    "development": "Bản phát triển",
+    "failed": "Thất bại"
+  },
+  "projects": {
+    "title": "Dự án",
+    "searchLabel": "Tìm dự án",
+    "statusLabel": "Hiển thị",
+    "status": {
+      "active": "Đang hoạt động",
+      "archived": "Lưu trữ",
+      "all": "Tất cả",
+      "closed": "Đã đóng"
+    },
+    "columns": {
+      "project": "Dự án",
+      "status": "Trạng thái",
+      "members": "Thành viên",
+      "created": "Đã tạo",
+      "actions": "Thao tác"
+    },
+    "archive": {
+      "action": "Lưu trữ"
+    },
+    "unarchive": {
+      "title": "Khôi phục dự án",
+      "action": "Khôi phục"
+    }
+  },
+  "templates": {
+    "columns": {
+      "name": "Mẫu",
+      "created": "Đã tạo"
+    },
+    "save": {
+      "project": "Dự án",
+      "chooseProject": "Chọn dự án",
+      "description": "Mô tả"
+    }
+  },
+  "smtp": {
+    "fields": {
+      "password": "Mật khẩu"
+    },
+    "security": {
+      "none": "Không có"
+    },
+    "auth": {
+      "none": "Không có"
+    },
+    "actions": {
+      "changePassword": "Thay đổi",
+      "removePassword": "Gỡ"
+    },
+    "test": {
+      "sending": "Đang gửi…"
+    }
+  },
+  "sharing": {
+    "days_one": "{{count}} ngày",
+    "days_other": "{{count}} ngày"
+  },
+  "feedback": {
+    "title": "Góp ý",
+    "all": "Tất cả",
+    "screenshot": "Ảnh chụp màn hình",
+    "delete": "Xóa",
+    "close": "Đóng",
+    "save": "Lưu",
+    "openLink": "Mở",
+    "columns": {
+      "feedback": "Góp ý",
+      "date": "Ngày",
+      "project": "Dự án",
+      "status": "Trạng thái"
+    },
+    "filters": {
+      "kind": "Loại",
+      "category": "Danh mục",
+      "project": "Dự án",
+      "company": "Đơn vị",
+      "allKinds": "Tất cả loại",
+      "allProjects": "Tất cả dự án",
+      "clear": "Xóa bộ lọc"
+    },
+    "kind": {
+      "idea": "Đề xuất"
+    },
+    "category": {
+      "bug": "Lỗi",
+      "idea": "Đề xuất",
+      "question": "Câu hỏi",
+      "ux": "Trải nghiệm / thiết kế",
+      "other": "Khác"
+    },
+    "status": {
+      "new": "Mới",
+      "planned": "Theo kế hoạch",
+      "done": "Hoàn tất"
+    },
+    "context": {
+      "page": "Trang",
+      "project": "Dự án",
+      "version": "Phiên bản",
+      "browser": "Trình duyệt",
+      "language": "Ngôn ngữ",
+      "screen": "Màn hình · cửa sổ"
+    },
+    "excel": "Excel"
+  },
+  "usage": {
+    "columns": {
+      "page": "Trang",
+      "views": "Chế độ xem"
+    }
+  }
+}

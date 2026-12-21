@@ -1,0 +1,213 @@
+{
+  "chain": {
+    "due": "Hạn {{date}}"
+  },
+  "list": {
+    "options": {
+      "allStatuses": "Tất cả trạng thái",
+      "allTemplates": "Tất cả mẫu",
+      "allSteps": "Tất cả bước",
+      "allInitiators": "Mọi người",
+      "allFolders": "Tất cả thư mục",
+      "allDueDates": "Mọi thời hạn"
+    },
+    "actions": {
+      "newFromDocuments": "Tạo đợt xét duyệt từ hồ sơ",
+      "report": "Báo cáo"
+    },
+    "empty": "Chưa có đợt xét duyệt. Chọn tệp ở mục Hồ sơ rồi bấm “Bắt đầu xét duyệt”.",
+    "badges": {
+      "myTurn": "Đến lượt bạn",
+      "overdue": "Quá hạn"
+    },
+    "columns": {
+      "number": "Số",
+      "step": "Bước",
+      "startedBy": "Người khởi tạo"
+    },
+    "placeholder": "Tìm số, tên, mẫu, bước…",
+    "emptyFiltered": "Không có đợt xét duyệt phù hợp.",
+    "emptyMine": "Bạn và đơn vị của bạn không có hồ sơ chờ duyệt.",
+    "views": {
+      "label": "Hiển thị",
+      "all": "Tất cả",
+      "mine": "Giao cho tôi"
+    },
+    "fields": {
+      "template": "Mẫu",
+      "step": "Bước hiện tại",
+      "initiator": "Người khởi tạo",
+      "folder": "Thư mục",
+      "due": "Hạn xử lý"
+    },
+    "due": {
+      "overdue": "Quá hạn",
+      "week": "Đến hạn trong 7 ngày",
+      "none": "Không có hạn"
+    },
+    "chips": {
+      "search": "Tìm “{{query}}”",
+      "field": "{{field}}: {{value}}"
+    },
+    "emptyActions": {
+      "files": "Đến hồ sơ"
+    }
+  },
+  "detail": {
+    "cancel": {
+      "title": "Hủy đợt xét duyệt",
+      "message": "Bạn có thể nêu lý do."
+    },
+    "actions": {
+      "cancel": "Hủy đợt xét duyệt",
+      "reassign": "Đổi người phụ trách",
+      "returnStep": "Quay về bước trước",
+      "addFiles": "Thêm tệp"
+    },
+    "approvedTo": "Đã duyệt →",
+    "marks": {
+      "title": "Ý kiến người xét duyệt",
+      "empty": "Chưa có ý kiến."
+    },
+    "timeline": {
+      "title": "Lịch sử xử lý",
+      "system": "Hệ thống"
+    },
+    "returnStep": {
+      "title": "Quay về bước trước",
+      "message": "Quay lại bước “{{step}}”. Các phản hồi tại bước đó và bước hiện tại được thu hồi, lưu trong lịch sử và yêu cầu trả lời lại. Lý do"
+    }
+  },
+  "behalf": {
+    "company": "Đơn vị {{name}}",
+    "projectAdmins": "Quản trị viên dự án",
+    "team": "Nhóm {{name}}",
+    "deletedRole": "(vai trò đã xóa)",
+    "onBehalfOf": "thay mặt {{names}}",
+    "delegated": "thay mặt {{name}} theo ủy quyền"
+  },
+  "actions": {
+    "stepN": "bước {{n}}",
+    "start": "Đã bắt đầu xét duyệt",
+    "submit": "Đã phản hồi “{{step}}”",
+    "submitWithOutcome": "Đã phản hồi “{{step}}” với kết quả thấp nhất là {{outcome}}",
+    "stepCompleted": "Đã hoàn tất bước “{{step}}”",
+    "stepCompletedReturned_one": "Đã xong bước “{{step}}”, trả lại {{count}} tệp cho người trình",
+    "stepCompletedReturned_other": "Đã xong bước “{{step}}”, trả lại {{count}} tệp cho người trình",
+    "completed": "Đã hoàn tất xét duyệt",
+    "cancel": "Đã hủy xét duyệt",
+    "reassign": "Đã đổi người phụ trách “{{step}}”",
+    "note": "Đã thêm ghi chú",
+    "returnStep": "Đã trả từ “{{from}}” về “{{step}}”",
+    "filesAdded_one": "Đã thêm {{count}} tệp",
+    "filesAdded_other": "Đã thêm {{count}} tệp",
+    "filesRemoved": "Đã gỡ tệp {{name}}"
+  },
+  "steps": {
+    "badges": {
+      "done": "Hoàn tất",
+      "current": "Hiện tại"
+    },
+    "stageDays_one": "{{count}} ngày cho giai đoạn",
+    "stageDays_other": "{{count}} ngày cho giai đoạn",
+    "required": "Bắt buộc điền {{attributes}}",
+    "days_one": "{{count}} ngày",
+    "days_other": "{{count}} ngày",
+    "submittedBy": "Người phản hồi {{names}}"
+  },
+  "files": {
+    "columns": {
+      "version": "V",
+      "chain": "Chuỗi duyệt",
+      "copy": "Sao chép"
+    },
+    "compareHint": "So sánh với lần sửa đổi trước",
+    "badges": {
+      "returned": "Đã trả cho người trình",
+      "copied": "Đã sao chép"
+    },
+    "errors": {
+      "unresolved": "Trường chưa xử lý {{fields}}"
+    }
+  },
+  "act": {
+    "title": "Đến lượt bạn ở bước {{n}}. {{step}}",
+    "instructions": "Chọn kết quả cho từng tệp rồi gửi phản hồi.",
+    "instructionsWithAttributes": "Chọn kết quả cho từng tệp, điền thuộc tính bắt buộc ({{attributes}}) rồi gửi phản hồi.",
+    "behalfHint": "Phản hồi ghi tên bạn với tư cách đại diện nhóm hoặc đơn vị.",
+    "answeringFor": "Bạn đang phản hồi {{who}}",
+    "options": {
+      "applyToAll": "Áp dụng cho tất cả…",
+      "choose": "Chọn…"
+    },
+    "columns": {
+      "yourResult": "Kết quả của bạn",
+      "note": "Ghi chú"
+    },
+    "returned": "Đã trả lại <badge></badge>",
+    "fileNotePlaceholder": "Ghi chú tệp",
+    "commentPlaceholder": "Ý kiến chung (tùy chọn)",
+    "actions": {
+      "submit": "Gửi kết quả"
+    }
+  },
+  "reassign": {
+    "title": "Đổi người phụ trách bước {{step}}",
+    "description": "Chỉ thay đổi bước hiện tại của đợt này. Giữ nguyên mẫu và các phản hồi đã gửi."
+  },
+  "external": {
+    "number": "ACC số {{number}}",
+    "readOnly": "Đồng bộ từ Autodesk ACC ({{status}}). Chỉ xem tại đây. Thực hiện các bước trên ACC. SiteKeep không gửi thông báo hay nhắc việc.",
+    "workflow": "quy trình {{name}}",
+    "createdBy": "Người khởi tạo",
+    "approvedBy": "Người phê duyệt",
+    "finishedAt": "Đã kết thúc",
+    "next": "Tiếp theo trên ACC",
+    "steps": "Các bước trên ACC",
+    "by": "Bởi",
+    "files": "Tệp trên ACC ({{count}})",
+    "waiting": "Còn {{count}} tệp chưa có trong SiteKeep. Hệ thống sẽ liên kết khi tệp được nhập từ Autodesk hoặc qua ánh xạ thư mục.",
+    "linked": "Trong SiteKeep",
+    "linkedOther": "Có bản v{{version}} trong SiteKeep nhưng chưa có phiên bản này",
+    "linkedCopy": "Trong SiteKeep (bản đã duyệt)",
+    "fileWaiting": "Chờ tệp"
+  },
+  "workspace": {
+    "title": "Màn hình xét duyệt",
+    "hint": "Xem song song các tệp của đợt xét duyệt. Ghi chú và dấu chỉ hiển thị trên tệp khi được công bố.",
+    "open": "Xem song song",
+    "close": "Ẩn",
+    "left": "Trái",
+    "right": "Phải",
+    "none": "—",
+    "syncScroll": "Cuộn đồng bộ",
+    "noPreview": "Không hỗ trợ xem trước loại tệp này.",
+    "openViewer": "Mở trong trình xem",
+    "cadUnavailable": "Chưa có bản xem trước hoặc bạn không có quyền xem bản vẽ này.",
+    "download": "Tải xuống",
+    "tools": {
+      "none": "Chọn",
+      "stamp": "Đóng dấu",
+      "cloud": "Đám mây",
+      "text": "Ghi chú"
+    },
+    "stampKind": "Loại dấu",
+    "notePrompt": "Nội dung ghi chú",
+    "markups": {
+      "title": "Đánh dấu khi xét duyệt",
+      "empty": "Chưa có đánh dấu trên tệp này.",
+      "release": "Công bố trên tệp",
+      "released": "Đã công bố",
+      "delete": "Xóa",
+      "page": "tr. {{page}}",
+      "releaseTitle": "Công bố đánh dấu",
+      "releaseMessage": "Đánh dấu sẽ hiển thị trên tệp cả bên ngoài đợt xét duyệt. Thao tác được ghi nhật ký."
+    },
+    "files": {
+      "remove": "Gỡ",
+      "removeTitle": "Gỡ tệp khỏi đợt xét duyệt",
+      "removeMessage": "Gỡ “{{name}}” khỏi đợt xét duyệt và giữ phản hồi trong lịch sử. Lý do",
+      "added": "Đã thêm tệp vào đợt xét duyệt."
+    }
+  }
+}

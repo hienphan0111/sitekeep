@@ -1,0 +1,29 @@
+{
+  "answer": {
+    "element": "Cấu kiện"
+  },
+  "diff": {
+    "noStorey": "Chưa có tầng"
+  },
+  "datasets": {
+    "modelElements": {
+      "fields": {
+        "fileName": "Tệp",
+        "version": "Phiên bản",
+        "classLabel": "Lớp",
+        "storey": "Tầng",
+        "type": "Loại",
+        "name": "Tên",
+        "material": "Vật liệu"
+      }
+    }
+  },
+  "draft": {
+    "elements": "Cấu kiện",
+    "element": "Cấu kiện",
+    "name": "Tên",
+    "class": "Lớp",
+    "storey": "Tầng",
+    "type": "Loại"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "csv": {
+    "columns": {
+      "id": "Số",
+      "project": "Dự án",
+      "action": "Thao tác",
+      "target": "Đích",
+      "details": "Chi tiết"
+    },
+    "personalRemoved": {
+      "retention": "đã xóa theo thời hạn lưu",
+      "erased": "đã xóa theo yêu cầu"
+    }
+  }
+}

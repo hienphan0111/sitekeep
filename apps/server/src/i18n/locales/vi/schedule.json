@@ -1,0 +1,11 @@
+{
+  "entities": {
+    "schedule": "Tiến độ",
+    "file": "Tệp",
+    "folder": "Thư mục",
+    "issue": "Vấn đề"
+  },
+  "links": {
+    "work": "Công việc"
+  }
+}

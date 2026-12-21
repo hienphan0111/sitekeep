@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "view": "Góc nhìn",
+    "folder": "Thư mục",
+    "file": "Tệp",
+    "issue": "Vấn đề",
+    "markup": "Đánh dấu",
+    "photo": "Ảnh",
+    "selectionSet": "Tập lựa chọn"
+  },
+  "summary": {
+    "noOpen": "Không còn xung đột mở."
+  },
+  "ids": {
+    "required": "Bắt buộc",
+    "optional": "tùy chọn",
+    "material": "Vật liệu"
+  },
+  "csv": {
+    "specification": "Yêu cầu kỹ thuật",
+    "status": "Trạng thái",
+    "applicable": "Áp dụng",
+    "passed": "Đạt",
+    "failed": "Thất bại",
+    "class": "Lớp",
+    "name": "Tên",
+    "reason": "Lý do",
+    "statusPass": "Đạt",
+    "statusFail": "Thất bại",
+    "statusSkipped": "Đã bỏ qua"
+  },
+  "export": {
+    "number": "Không",
+    "title": "Tiêu đề",
+    "status": "Trạng thái",
+    "priority": "Ưu tiên",
+    "type": "Loại",
+    "nextParty": "Bên tiếp theo",
+    "responsible": "Phụ trách",
+    "createdBy": "Người tạo",
+    "dueDate": "Hạn xử lý",
+    "updated": "Đã cập nhật",
+    "fileName": "Vấn đề",
+    "sheetName": "Vấn đề"
+  }
+}

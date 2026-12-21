@@ -1,0 +1,38 @@
+{
+  "lists": {
+    "title": "Báo cáo",
+    "module": "Diện tích",
+    "dataset": "Danh sách",
+    "yes": "Có",
+    "no": "Không",
+    "actions": {
+      "csv": "Tải CSV",
+      "refresh": "Làm mới"
+    }
+  },
+  "spec": {
+    "title": "Phân tích chỉ dẫn kỹ thuật",
+    "actions": {
+      "report": "Báo cáo"
+    },
+    "columns": {
+      "specification": "Yêu cầu kỹ thuật",
+      "version": "Phiên bản",
+      "updated": "Đã cập nhật"
+    }
+  },
+  "specView": {
+    "badges": {
+      "ai": "AI"
+    },
+    "options": {
+      "allTypes": "Tất cả loại"
+    },
+    "columns": {
+      "no": "Số",
+      "page": "Trang",
+      "type": "Loại",
+      "discipline": "Bộ môn"
+    }
+  }
+}

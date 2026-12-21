@@ -37,7 +37,7 @@ export function wizardSteps(moduleStepIds: readonly string[]): string[] {
 }
 
 /** Languages a project's content can be set up in (template families exist in both). */
-export const PROJECT_LANGUAGES = ["en", "tr"] as const;
+export const PROJECT_LANGUAGES = ["vi", "en", "tr"] as const;
 
 export type ProblemKey =
   | "language"

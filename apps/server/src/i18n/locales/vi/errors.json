@@ -1,0 +1,24 @@
+{
+  "notFound": "Không tìm thấy {{what}}.",
+  "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+  "validation": "Yêu cầu không hợp lệ.",
+  "generic": "Lỗi",
+  "duplicate": "Đã có bản ghi cùng tên.",
+  "internal": "Lỗi máy chủ.",
+  "entities": {
+    "folder": "Thư mục",
+    "project": "Dự án"
+  },
+  "unauthorized": "Bạn cần đăng nhập.",
+  "routeNotFound": "Không tìm thấy.",
+  "projectAdminRequired": "Thao tác này cần quyền quản trị dự án.",
+  "passwordTooShort": "Mật khẩu cần ít nhất 10 ký tự.",
+  "passwordChangeRequired": "Hãy đổi mật khẩu tạm để tiếp tục.",
+  "moduleOff": "Mô-đun này chưa được bật.",
+  "licenseReadOnly": "Giấy phép đã hết hạn. Mô-đun chỉ cho phép đọc đến khi gia hạn.",
+  "passwordCommon": "Mật khẩu quá phổ biến hoặc đã bị lộ. Hãy chọn mật khẩu khó đoán hơn.",
+  "passwordPersonal": "Mật khẩu không được chứa tên hoặc email của bạn.",
+  "idempotencyKeyInvalid": "Tiêu đề Idempotency-Key không hợp lệ.",
+  "idempotencyInProgress": "Yêu cầu tương tự đang được xử lý. Thử lại sau.",
+  "idempotencyKeyReused": "Idempotency-Key đã dùng cho yêu cầu khác."
+}

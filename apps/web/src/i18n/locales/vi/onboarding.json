@@ -1,0 +1,286 @@
+{
+  "tour": {
+    "navigateNote": "Nhấn Tiếp theo để chuyển đến trang {{page}}.",
+    "label": "Hướng dẫn",
+    "progress": "{{current}} / {{total}}",
+    "loadingModel": "Đang tải mô hình…",
+    "actions": {
+      "skip": "Bỏ qua",
+      "finish": "Kết thúc"
+    },
+    "steps": {
+      "navToday": {
+        "title": "Hôm nay",
+        "body": "Trang chủ dự án tổng hợp việc được giao, mục quá hạn và thời hạn sắp tới."
+      },
+      "todayGrid": {
+        "title": "Tổng hợp trong ngày",
+        "body": "Xem việc được giao, quá hạn, sắp đến hạn và thay đổi gần đây. Đọc tóm tắt phía trên hoặc tạo bản ghi ở góc phải."
+      },
+      "navFiles": {
+        "title": "Hồ sơ",
+        "body": "Trong môi trường dữ liệu chung (CDE), tệp IFC, PDF, CAD và tài liệu văn phòng được lưu theo thư mục, phiên bản và trạng thái phê duyệt."
+      },
+      "filesTree": {
+        "title": "Thư mục",
+        "body": "Chọn thư mục bên trái hoặc trong danh sách trên điện thoại. Cấu trúc thư mục được tạo từ mẫu dự án.",
+        "bodyModel": "Chọn thư mục bên trái hoặc trong danh sách trên điện thoại. Bước tiếp theo sẽ dẫn đến tệp mô hình."
+      },
+      "filesUpload": {
+        "title": "Tải lên",
+        "body": "Tải lên tệp hoặc cả thư mục bằng nút Tải lên hoặc kéo thả vào danh sách. Hệ thống kiểm tra tên trước khi tải và tự xử lý IFC để xem mô hình."
+      },
+      "folder": {
+        "title": "Thư mục {{name}}",
+        "bodyFirst": "Đây là thư mục đầu tiên trên đường dẫn đến mô hình. Nhấn Tiếp theo hoặc chọn thư mục để mở.",
+        "bodyNext": "Nhấn Tiếp theo để mở thư mục con {{name}}.",
+        "bodyModel": "Mô hình nằm trong thư mục này. Nhấn Tiếp theo để mở."
+      },
+      "docsMeta": {
+        "title": "Phiên bản, ngày và phê duyệt",
+        "body": "Cuộn bảng sang phải để xem phiên bản, ngày, trạng thái và kết quả phê duyệt của từng tệp."
+      },
+      "openModel": {
+        "title": "Mở mô hình",
+        "body": "Khi IFC đã chuyển đổi xong, nút Mở mô hình sẽ xuất hiện. Nhấn Tiếp theo để mở trình xem."
+      },
+      "navViewer": {
+        "title": "trình xem mô hình",
+        "body": "Xem mô hình 3D trong trình duyệt, liên kết các vấn đề, đánh dấu và phối hợp ngay trên mô hình."
+      },
+      "viewerModels": {
+        "title": "Mô hình",
+        "body": "Chọn một hoặc nhiều mô hình để xem cùng nhau. Có thể tìm kiếm và lọc theo trạng thái, thư mục. Trên điện thoại, nhấn Mô hình để mở danh sách."
+      },
+      "viewerHud": {
+        "title": "Công cụ xem mô hình",
+        "body": "Dùng thanh công cụ để điều chỉnh khung nhìn, ghim vấn đề, đánh dấu, tìm kiếm, xem cây mô hình và chuyển 2D/3D. Chọn cấu kiện để xem thuộc tính.",
+        "bodyEmpty": "Mở mô hình để dùng các công cụ điều chỉnh khung nhìn, ghim vấn đề, đánh dấu, tìm kiếm, xem cây mô hình và chuyển 2D/3D."
+      },
+      "modules": {
+        "works": {
+          "title": "Công việc",
+          "body": "Theo dõi công văn, RFI, hồ sơ trình duyệt, cuộc họp và phiếu chuyển giao. Xem bên cần xử lý tiếp theo và ảnh trong mục Công việc."
+        },
+        "issues": {
+          "title": "Vấn đề",
+          "body": "Theo dõi trạng thái, ưu tiên, người phụ trách và vị trí của vấn đề trên công trường, mô hình hoặc bản vẽ. Trên điện thoại, chọn Tạo vấn đề từ ảnh để mở máy ảnh."
+        },
+        "forms": {
+          "title": "Biểu mẫu",
+          "body": "Điền báo cáo ngày, phiếu kiểm tra an toàn và chất lượng trên điện thoại, đính kèm ảnh và chữ ký rồi trình duyệt."
+        },
+        "coordination": {
+          "title": "Phối hợp",
+          "body": "Quản lý bộ mô hình, kiểm tra xung đột và yêu cầu thông tin IDS. Có thể tạo vấn đề từ xung đột."
+        },
+        "schedule": {
+          "title": "Tiến độ",
+          "body": "Nhập tiến độ từ MS Project, Primavera P6, Excel hoặc CSV để xem biểu đồ Gantt và đường cong S. Tiến độ 4D mô phỏng theo ngày."
+        },
+        "contracts": {
+          "title": "Hợp đồng và thanh toán",
+          "body": "Quản lý hợp đồng, đơn giá, phê duyệt thanh toán và xuất Excel hoặc PDF."
+        },
+        "quantities": {
+          "title": "Khối lượng",
+          "body": "Bóc tách khối lượng IFC theo lớp và tầng, so sánh phiên bản và duyệt khối lượng. Có thể đo trên PDF và DWG/DXF rồi đưa khối lượng đã duyệt vào thanh toán."
+        }
+      },
+      "pageTours": {
+        "title": "Hướng dẫn từng trang",
+        "body": "Chọn Hướng dẫn trang ở góc trên phải để xem từng bước. Mở Trợ giúp để xem phím tắt và thuật ngữ. Bạn đã hoàn tất phần giới thiệu."
+      }
+    }
+  },
+  "pageTour": {
+    "start": "? Hướng dẫn trang",
+    "again": "? Xem lại hướng dẫn",
+    "label": "Hướng dẫn trang",
+    "next": "Tiếp theo",
+    "back": "Quay lại",
+    "done": "Hoàn tất",
+    "common": {
+      "list": {
+        "title": "Danh sách"
+      }
+    },
+    "works": {
+      "title": "Công việc"
+    },
+    "issues": {
+      "title": "Vấn đề"
+    },
+    "reviews": {
+      "title": "Xét duyệt"
+    },
+    "sheets": {
+      "title": "Bản vẽ"
+    },
+    "deliveryPlan": {
+      "title": "Kế hoạch chuyển giao thông tin"
+    },
+    "coordination": {
+      "title": "Phối hợp"
+    },
+    "reports": {
+      "title": "Báo cáo"
+    },
+    "files": {
+      "tree": {
+        "title": "Thư mục"
+      },
+      "upload": {
+        "title": "Tải lên"
+      }
+    },
+    "viewer": {
+      "motor": {
+        "title": "Trình xem"
+      },
+      "models": {
+        "title": "Mô hình"
+      }
+    },
+    "today": {
+      "title": "Hôm nay"
+    },
+    "forms": {
+      "title": "Biểu mẫu"
+    },
+    "photos": {
+      "title": "Ảnh"
+    },
+    "paramChanges": {
+      "title": "Thay đổi tham số"
+    },
+    "schedule": {
+      "title": "Tiến độ",
+      "actionTitle": "Nhập"
+    },
+    "contracts": {
+      "title": "Hợp đồng và thanh toán"
+    },
+    "quantities": {
+      "title": "Khối lượng"
+    },
+    "locations": {
+      "title": "Vị trí"
+    },
+    "assets": {
+      "title": "Tài sản"
+    },
+    "bridges": {
+      "title": "Liên kết dự án",
+      "outgoing": {
+        "title": "Chia sẻ từ dự án này"
+      }
+    },
+    "spec": {
+      "title": "Phân tích chỉ dẫn kỹ thuật"
+    },
+    "deleted": {
+      "title": "Thùng rác",
+      "actionTitle": "Khôi phục"
+    },
+    "settings": {
+      "title": "Cài đặt dự án",
+      "actionTitle": "Thêm"
+    },
+    "systemStatus": {
+      "title": "Trạng thái hệ thống",
+      "actionTitle": "Thao tác"
+    },
+    "formaSync": {
+      "title": "Đồng bộ Forma"
+    },
+    "delegations": {
+      "title": "Ủy quyền"
+    },
+    "notifyRules": {
+      "actionTitle": "Lưu"
+    }
+  },
+  "help": {
+    "button": "Trợ giúp",
+    "open": "Trợ giúp cho trang này",
+    "title": "Trợ giúp",
+    "firstSteps": "Các bước đầu tiên",
+    "startTour": "Bắt đầu hướng dẫn trang",
+    "shortcuts": "Phím tắt",
+    "video": "Xem video",
+    "pages": {
+      "general": {
+        "title": "Trợ giúp"
+      },
+      "home": {
+        "title": "Dự án"
+      },
+      "tasks": {
+        "title": "Việc của tôi"
+      },
+      "today": {
+        "title": "Hôm nay"
+      },
+      "works": {
+        "title": "Công việc"
+      },
+      "files": {
+        "title": "Hồ sơ"
+      },
+      "sheets": {
+        "title": "Bản vẽ"
+      },
+      "delivery-plan": {
+        "title": "Kế hoạch chuyển giao thông tin"
+      },
+      "reviews": {
+        "title": "Xét duyệt"
+      },
+      "viewer": {
+        "title": "trình xem mô hình"
+      },
+      "coordination": {
+        "title": "Phối hợp"
+      },
+      "issues": {
+        "title": "Vấn đề"
+      },
+      "locations": {
+        "title": "Vị trí"
+      },
+      "assets": {
+        "title": "Tài sản"
+      },
+      "reports": {
+        "title": "Báo cáo"
+      },
+      "bridges": {
+        "title": "Liên kết dự án"
+      },
+      "deleted": {
+        "title": "Đã xóa"
+      },
+      "settings": {
+        "title": "Cài đặt dự án"
+      }
+    },
+    "glossary": {
+      "is": {
+        "term": "Công việc"
+      },
+      "sorun": {
+        "term": "Vấn đề"
+      },
+      "inceleme": {
+        "term": "Xét duyệt"
+      },
+      "onay": {
+        "term": "Phê duyệt"
+      },
+      "durum": {
+        "term": "Trạng thái"
+      }
+    }
+  }
+}

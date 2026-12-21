@@ -1,0 +1,12 @@
+{
+  "entities": {
+    "project": "Dự án",
+    "folder": "Thư mục",
+    "issue": "Vấn đề",
+    "file": "Tệp"
+  },
+  "kinds": {
+    "folder": "Thư mục",
+    "issue": "Vấn đề"
+  }
+}

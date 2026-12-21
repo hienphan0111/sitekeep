@@ -1,0 +1,195 @@
+{
+  "today": {
+    "title": "Hôm nay",
+    "mine": {
+      "title": "Giao cho tôi"
+    },
+    "overdue": {
+      "title": "Quá hạn"
+    },
+    "changes": {
+      "system": "Hệ thống"
+    },
+    "days": {
+      "today": "Hôm nay"
+    },
+    "showMore": "Xem thêm",
+    "showLess": "Thu gọn"
+  },
+  "myTasks": {
+    "title": "Việc của tôi",
+    "groups": {
+      "overdue": "Quá hạn"
+    },
+    "columns": {
+      "step": "Bước"
+    }
+  },
+  "list": {
+    "columns": {
+      "type": "Loại",
+      "ball": "Bên tiếp theo",
+      "assignee": "Phụ trách",
+      "names": {
+        "type": "Loại",
+        "ball": "Bên tiếp theo",
+        "assignee": "Phụ trách",
+        "due": "Hạn xử lý",
+        "date": "Ngày"
+      }
+    },
+    "badges": {
+      "replyAwaited": "Chờ trả lời"
+    },
+    "options": {
+      "due": {
+        "overdue": "Quá hạn"
+      },
+      "allStatuses": "Tất cả trạng thái",
+      "list": "Danh sách"
+    },
+    "noCompany": "Chưa có đơn vị",
+    "chips": {
+      "search": "Tìm “{{query}}”",
+      "status": "Trạng thái {{status}}",
+      "party": "Bên tiếp theo {{name}}",
+      "assignee": "Phụ trách {{name}}"
+    },
+    "actions": {
+      "export": "Excel"
+    },
+    "bulk": {
+      "selectAll": "Chọn tất cả",
+      "selected": "Đã chọn {{count}}",
+      "apply": "Áp dụng",
+      "clear": "Xóa hết"
+    }
+  },
+  "hub": {
+    "badges": {
+      "shared": "Đã chia sẻ"
+    },
+    "manage": {
+      "actions": {
+        "up": "Lên",
+        "down": "Xuống",
+        "share": "Chia sẻ với dự án"
+      }
+    }
+  },
+  "newRecord": {
+    "actions": {
+      "continue": "Tiếp tục"
+    }
+  },
+  "newIssue": {
+    "title": "Tạo vấn đề"
+  },
+  "createWork": {
+    "fields": {
+      "watchers": "Người theo dõi"
+    }
+  },
+  "send": {
+    "fields": {
+      "note": "Ghi chú"
+    }
+  },
+  "filePicker": {
+    "columns": {
+      "version": "Phiên bản"
+    }
+  },
+  "linkPicker": {
+    "options": {
+      "issue": "Vấn đề",
+      "review": "Xét duyệt"
+    },
+    "placeholder": "Tìm kiếm…"
+  },
+  "editWork": {
+    "fields": {
+      "cc": "Để tham khảo"
+    }
+  },
+  "detail": {
+    "badges": {
+      "due": "Hạn {{date}}"
+    },
+    "fields": {
+      "from": "Từ"
+    },
+    "timeline": {
+      "title": "Lịch sử xử lý"
+    },
+    "delivery": {
+      "channels": {
+        "eposta": "Email"
+      }
+    },
+    "events": {
+      "created": "Đã tạo",
+      "updated": "Đã cập nhật",
+      "cancelled": "Đã hủy",
+      "archived": "Lưu trữ"
+    }
+  },
+  "letter": {
+    "actions": {
+      "archive": "Lưu trữ"
+    },
+    "fields": {
+      "language": "Ngôn ngữ",
+      "recipient": "Người nhận",
+      "body": "Nội dung"
+    },
+    "tabs": {
+      "general": "Chung",
+      "text": "Văn bản"
+    }
+  },
+  "build": {
+    "badges": {
+      "rev": "Sửa đổi {{rev}}"
+    },
+    "actions": {
+      "cancel": "Hủy"
+    },
+    "rfi": {
+      "question": "Câu hỏi"
+    },
+    "revisions": {
+      "inReview": "Đang xét duyệt",
+      "cancelled": "Đã hủy"
+    },
+    "flow": {
+      "onBehalfOf": "thay mặt {{names}}",
+      "delegated": "thay mặt {{name}} theo ủy quyền"
+    }
+  },
+  "meeting": {
+    "title": "Cuộc họp",
+    "minutes": {
+      "fields": {
+        "notes": "Ghi chú"
+      }
+    },
+    "actionsList": {
+      "title": "Thao tác"
+    }
+  },
+  "register": {
+    "rfi": {
+      "title": "Sổ theo dõi RFI"
+    },
+    "submittal": {
+      "title": "Sổ hồ sơ trình duyệt"
+    },
+    "actions": {
+      "excel": "Excel"
+    },
+    "columns": {
+      "discipline": "Bộ môn"
+    }
+  }
+}

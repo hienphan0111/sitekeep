@@ -184,6 +184,7 @@
     "language": {
       "legend": "Proje dili",
       "hint": {
+        "vi": "Dört ekip ve iki adımlı yayın onayı içeren Vietnamca ISO 19650 şablonu.",
         "en": "İngilizce klasör adları; ISO 19650 rol kodları (A, S, M …).",
         "tr": "Türkçe klasör adları; 3 harfli disiplin kodları (MIM, INS …)."
       },

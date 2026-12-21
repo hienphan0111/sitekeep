@@ -103,6 +103,8 @@ describe("ISO19650-2 5.1.2-5.1.6 / 5.3 / 5.4 information requirements, BEP and s
     const en = (await admin.get("/templates?language=en")).body as { id: string; name: string; language?: string; family?: string; parts: string[] }[];
     const tr = (await admin.get("/templates?language=tr")).body as typeof en;
     const pick = (list: typeof en, id: string) => list.find((t) => t.id === id)!;
+    const vi = (await admin.get("/templates?language=vi")).body as typeof en;
+    expect(pick(vi, "iso19650-vi")).toMatchObject({ language: "vi", name: "ISO 19650 – Quản lý hồ sơ và BIM (Việt Nam)" });
     expect(pick(en, "iso19650-yapim-en").name).toBe("ISO 19650 Construction Project (multi-party, English names)");
     expect(pick(tr, "iso19650-yapim-en").name).toBe("ISO 19650 Yapım Projesi (çok taraflı, İngilizce adlarla)");
     expect(pick(tr, "iso19650-yapim-tr").name).toBe("ISO 19650 Yapım Projesi (çok taraflı, Türkçe adlarla)");

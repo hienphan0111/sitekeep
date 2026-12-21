@@ -1,0 +1,36 @@
+{
+  "entity": "Góp ý",
+  "kind": {
+    "idea": "Đề xuất / góp ý"
+  },
+  "category": {
+    "bug": "Lỗi",
+    "idea": "Đề xuất",
+    "question": "Câu hỏi",
+    "ux": "Trải nghiệm / thiết kế",
+    "other": "Khác"
+  },
+  "status": {
+    "new": "Mới",
+    "planned": "Theo kế hoạch",
+    "done": "Hoàn tất"
+  },
+  "export": {
+    "sheetName": "Góp ý",
+    "fileName": "Góp ý",
+    "columns": {
+      "date": "Ngày",
+      "kind": "Loại",
+      "category": "Danh mục",
+      "status": "Trạng thái",
+      "title": "Tiêu đề",
+      "message": "Mô tả",
+      "email": "Email",
+      "company": "Đơn vị",
+      "project": "Dự án",
+      "page": "Trang",
+      "browser": "Trình duyệt",
+      "version": "Phiên bản"
+    }
+  }
+}

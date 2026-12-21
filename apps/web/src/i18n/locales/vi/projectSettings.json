@@ -1,0 +1,331 @@
+{
+  "activity": {
+    "events": {
+      "review": {
+        "started": "Đã bắt đầu xét duyệt",
+        "completed": "Đã hoàn tất xét duyệt",
+        "cancelled": "Đã hủy xét duyệt"
+      }
+    },
+    "columns": {
+      "time": "Thời gian",
+      "person": "Cá nhân",
+      "action": "Thao tác",
+      "details": "Chi tiết"
+    },
+    "onBehalfOf": "thay mặt {{name}} theo ủy quyền",
+    "detailKeys": {
+      "name": "Tên",
+      "title": "Tiêu đề",
+      "number": "Số",
+      "version": "Phiên bản",
+      "email": "Email",
+      "kind": "Loại",
+      "type": "Loại",
+      "isAdmin": "Quản trị viên hệ thống",
+      "error": "Lỗi",
+      "reason": "Lý do",
+      "code": "Mã",
+      "language": "Ngôn ngữ",
+      "removed": "Đã tháo dỡ",
+      "from": "Từ",
+      "to": "Đến",
+      "password": "Mật khẩu",
+      "skipped": "Đã bỏ qua",
+      "securityClass": "Cấp bảo mật"
+    },
+    "detailValues": {
+      "provider": {
+        "password": "Mật khẩu",
+        "autodesk": "Autodesk"
+      }
+    }
+  },
+  "modules": {
+    "messages": {
+      "saved": "Đã lưu."
+    }
+  },
+  "title": "Cài đặt dự án",
+  "members": {
+    "columns": {
+      "name": "Tên",
+      "email": "Email",
+      "roles": "Vai trò",
+      "projectAdmin": "Quản trị viên dự án"
+    },
+    "actions": {
+      "remove": "Gỡ"
+    },
+    "add": {
+      "heading": "Thêm thành viên",
+      "roleLabel": "Vai trò"
+    },
+    "pending": "Đã mời",
+    "invite": {
+      "namePlaceholder": "Tên (tùy chọn)",
+      "noCompany": "Chưa có đơn vị",
+      "languageDefault": "Ngôn ngữ hệ thống",
+      "languages": {
+        "en": "Tiếng Anh",
+        "tr": "Tiếng Thổ Nhĩ Kỳ"
+      },
+      "status": "Trạng thái",
+      "expires": "Hiệu lực đến",
+      "statuses": {
+        "open": "Mở",
+        "expired": "Hết hạn",
+        "revoked": "Đã thu hồi"
+      },
+      "revoke": "Thu hồi"
+    },
+    "filter": {
+      "role": "Tất cả vai trò",
+      "admin": "Quản trị viên dự án"
+    },
+    "bulk": {
+      "selectOne": "Chọn {{name}}"
+    }
+  },
+  "naming": {
+    "exampleText": "Văn bản"
+  },
+  "templateExport": {
+    "preparing": "Đang chuẩn bị…"
+  },
+  "roles": {
+    "columns": {
+      "role": "Vai trò",
+      "description": "Mô tả",
+      "members": "Thành viên"
+    },
+    "matrix": {
+      "columns": {
+        "member": "Thành viên"
+      },
+      "noCompany": "Chưa có đơn vị"
+    },
+    "editor": {
+      "previewName": "Xem trước"
+    }
+  },
+  "rolePackage": {
+    "options": {
+      "choose": "Chọn…"
+    },
+    "noAccess": "Không có quyền",
+    "notSelected": "Chưa chọn",
+    "status": {
+      "applied": "Đã áp dụng",
+      "preview": "Xem trước"
+    },
+    "columns": {
+      "folder": "Thư mục",
+      "state": "Trạng thái",
+      "result": "Kết quả"
+    },
+    "actions": {
+      "preview": "Xem trước",
+      "apply": "Áp dụng"
+    }
+  },
+  "attributes": {
+    "columns": {
+      "name": "Tên",
+      "type": "Loại",
+      "required": "Bắt buộc"
+    },
+    "badges": {
+      "required": "Bắt buộc"
+    },
+    "notRequired": "Không"
+  },
+  "ai": {
+    "personal": {
+      "fields": {
+        "model": "Mô hình"
+      },
+      "actions": {
+        "test": "Kiểm tra"
+      }
+    }
+  },
+  "workTypes": {
+    "heading": "Loại công việc",
+    "actions": {
+      "restore": "Khôi phục",
+      "archive": "Lưu trữ"
+    },
+    "columns": {
+      "name": "Tên",
+      "category": "Loại"
+    },
+    "badges": {
+      "archived": "Lưu trữ"
+    },
+    "editor": {
+      "fields": {
+        "category": "Loại"
+      },
+      "columns": {
+        "type": "Loại",
+        "required": "Bắt buộc"
+      }
+    }
+  },
+  "automation": {
+    "columns": {
+      "files": "Tệp"
+    },
+    "options": {
+      "all": "Tất cả"
+    }
+  },
+  "locations": {
+    "title": "Vị trí",
+    "actions": {
+      "report": "Báo cáo"
+    },
+    "columns": {
+      "name": "Tên",
+      "code": "Mã",
+      "type": "Loại",
+      "ifc": "IFC"
+    },
+    "form": {
+      "fields": {
+        "type": "Loại"
+      }
+    },
+    "detail": {
+      "messages": {
+        "saved": "Đã lưu."
+      }
+    },
+    "csv": {
+      "actions": {
+        "import": "Nhập"
+      }
+    }
+  },
+  "workflows": {
+    "editor": {
+      "fields": {
+        "kind": "Sử dụng",
+        "party": "Bên tham gia"
+      },
+      "actions": {
+        "remove": "Gỡ"
+      },
+      "subfolderPatternPlaceholder": "{Zone}/{Discipline}/{Type}"
+    },
+    "step": {
+      "actions": {
+        "up": "Lên",
+        "down": "Xuống"
+      },
+      "fields": {
+        "rule": "Quy tắc"
+      },
+      "codePlaceholder": "Mã"
+    },
+    "rule": {
+      "fields": {
+        "attribute": "Trường"
+      }
+    }
+  },
+  "auditLog": {
+    "filters": {
+      "from": "Từ",
+      "to": "Đến",
+      "action": "Thao tác",
+      "person": "Cá nhân",
+      "all": "Tất cả",
+      "clear": "Hiện tất cả"
+    },
+    "downloadCsv": "Tải CSV",
+    "more": "Xem thêm",
+    "personalRemoved": {
+      "retention": "đã xóa theo thời hạn lưu",
+      "erased": "đã xóa theo yêu cầu"
+    }
+  },
+  "closeout": {
+    "download": "Tải xuống",
+    "columns": {
+      "created": "Đã tạo",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "status": {
+      "queued": "Đang chờ",
+      "done": "Sẵn sàng",
+      "failed": "Thất bại"
+    },
+    "remove": {
+      "action": "Xóa tệp"
+    }
+  },
+  "companies": {
+    "columns": {
+      "name": "Đơn vị",
+      "code": "Mã"
+    },
+    "remove": {
+      "action": "Gỡ"
+    }
+  },
+  "export": {
+    "columns": {
+      "created": "Đã tạo",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "download": "Tải xuống",
+    "remove": {
+      "action": "Xóa tệp"
+    },
+    "status": {
+      "queued": "Đã xếp hàng",
+      "failed": "Thất bại",
+      "expired": "Hết hạn",
+      "done": "Sẵn sàng"
+    }
+  },
+  "menuAccess": {
+    "levels": {
+      "none": "Không có quyền"
+    }
+  },
+  "autoReviews": {
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xóa",
+      "test": "Kiểm tra",
+      "remove": "Gỡ"
+    },
+    "fields": {
+      "folders": "Thư mục",
+      "initiator": "Người khởi tạo"
+    },
+    "events": {
+      "version": "Phiên bản mới"
+    },
+    "off": "Tắt",
+    "status": {
+      "pending": "Đang chờ",
+      "started": "Đã bắt đầu xét duyệt",
+      "skipped": "Đã bỏ qua"
+    },
+    "test": {
+      "folders": "{{count}} thư mục"
+    },
+    "runs": {
+      "openReview": "Mở đợt xét duyệt"
+    }
+  },
+  "letterhead": {
+    "title": "Tiêu đề"
+  }
+}

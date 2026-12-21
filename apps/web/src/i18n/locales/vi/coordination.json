@@ -1,0 +1,553 @@
+{
+  "clash": {
+    "penetration": "xuyên sâu {{mm}} mm",
+    "side": "{{side}}: {{name}}",
+    "unnamed": "(chưa đặt tên)",
+    "fields": {
+      "class": "Lớp",
+      "storey": "Tầng",
+      "system": "Hệ thống"
+    },
+    "title": "⚠ Xung đột",
+    "closeView": "Đóng màn hình xung đột",
+    "actions": {
+      "active": "Đang hoạt động",
+      "resolved": "Đã xử lý",
+      "approve": "Phê duyệt"
+    },
+    "approveHint": "Không xung đột (đã duyệt)",
+    "issueLink": "Vấn đề #{{number}} →"
+  },
+  "issueForms": {
+    "title": "Biểu mẫu liên quan",
+    "item": "Mục {{item}}"
+  },
+  "issueLinks": {
+    "title": "Hồ sơ liên quan",
+    "clashGroup": "Nhóm xung đột",
+    "versionMeta": "Phiên bản V{{version}}",
+    "empty": "Chưa liên kết hồ sơ.",
+    "remove": "Bỏ liên kết đến {{name}}"
+  },
+  "paramFile": {
+    "actions": {
+      "open": "✎ Thay đổi tham số"
+    }
+  },
+  "setPanel": {
+    "closeSet": "Đóng bộ mô hình",
+    "modelCount_one": "{{count}} mô hình",
+    "modelCount_other": "{{count}} mô hình",
+    "coordination": "Phối hợp",
+    "views": "Góc nhìn",
+    "noViews": "Chưa có góc nhìn đã lưu.",
+    "ruleCount_one": "{{count}} quy tắc",
+    "ruleCount_other": "{{count}} quy tắc",
+    "modelsOff_one": "Đã ẩn {{count}} mô hình",
+    "modelsOff_other": "Đã ẩn {{count}} mô hình",
+    "actions": {
+      "saveView": "+ Lưu góc nhìn vào bộ"
+    }
+  },
+  "saveView": {
+    "title": "Lưu góc nhìn",
+    "columns": {
+      "action": "Thao tác",
+      "colour": "Màu"
+    },
+    "options": {
+      "color": "Màu",
+      "hide": "Ẩn",
+      "isolate": "Chỉ các mục này"
+    },
+    "actions": {
+      "addRule": "+ Quy tắc",
+      "preview": "Xem trước"
+    }
+  },
+  "bcfExport": {
+    "title": "Xuất BCF",
+    "descriptionSelected_one": "Xuất {{count}} vấn đề đã chọn sang .bcfzip kèm ý kiến, góc nhìn, lựa chọn, hiển thị, màu, mặt cắt và ảnh. Dùng tọa độ toàn cục IFC theo mét, trục Z hướng lên.",
+    "descriptionSelected_other": "Xuất {{count}} vấn đề đã chọn sang .bcfzip kèm ý kiến, góc nhìn, lựa chọn, hiển thị, màu, mặt cắt và ảnh. Dùng tọa độ toàn cục IFC theo mét, trục Z hướng lên.",
+    "descriptionList_one": "Xuất {{count}} vấn đề trong danh sách sang .bcfzip kèm ý kiến, góc nhìn, lựa chọn, hiển thị, màu, mặt cắt và ảnh. Dùng tọa độ toàn cục IFC theo mét, trục Z hướng lên.",
+    "descriptionList_other": "Xuất {{count}} vấn đề trong danh sách sang .bcfzip kèm ý kiến, góc nhìn, lựa chọn, hiển thị, màu, mặt cắt và ảnh. Dùng tọa độ toàn cục IFC theo mét, trục Z hướng lên.",
+    "options": {
+      "v21": "BCF 2.1 (tương thích rộng nhất)"
+    },
+    "v21Hint": "Tương thích Navisworks, tiện ích Revit, BIMcollab ZOOM và Solibri. Góc nhìn giới hạn trong 45–60°.",
+    "messages": {
+      "downloaded": "Đã tải tệp."
+    },
+    "status": {
+      "preparing": "Đang chuẩn bị…"
+    },
+    "actions": {
+      "export": "Xuất"
+    }
+  },
+  "bcfImport": {
+    "title": "Nhập BCF",
+    "result": "{{created}} vấn đề mới, {{updated}} cập nhật, {{unchanged}} giữ nguyên{{skipped}}. Đã thêm {{comments}} ý kiến và {{viewpoints}} góc nhìn.",
+    "resultSkipped_one": ", giữ trường của {{count}} vấn đề",
+    "resultSkipped_other": ", giữ trường của {{count}} vấn đề",
+    "hint": "Chọn tệp .bcfzip phiên bản 2.0, 2.1 hoặc 3.0. Hệ thống đối chiếu GUID để tránh trùng vấn đề khi nhập lại, chỉ thêm ý kiến và góc nhìn mới.",
+    "status": {
+      "reading": "Đang đọc tệp…",
+      "importing": "Đang nhập…"
+    },
+    "summary_one": "BCF {{version}} · {{count}} vấn đề · {{states}}",
+    "summary_other": "BCF {{version}} · {{count}} vấn đề · {{states}}",
+    "summaryWithProject_one": "BCF {{version}} · {{project}} · {{count}} vấn đề · {{states}}",
+    "summaryWithProject_other": "BCF {{version}} · {{project}} · {{count}} vấn đề · {{states}}",
+    "stateCount_one": "{{count}} {{state}}",
+    "stateCount_other": "{{count}} {{state}}",
+    "columns": {
+      "title": "Tiêu đề",
+      "status": "Trạng thái",
+      "import": "Nhập",
+      "commentsViews": "Ý kiến / Góc nhìn"
+    },
+    "importTopic": "Nhập vấn đề này",
+    "warningCount_one": "{{count}} cảnh báo",
+    "warningCount_other": "{{count}} cảnh báo",
+    "commentsOnly": "Chỉ ý kiến",
+    "mapping": {
+      "title": "Ánh xạ",
+      "status": "Trạng thái {{value}} ({{n}})",
+      "priority": "Ưu tiên {{value}} ({{n}})",
+      "type": "Loại {{value}} ({{n}})",
+      "person": "Người dùng {{value}} ({{n}})",
+      "model": "Mô hình {{value}} ({{n}})",
+      "noType": "Chưa phân loại",
+      "unmatched": "Chưa khớp",
+      "notLinked": "Chưa liên kết",
+      "hint": "Không tự giao vấn đề khi chưa đối chiếu được người dùng. Email gốc được giữ khi xuất. Góc nhìn chưa liên kết sẽ mở mà không có mô hình."
+    },
+    "conflicts_one": "{{count}} vấn đề có thay đổi ở cả hai nơi",
+    "conflicts_other": "{{count}} vấn đề có thay đổi ở cả hai nơi",
+    "options": {
+      "keep": "Giữ các thay đổi tại đây",
+      "overwrite": "Áp dụng giá trị từ tệp"
+    },
+    "actions": {
+      "import": "Nhập",
+      "importCount": "Nhập ({{n}})"
+    }
+  },
+  "issues": {
+    "title": "Vấn đề",
+    "options": {
+      "allStatuses": "Tất cả trạng thái"
+    },
+    "actions": {
+      "newInModel": "Tạo vấn đề trong mô hình",
+      "report": "Báo cáo",
+      "exportBcfCount": "Xuất BCF ({{n}})",
+      "new": "+ Tạo vấn đề",
+      "bulkEdit": "Sửa mục đã chọn ({{count}})",
+      "exportExcel": "Excel",
+      "exportExcelCount": "Excel ({{count}})",
+      "fromPhoto": "Tạo vấn đề từ ảnh"
+    },
+    "empty": "Chưa có vấn đề. Tạo vấn đề trên công trường, mô hình hoặc bản vẽ. Có thể chụp ảnh trực tiếp bằng điện thoại.",
+    "columns": {
+      "number": "Số",
+      "title": "Tiêu đề",
+      "status": "Trạng thái",
+      "priority": "Ưu tiên",
+      "assignee": "Người phụ trách",
+      "due": "Hạn xử lý",
+      "updated": "Đã cập nhật",
+      "nextParty": "Bên tiếp theo",
+      "responsible": "Phụ trách",
+      "responsibleFirm": "Đơn vị phụ trách",
+      "type": "Loại"
+    },
+    "selectIssue": "Chọn vấn đề",
+    "form": {
+      "documents": "Hồ sơ",
+      "addDocument": "Liên kết hồ sơ",
+      "removeDocument": "Loại {{name}}",
+      "hint": "Để kèm góc nhìn hoặc ghim, hãy tạo vấn đề trong trình xem mô hình."
+    },
+    "filters": {
+      "search": "Tìm vấn đề…",
+      "nextParty": "Bên tiếp theo",
+      "responsible": "Phụ trách",
+      "all": "Tất cả",
+      "clear": "Xóa hết",
+      "chipNextParty": "Bên tiếp theo {{name}}",
+      "chipResponsible": "Phụ trách {{name}}",
+      "chipStatus": "Trạng thái {{name}}"
+    },
+    "noMatch": "Không có vấn đề phù hợp với từ khóa hoặc bộ lọc.",
+    "assignee": {
+      "people": "Nhân sự",
+      "companies": "Đơn vị",
+      "company": "{{name}} (đơn vị)",
+      "imported": "{{email}} (BCF, chưa khớp)",
+      "formerMember": "Không thuộc dự án",
+      "notMember": "{{name}} (ngoài dự án)"
+    },
+    "hints": {
+      "priority": "Mức độ khẩn cấp. Vấn đề nghiêm trọng được làm nổi bật trong trang Hôm nay và thông báo.",
+      "assignee": "Người phụ trách sẽ nhận thông báo và thấy vấn đề ở mục Việc của tôi.",
+      "due": "Hạn cuối xử lý vấn đề. Sau ngày này, hệ thống đánh dấu quá hạn.",
+      "rootCause": "Nguyên nhân như lỗi thiết kế, thi công hoặc thiếu thông tin. Báo cáo dùng trường này để nhận diện nguyên nhân lặp lại."
+    },
+    "emptyActions": {
+      "first": "Tạo vấn đề đầu tiên",
+      "clearFilters": "Xóa bộ lọc"
+    },
+    "rowMenu": {
+      "label": "Thao tác với vấn đề #{{number}}",
+      "copyLink": "Sao chép liên kết",
+      "copied": "Đã sao chép liên kết.",
+      "select": "Chọn",
+      "unselect": "Bỏ chọn",
+      "status": "Trạng thái {{status}}",
+      "statusChanged": "Vấn đề #{{number}} · {{status}}"
+    }
+  },
+  "issue": {
+    "viewpoint": "Góc nhìn",
+    "viewpointN": "Góc nhìn {{n}}",
+    "actions": {
+      "delete": "Xóa vấn đề"
+    },
+    "comments": "Ý kiến",
+    "noComments": "Chưa có ý kiến.",
+    "commentPlaceholder": "Nhập ý kiến…",
+    "deleteTitle": "Xóa vấn đề"
+  },
+  "paramChanges": {
+    "title": "Thay đổi tham số",
+    "options": {
+      "open": "Yêu cầu đang mở"
+    },
+    "actions": {
+      "new": "+ Yêu cầu thay đổi"
+    },
+    "fileFilter": "Tệp {{file}}",
+    "selectedIfc": "IFC đã chọn",
+    "removeFileFilter": "Bỏ lọc tệp",
+    "columns": {
+      "number": "Số",
+      "title": "Tiêu đề",
+      "file": "Tệp",
+      "status": "Trạng thái",
+      "elements": "Cấu kiện",
+      "date": "Ngày"
+    }
+  },
+  "run": {
+    "queued": "Đã xếp hàng",
+    "running": "Đang chạy",
+    "done": "Hoàn tất",
+    "failed": "Lỗi"
+  },
+  "page": {
+    "title": "Phối hợp",
+    "tabs": {
+      "sets": "Bộ mô hình",
+      "tests": "Kiểm tra xung đột"
+    }
+  },
+  "sets": {
+    "actions": {
+      "new": "+ Tạo bộ mô hình",
+      "openInViewer": "Mở trong trình xem"
+    },
+    "columns": {
+      "name": "Tên",
+      "models": "Mô hình",
+      "views": "Góc nhìn",
+      "createdBy": "Người tạo"
+    },
+    "missingFile": "thiếu tệp",
+    "pinnedVersion": "V{{version}} (cố định)",
+    "latestVersion": "mới nhất (V{{version}})",
+    "deleteTitle": "Xóa bộ mô hình",
+    "deleteConfirm": "Xóa “{{name}}”?",
+    "empty": "Chưa có bộ mô hình."
+  },
+  "setDialog": {
+    "editTitle": "Sửa bộ mô hình",
+    "newTitle": "Tạo bộ mô hình",
+    "fields": {
+      "ifcFiles": "Mô hình"
+    }
+  },
+  "tests": {
+    "allModels": "mọi mô hình",
+    "allElements": "mọi cấu kiện",
+    "needSet": "Hãy tạo bộ mô hình trước",
+    "actions": {
+      "new": "+ Kiểm tra xung đột",
+      "run": "▶ Chạy"
+    },
+    "columns": {
+      "test": "Kiểm tra",
+      "type": "Loại",
+      "lastRun": "Lần chạy cuối",
+      "clashes": "Xung đột"
+    },
+    "hard": "Va chạm",
+    "clearance": "Khoảng hở",
+    "notRun": "Chưa chạy",
+    "status": {
+      "running": "Đang chạy…"
+    },
+    "deleteTitle": "Xóa phép kiểm tra",
+    "empty": "Chưa kiểm tra xung đột.",
+    "typeTolerance": "{{type}} · {{mm}} mm"
+  },
+  "results": {
+    "statuses": "Trạng thái",
+    "groups": "Nhóm ({{n}})",
+    "choose": "Chọn…"
+  },
+  "ids": {
+    "fields": {
+      "idsFile": "Tệp IDS",
+      "ifcVersion": "Phiên bản IFC"
+    },
+    "actions": {
+      "check": "Kiểm tra",
+      "downloadCsv": "Tải CSV"
+    },
+    "columns": {
+      "status": "Trạng thái",
+      "result": "Kết quả",
+      "date": "Ngày",
+      "spec": "Yêu cầu kỹ thuật",
+      "applicable": "Áp dụng",
+      "passed": "Đạt",
+      "failed": "Thất bại",
+      "class": "Lớp",
+      "name": "Tên",
+      "reason": "Lý do"
+    },
+    "passedN": "Đạt {{n}}",
+    "failedN": "Không đạt {{n}}",
+    "skippedN": "Bỏ qua {{n}}",
+    "status": {
+      "pass": "Đạt",
+      "fail": "Thất bại",
+      "skipped": "Đã bỏ qua"
+    },
+    "specCount": "{{n}} yêu cầu",
+    "elementsChecked": "Đã kiểm tra {{n}} đối tượng"
+  },
+  "viewer": {
+    "motor": {
+      "label": "Trình xem",
+      "ifc": "IFC (OpenBIM)",
+      "autodesk": "Autodesk"
+    },
+    "status": {
+      "loadingModel": "Đang tải mô hình…",
+      "loadStage": {
+        "downloading": "Đang tải xuống",
+        "reading": "Đang đọc",
+        "drawing": "Bản vẽ"
+      },
+      "loadBytesUnknown": "{{loaded}} MB",
+      "comparing": "Đang so sánh…"
+    },
+    "models": "Mô hình",
+    "selectedCount": "Đã chọn {{n}}",
+    "selectHint": "Chọn một hoặc nhiều mục",
+    "issues": "Vấn đề",
+    "actions": {
+      "models": "☰ Mô hình",
+      "modelsCount": "☰ Mô hình ({{n}})",
+      "fit": "⤢ Vừa khung",
+      "pinIssue": "📍 Tạo vấn đề từ ghim",
+      "viewIssue": "+ Vấn đề từ góc nhìn",
+      "fourD": "🗓 Tiến độ",
+      "ask": "✦ Hỏi về mô hình"
+    },
+    "fourDHint": "Tô màu theo tiến độ (4D)",
+    "list": {
+      "searchPlaceholder": "Tìm mô hình hoặc thư mục",
+      "searchLabel": "Tìm mô hình",
+      "statusLabel": "Trạng thái",
+      "status": {
+        "hazir": "Sẵn sàng",
+        "isleniyor": "Đang xử lý",
+        "hata": "Thất bại"
+      },
+      "filters": "Bộ lọc",
+      "filtersCount": "Bộ lọc ({{n}})",
+      "typeLabel": "Loại tệp",
+      "disciplineLabel": "Bộ môn",
+      "folderLabel": "Thư mục",
+      "allFolders": "Tất cả thư mục",
+      "dateLabel": "Ngày tải lên",
+      "dateFrom": "Tải lên từ ngày",
+      "dateTo": "Tải lên đến ngày",
+      "clear": "Xóa hết",
+      "all": "Tất cả",
+      "none": "Không có",
+      "folderToggle": "Mọi mô hình trong {{folder}}",
+      "bulkConfirm": "Mở {{n}} mô hình",
+      "loadFailed": "Chưa tải",
+      "loadMissing": "Mô hình không còn tồn tại",
+      "retry": "Thử lại",
+      "retryHint": "Tải lại mô hình",
+      "closeModel": "Đóng mô hình",
+      "failedNoReason": "Chuyển đổi thất bại.",
+      "reconvertHint": "Chuyển đổi lại",
+      "reconvertQueued": "Đã xếp hàng chuyển đổi.",
+      "back": "← {{folder}}"
+    }
+  },
+  "newIssue": {
+    "title": "Tạo vấn đề",
+    "types": {
+      "coordination": "Phối hợp",
+      "design": "Thiết kế",
+      "site": "Công trường",
+      "quality": "Chất lượng",
+      "ohs": "An toàn lao động",
+      "other": "Khác"
+    },
+    "viewpoint": "Góc nhìn",
+    "capturing": "Đang chụp ảnh…",
+    "pinAdded": "Đã thêm vị trí ghim.",
+    "sectionsSaved": "Đã lưu cả mặt cắt."
+  },
+  "bulk": {
+    "title": "Sửa {{count}} vấn đề",
+    "unchanged": "— không đổi —"
+  },
+  "issueFields": {
+    "firm": "Đơn vị được giao",
+    "role": "Vai trò được giao",
+    "watchers": "Người theo dõi",
+    "addWatcher": "Thêm người theo dõi…",
+    "removeWatcher": "Loại {{name}}",
+    "location": "Vị trí",
+    "rootCause": "Nguyên nhân gốc",
+    "photos": "Ảnh",
+    "photo": "Ảnh",
+    "addPhoto": "📷 Thêm ảnh",
+    "removePhoto": "Gỡ ảnh"
+  },
+  "noPreview": {
+    "label": "Không có bản xem trước"
+  },
+  "folderBinding": {
+    "label": "Thư mục liên kết",
+    "none": "Chưa liên kết thư mục.",
+    "add": "Liên kết thư mục…",
+    "viaFolder": "từ thư mục"
+  },
+  "issueFieldSettings": {
+    "heading": "Trường thông tin vấn đề",
+    "name": "Tên trường",
+    "type": "Loại",
+    "options": "Mỗi lựa chọn một dòng",
+    "required": "Bắt buộc",
+    "active": "Đang hoạt động",
+    "inactive": "không hoạt động",
+    "add": "Thêm trường",
+    "saved": "Đã lưu trường vấn đề.",
+    "up": "Đưa {{name}} lên",
+    "down": "Đưa {{name}} xuống",
+    "types": {
+      "text": "Văn bản",
+      "number": "Số",
+      "date": "Ngày",
+      "list": "Danh sách chọn",
+      "checkbox": "Hộp kiểm"
+    }
+  },
+  "photos": {
+    "title": "Ảnh",
+    "source": "Nguồn",
+    "allSources": "Mọi nguồn",
+    "sources": {
+      "issue": "Ảnh vấn đề",
+      "file": "Tệp ảnh",
+      "form": "Ảnh biểu mẫu"
+    },
+    "from": "Từ",
+    "to": "Đến",
+    "tag": "Thẻ",
+    "allTags": "Tất cả thẻ",
+    "location": "Vị trí",
+    "allLocations": "Tất cả vị trí",
+    "empty": "Chưa có ảnh.",
+    "open": "Mở bản ghi",
+    "tags": "Thẻ",
+    "tagsPlaceholder": "Phân cách bằng dấu phẩy",
+    "saveTags": "Lưu thẻ",
+    "tagsSaved": "Đã lưu thẻ.",
+    "close": "Đóng",
+    "previous": "Trước",
+    "next": "Tiếp theo",
+    "count_one": "{{count}} ảnh",
+    "count_other": "{{count}} ảnh",
+    "noLocation": "Chưa có vị trí"
+  },
+  "viewerSaved": {
+    "panels": {
+      "tree": "🌳 Cây mô hình",
+      "search": "🔍 Tìm kiếm",
+      "views": "★ Góc nhìn"
+    },
+    "share": {
+      "open": "Đang chia sẻ…",
+      "visibilityOf": "Ai thấy {{name}}",
+      "visibility": {
+        "private": "Chỉ tôi",
+        "project": "Thành viên dự án",
+        "restricted": "Vai trò và đơn vị đã chọn"
+      },
+      "targets": "Vai trò và đơn vị",
+      "kind": {
+        "view": "Xem",
+        "set": "Tập lựa chọn"
+      }
+    }
+  },
+  "split": {
+    "toggle": "◧ 2D/3D",
+    "label": "Bản vẽ 2D",
+    "choose": "Chọn bản vẽ…",
+    "loading": "Đang tải bản vẽ…",
+    "close": "Đóng khung 2D",
+    "frameTitle": "Bản vẽ {{name}}"
+  },
+  "clashList": {
+    "toggle": "☰ Danh sách xung đột",
+    "title": "Xung đột",
+    "close": "Đóng danh sách xung đột",
+    "showClosed": "Hiện cả mục đã xử lý",
+    "empty": "Không còn xung đột mở.",
+    "ungrouped": "Chưa nhóm",
+    "status": {
+      "new": "Mới",
+      "active": "Đang hoạt động",
+      "resolved": "Đã xử lý",
+      "approved": "Đã phê duyệt"
+    }
+  },
+  "compareLegend": {
+    "label": "Màu so sánh",
+    "added": "Đã thêm",
+    "changed": "Đã thay đổi",
+    "removed": "Đã tháo dỡ",
+    "unchanged": "Không đổi"
+  },
+  "measures": {
+    "title": "Số đo",
+    "loading": "Đang đọc số đo…",
+    "volume": "Thể tích",
+    "area": "Diện tích (một mặt)",
+    "length": "Chiều dài trục",
+    "box": "Kích thước hộp"
+  }
+}

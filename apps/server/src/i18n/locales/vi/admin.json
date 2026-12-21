@@ -1,0 +1,20 @@
+{
+  "entities": {
+    "company": "Đơn vị"
+  },
+  "capacity": {
+    "stage": {
+      "done": "Hoàn tất"
+    },
+    "report": {
+      "status": {
+        "running": "Đang chạy",
+        "passed": "Hoàn tất",
+        "failed": "Lỗi"
+      },
+      "result": "Kết quả",
+      "colStatus": "Trạng thái",
+      "stepPassed": "Đạt"
+    }
+  }
+}

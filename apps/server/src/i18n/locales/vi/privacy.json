@@ -1,0 +1,26 @@
+{
+  "connections": {
+    "readOnly": "Chỉ đọc",
+    "bridges": "Liên kết giữa các dự án"
+  },
+  "csv": {
+    "columns": {
+      "time": "Thời gian",
+      "location": "Vị trí",
+      "status": "Trạng thái",
+      "error": "Lỗi",
+      "project": "Dự án",
+      "details": "Chi tiết"
+    },
+    "yes": "Có",
+    "no": "Không"
+  },
+  "disposal": {
+    "columns": {
+      "category": "Danh mục",
+      "description": "Mô tả",
+      "basis": "Quy tắc",
+      "details": "Chi tiết"
+    }
+  }
+}

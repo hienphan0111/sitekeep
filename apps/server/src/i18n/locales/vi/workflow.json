@@ -1,0 +1,18 @@
+{
+  "entities": {
+    "review": "Xét duyệt",
+    "version": "Phiên bản",
+    "targetFolder": "Thư mục đích",
+    "folder": "Thư mục",
+    "template": "Mẫu",
+    "file": "Tệp",
+    "savedView": "Xem"
+  },
+  "today": {
+    "replyAwaited": "Chờ trả lời",
+    "issue": "Vấn đề"
+  },
+  "changes": {
+    "workCancelled_one": "Đã hủy"
+  }
+}

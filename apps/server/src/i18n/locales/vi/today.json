@@ -1,0 +1,8 @@
+{
+  "summary": {
+    "days_one": "{{count}} ngày",
+    "days_other": "{{count}} ngày",
+    "today": "Hôm nay",
+    "system": "Hệ thống"
+  }
+}

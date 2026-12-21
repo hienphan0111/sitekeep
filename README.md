@@ -2,6 +2,8 @@
 
 # SiteKeep
 
+**[Tiếng Việt · Cài đặt và sử dụng mẫu ISO 19650](README.vi.md)** · Vietnamese community fork, beta. This branch starts in Vietnamese and falls back to English.
+
 **An open-source, privacy-first common data environment (CDE) for construction projects.**
 
 SiteKeep keeps a project's documents, BIM models, issues and approvals in one place, on your own server.
@@ -15,7 +17,7 @@ It follows ISO 19650 and implements the buildingSMART OpenCDE and BCF standards.
 | **SiteKeep Community** | This repository, free under the [AGPL-3.0](LICENSE): documents, folder permissions, versions, naming standards, review workflows, ISO 19650 rules and audit log, drawing sheets, comparison and markup, issues and BCF, model viewer, transmittals and correspondence, report lists with CSV export, OpenCDE APIs. No licence, no limits. |
 | **SiteKeep Enterprise** | Community plus paid modules: Cost, Field, Coordinate, Planning, AI, Manage, Connect, Platform, Autodesk Viewer ([modules](docs/modules/README.md)). Licensed per installation; the modules are not in this repository. |
 
-The user interface is available in English and Turkish.
+The user interface is available in English, Turkish and Vietnamese (beta).
 
 ## Features
 
@@ -55,9 +57,9 @@ installation package for Linux servers, with its SHA-256 checksum. The same file
 You need Docker 24+ with Compose v2.
 
 ```bash
-git clone https://github.com/sitekeephq/sitekeep.git && cd sitekeep
+git clone -b vi-iso19650 https://github.com/hienphan0111/sitekeep.git sitekeep-vi && cd sitekeep-vi
 cp .env.example .env      # change ADMIN_EMAIL, ADMIN_PASSWORD and POSTGRES_PASSWORD
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
 Open `http://your-server:8080` and sign in with the administrator account from `.env`. For HTTPS put a reverse

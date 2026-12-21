@@ -1,0 +1,92 @@
+{
+  "actions": {
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "previous": "Trước",
+    "next": "Tiếp theo"
+  },
+  "open": {
+    "bar": {
+      "actions": {
+        "folder": "Thư mục"
+      },
+      "breadcrumb": "Đường dẫn thư mục",
+      "version": "Phiên bản",
+      "currentVersion": "V{{version}} (hiện hành)"
+    },
+    "badges": {
+      "oldVersion": "Phiên bản cũ"
+    },
+    "fields": {
+      "version": "Phiên bản"
+    }
+  },
+  "slides": {
+    "actions": {
+      "notes": "Ghi chú"
+    }
+  },
+  "simple": {
+    "text": {
+      "actions": {
+        "source": "Nguồn"
+      }
+    },
+    "email": {
+      "fields": {
+        "from": "Từ",
+        "to": "Đến"
+      }
+    }
+  },
+  "cad": {
+    "phases": {
+      "fetch": "Đang tải xuống",
+      "parse": "Đang đọc"
+    },
+    "toolbar": {
+      "space": "Xem",
+      "model": "Mô hình",
+      "actions": {
+        "fitAll": "Hiện tất cả"
+      }
+    },
+    "layers": {
+      "state": {
+        "frozen": "Đóng băng",
+        "off": "Tắt",
+        "locked": "Đã khóa"
+      }
+    },
+    "tools": {
+      "area": "Diện tích",
+      "info": "Thông tin"
+    },
+    "shapes": {
+      "line": "Dòng",
+      "polyline": "Đường gấp khúc"
+    },
+    "units": {
+      "unknown": "Không xác định"
+    },
+    "measure": {
+      "actions": {
+        "finish": "Kết thúc",
+        "undo": "Hoàn tác"
+      }
+    },
+    "gate": {
+      "messages": {
+        "preparing": "Đang chuẩn bị…"
+      }
+    }
+  },
+  "pdf": {
+    "thumbnails": "Trang",
+    "page": "Trang {{page}}",
+    "find": {
+      "searching": "Đang tìm…",
+      "close": "Đóng tìm kiếm"
+    }
+  }
+}

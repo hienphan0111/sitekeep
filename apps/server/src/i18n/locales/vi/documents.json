@@ -1,0 +1,9 @@
+{
+  "entities": {
+    "folder": "Thư mục",
+    "file": "Tệp",
+    "version": "Phiên bản",
+    "role": "Vai trò",
+    "namingStandard": "quy tắc đặt tên"
+  }
+}

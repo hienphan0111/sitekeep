@@ -1,0 +1,399 @@
+{
+  "accessVia": {
+    "user": "quyền cá nhân",
+    "company": "quyền của đơn vị",
+    "role": "quyền theo vai trò",
+    "project_admin": "quản trị viên dự án",
+    "system_admin": "quản trị viên hệ thống",
+    "task_team_wip": "WIP của nhóm thực hiện"
+  },
+  "antetField": {
+    "projectName": "Tên dự án",
+    "revision": "Lần sửa đổi",
+    "date": "Ngày",
+    "scale": "Tỷ lệ",
+    "approvedBy": "Người phê duyệt",
+    "discipline": "Bộ môn",
+    "status": "Trạng thái",
+    "company": "Đơn vị"
+  },
+  "approvalStatus": {
+    "approved": "Đã phê duyệt",
+    "approved_with_comments": "Đã duyệt kèm ý kiến",
+    "reviewed": "Đã xem xét",
+    "revise_resubmit": "Chỉnh sửa và trình lại",
+    "rejected": "Từ chối",
+    "in_review": "Đang xét duyệt"
+  },
+  "attributeType": {
+    "text": "Văn bản",
+    "date": "Ngày",
+    "number": "Số"
+  },
+  "bcfImportState": {
+    "new": "Mới",
+    "conflict": "Xung đột"
+  },
+  "clashGroupBy": {
+    "storey": "Theo tầng"
+  },
+  "diffRegion": {
+    "added": "Đã thêm",
+    "removed": "Đã tháo dỡ",
+    "changed": "Đã thay đổi"
+  },
+  "folderState": {
+    "wip": "Đang thực hiện",
+    "shared": "Đã chia sẻ",
+    "published": "Đã phát hành",
+    "archived": "Lưu trữ"
+  },
+  "formItemType": {
+    "text": "Văn bản",
+    "date": "Ngày",
+    "photo": "Ảnh",
+    "location": "Vị trí"
+  },
+  "formStatus": {
+    "draft": "Bản nháp",
+    "in_review": "Đang xét duyệt",
+    "closed": "Đã đóng"
+  },
+  "ifcClass": {
+    "IfcMember": "Thành viên"
+  },
+  "issuePriority": {
+    "low": "Thấp",
+    "normal": "Bình thường",
+    "high": "Cao",
+    "critical": "Nghiêm trọng"
+  },
+  "issueStatus": {
+    "open": "Đang mở",
+    "in_progress": "Đang xử lý",
+    "in_review": "Đang xét duyệt",
+    "closed": "Đã đóng"
+  },
+  "level": {
+    "none": "Không có quyền",
+    "view": "Xem",
+    "view_download": "Xem và tải xuống",
+    "view_download_markup": "Xem, tải xuống và đánh dấu",
+    "upload_only": "Chỉ tải lên",
+    "edit": "Sửa",
+    "manage": "Quản lý"
+  },
+  "locationLinkKind": {
+    "issue": "Vấn đề",
+    "file": "Tệp"
+  },
+  "modelChange": {
+    "added": "Đã thêm",
+    "changed": "Đã thay đổi",
+    "removed": "Đã tháo dỡ"
+  },
+  "newRecordKind": {
+    "rfi": "RFI",
+    "submittal": "Hồ sơ trình duyệt",
+    "meeting": "Cuộc họp",
+    "action": "Thao tác",
+    "transmittal": "Phiếu chuyển giao",
+    "issue": "Vấn đề",
+    "review": "Bắt đầu xét duyệt"
+  },
+  "oauthScope": {
+    "read": "Đã đọc"
+  },
+  "outcomeKind": {
+    "approved": "Phê duyệt",
+    "approved_with_comments": "Phê duyệt có điều kiện / kèm ý kiến",
+    "info": "Thông tin (đã xem xét)",
+    "revise": "Chỉnh sửa (trả lại)",
+    "rejected": "Từ chối"
+  },
+  "outcome": {
+    "approved": "Đã phê duyệt",
+    "approved_with_comments": "Đã duyệt kèm ý kiến",
+    "reviewed": "Đã xem xét",
+    "revise_resubmit": "Chỉnh sửa và trình lại",
+    "rejected": "Từ chối"
+  },
+  "paramChangeStatus": {
+    "draft": "Bản nháp",
+    "approved": "Đã phê duyệt",
+    "applied": "Đã áp dụng",
+    "rejected": "Từ chối",
+    "cancelled": "Đã hủy"
+  },
+  "paramItemResult": {
+    "ok": "Đồng ý",
+    "failed": "Thất bại",
+    "skipped": "Đã bỏ qua"
+  },
+  "paramItemSource": {
+    "type": "Loại"
+  },
+  "paramValueType": {
+    "text": "Văn bản",
+    "number": "Số"
+  },
+  "party": {
+    "consultant": "Tư vấn",
+    "contractor": "Nhà thầu",
+    "designer": "Đơn vị thiết kế",
+    "other": "Khác"
+  },
+  "projectModule": {
+    "correspondence": "Công văn",
+    "rfi": "RFI",
+    "submittals": "Hồ sơ trình duyệt",
+    "meetings": "Cuộc họp và đầu việc",
+    "transmittals": "Phiếu chuyển giao",
+    "issues": "Vấn đề",
+    "reviews": "Xét duyệt",
+    "forms": "Biểu mẫu",
+    "coordination": "Phối hợp",
+    "schedule": "Tiến độ",
+    "spec": "Phân tích chỉ dẫn kỹ thuật",
+    "reports": "Báo cáo"
+  },
+  "reportModule": {
+    "documents": "Hồ sơ",
+    "issues": "Vấn đề",
+    "works": "Tất cả công việc",
+    "correspondence": "Công văn",
+    "rfi": "Yêu cầu thông tin",
+    "submittals": "Hồ sơ trình duyệt",
+    "meetings": "Cuộc họp và đầu việc",
+    "transmittals": "Phiếu chuyển giao",
+    "reviews": "Xét duyệt",
+    "forms": "Biểu mẫu",
+    "locations": "Vị trí",
+    "schedule": "Tiến độ",
+    "coordination": "Xung đột",
+    "spec": "Phân tích chỉ dẫn kỹ thuật",
+    "models": "Mô hình"
+  },
+  "reportSharing": {
+    "private": "Chỉ tôi",
+    "admins": "Quản trị viên dự án"
+  },
+  "reportValue": {
+    "status": {
+      "open": "Đang mở",
+      "in_progress": "Đang xử lý",
+      "in_review": "Đang xét duyệt",
+      "closed": "Đã đóng"
+    },
+    "priority": {
+      "low": "Thấp",
+      "normal": "Bình thường",
+      "high": "Cao",
+      "critical": "Nghiêm trọng"
+    },
+    "derivativeStatus": {
+      "none": "Không có",
+      "processing": "Đang xử lý",
+      "ready": "Sẵn sàng",
+      "failed": "Thất bại"
+    },
+    "folderState": {
+      "wip": "Đang thực hiện",
+      "shared": "Đã chia sẻ",
+      "published": "Đã phát hành",
+      "archived": "Lưu trữ"
+    },
+    "markupStatus": {
+      "draft": "Bản nháp",
+      "published": "Đã phát hành"
+    }
+  },
+  "reviewParty": {
+    "designer": "Đơn vị thiết kế",
+    "contractor": "Nhà thầu",
+    "consultant": "Tư vấn",
+    "client": "Chủ đầu tư",
+    "other": "Khác"
+  },
+  "scheduleSource": {
+    "xlsx": "Excel"
+  },
+  "simMode": {
+    "planned": "Theo kế hoạch"
+  },
+  "transmittalPurpose": {
+    "bilgi": "Để tham khảo"
+  },
+  "workflowKind": {
+    "review": "Xét duyệt hồ sơ",
+    "rfi": "RFI",
+    "submittal": "Hồ sơ trình duyệt",
+    "transmittal": "Phiếu chuyển giao",
+    "form": "Phê duyệt biểu mẫu",
+    "progress_payment": "Phê duyệt thanh toán"
+  },
+  "workflowRole": {
+    "project_admin": "Quản trị viên dự án",
+    "starter": "Người khởi tạo quy trình"
+  },
+  "workflowStatus": {
+    "running": "Đang xử lý",
+    "completed": "Hoàn tất",
+    "cancelled": "Đã hủy"
+  },
+  "workCategory": {
+    "correspondence": "Công văn",
+    "transmittal": "Phiếu chuyển giao",
+    "rfi": "RFI",
+    "meeting": "Cuộc họp",
+    "action": "Thao tác"
+  },
+  "workFieldType": {
+    "text": "Văn bản",
+    "date": "Ngày",
+    "number": "Số",
+    "list": "Danh sách"
+  },
+  "workLinkRole": {
+    "kaynak": "Nguồn"
+  },
+  "yesNo": {
+    "yes": "Có",
+    "no": "Không"
+  },
+  "workTypeText": {
+    "gelen-yazi": {
+      "fields": {
+        "proje_kodu": "Mã dự án"
+      },
+      "statuses": {
+        "taslak": "Bản nháp",
+        "kapandi": "Đã đóng",
+        "arsivlendi": "Lưu trữ",
+        "iptal": "Đã hủy"
+      }
+    },
+    "giden-yazi": {
+      "fields": {
+        "proje_kodu": "Mã dự án"
+      },
+      "statuses": {
+        "taslak": "Bản nháp",
+        "kapandi": "Đã đóng",
+        "arsivlendi": "Lưu trữ",
+        "iptal": "Đã hủy"
+      }
+    },
+    "transmittal": {
+      "name": "Phiếu chuyển giao",
+      "fields": {
+        "not": "Ghi chú"
+      },
+      "statuses": {
+        "taslak": "Bản nháp",
+        "kapandi": "Đã đóng"
+      }
+    },
+    "rfi": {
+      "name": "RFI",
+      "fields": {
+        "soru": "Câu hỏi",
+        "kategori": "Danh mục",
+        "disiplin": "Bộ môn",
+        "oncelik": "Ưu tiên"
+      },
+      "statuses": {
+        "taslak": "Bản nháp",
+        "acik": "Mở",
+        "kapandi": "Đã đóng",
+        "iptal": "Đã hủy"
+      }
+    },
+    "submittal-kalemi": {
+      "fields": {
+        "tur": "Loại",
+        "disiplin": "Bộ môn",
+        "aciklama": "Mô tả"
+      },
+      "statuses": {
+        "taslak": "Bản nháp",
+        "onaylandi": "Đã phê duyệt",
+        "notlu_onay": "Đã duyệt kèm ý kiến",
+        "goruldu": "Đã xem xét",
+        "revize": "Chỉnh sửa và trình lại",
+        "reddedildi": "Từ chối",
+        "kapandi": "Đã đóng",
+        "iptal": "Đã hủy"
+      }
+    },
+    "submittal-paketi": {
+      "fields": {
+        "disiplin": "Bộ môn",
+        "aciklama": "Mô tả"
+      },
+      "statuses": {
+        "taslak": "Bản nháp",
+        "onaylandi": "Đã phê duyệt",
+        "reddedildi": "Từ chối",
+        "kapandi": "Đã đóng"
+      }
+    },
+    "toplanti": {
+      "name": "Cuộc họp",
+      "fields": {
+        "tarih": "Ngày",
+        "saat": "Thời gian",
+        "yer": "Vị trí"
+      },
+      "statuses": {
+        "iptal": "Đã hủy"
+      }
+    },
+    "aksiyon": {
+      "name": "Thao tác",
+      "fields": {
+        "aciklama": "Mô tả"
+      },
+      "statuses": {
+        "acik": "Mở",
+        "kapandi": "Đã đóng",
+        "iptal": "Đã hủy"
+      }
+    }
+  },
+  "workStatus": {
+    "taslak": "Bản nháp",
+    "kapandi": "Đã đóng",
+    "arsivlendi": "Lưu trữ",
+    "iptal": "Đã hủy",
+    "acik": "Mở",
+    "onaylandi": "Đã phê duyệt",
+    "notlu_onay": "Đã duyệt kèm ý kiến",
+    "goruldu": "Đã xem xét",
+    "revize": "Chỉnh sửa và trình lại",
+    "reddedildi": "Từ chối"
+  },
+  "seededText": {
+    "Proje Dosyaları": "Hồ sơ dự án",
+    "Transmittaller": "Phiếu chuyển giao",
+    "01-WIP (Çalışmada)": "01-WIP (Đang thực hiện)",
+    "02-SHARED (Paylaşılan)": "02-SHARED (Đã chia sẻ)",
+    "03-PUBLISHED (Yayınlanan)": "03-PUBLISHED (Đã phát hành)",
+    "04-ARCHIVED (Arşiv)": "04-ARCHIVED (Lưu trữ)",
+    "Görüntüleyici": "trình xem",
+    "Yönetici": "Quản trị viên",
+    "Malzeme": "Vật liệu",
+    "Diğer": "Khác",
+    "Düşük": "Thấp",
+    "Normal": "Bình thường",
+    "Yüksek": "Cao",
+    "Yok": "Không có",
+    "Var": "Có",
+    "Kalite": "Chất lượng",
+    "Bilgi Amaçlı": "Để tham khảo",
+    "Koordinasyon": "Phối hợp",
+    "Tasarım": "Thiết kế",
+    "bilgi": "Để tham khảo",
+    "Saha": "Công trường"
+  }
+}

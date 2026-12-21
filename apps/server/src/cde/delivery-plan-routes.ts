@@ -468,10 +468,10 @@ export async function deliveryPlanRoutes(api: FastifyInstance, deps: AppDeps) {
 
     const scope = await loadPlanScope(db, a);
     const milestones = await loadMilestones(db, a.project.id);
-    // Column of each header: the exported names (English and Turkish), the aliases, the milestones.
+    // Column of each header: the exported names (English, Turkish and Vietnamese), the aliases, the milestones.
     const names = new Map<string, DeliveryPlanImportColumn>();
     for (const col of DELIVERY_PLAN_IMPORT_COLUMNS) {
-      for (const l of ["en", "tr", lang]) names.set(planHeaderKey(tFor(l)(`cde:deliveryPlan.columns.${col}`)), col);
+      for (const l of ["en", "tr", "vi", lang]) names.set(planHeaderKey(tFor(l)(`cde:deliveryPlan.columns.${col}`)), col);
       for (const alias of DELIVERY_PLAN_HEADER_ALIASES[col]) names.set(planHeaderKey(alias), col);
     }
     const columns = new Map<DeliveryPlanImportColumn, number>();

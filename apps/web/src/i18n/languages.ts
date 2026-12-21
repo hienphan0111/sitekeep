@@ -20,7 +20,7 @@ export interface LanguageMeta {
   status: "complete" | "beta";
 }
 
-export const DEFAULT_LANGUAGE = "en";
+export const DEFAULT_LANGUAGE = "vi";
 /** Missing keys of any language fall back to this one; it must stay complete. */
 export const FALLBACK_LANGUAGE = "en";
 /** Browser memory of the choice, read before the user is known (login page, first paint). */

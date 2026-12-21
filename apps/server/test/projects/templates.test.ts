@@ -118,7 +118,7 @@ describe("project templates", () => {
   it("ships valid built-in templates", async () => {
     const list = await admin.get("/templates");
     expect(list.status).toBe(200);
-    expect(list.body.map((t: { id: string }) => t.id).sort()).toEqual(["bina-veri-merkezi", "iso19650-temel", "iso19650-yapim-en", "iso19650-yapim-tr", "metro-ibb"]);
+    expect(list.body.map((t: { id: string }) => t.id).sort()).toEqual(["bina-veri-merkezi", "iso19650-temel", "iso19650-vi", "iso19650-yapim-en", "iso19650-yapim-tr", "metro-ibb"]);
     for (const [id, t] of builtInTemplates()) {
       expect(checkProjectTemplate(t), id).toEqual([]);
       const p = await admin.post("/templates/preview", { templateId: id, code: "TST", slotCompanies });

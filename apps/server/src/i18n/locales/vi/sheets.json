@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "version": "Phiên bản"
+  },
+  "columns": {
+    "no": "Số",
+    "title": "Tiêu đề",
+    "discipline": "Bộ môn",
+    "revision": "Lần sửa đổi",
+    "suitability": "Mục đích sử dụng",
+    "date": "Ngày",
+    "status": "Trạng thái",
+    "file": "Tệp",
+    "page": "Trang"
+  },
+  "states": {
+    "wip": "Đang thực hiện",
+    "shared": "Đã chia sẻ",
+    "published": "Đã phát hành",
+    "archived": "Lưu trữ"
+  },
+  "flags": {
+    "returned": "Đã trả lại",
+    "superseded": "Đã bị thay thế",
+    "withdrawn": "Đã thu hồi"
+  }
+}

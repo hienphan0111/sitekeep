@@ -1,0 +1,68 @@
+{
+  "title": "Bản vẽ",
+  "rescan": "Đọc lại",
+  "filters": {
+    "discipline": "Bộ môn",
+    "revision": "Lần sửa đổi",
+    "state": "Trạng thái"
+  },
+  "view": {
+    "label": "Xem",
+    "list": "Danh sách"
+  },
+  "columns": {
+    "title": "Tiêu đề",
+    "discipline": "Bộ môn",
+    "revision": "Lần sửa đổi",
+    "suitability": "Mục đích sử dụng",
+    "date": "Ngày",
+    "state": "Trạng thái",
+    "file": "Tệp",
+    "version": "Phiên bản"
+  },
+  "selection": {
+    "all": "Chọn tất cả"
+  },
+  "sets": {
+    "create": "Tạo",
+    "rename": "Đổi tên"
+  },
+  "publish": {
+    "note": "Ghi chú",
+    "confirm": "Phát hành",
+    "issue": "Vấn đề",
+    "date": "Ngày"
+  },
+  "detail": {
+    "open": "Mở trong trình xem"
+  },
+  "settings": {
+    "title": "Bản vẽ",
+    "removeFolder": "Gỡ"
+  },
+  "template": {
+    "field": "Trường",
+    "area": "Diện tích",
+    "fields": {
+      "title": "Tiêu đề",
+      "revision": "Lần sửa đổi",
+      "discipline": "Bộ môn",
+      "date": "Ngày"
+    },
+    "clear": "Làm lại"
+  },
+  "check": {
+    "open": "Kiểm tra",
+    "page": "Trang"
+  },
+  "compare": {
+    "run": "So sánh",
+    "changeColumn": "Thay đổi",
+    "open": "So sánh phiên bản",
+    "change": {
+      "added": "Đã thêm",
+      "removed": "Đã tháo dỡ",
+      "changed": "Đã thay đổi"
+    }
+  }
+}

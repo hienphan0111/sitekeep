@@ -1,0 +1,471 @@
+{
+  "format": "7d-cde/project-template@2",
+  "name": {
+    "vi": "ISO 19650 – Quản lý hồ sơ và BIM (Việt Nam)",
+    "en": "ISO 19650 – Documents and BIM (Vietnamese)",
+    "tr": "ISO 19650 – Dokümanlar ve BIM (Vietnamca)"
+  },
+  "description": {
+    "vi": "Bốn nhóm làm việc riêng. Quản trị viên dự án kiểm tra trước khi chia sẻ. Tư vấn xem xét, chủ đầu tư chấp thuận trước khi phát hành. Tự lưu trữ bản bị thay thế. Mã hồ sơ theo cấu hình mẫu UK NA, cần đối chiếu với BEP của dự án.",
+    "en": "Vietnamese folders, four teams, internal review before sharing, consultant review and client acceptance before publication. Example UK NA code scheme. Check against the project BEP."
+  },
+  "language": "vi",
+  "modules": {
+    "correspondence": true,
+    "rfi": true,
+    "submittals": true,
+    "meetings": false,
+    "transmittals": true,
+    "issues": true,
+    "reviews": true,
+    "forms": false,
+    "coordination": true,
+    "schedule": false,
+    "spec": false,
+    "reports": true
+  },
+  "cde": {
+    "codeScheme": "iso_uk_na",
+    "enforceTransitions": true,
+    "wipPolicy": "team_only",
+    "adminSeesWip": true,
+    "archiveFolder": "04-ARCHIVED (Lưu trữ)",
+    "containerStandard": "Mã hồ sơ ISO 19650",
+    "taskTeams": [
+      {
+        "slot": "idare"
+      },
+      {
+        "slot": "musavir"
+      },
+      {
+        "slot": "tasarimci"
+      },
+      {
+        "slot": "yuklenici"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "wip",
+        "mode": "direct"
+      },
+      {
+        "from": "wip",
+        "to": "shared",
+        "mode": "review",
+        "workflow": "Kiểm tra nội bộ trước khi chia sẻ"
+      },
+      {
+        "from": "shared",
+        "to": "wip",
+        "mode": "auto"
+      },
+      {
+        "from": "shared",
+        "to": "published",
+        "mode": "review",
+        "workflow": "Tư vấn xem xét → Chủ đầu tư chấp thuận"
+      },
+      {
+        "from": "published",
+        "to": "archived",
+        "mode": "auto"
+      }
+    ]
+  },
+  "deliveryPlan": {
+    "milestones": [
+      {
+        "code": "M1",
+        "name": {
+          "tr": "Konsept Tasarım",
+          "en": "Concept Design",
+          "vi": "Thiết kế ý tưởng"
+        },
+        "offsetDays": 90
+      },
+      {
+        "code": "M2",
+        "name": {
+          "tr": "Uygulama Projesi",
+          "en": "Technical Design",
+          "vi": "Thiết kế kỹ thuật"
+        },
+        "offsetDays": 180
+      },
+      {
+        "code": "M3",
+        "name": {
+          "tr": "Yapım",
+          "en": "Construction",
+          "vi": "Thi công"
+        },
+        "offsetDays": 365
+      },
+      {
+        "code": "M4",
+        "name": {
+          "tr": "Teslim (Yapıldığı Gibi)",
+          "en": "Handover (As-Built)",
+          "vi": "Bàn giao hồ sơ hoàn công"
+        },
+        "offsetDays": 540
+      }
+    ]
+  },
+  "slots": [
+    {
+      "key": "idare",
+      "label": "Chủ đầu tư",
+      "party": "client",
+      "code": "CDT",
+      "description": "Xem xét và chấp thuận hồ sơ để phát hành."
+    },
+    {
+      "key": "musavir",
+      "label": "Tư vấn",
+      "party": "consultant",
+      "code": "TV",
+      "description": "Kiểm tra hồ sơ đã chia sẻ trước khi trình chủ đầu tư."
+    },
+    {
+      "key": "tasarimci",
+      "label": "Đơn vị thiết kế",
+      "party": "designer",
+      "code": "TK",
+      "description": "Lập hồ sơ thiết kế và trình kiểm tra nội bộ."
+    },
+    {
+      "key": "yuklenici",
+      "label": "Nhà thầu",
+      "party": "contractor",
+      "code": "NT",
+      "description": "Lập hồ sơ thi công, phối hợp mô hình và trình kiểm tra nội bộ."
+    }
+  ],
+  "folders": [
+    {
+      "name": "01-WIP (Đang thực hiện)",
+      "state": "wip",
+      "children": [
+        {
+          "name": "Chủ đầu tư",
+          "grants": [
+            {
+              "slot": "idare",
+              "level": "edit"
+            }
+          ]
+        },
+        {
+          "name": "Tư vấn",
+          "grants": [
+            {
+              "slot": "musavir",
+              "level": "edit"
+            }
+          ]
+        },
+        {
+          "name": "Đơn vị thiết kế",
+          "grants": [
+            {
+              "slot": "tasarimci",
+              "level": "edit"
+            }
+          ]
+        },
+        {
+          "name": "Nhà thầu",
+          "grants": [
+            {
+              "slot": "yuklenici",
+              "level": "edit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02-SHARED (Đã chia sẻ)",
+      "state": "shared",
+      "naming": "Mã hồ sơ ISO 19650",
+      "gate": true,
+      "grants": [
+        {
+          "slot": "*",
+          "level": "view_download_markup"
+        }
+      ],
+      "children": [
+        {
+          "name": "01-Phối hợp và xem xét",
+          "state": "shared",
+          "stateLabel": "Phối hợp và xem xét"
+        },
+        {
+          "name": "02-Trình phê duyệt",
+          "state": "shared",
+          "stateLabel": "Trình phê duyệt"
+        }
+      ]
+    },
+    {
+      "name": "03-PUBLISHED (Đã phát hành)",
+      "state": "published",
+      "naming": "Mã hồ sơ ISO 19650",
+      "gate": true,
+      "grants": [
+        {
+          "slot": "*",
+          "level": "view_download"
+        }
+      ],
+      "children": [
+        {
+          "name": "Hồ sơ hoàn công",
+          "state": "published",
+          "stateLabel": "Hoàn công",
+          "lazy": true
+        }
+      ]
+    },
+    {
+      "name": "04-ARCHIVED (Lưu trữ)",
+      "state": "archived",
+      "grants": [
+        {
+          "slot": "idare",
+          "level": "view_download"
+        }
+      ]
+    }
+  ],
+  "namingStandards": [
+    {
+      "name": "Mã hồ sơ ISO 19650",
+      "delimiter": "-",
+      "fields": [
+        {
+          "name": "Dự án",
+          "type": "list",
+          "values": [
+            {
+              "code": "{PROJE}",
+              "description": "Mã dự án"
+            }
+          ]
+        },
+        {
+          "name": "Đơn vị lập",
+          "type": "list",
+          "values": [
+            {
+              "code": "{slot:idare}",
+              "description": "{firma:idare}"
+            },
+            {
+              "code": "{slot:musavir}",
+              "description": "{firma:musavir}"
+            },
+            {
+              "code": "{slot:tasarimci}",
+              "description": "{firma:tasarimci}"
+            },
+            {
+              "code": "{slot:yuklenici}",
+              "description": "{firma:yuklenici}"
+            }
+          ]
+        },
+        {
+          "name": "Khu vực",
+          "type": "list",
+          "values": [
+            {
+              "code": "ZZ",
+              "description": "Tất cả khu vực"
+            },
+            {
+              "code": "XX",
+              "description": "Không áp dụng"
+            }
+          ]
+        },
+        {
+          "name": "Tầng",
+          "type": "list",
+          "values": [
+            {
+              "code": "ZZ"
+            },
+            {
+              "code": "XX"
+            },
+            {
+              "code": "B2"
+            },
+            {
+              "code": "B1"
+            },
+            {
+              "code": "00"
+            },
+            {
+              "code": "01"
+            },
+            {
+              "code": "02"
+            },
+            {
+              "code": "03"
+            },
+            {
+              "code": "RF"
+            }
+          ]
+        },
+        {
+          "name": "Loại thông tin",
+          "type": "list",
+          "values": [
+            {
+              "code": "M3",
+              "description": "Mô hình 3D"
+            },
+            {
+              "code": "DR",
+              "description": "Bản vẽ"
+            },
+            {
+              "code": "RP",
+              "description": "Báo cáo"
+            },
+            {
+              "code": "SP",
+              "description": "Chỉ dẫn kỹ thuật"
+            },
+            {
+              "code": "SH",
+              "description": "Bảng biểu"
+            },
+            {
+              "code": "CO",
+              "description": "Công văn"
+            },
+            {
+              "code": "CM",
+              "description": "Mô hình tổng hợp"
+            },
+            {
+              "code": "RI",
+              "description": "Yêu cầu cung cấp thông tin"
+            }
+          ]
+        },
+        {
+          "name": "Bộ môn",
+          "type": "list",
+          "values": [
+            {
+              "code": "A",
+              "description": "Kiến trúc"
+            },
+            {
+              "code": "S",
+              "description": "Kết cấu"
+            },
+            {
+              "code": "M",
+              "description": "Cơ khí"
+            },
+            {
+              "code": "E",
+              "description": "Điện"
+            },
+            {
+              "code": "C",
+              "description": "Hạ tầng"
+            },
+            {
+              "code": "L",
+              "description": "Cảnh quan"
+            },
+            {
+              "code": "Z",
+              "description": "Tổng hợp"
+            }
+          ]
+        },
+        {
+          "name": "Số thứ tự",
+          "type": "number",
+          "digits": 4
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Tư vấn xem xét → Chủ đầu tư chấp thuận",
+      "kind": "review",
+      "steps": [
+        {
+          "name": "Tư vấn xem xét",
+          "assignees": [
+            {
+              "slot": "musavir"
+            }
+          ],
+          "rule": "any",
+          "days": 15,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "reviewed",
+            "revise_resubmit",
+            "rejected"
+          ]
+        },
+        {
+          "name": "Chủ đầu tư chấp thuận",
+          "assignees": [
+            {
+              "slot": "idare"
+            }
+          ],
+          "rule": "any",
+          "days": 30,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kiểm tra nội bộ trước khi chia sẻ",
+      "kind": "review",
+      "steps": [
+        {
+          "name": "Quản trị viên dự án kiểm tra",
+          "assignees": [
+            {
+              "role": "project_admin"
+            }
+          ],
+          "rule": "any",
+          "days": 5,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "location": "Vị trí",
+    "document": "Hồ sơ"
+  },
+  "status": {
+    "planned": "Theo kế hoạch",
+    "installed": "Đã lắp đặt",
+    "in_service": "Đang sử dụng",
+    "out_of_service": "Ngừng sử dụng",
+    "removed": "Đã tháo dỡ"
+  },
+  "csv": {
+    "code": "Mã",
+    "name": "Tên",
+    "category": "Danh mục",
+    "status": "Trạng thái",
+    "location": "Vị trí",
+    "modelGuid": "Cấu kiện (GlobalId)",
+    "manufacturer": "Nhà sản xuất",
+    "modelNo": "Mô hình",
+    "serialNo": "Số sê-ri",
+    "installedOn": "Ngày lắp đặt",
+    "warrantyUntil": "Hết bảo hành",
+    "documents": "Hồ sơ",
+    "notes": "Ghi chú"
+  }
+}

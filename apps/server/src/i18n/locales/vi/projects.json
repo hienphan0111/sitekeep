@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "project": "Dự án",
+    "role": "Vai trò",
+    "member": "Thành viên",
+    "template": "Mẫu"
+  },
+  "seed": {
+    "rootFolder": "Hồ sơ dự án",
+    "isoFolders": {
+      "wip": "01-WIP (Đang thực hiện)",
+      "shared": "02-SHARED (Đã chia sẻ)",
+      "published": "03-PUBLISHED (Đã phát hành)",
+      "archived": "04-ARCHIVED (Lưu trữ)"
+    }
+  },
+  "warnings": {
+    "rolesWithoutCompany": "Chưa gán đơn vị cho các vai trò {{roles}}. Kiểm tra lại quyền thư mục và người xét duyệt sau khi tạo dự án.",
+    "attributeRuleWithoutCompany": "Bước “{{step}}” trong “{{workflow}}” chưa có đơn vị nên đã bỏ qua quy tắc phân công theo thuộc tính.",
+    "stepWithoutCompany": "Chưa gán đơn vị cho bước “{{step}}” trong quy trình “{{workflow}}”. Quản trị viên dự án sẽ nhận bước này.",
+    "copyFolderMissing": "Quy trình “{{workflow}}” thiếu thư mục đích “{{folder}}” trong mẫu. Thư mục đích sẽ để trống."
+  }
+}

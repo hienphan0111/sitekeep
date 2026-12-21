@@ -1,0 +1,1132 @@
+{
+  "newFolder": {
+    "title": "Thư mục mới",
+    "fields": {
+      "name": "Tên thư mục"
+    }
+  },
+  "more": {
+    "actions": {
+      "select": "Chọn",
+      "newFolder": "Thư mục mới",
+      "permissions": "Phân quyền",
+      "settings": "Cài đặt thư mục",
+      "columnFilters": "Bộ lọc cột",
+      "filter": "Lọc",
+      "inFolder": "Chỉ tìm trong thư mục này",
+      "autodesk": "Hồ sơ Autodesk",
+      "report": "Báo cáo"
+    },
+    "status": {
+      "offline": "Ngoại tuyến"
+    }
+  },
+  "compare": {
+    "ai": {
+      "goToPage": "Đến trang",
+      "pageShort": "tr.{{page}}",
+      "heading": "✨ Tóm tắt thay đổi",
+      "actions": {
+        "rewrite": "Viết lại"
+      },
+      "comparingText": "Đang so sánh nội dung…",
+      "preparing": "Đang tạo tóm tắt bằng AI…",
+      "off": "Tắt",
+      "errorFallback": "Lỗi"
+    },
+    "regions": {
+      "badges": {
+        "newPage": "Trang mới",
+        "deletedPage": "Trang đã xóa"
+      },
+      "page": "Trang {{page}}",
+      "actions": {
+        "showAll": "Hiện tất cả ({{count}})"
+      }
+    },
+    "text": {
+      "antetHeading": "Thay đổi khung tên",
+      "headings": {
+        "pdf": "Khác biệt văn bản",
+        "docx": "Khác biệt theo đoạn",
+        "text": "Khác biệt theo dòng",
+        "cells": "Khác biệt theo ô"
+      },
+      "noDiff": "Văn bản giống nhau.",
+      "row": "Dòng {{row}}",
+      "moreRows_one": "… thêm {{count}} dòng",
+      "moreRows_other": "… thêm {{count}} dòng",
+      "text": "Văn bản",
+      "antetTag": "(khung tên)",
+      "moreChanges_one": "… thêm {{count}} thay đổi",
+      "moreChanges_other": "… thêm {{count}} thay đổi"
+    },
+    "header": {
+      "revisions": "Sửa đổi {{from}} → {{to}}",
+      "currentVersion": "V{{version}} (hiện hành)",
+      "backToFolder": "Về thư mục",
+      "old": "Cũ",
+      "oldVersion": "Phiên bản cũ",
+      "swap": "Hoán đổi",
+      "new": "Mới",
+      "newVersion": "Phiên bản mới",
+      "actions": {
+        "otherFile": "Với tệp khác…"
+      },
+      "otherFile": "Tệp khác",
+      "chooseFile": "Chọn tệp…"
+    },
+    "stage": {
+      "regionTitle": "Vùng {{kind}} số {{n}}",
+      "previousPage": "Trang trước",
+      "nextPage": "Trang sau",
+      "modes": {
+        "overlay": "Chồng lớp",
+        "side": "Song song",
+        "slider": "Thanh trượt"
+      },
+      "zoomOut": "Thu nhỏ",
+      "zoomIn": "Phóng to",
+      "actions": {
+        "fit": "⤢ Vừa khung",
+        "regions": "▢ Vùng"
+      },
+      "regionsHint": "Khung bao vùng thay đổi",
+      "align": "Căn chỉnh",
+      "nudge": {
+        "left": "Trái",
+        "up": "Lên",
+        "down": "Xuống",
+        "right": "Phải"
+      },
+      "resetAlign": "Đặt lại căn chỉnh",
+      "same": "Không đổi",
+      "loadingPdfs": "Đang tải PDF…",
+      "oldVersion": "Cũ · V{{version}}",
+      "newVersion": "Mới · V{{version}}"
+    }
+  },
+  "drawer": {
+    "actions": {
+      "download": "⬇ Tải xuống (V{{version}})",
+      "open": "👁 Mở",
+      "openInModel": "🧊 Mở trong mô hình",
+      "access": "↗ Chia sẻ và truy cập",
+      "move": "↪ Di chuyển",
+      "rename": "✎ Đổi tên",
+      "delete": "🗑 Xóa",
+      "copy": "▣ Sao chép",
+      "saveAttributes": "Lưu thuộc tính"
+    },
+    "rename": "Đổi tên",
+    "deleteTitle": "Xóa tệp",
+    "ifc": {
+      "heading": "Tóm tắt IFC",
+      "took": "Chuyển đổi mất {{time}}",
+      "peakMemory": "bộ nhớ tối đa {{mb}} MB",
+      "minutes": "{{m}} phút {{s}} giây",
+      "seconds": "{{s}} giây",
+      "failedHeading": "Lỗi chuyển đổi",
+      "download": "⬇ Tải IFC",
+      "convertAgain": "↻ Chuyển đổi lại",
+      "convertAgainQueued": "Đã xếp hàng chuyển đổi.",
+      "retryFailedQueued_one": "Đã xếp hàng {{count}} phiên bản.",
+      "retryFailedQueued_other": "Đã xếp hàng {{count}} phiên bản."
+    },
+    "otherAttributes": {
+      "heading": "Thuộc tính khác"
+    },
+    "noAttributes": "Chưa có thuộc tính.",
+    "freeAttributeName": "Tên thuộc tính tùy chỉnh",
+    "attributeValue": "Giá trị",
+    "history": {
+      "heading": "Lịch sử phiên bản",
+      "uploader": "Người tải lên",
+      "review": "Đợt xét duyệt #{{number}}",
+      "model": "Mô hình",
+      "ifc": "IFC"
+    },
+    "favourite": {
+      "add": "Thêm vào yêu thích",
+      "remove": "Bỏ khỏi yêu thích"
+    },
+    "promote": {
+      "action": "Đặt làm bản hiện hành"
+    }
+  },
+  "whoCanSee": {
+    "via": {
+      "user": "Cá nhân",
+      "company": "Đơn vị",
+      "role": "Vai trò",
+      "projectAdmin": "Quản trị viên dự án",
+      "systemAdmin": "Quản trị viên hệ thống"
+    },
+    "titleFile": "Ai có thể xem tệp này?",
+    "titleFolder": "Ai có thể xem thư mục này?",
+    "actions": {
+      "hideHidden": "Ẩn người không có quyền xem"
+    },
+    "columns": {
+      "why": "Vì sao?"
+    },
+    "inactive": "không hoạt động",
+    "noCompany": "Chưa có đơn vị",
+    "canUpload": "+ có thể tải lên",
+    "inheritedFrom": "kế thừa từ {{folder}}",
+    "decisive": "quyết định"
+  },
+  "markupIssue": {
+    "titleMarkup": "Tạo vấn đề từ đánh dấu",
+    "titleVersion": "Tạo vấn đề trên phiên bản",
+    "types": {
+      "design": "Thiết kế",
+      "coordination": "Phối hợp",
+      "site": "Công trường",
+      "quality": "Chất lượng",
+      "safety": "An toàn và sức khỏe",
+      "other": "Khác"
+    }
+  },
+  "history": {
+    "label": "Lịch sử phiên bản",
+    "compareVersions": "So sánh phiên bản",
+    "showing_one": "Hiện {{count}} phiên bản",
+    "showing_other": "Hiện {{count}} phiên bản",
+    "unknownUser": "Người dùng không xác định",
+    "versionActionsFor": "Thao tác với V{{version}}",
+    "versionActions": "Thao tác phiên bản",
+    "openInModel": "Mở trong mô hình",
+    "downloadSource": "Tải tệp gốc"
+  },
+  "cards": {
+    "folderContents": "Nội dung thư mục"
+  },
+  "startReview": {
+    "stageDays_one": "{{name}} ({{count}} ngày)",
+    "stageDays_other": "{{name}} ({{count}} ngày)",
+    "title": "Bắt đầu xét duyệt",
+    "pinned_one": "Đã ghim {{count}} tệp ở phiên bản hiện hành gồm {{files}}",
+    "pinned_other": "Đã ghim {{count}} tệp ở phiên bản hiện hành gồm {{files}}",
+    "fields": {
+      "template": "Mẫu quy trình phê duyệt",
+      "subject": "Chủ đề (tùy chọn)",
+      "name": "Tên đợt xét duyệt",
+      "note": "Ghi chú (tùy chọn)",
+      "target": "Thư mục đích",
+      "pattern": "Mẫu thư mục con (tùy chọn)"
+    },
+    "noTemplates": "Chưa có mẫu duyệt. Thêm tại Cài đặt dự án → Quy trình.",
+    "namePlaceholder": "Ví dụ Bộ hồ sơ thiết kế ý tưởng kiến trúc",
+    "number": "Số xét duyệt <b>{{code}}</b> <m>(chốt khi bắt đầu)</m>",
+    "options": {
+      "copy": "Sao chép tệp đã duyệt sang thư mục đích (ví dụ WIP → Đã chia sẻ)",
+      "fallback": "Chép tệp thiếu trường trực tiếp vào thư mục đích"
+    },
+    "notSelected": "Chưa chọn",
+    "errors": {
+      "noUpload": "Bạn thiếu quyền tải lên thư mục này nên chưa thể trình duyệt."
+    },
+    "patternPlaceholder": "{Zone}/{Discipline}/{Type}",
+    "patternHelp": "Các trường lấy từ thuộc tính tệp và quy tắc đặt tên. Thư mục còn thiếu sẽ được tạo và kế thừa quyền của thư mục cha.",
+    "columns": {
+      "target": "Đích"
+    },
+    "notCopied": "Không sao chép",
+    "missing": "thiếu {{fields}}",
+    "actions": {
+      "start": "Bắt đầu"
+    },
+    "hints": {
+      "template": "Mẫu xác định các bước và người duyệt. Thiết lập tại Cài đặt dự án → Quy trình.",
+      "name": "Tên ngắn để nhận biết trong danh sách và thông báo. Khi chỉ chọn một tệp, hệ thống gợi ý tên tệp.",
+      "subject": "Chủ đề hiện cạnh số xét duyệt trong danh sách và thông báo.",
+      "note": "Ghi cho người duyệt nội dung cần xem xét và các thay đổi.",
+      "copy": "Sau khi duyệt, hệ thống sao chép tệp vào thư mục bạn chọn."
+    }
+  },
+  "deleted": {
+    "ago": {
+      "now": "vừa xong",
+      "minutes_one": "{{count}} phút trước",
+      "minutes_other": "{{count}} phút trước",
+      "hours_one": "{{count}} giờ trước",
+      "hours_other": "{{count}} giờ trước",
+      "days_one": "{{count}} ngày trước",
+      "days_other": "{{count}} ngày trước"
+    },
+    "newName": "Tên mới",
+    "actions": {
+      "restore": "Khôi phục",
+      "purge": "Xóa vĩnh viễn"
+    },
+    "nameConflict": "trùng tên",
+    "title": "Thùng rác",
+    "tabs": {
+      "folders": "Thư mục",
+      "files": "Tệp"
+    },
+    "searchLabel": "Tìm trong thùng rác",
+    "selected": "Đã chọn {{count}}",
+    "columns": {
+      "location": "Vị trí gốc",
+      "content": "Nội dung",
+      "deletedBy": "Người xóa",
+      "deletedAt": "Đã xóa"
+    },
+    "projectFiles": "Hồ sơ dự án",
+    "parentDeleted": "đã xóa thư mục cha",
+    "folderDeleted": "thư mục đã bị xóa",
+    "purgeLabel": "Xóa vĩnh viễn",
+    "purge": {
+      "confirmWord": "Xóa vĩnh viễn",
+      "title": "Xóa vĩnh viễn",
+      "irreversible": "Không thể hoàn tác.",
+      "more_one": "+{{count}} mục khác",
+      "more_other": "+{{count}} mục khác"
+    },
+    "restoredSuffix": "(đã khôi phục)"
+  },
+  "shapes": {
+    "pen": "Bút",
+    "rect": "Hình chữ nhật",
+    "cloud": "Đám mây sửa đổi",
+    "arrow": "Mũi tên",
+    "text": "Văn bản",
+    "pin": "Ghim vấn đề",
+    "highlight": "Bút đánh dấu",
+    "polyline": "Đường gấp khúc",
+    "stamp": "Đóng dấu",
+    "measure": "Đo",
+    "scale": "Tỷ lệ"
+  },
+  "docCompare": {
+    "actions": {
+      "openInViewer": "Mở trong trình xem",
+      "openReview": "Mở đợt xét duyệt",
+      "saveMarkups": "☁ Lưu thành đánh dấu",
+      "addToReview": "Thêm tóm tắt vào đợt duyệt"
+    },
+    "preparing": "Đang chuẩn bị so sánh…",
+    "checks": {
+      "heading": "Kiểm tra"
+    },
+    "elapsed": "{{seconds}} giây",
+    "steps": {
+      "reading": "Đang đọc phiên bản",
+      "comparing": "Đang so sánh trang và văn bản",
+      "summary": "Đang tạo tóm tắt"
+    }
+  },
+  "viewer": {
+    "tools": {
+      "select": "Chọn",
+      "area": "Diện tích"
+    },
+    "widths": {
+      "thin": "Mảnh",
+      "medium": "Trung bình",
+      "thick": "Đậm"
+    },
+    "deleteTitle": "Xóa đánh dấu",
+    "deleteConfirm": "Xóa đánh dấu này?",
+    "details": "Chi tiết",
+    "actions": {
+      "download": "⬇ Tải xuống",
+      "publish": "Phát hành",
+      "createIssue": "⚑ Tạo vấn đề",
+      "publishDrafts": "Công bố bản nháp ({{count}})",
+      "issueOnVersion": "+ Vấn đề trên phiên bản",
+      "details": "☰ Chi tiết",
+      "fitWidth": "⤢ Vừa chiều rộng",
+      "takeoff": "Bóc tách 2D",
+      "askRfi": "Gửi RFI",
+      "finish": "✓ Kết thúc"
+    },
+    "selected": {
+      "heading": "Đánh dấu đã chọn"
+    },
+    "status": {
+      "published": "Đã phát hành",
+      "draft": "Bản nháp"
+    },
+    "markups": {
+      "heading": "Đánh dấu",
+      "empty": "Chưa có đánh dấu."
+    },
+    "links": {
+      "heading": "Vấn đề liên quan",
+      "markup": "Đánh dấu",
+      "version": "Phiên bản"
+    },
+    "page": "Trang",
+    "colour": "Màu {{colour}}",
+    "width": "Độ dày",
+    "stampKind": "Loại dấu",
+    "publishTitle": "Công bố bản nháp",
+    "filter": {
+      "label": "Lọc đánh dấu",
+      "all": "Tất cả",
+      "published": "Đã phát hành",
+      "drafts": "Bản nháp của tôi"
+    },
+    "scale": {
+      "label": "Tỷ lệ trang",
+      "none": "Không tỷ lệ (mm trên giấy)",
+      "current": "Tỷ lệ {{scale}}",
+      "calibrate": "Hiệu chỉnh bằng hai điểm…",
+      "calibrateTitle": "Hiệu chỉnh"
+    }
+  },
+  "upload": {
+    "suggestion": {
+      "rev": "Sửa đổi {{rev}}",
+      "error": "Lỗi khung tên {{error}}",
+      "label": "Gợi ý từ khung tên",
+      "alreadyValid": "tên đã đúng quy tắc",
+      "noName": "chưa xác định được tên hợp lệ",
+      "noNameWithErrors": "chưa xác định được tên hợp lệ ({{errors}})",
+      "withAi": "Dùng AI",
+      "aiRejected": "Không dùng gợi ý của AI",
+      "actions": {
+        "undo": "Hoàn tác",
+        "details": "Chi tiết"
+      },
+      "fields": {
+        "name": "Tên khi tải lên"
+      },
+      "alternatives": " · đề xuất {{values}}",
+      "attributes": "Thuộc tính ghi vào tệp khi dùng gợi ý",
+      "freeForm": "(văn bản tự do)"
+    },
+    "errors": {
+      "failed": "Không thể tải lên.",
+      "titleBlock": "Không đọc được khung tên. {{error}}",
+      "invalidName": "Không thể dùng tên tệp này."
+    },
+    "title": "Tải lên → {{folder}}",
+    "standardRequired": "Bắt buộc đặt tên theo <b>{{standard}}</b>. Hệ thống sẽ chặn các tệp sai quy tắc.",
+    "noStandard": "Thư mục chưa có quy tắc đặt tên.",
+    "readingTitleBlocks": "Đang đọc khung tên PDF…",
+    "suggestionsFound_one": "Đã tìm thấy tên hợp lệ từ khung tên cho {{count}} tệp.",
+    "suggestionsFound_other": "Đã tìm thấy tên hợp lệ từ khung tên cho {{count}} tệp.",
+    "aiHint": "Chỉ gửi các trường chưa rõ cho AI. Kết quả sai quy tắc sẽ bị bỏ qua.",
+    "status": {
+      "aiThinking": "AI đang xử lý…"
+    },
+    "actions": {
+      "refineWithAi": "✨ Tinh chỉnh bằng AI ({{count}})",
+      "applyAll": "Áp dụng cho tất cả",
+      "upload_one": "Tải {{count}} tệp lên",
+      "upload_other": "Tải {{count}} tệp lên"
+    },
+    "columns": {
+      "check": "Kiểm tra",
+      "version": "Phiên bản",
+      "required": "Thuộc tính bắt buộc"
+    },
+    "uploadedVersion": "Đã tải lên · V{{version}}",
+    "checking": "đang kiểm tra…",
+    "newVersionHint": "Thư mục đã có tệp trùng tên. Hệ thống sẽ thêm phiên bản mới vào tệp đó.",
+    "newVersion": "Phiên bản mới · V{{version}}",
+    "newFile": "Tệp mới",
+    "attributes": {
+      "heading": "Thuộc tính",
+      "help": "Giá trị áp dụng cho mọi tệp tải lên và ưu tiên hơn gợi ý từ khung tên. Dấu * là bắt buộc.",
+      "choose": "Chọn…",
+      "missingRequired": "Tệp mới bắt buộc có {{names}}. Phiên bản mới giữ giá trị cũ hoặc dùng gợi ý khung tên đã áp dụng."
+    },
+    "fields": {
+      "comment": "Ghi chú phiên bản (tùy chọn)"
+    },
+    "commentPlaceholder": "Ví dụ P02 – đã xử lý ý kiến",
+    "fix": {
+      "rename": "Đổi tên trước khi tải lên",
+      "renameFor": "Đổi tên {{name}} trước khi tải lên",
+      "nameOf": "Tên mới của {{name}}"
+    },
+    "newFolder": "Thư mục mới",
+    "nameOk": "Tên hợp lệ",
+    "requiredOk": "Đã điền",
+    "suggestionsLimited": "Đã đọc khung tên của {{count}} tệp PDF đầu trong tổng số {{total}} tệp.",
+    "hints": {
+      "suitability": "Chọn mã mục đích phù hợp trạng thái thư mục, ví dụ S2 để tham khảo và S4 để duyệt giai đoạn.",
+      "revision": "Mã sửa đổi của phiên bản (ví dụ P01.01, C02). Chỉ thay mã tiếp theo được đề xuất nếu cần.",
+      "comment": "Tóm tắt thay đổi để hiển thị trong lịch sử phiên bản và thông báo."
+    }
+  },
+  "grid": {
+    "sortBy": "Sắp xếp theo {{column}}",
+    "actions": {
+      "sort": "Sắp xếp"
+    },
+    "columnWidth": "Chiều rộng cột"
+  },
+  "tree": {
+    "search": "Tìm thư mục",
+    "searchPlaceholder": "Tìm thư mục…",
+    "showInTree": "Hiện trên cây",
+    "showInTreeFor": "Hiện {{name}} trên cây",
+    "noMatch": "Không có thư mục phù hợp."
+  },
+  "picker": {
+    "search": "Tìm thư mục đích",
+    "searchPlaceholder": "Tìm thư mục đích…",
+    "list": "Thư mục"
+  },
+  "columnsChooser": {
+    "reset": "Hiện tất cả, độ rộng mặc định",
+    "search": "Tìm cột",
+    "shown": "Thứ tự hiển thị",
+    "moveUp": "Chuyển {{column}} sang trái",
+    "moveDown": "Chuyển {{column}} sang phải",
+    "noMatch": "Không có cột phù hợp.",
+    "resetToProject": "Dùng mặc định dự án",
+    "resetWidths": "Chiều rộng mặc định",
+    "saveDefault": "Đặt làm mặc định dự án",
+    "clearDefault": "Bỏ mặc định dự án",
+    "defaultCleared": "Đã bỏ mặc định dự án.",
+    "export": "Xuất Excel",
+    "groups": {
+      "general": "Chung",
+      "identity": "Nhận dạng",
+      "coding": "Trường đặt tên",
+      "antet": "Khung tên",
+      "version": "Phiên bản",
+      "security": "Bảo mật và truy cập",
+      "relations": "Liên kết",
+      "attributes": "Thuộc tính"
+    }
+  },
+  "bulk": {
+    "move_one": "Di chuyển ({{count}})",
+    "move_other": "Di chuyển ({{count}})",
+    "copy_one": "Sao chép ({{count}})",
+    "copy_other": "Sao chép ({{count}})",
+    "moveTitle_one": "Di chuyển {{count}} tệp",
+    "moveTitle_other": "Di chuyển {{count}} tệp",
+    "copyTitle_one": "Sao chép {{count}} tệp",
+    "copyTitle_other": "Sao chép {{count}} tệp",
+    "targetChosen": "Đích {{path}}",
+    "moveGo_one": "Di chuyển {{count}} tệp",
+    "moveGo_other": "Di chuyển {{count}} tệp",
+    "copyGo_one": "Sao chép {{count}} tệp",
+    "copyGo_other": "Sao chép {{count}} tệp",
+    "fillDown": "Điền xuống",
+    "saveFiles_one": "Lưu {{count}} tệp",
+    "saveFiles_other": "Lưu {{count}} tệp"
+  },
+  "selectItem": "Chọn {{name}}",
+  "columns": {
+    "version": "Phiên bản",
+    "documentCode": "Mã hồ sơ",
+    "extension": "Loại tệp",
+    "folderPath": "Đường dẫn thư mục",
+    "revisionCode": "Lần sửa đổi",
+    "suitabilityCode": "Mục đích sử dụng",
+    "cdeState": "Trạng thái CDE",
+    "antetRevision": "Lần sửa đổi (khung tên)",
+    "revisionWarnings": "Cảnh báo sửa đổi",
+    "pageCount": "Trang",
+    "versionComment": "Ghi chú phiên bản",
+    "createdBy": "Người tải lên đầu tiên",
+    "createdAt": "Đã tạo",
+    "sha256": "SHA-256",
+    "sha256Copy": "Sao chép SHA-256",
+    "sha256Copied": "Đã sao chép",
+    "securityClass": "Cấp bảo mật",
+    "watermark": "Hình mờ",
+    "reviewNumber": "Xét duyệt",
+    "reviewResult": "Kết quả xét duyệt",
+    "reviewDate": "Ngày xét duyệt",
+    "derivative": "Chuyển đổi mô hình",
+    "markups": "Đánh dấu",
+    "issues": "Vấn đề",
+    "markupsTip": "{{count}} đánh dấu",
+    "yes": "Có",
+    "no": "Không",
+    "inherited": "từ thư mục"
+  },
+  "autodesk": {
+    "externalSource": "NGUỒN BÊN NGOÀI",
+    "lastSync": "Lần nhập cuối {{date}}",
+    "columns": {
+      "typeVersion": "Loại / Phiên bản",
+      "modified": "Đã sửa",
+      "source": "Nguồn"
+    },
+    "parentFolder": "Thư mục cha",
+    "folderEmpty": "Thư mục này trống.",
+    "cdeDocuments": "Hồ sơ CDE",
+    "openInAutodesk": "Mở trong Autodesk",
+    "readOnly": "Chỉ đọc"
+  },
+  "search": {
+    "count_one": "{{count}} tệp",
+    "count_other": "{{count}} tệp",
+    "actions": {
+      "close": "Đóng tìm kiếm",
+      "edit": "Tìm và lọc"
+    },
+    "searching": "Đang tìm…",
+    "foundInContent": "Tìm thấy trong nội dung tệp",
+    "page": "tr. {{page}}",
+    "match": {
+      "name": "Tên",
+      "attribute": "thuộc tính",
+      "content": "Nội dung"
+    },
+    "sort": {
+      "label": "Sắp xếp",
+      "relevance": "Độ liên quan",
+      "name": "Tên",
+      "date": "Ngày",
+      "size": "Kích thước",
+      "asc": "Tăng dần",
+      "desc": "Giảm dần"
+    },
+    "pager": {
+      "prev": "Trước",
+      "next": "Tiếp theo"
+    },
+    "deletedAt": "Đã xóa",
+    "ocr": "OCR",
+    "otherFormats": "Định dạng khác"
+  },
+  "description": {
+    "placeholder": "Nhập mô tả",
+    "errors": {
+      "saveFailed": "Không thể lưu"
+    },
+    "edit": "Sửa mô tả"
+  },
+  "filters": {
+    "nameContains": "Tên chứa…",
+    "descriptionContains": "Mô tả chứa…",
+    "contains": "chứa…"
+  },
+  "derivative": {
+    "openAs": "Mở dưới dạng {{kind}}",
+    "actions": {
+      "openModel": "Mở mô hình"
+    },
+    "status": {
+      "failed": "Lỗi chuyển đổi",
+      "pending": "Đã xếp hàng",
+      "processing": "Đang xử lý…",
+      "ready": "Mô hình đã sẵn sàng"
+    }
+  },
+  "page": {
+    "zipSearchName": "{{code}}-tim-kiem",
+    "bulkDelete": {
+      "dialogTitle": "Xóa tệp",
+      "more_one": "và {{count}} tệp khác",
+      "more_other": "và {{count}} tệp khác",
+      "confirmButton_one": "Xóa {{count}} tệp",
+      "confirmButton_other": "Xóa {{count}} tệp"
+    },
+    "treeWidth": "Độ rộng bảng thư mục",
+    "showTree": "Hiện bảng thư mục",
+    "hideTree": "Ẩn bảng thư mục",
+    "badges": {
+      "gated": "Chỉ qua xét duyệt"
+    },
+    "actions": {
+      "startReview": "Bắt đầu xét duyệt ({{count}})",
+      "deleteCount": "Xóa ({{count}})",
+      "chooseFiles": "Chọn tệp"
+    },
+    "search": {
+      "placeholderInFolder": "Tìm trong thư mục…",
+      "placeholder": "Tìm tệp…",
+      "label": "Tìm tệp",
+      "goInFolder": "Tìm thư mục",
+      "goInProject": "Tìm trong dự án"
+    },
+    "hints": {
+      "upload": "Kéo thả tệp vào đây hoặc nhấn Tải lên. Để đổi thư mục, chọn thư mục khác ở bên trái."
+    },
+    "empty": "Thư mục này trống.",
+    "emptyCanUpload": "Thư mục trống. Kéo và thả tệp vào đây để tải lên.",
+    "noFilterMatch": "Không có tệp phù hợp.",
+    "attributeOwn": "Thuộc tính thư mục này",
+    "columns": {
+      "lastUploader": "Người tải lên gần nhất",
+      "approval": "Phê duyệt"
+    },
+    "virtual": {
+      "actions": {
+        "createNow": "Tạo ngay"
+      }
+    },
+    "fileActions": "Thao tác tệp",
+    "fileActionsFor": "Thao tác với {{name}}",
+    "rowMenu": {
+      "details": "Chi tiết",
+      "versions": "Lịch sử phiên bản",
+      "rename": "Đổi tên",
+      "share": "Chia sẻ…",
+      "copyLink": "Sao chép liên kết",
+      "move": "Di chuyển…",
+      "copy": "Sao chép…",
+      "attributes": "Sửa thuộc tính"
+    },
+    "upload": {
+      "files": "Tệp",
+      "folder": "Thư mục"
+    },
+    "linkCopied": "Đã sao chép liên kết.",
+    "emptyActions": {
+      "upload": "Tải tệp lên",
+      "newFolder": "Tạo thư mục"
+    }
+  },
+  "transfer": {
+    "moveTitle": "Di chuyển tệp",
+    "copyTitle": "Sao chép tệp",
+    "target": "Thư mục đích",
+    "copyName": "Tên bản sao",
+    "alreadyHere": "Tệp đã ở trong thư mục này.",
+    "actions": {
+      "move": "Di chuyển"
+    }
+  },
+  "pdfPages": {
+    "errors": {
+      "notFound": "Không tìm thấy PDF."
+    },
+    "loading": "Đang tải PDF…"
+  },
+  "permissions": {
+    "errors": {
+      "lowerThanInherited": "Quyền không được thấp hơn mức “{{level}}” kế thừa từ thư mục cha."
+    },
+    "status": {
+      "ok": "Đã lưu",
+      "skipped_existing": "đã có quyền"
+    },
+    "roleOption_one": "{{name}} ({{count}} người)",
+    "roleOption_other": "{{name}} ({{count}} người)",
+    "title": "Phân quyền — {{folder}}",
+    "help": "Thư mục con kế thừa quyền và chỉ có thể tăng quyền. Quản trị viên dự án quản lý mọi thư mục.",
+    "columns": {
+      "who": "Người thực hiện",
+      "level": "Quyền"
+    },
+    "inherited": "từ thư mục cha",
+    "subjects": {
+      "user": "Cá nhân",
+      "role": "Vai trò",
+      "roleTeam": "Vai trò / Nhóm"
+    },
+    "empty": "Chưa phân quyền nên chỉ quản trị viên dự án xem được thư mục này.",
+    "addHeading": "Thêm quyền",
+    "choose": "Chọn…",
+    "noRoles": "Chưa có vai trò. Thiết lập nhóm tại Cài đặt dự án → Vai trò.",
+    "actions": {
+      "whoCanSee": "Ai có thể xem?"
+    }
+  },
+  "folderSettings": {
+    "actions": {
+      "delete": "Xóa thư mục"
+    },
+    "title": "Cài đặt thư mục",
+    "fields": {
+      "state": "Trạng thái ISO 19650"
+    },
+    "options": {
+      "inheritStandard": "Kế thừa từ thư mục cha"
+    },
+    "badges": {
+      "inherited": "từ thư mục cha"
+    }
+  },
+  "antet": {
+    "confidence": {
+      "label": "Độ tin cậy",
+      "ambiguous": "chưa rõ"
+    },
+    "sources": {
+      "antet": "Khung tên",
+      "table": "bảng sửa đổi",
+      "filename": "Tên tệp",
+      "attribute": "thuộc tính"
+    },
+    "heading": "Khung tên",
+    "actions": {
+      "reread": "Đọc lại",
+      "revisionTable": "Bảng sửa đổi ({{count}})",
+      "rename": "Đổi tên theo gợi ý",
+      "refineWithAi": "✨ Tinh chỉnh bằng AI",
+      "fillAttributes": "Điền thuộc tính",
+      "specAnalysis": "📋 Phân tích chỉ dẫn kỹ thuật",
+      "analyseSpec": "Phân tích chỉ dẫn kỹ thuật"
+    },
+    "reading": "Đang đọc khung tên…",
+    "badges": {
+      "warning": "Cảnh báo",
+      "info": "Thông tin"
+    },
+    "fieldLabel": "Nhãn {{label}}",
+    "revision": "Sửa đổi <b>{{value}}</b>",
+    "status": {
+      "readingSpec": "Đang đọc chỉ dẫn kỹ thuật…",
+      "reading": "Đang đọc…"
+    }
+  },
+  "modelCompare": {
+    "heading": "⇄ So sánh",
+    "close": "Đóng so sánh",
+    "kinds": {
+      "added": "Đã thêm",
+      "changed": "Đã thay đổi",
+      "removed": "Đã xóa",
+      "unchanged": "Không đổi"
+    },
+    "options": {
+      "fade": "Làm mờ phần không đổi"
+    },
+    "columns": {
+      "class": "Lớp"
+    },
+    "unnamed": "(chưa đặt tên)",
+    "moreProps_one": "+{{count}} thuộc tính",
+    "moreProps_other": "+{{count}} thuộc tính",
+    "summary": {
+      "heading": "Tóm tắt thay đổi",
+      "aiModel": "AI · {{model}}",
+      "report": "Báo cáo (PDF)",
+      "aiError": "Không có tóm tắt AI. {{error}}",
+      "noChanges": "Không thay đổi.",
+      "showInModel": "Hiện trên mô hình",
+      "actions": {
+        "issue": "Vấn đề"
+      },
+      "allGroups": "Tất cả nhóm ({{count}})"
+    },
+    "dialog": {
+      "title": "So sánh phiên bản",
+      "fields": {
+        "from": "Phiên bản cũ",
+        "to": "Phiên bản mới"
+      },
+      "actions": {
+        "compare": "So sánh"
+      }
+    }
+  },
+  "versionDiff": {
+    "summaryHeading": "Tóm tắt thay đổi",
+    "noStorey": "Chưa có tầng",
+    "listHeading_one": "Khác biệt ({{count}})",
+    "listHeading_other": "Khác biệt ({{count}})",
+    "yes": "Có",
+    "no": "Không",
+    "kinds": {
+      "added": "Đã thêm",
+      "removed": "Đã tháo dỡ",
+      "changed": "Đã thay đổi",
+      "unchanged": "Không đổi"
+    },
+    "status": {
+      "added": "Đã thêm",
+      "removed": "Đã tháo dỡ",
+      "changed": "Đã thay đổi",
+      "same": "Không đổi"
+    },
+    "aspects": {
+      "layer": "Lớp bản vẽ",
+      "geometry": "Hình học",
+      "text": "Văn bản",
+      "style": "Kiểu"
+    },
+    "categories": {
+      "attribute": "Thuộc tính",
+      "property": "Thuộc tính",
+      "quantity": "Khối lượng",
+      "type": "Loại",
+      "placement": "Vị trí",
+      "geometry": "Hình học"
+    },
+    "props": {
+      "layer": "Lớp bản vẽ",
+      "geometry": "Hình học",
+      "text": "Văn bản",
+      "color": "Màu",
+      "linetype": "Kiểu nét",
+      "lineweight": "Độ dày nét",
+      "ltscale": "Tỷ lệ nét",
+      "visibility": "Hiển thị",
+      "trueColor": "Màu thực",
+      "colorName": "Tên màu",
+      "transparency": "Độ trong suốt",
+      "textStyle": "Kiểu chữ",
+      "class": "Lớp",
+      "name": "Tên",
+      "storey": "Tầng",
+      "material": "Vật liệu",
+      "type": "Loại",
+      "placement": "Vị trí",
+      "other": "Thuộc tính khác"
+    },
+    "layerProps": {
+      "color": "Màu",
+      "linetype": "Kiểu nét",
+      "lineweight": "Độ dày nét",
+      "frozen": "Đóng băng",
+      "off": "Tắt",
+      "locked": "Đã khóa",
+      "plot": "In",
+      "trueColor": "Màu thực"
+    },
+    "columns": {
+      "kind": "Thay đổi",
+      "layer": "Lớp bản vẽ",
+      "class": "Lớp",
+      "storey": "Tầng",
+      "entityType": "Loại đối tượng",
+      "handle": "Đối tượng",
+      "element": "Cấu kiện",
+      "entities": "Đối tượng",
+      "types": "Loại đối tượng",
+      "layerProps": "Thuộc tính lớp",
+      "changes": "Chi tiết"
+    },
+    "filters": {
+      "kind": "Thay đổi",
+      "allKinds": "Tất cả thay đổi",
+      "allLayers": "Tất cả lớp bản vẽ",
+      "allClasses": "Tất cả lớp",
+      "allTypes": "Tất cả loại đối tượng",
+      "allStoreys": "Tất cả tầng",
+      "aspect": "Nội dung thay đổi",
+      "allAspects": "Tất cả",
+      "search": "Tìm tên, ID hoặc giá trị",
+      "clear": "Xóa bộ lọc"
+    },
+    "export": {
+      "xlsx": "⬇ Excel",
+      "csv": "⬇ CSV"
+    },
+    "cad": {
+      "open": "Mở phiên bản mới",
+      "layersHeading": "Lớp bản vẽ",
+      "showLayer": "Hiện lớp"
+    },
+    "model": {
+      "open": "Hiện trên mô hình",
+      "show": "Hiển thị",
+      "classesHeading": "Theo lớp",
+      "storeysHeading": "Theo tầng"
+    }
+  },
+  "searchPanel": {
+    "title": "Tìm và lọc",
+    "button": "Tìm và lọc",
+    "tabs": {
+      "search": "Tìm kiếm",
+      "saved": "Tìm kiếm đã lưu"
+    },
+    "query": "Từ khóa",
+    "parsed": "Đang tìm {{query}}",
+    "syntax": {
+      "title": "Cú pháp tìm kiếm"
+    },
+    "scope": {
+      "title": "Phạm vi",
+      "folder": "Thư mục này ({{name}})",
+      "all": "Tất cả thư mục",
+      "folders": "Thư mục đã chọn",
+      "subfolders": "Thư mục con",
+      "selectedCount_one": "Đã chọn {{count}} thư mục",
+      "selectedCount_other": "Đã chọn {{count}} thư mục",
+      "change": "Thay đổi"
+    },
+    "content": "Tìm cả nội dung",
+    "trash": "Mục đã xóa",
+    "group": "Nhóm theo mã hồ sơ",
+    "recent": "Tìm kiếm gần đây",
+    "filtersOnly": "(chỉ bộ lọc)",
+    "filterCount_one": "{{count}} bộ lọc",
+    "filterCount_other": "{{count}} bộ lọc",
+    "filters": {
+      "title": "Bộ lọc",
+      "fileTypes": "Loại tệp",
+      "state": "Trạng thái ISO 19650",
+      "suitability": "Mục đích sử dụng",
+      "revision": "Lần sửa đổi",
+      "uploadedBy": "Người tải lên",
+      "anyone": "Mọi người",
+      "company": "Đơn vị tải lên",
+      "anyCompany": "Mọi đơn vị",
+      "updated": "Cập nhật gần nhất",
+      "added": "Ngày thêm phiên bản",
+      "from": "Từ",
+      "to": "Đến",
+      "version": "Số phiên bản",
+      "versionPlaceholder": "3 hoặc 2-5",
+      "locked": "Đã khóa để chỉnh sửa",
+      "review": "Kết quả xét duyệt",
+      "review_pending": "Đang xét duyệt",
+      "review_none": "Chưa xét duyệt",
+      "attributes": "Thuộc tính",
+      "addAttribute": "Thêm thuộc tính",
+      "nameFields": "Trường đặt tên",
+      "nameFieldAdd": "+ Chọn mã",
+      "noValues": "Không có giá trị phù hợp.",
+      "findValue": "Tìm trong {{name}}",
+      "closeList": "Đóng danh sách",
+      "emptyValue": "(trống)",
+      "latest": "Chỉ lần sửa đổi mới nhất",
+      "preset_week": "7 ngày qua",
+      "preset_month": "Tháng này",
+      "preset_year": "Năm nay",
+      "clearAll": "Xóa tất cả",
+      "findPlaceholder_one": "Tìm {{count}} giá trị…",
+      "findPlaceholder_other": "Tìm {{count}} giá trị…"
+    },
+    "save": "Lưu tìm kiếm",
+    "saveName": "Tên tìm kiếm",
+    "run": "Tìm kiếm",
+    "saved": {
+      "sharedBy": "Được chia sẻ bởi {{name}}",
+      "shared": "Đã chia sẻ",
+      "share": "Chia sẻ",
+      "delete": "Xóa “{{name}}”",
+      "copyLink": "Sao chép liên kết",
+      "copied": "Đã sao chép"
+    },
+    "share": {
+      "title": "Chia sẻ “{{name}}”",
+      "wholeProject": "Mọi người trong dự án",
+      "companies": "Đơn vị",
+      "people": "Nhân sự"
+    },
+    "pickFolders": {
+      "title": "Chọn thư mục",
+      "apply_one": "Dùng {{count}} thư mục",
+      "apply_other": "Dùng {{count}} thư mục",
+      "expand": "Mở rộng",
+      "collapse": "Thu gọn"
+    },
+    "liveCount_one": "~{{count}} tệp",
+    "liveCount_other": "~{{count}} tệp"
+  },
+  "quick": {
+    "favourites": "Yêu thích",
+    "recent": "Đã mở gần đây",
+    "shared": "Chia sẻ với tôi",
+    "loading": "Đang tải…"
+  },
+  "stamps": {
+    "approved": "Đã phê duyệt",
+    "approved_with_comments": "Đã duyệt kèm ý kiến",
+    "revise": "Chỉnh sửa",
+    "rejected": "Từ chối",
+    "reviewed": "Đã xem xét",
+    "for_information": "Để tham khảo",
+    "void": "Hủy hiệu lực"
+  },
+  "share": {
+    "bulk_one": "Chia sẻ ({{count}})",
+    "bulk_other": "Chia sẻ ({{count}})",
+    "title_one": "Chia sẻ {{count}} tệp",
+    "title_other": "Chia sẻ {{count}} tệp",
+    "defaultTitle_one": "{{count}} hồ sơ",
+    "defaultTitle_other": "{{count}} hồ sơ",
+    "tabs": {
+      "members": "Thành viên dự án",
+      "external": "Liên kết bên ngoài",
+      "recipients": "Đến người nhận"
+    },
+    "copied": "Đã sao chép",
+    "copyAll": "Sao chép mọi liên kết",
+    "fields": {
+      "title": "Tiêu đề",
+      "message": "Lời nhắn (tùy chọn)",
+      "expires": "Hiệu lực trong",
+      "password": "Mật khẩu (tùy chọn)",
+      "recipients": "Người nhận",
+      "recipientName": "Tên",
+      "recipientEmail": "Email (tùy chọn)",
+      "record": "Hồ sơ chuyển giao"
+    },
+    "days_one": "{{count}} ngày",
+    "days_other": "{{count}} ngày",
+    "passwordPlaceholder": "Ít nhất 8 ký tự",
+    "addRecipient": "Thêm người nhận",
+    "createLink": "Tạo liên kết",
+    "createTransmittal_one": "Tạo {{count}} liên kết",
+    "createTransmittal_other": "Tạo {{count}} liên kết",
+    "anyoneWithLink": "Mọi người có liên kết",
+    "mailed": "Đã gửi email",
+    "another": "Tạo thêm",
+    "existing": "Liên kết đến các tệp này",
+    "columns": {
+      "recipient": "Người nhận",
+      "status": "Trạng thái",
+      "expires": "Hiệu lực đến",
+      "seen": "Đã mở",
+      "downloaded": "Đã tải xuống"
+    },
+    "status": {
+      "active": "Đang hoạt động",
+      "expired": "Hết hạn",
+      "revoked": "Đã thu hồi"
+    },
+    "passwordProtected": "Có mật khẩu",
+    "passwordBadge": "Mật khẩu",
+    "seenAt": "{{date}} ({{count}}×)",
+    "notSeen": "Chưa mở",
+    "downloadedAt": "{{date}} ({{count}}×)",
+    "notDownloaded": "Chưa tải xuống",
+    "revoke": "Thu hồi",
+    "page": {
+      "protectedTitle": "Cần mật khẩu",
+      "open": "Mở",
+      "password": "Mật khẩu"
+    },
+    "noRecord": "— Không lưu hồ sơ —"
+  },
+  "undo": {
+    "fileDeleted": "Đã xóa “{{name}}”.",
+    "filesDeleted_one": "Đã xóa {{count}} tệp.",
+    "filesDeleted_other": "Đã xóa {{count}} tệp.",
+    "folderDeleted": "Đã xóa thư mục “{{name}}”."
+  },
+  "securityClass": {
+    "label": "Cấp bảo mật",
+    "inheritFile": "Từ thư mục ({{name}})",
+    "inheritedSuffix": "(từ thư mục)",
+    "column": "Lớp",
+    "any": "Tất cả",
+    "settings": {
+      "code": "Mã",
+      "name": "Tên",
+      "rank": "Thứ hạng",
+      "rules": "Quy tắc",
+      "allowedRoles": "Vai trò được phép",
+      "add": "Thêm cấp",
+      "remove": "Gỡ",
+      "save": "Lưu",
+      "saved": "Đã lưu.",
+      "rule": {
+        "hideFromOthers": "Ẩn với người khác",
+        "restrictDownload": "Hạn chế tải xuống",
+        "restrictShare": "Hạn chế chia sẻ",
+        "watermark": "Hình mờ",
+        "logAccess": "Ghi nhật ký mọi truy cập"
+      }
+    }
+  },
+  "geometry": {
+    "openAutodesk": "Đến thẻ Autodesk",
+    "reason": {
+      "box": "hộp bao",
+      "beam_section": "tiết diện dầm chữ nhật",
+      "other": "Khác"
+    }
+  }
+}

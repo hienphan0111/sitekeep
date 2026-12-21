@@ -1,0 +1,17 @@
+{
+  "pdf": {
+    "meta": {
+      "date": "Ngày",
+      "location": "Vị trí"
+    }
+  },
+  "status": {
+    "closed": "Đã đóng",
+    "draft": "Bản nháp",
+    "inReview": "Đang xét duyệt"
+  },
+  "yesNo": {
+    "no": "Không",
+    "yes": "Có"
+  }
+}

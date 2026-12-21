@@ -1,0 +1,18 @@
+{
+  "manifestCsv": {
+    "yes": "Có",
+    "no": "Không",
+    "columns": {
+      "documentCode": "Mã hồ sơ",
+      "version": "Phiên bản",
+      "revision": "Lần sửa đổi",
+      "suitability": "Mục đích sử dụng",
+      "cdeState": "Trạng thái CDE",
+      "sha256": "SHA-256",
+      "uploadedBy": "Người tải lên",
+      "supersededBy": "Bị thay thế bởi",
+      "supersedes": "Thay thế cho",
+      "namingStandard": "quy tắc đặt tên"
+    }
+  }
+}

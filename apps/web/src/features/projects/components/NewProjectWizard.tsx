@@ -79,9 +79,9 @@ export function NewProjectWizard({ onClose, onCreated }: { onClose(): void; onCr
 /** Quick create: a template (or a blank project), a name and a code; everything else as the template says. */
 function QuickCreate({ onBack, onCreated }: { onBack(): void; onCreated(id: string): void }) {
   const { t, i18n } = useTranslation(["projects", "common"]);
-  const language = i18n.language.slice(0, 2) === "tr" ? "tr" : "en";
+  const language = i18n.language.split("-")[0] ?? "en";
   const [templates, setTemplates] = useState<TemplateSummaryDto[] | null>(null);
-  const [choice, setChoice] = useState<Choice>({ kind: "builtin", id: "iso19650-temel" });
+  const [choice, setChoice] = useState<Choice>({ kind: "builtin", id: language === "vi" ? "iso19650-vi" : "iso19650-temel" });
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [codeTouched, setCodeTouched] = useState(false);
@@ -199,7 +199,7 @@ function QuickCreate({ onBack, onCreated }: { onBack(): void; onCreated(id: stri
  */
 function CopyFromProject({ onBack, onCreated }: { onBack(): void; onCreated(id: string): void }) {
   const { t, i18n } = useTranslation(["projects", "common"]);
-  const language = i18n.language.slice(0, 2) === "tr" ? "tr" : "en";
+  const language = i18n.language.split("-")[0] ?? "en";
   const [sources, setSources] = useState<ProjectDto[] | null>(null);
   const [source, setSource] = useState("");
   const [name, setName] = useState("");

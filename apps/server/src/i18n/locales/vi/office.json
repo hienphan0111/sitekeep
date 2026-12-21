@@ -1,0 +1,17 @@
+{
+  "entities": {
+    "file": "Tệp",
+    "version": "Phiên bản"
+  },
+  "converter": {
+    "onlyoffice": {
+      "codes": {
+        "conversion": "Lỗi chuyển đổi"
+      }
+    }
+  },
+  "wopi": {
+    "serverError": "Lỗi máy chủ.",
+    "notFound": "Không tìm thấy."
+  }
+}

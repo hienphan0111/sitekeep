@@ -1,0 +1,9 @@
+{
+  "entities": {
+    "member": "Thành viên",
+    "folder": "Thư mục",
+    "role": "Vai trò",
+    "file": "Tệp",
+    "company": "Đơn vị"
+  }
+}

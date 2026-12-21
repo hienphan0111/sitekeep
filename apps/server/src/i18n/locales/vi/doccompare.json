@@ -1,0 +1,106 @@
+{
+  "report": {
+    "file": "Tệp {{file}}",
+    "summary": "Tóm tắt thay đổi",
+    "checks": "Kiểm tra",
+    "antetChanges": "Thay đổi khung tên",
+    "columns": {
+      "field": "Trường",
+      "old": "Cũ",
+      "new": "Mới"
+    },
+    "more_one": "… thêm {{count}} thay đổi",
+    "more_other": "… thêm {{count}} thay đổi",
+    "page": "Trang {{page}}"
+  },
+  "modelReport": {
+    "added": "Đã thêm",
+    "changed": "Đã thay đổi",
+    "removed": "Đã tháo dỡ",
+    "unchanged": "Không đổi",
+    "summary": "Tóm tắt thay đổi",
+    "noChanges": "Không thay đổi.",
+    "byClass": "Theo lớp",
+    "columns": {
+      "class": "Lớp",
+      "kind": "Loại",
+      "storey": "Tầng",
+      "elements": "Cấu kiện"
+    }
+  },
+  "versionDiff": {
+    "kinds": {
+      "added": "Đã thêm",
+      "removed": "Đã tháo dỡ",
+      "changed": "Đã thay đổi",
+      "unchanged": "Không đổi"
+    },
+    "status": {
+      "added": "Đã thêm",
+      "removed": "Đã tháo dỡ",
+      "changed": "Đã thay đổi",
+      "same": "Không đổi"
+    },
+    "aspects": {
+      "layer": "Lớp bản vẽ",
+      "geometry": "Hình học",
+      "text": "Văn bản",
+      "style": "Kiểu"
+    },
+    "categories": {
+      "attribute": "Thuộc tính",
+      "property": "Thuộc tính",
+      "quantity": "Khối lượng",
+      "type": "Loại",
+      "placement": "Vị trí",
+      "geometry": "Hình học"
+    },
+    "props": {
+      "layer": "Lớp bản vẽ",
+      "geometry": "Hình học",
+      "text": "Văn bản",
+      "color": "Màu",
+      "linetype": "Kiểu nét",
+      "lineweight": "Độ dày nét",
+      "ltscale": "Tỷ lệ nét",
+      "visibility": "Hiển thị",
+      "trueColor": "Màu thực",
+      "colorName": "Tên màu",
+      "transparency": "Độ trong suốt",
+      "textStyle": "Kiểu chữ",
+      "class": "Lớp",
+      "name": "Tên",
+      "storey": "Tầng",
+      "material": "Vật liệu",
+      "type": "Loại",
+      "placement": "Vị trí",
+      "other": "Thuộc tính khác"
+    },
+    "layerProps": {
+      "color": "Màu",
+      "linetype": "Kiểu nét",
+      "lineweight": "Độ dày nét",
+      "frozen": "Đóng băng",
+      "off": "Tắt",
+      "locked": "Đã khóa",
+      "plot": "In",
+      "trueColor": "Màu thực"
+    },
+    "columns": {
+      "kind": "Thay đổi",
+      "layer": "Lớp bản vẽ",
+      "class": "Lớp",
+      "entityType": "Loại đối tượng",
+      "storey": "Tầng",
+      "name": "Tên",
+      "aspects": "Nội dung thay đổi",
+      "changes": "Chi tiết",
+      "status": "Trạng thái",
+      "layerProps": "Thuộc tính lớp"
+    },
+    "sheets": {
+      "layers": "Lớp bản vẽ"
+    },
+    "noStorey": "Chưa có tầng"
+  }
+}

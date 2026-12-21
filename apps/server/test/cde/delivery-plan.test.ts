@@ -273,6 +273,12 @@ describe("ISO19650-2 5.4.4 / 5.4.5 delivery plan (TIDP, MIDP)", () => {
     expect(row(p, CODE_A)!.targets).toEqual([{ milestoneId: m1, suitabilityCode: "S3", revisionCode: "P02" }]);
     expect(row(p, "DP1-ALF-ZZ-ZZ-DR-A-0010")).toMatchObject({ teamId: teamA, dueShared: "2027-06-15", duePublished: "2027-08-01", targets: [{ milestoneId: m1, suitabilityCode: "S2", revisionCode: null }] });
 
+    // Vietnamese exports also work for a recipient using a different interface language.
+    const vi = "Mã hồ sơ;Tiêu đề;Hạn chia sẻ\r\nDP1-BET-ZZ-ZZ-RP-S-0003;Báo cáo kết cấu;2027-01-12\r\n";
+    const imported = await admin.post(`${P()}/import`, { fileName: "ke-hoach.csv", content: Buffer.from(vi).toString("base64"), teamId: teamB });
+    expect(imported.body).toMatchObject({ applied: true, created: 1 });
+    expect(row(await plan(ub), "DP1-BET-ZZ-ZZ-RP-S-0003")).toMatchObject({ title: "Báo cáo kết cấu", dueShared: "2027-01-12" });
+
     // CSV with Turkish headers, into team B's TIDP (no team column).
     const csv = "﻿Doküman Kodu;Başlık;Paylaşım Teslim Tarihi\r\nDP1-BET-ZZ-ZZ-RP-S-0002;Hesap raporu;2027-01-10\r\n";
     const r = await admin.post(`${P()}/import`, { fileName: "tidp.csv", content: Buffer.from(csv).toString("base64"), teamId: teamB });

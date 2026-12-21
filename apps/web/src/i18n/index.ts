@@ -6,7 +6,7 @@
  *   useTranslation()  in components (react-i18next), keys typed from locales/en
  *
  * Choice order: the user's profile (users.prefs.language, applied after sign-in) → this browser
- * (localStorage) → English. The browser language is not consulted: the product default is English.
+ * (localStorage) → Vietnamese. Missing translations fall back to English.
  */
 import { initReactI18next } from "react-i18next";
 import { registerSharedLocale } from "@sitekeep/shared";

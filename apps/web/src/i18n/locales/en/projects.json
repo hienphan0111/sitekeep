@@ -184,6 +184,7 @@
     "language": {
       "legend": "Project language",
       "hint": {
+        "vi": "Vietnamese ISO 19650 template with four teams and a two-step publication review.",
         "en": "English folder names; ISO 19650 role codes (A, S, M …).",
         "tr": "Turkish folder names; 3-letter discipline codes (MIM, INS …)."
       },

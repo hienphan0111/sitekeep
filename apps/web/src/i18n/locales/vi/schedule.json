@@ -1,0 +1,24 @@
+{
+  "page": {
+    "actions": {
+      "import": "Nhập",
+      "more": "Thao tác",
+      "compare": "So sánh",
+      "summary": "Tổng hợp"
+    }
+  },
+  "view": {
+    "actions": {
+      "today": "Hôm nay"
+    }
+  },
+  "import": {
+    "previewHeading": "Xem trước",
+    "fields": {
+      "target": "Đích"
+    }
+  },
+  "compare": {
+    "critical": "Nghiêm trọng"
+  }
+}

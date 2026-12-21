@@ -1,0 +1,20 @@
+{
+  "entities": {
+    "file": "Tệp",
+    "document": "Hồ sơ",
+    "version": "Phiên bản",
+    "part": "Phần",
+    "folder": "Thư mục"
+  },
+  "metadata": {
+    "project": "Dự án",
+    "folder": "Thư mục",
+    "fileName": "Tên tệp",
+    "version": "Phiên bản",
+    "uploadedBy": "Người tải lên",
+    "uploadedAt": "Ngày tải lên",
+    "size": "Kích thước",
+    "description": "Mô tả",
+    "securityClass": "Cấp bảo mật"
+  }
+}

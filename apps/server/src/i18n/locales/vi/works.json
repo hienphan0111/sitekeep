@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "version": "Phiên bản",
+    "review": "Xét duyệt",
+    "issue": "Vấn đề",
+    "file": "Tệp",
+    "template": "Mẫu",
+    "markup": "Đánh dấu"
+  },
+  "coverPdf": {
+    "title": "Phiếu chuyển giao",
+    "date": "Ngày",
+    "from": "Từ",
+    "cc": "Để tham khảo",
+    "note": "Ghi chú",
+    "file": "Tệp",
+    "version": "Phiên bản",
+    "revision": "Lần sửa đổi"
+  },
+  "registers": {
+    "submittals": "Sổ hồ sơ trình duyệt",
+    "rfis": "Sổ theo dõi RFI"
+  },
+  "columns": {
+    "number": "Số",
+    "title": "Tiêu đề",
+    "kind": "Loại",
+    "discipline": "Bộ môn",
+    "status": "Trạng thái",
+    "overdue": "Quá hạn",
+    "from": "Từ",
+    "category": "Danh mục",
+    "priority": "Ưu tiên"
+  },
+  "export": {
+    "fileName": "Công việc",
+    "sheet": "Công việc",
+    "columns": {
+      "number": "Số",
+      "title": "Tiêu đề",
+      "type": "Loại",
+      "status": "Trạng thái",
+      "from": "Từ",
+      "to": "Đến",
+      "ball": "Bên tiếp theo",
+      "assignee": "Phụ trách",
+      "dueDate": "Hạn xử lý",
+      "created": "Đã tạo"
+    }
+  }
+}

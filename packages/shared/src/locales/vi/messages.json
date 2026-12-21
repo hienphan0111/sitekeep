@@ -1,0 +1,99 @@
+{
+  "capacity": {
+    "tiers": {
+      "medium": "Trung bình"
+    }
+  },
+  "chains": {
+    "partyPrefix": {
+      "designer": "Đơn vị thiết kế",
+      "contractor": "Nhà thầu",
+      "consultant": "Tư vấn",
+      "client": "Chủ đầu tư"
+    },
+    "partyOutcome": {
+      "approved": "Đã phê duyệt",
+      "approved_with_comments": "Đã duyệt kèm ý kiến",
+      "info": "Để tham khảo",
+      "revise": "Đã trả lại",
+      "rejected": "Từ chối"
+    }
+  },
+  "documents": {
+    "submittalTypes": {
+      "IP": "Tiến độ",
+      "ISG": "An toàn và sức khỏe"
+    },
+    "submittalDisciplines": {
+      "GNL": "Chung"
+    }
+  },
+  "forms": {
+    "flow": {
+      "days_one": "{{count}} ngày",
+      "days_other": "{{count}} ngày",
+      "outcome": {
+        "approved": "Phê duyệt"
+      }
+    }
+  },
+  "modelQuery": {
+    "fields": {
+      "class": "Lớp",
+      "storey": "Tầng",
+      "type": "Loại",
+      "name": "Tên",
+      "material": "Vật liệu",
+      "change": "Thay đổi"
+    }
+  },
+  "office": {
+    "editors": {
+      "none": "Tắt"
+    },
+    "converters": {
+      "auto": "Tự động",
+      "none": "Tắt"
+    }
+  },
+  "roles": {
+    "packages": {
+      "idare": {
+        "label": "Chủ đầu tư"
+      },
+      "musavir": {
+        "label": "Tư vấn"
+      },
+      "tasarimci": {
+        "label": "Đơn vị thiết kế"
+      },
+      "yuklenici": {
+        "label": "Nhà thầu"
+      }
+    },
+    "access": {
+      "via": {
+        "user": "quyền cá nhân"
+      }
+    }
+  },
+  "sim": {
+    "rule": {
+      "allElements": "mọi cấu kiện"
+    }
+  },
+  "viewers": {
+    "kinds": {
+      "document": "Hồ sơ",
+      "cad": "Bản vẽ",
+      "image": "Ảnh",
+      "text": "Văn bản",
+      "none": "Không có bản xem trước"
+    }
+  },
+  "workNumbering": {
+    "tokens": {
+      "project": "Mã dự án"
+    }
+  }
+}

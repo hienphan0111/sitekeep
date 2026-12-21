@@ -1,0 +1,351 @@
+{
+  "audit": {
+    "history": {
+      "heading": "Lịch sử thao tác",
+      "empty": "Chưa có bản ghi.",
+      "when": "Thời điểm",
+      "who": "Người thực hiện",
+      "what": "Thao tác",
+      "system": "Hệ thống",
+      "loading": "Đang tải…",
+      "more": "Xem thêm",
+      "personalRemoved": {
+        "retention": "đã xóa theo thời hạn lưu",
+        "erased": "đã xóa theo yêu cầu"
+      }
+    },
+    "viewKinds": {
+      "preview": "trình xem",
+      "pdf": "trình xem PDF",
+      "media": "trình phát đa phương tiện",
+      "model": "trình xem mô hình"
+    }
+  },
+  "settings": {
+    "description": "Quy tắc chuyển hồ sơ giữa các trạng thái Đang thực hiện, Đã chia sẻ, Đã phát hành và Lưu trữ theo ISO 19650.",
+    "general": {
+      "enforceOff": "Đang tắt. Hệ thống lưu bảng chuyển trạng thái nhưng chưa áp dụng."
+    },
+    "codes": {
+      "heading": "Mã sửa đổi và mã mục đích sử dụng",
+      "scheme": "Bộ mã"
+    },
+    "transitions": {
+      "heading": "Chuyển trạng thái",
+      "from": "Từ",
+      "to": "Đến",
+      "mode": "Cách chuyển",
+      "workflow": "Quy trình",
+      "reason": "Bắt buộc nêu lý do",
+      "upload": "Tải lên lần đầu",
+      "empty": "Chưa có quy tắc. Khi bật kiểm soát, mọi chuyển đổi không có trong bảng đều bị chặn.",
+      "anyReview": "Bất kỳ đợt xem xét nào đã được duyệt"
+    },
+    "teams": {
+      "heading": "Nhóm thực hiện",
+      "wipPolicy": "Quyền xem WIP",
+      "adminSeesWip": "Quản trị viên dự án xem được toàn bộ WIP"
+    },
+    "yes": "Có",
+    "no": "Không"
+  },
+  "states": {
+    "wip": "Đang thực hiện",
+    "shared": "Đã chia sẻ",
+    "published": "Đã phát hành",
+    "archived": "Lưu trữ"
+  },
+  "modes": {
+    "direct": "Trực tiếp",
+    "review": "Qua xét duyệt",
+    "auto": "Tự động",
+    "forbidden": "Không cho phép"
+  },
+  "schemes": {
+    "iso_uk_na": "ISO 19650 (Phụ lục quốc gia Anh)",
+    "legacy_r": "Kiểu cũ (R00)",
+    "custom": "Tùy chỉnh",
+    "letter_rev": "Sửa đổi theo chữ cái (A, B, C…)"
+  },
+  "wipPolicies": {
+    "grants": "Quyền thư mục",
+    "team_only": "Chỉ nhóm phụ trách"
+  },
+  "statuses": {
+    "returned": "Đã trả lại",
+    "superseded": "Đã bị thay thế",
+    "withdrawn": "Đã thu hồi"
+  },
+  "documentCode": {
+    "upload": {
+      "taken": "Mã {{code}} đã được sử dụng",
+      "duplicate": "Mã {{code}} cũng được sử dụng",
+      "heldBy": "cho hồ sơ",
+      "hint": "Dùng mã khác hoặc tải lên phiên bản mới của hồ sơ đó."
+    },
+    "standard": {
+      "label": "Quy tắc mã hồ sơ",
+      "none": "Không dùng chung, áp dụng quy tắc riêng của từng thư mục",
+      "help": "Thư mục chưa có quy tắc riêng sẽ dùng quy tắc này để mã hồ sơ là duy nhất trong dự án ngay từ khi lập hồ sơ.",
+      "save": "Lưu quy tắc",
+      "saved": "Đã lưu."
+    },
+    "conflicts": {
+      "heading": "Trùng mã",
+      "description": "Các tệp cũ trùng mã với hồ sơ khác vẫn dùng được. Hãy đổi tên để xử lý trùng mã.",
+      "empty": "Không có mã trùng. Mỗi mã chỉ ứng với một hồ sơ.",
+      "code": "Mã",
+      "holder": "Hồ sơ đã đăng ký",
+      "others": "Cũng được dùng bởi"
+    }
+  },
+  "teams": {
+    "description": "Mỗi nhóm thực hiện thuộc một đơn vị trong dự án. Với chế độ chỉ nhóm phụ trách, người ngoài nhóm không thấy thư mục WIP dù có quyền ở thư mục cha.",
+    "policyHelp": {
+      "grants": "Quyền truy cập do cấu hình thư mục quyết định. Nhóm phụ trách chỉ để tham khảo.",
+      "team_only": "Người ngoài nhóm chỉ được truy cập WIP nếu được cấp ngoại lệ có lý do."
+    },
+    "empty": "Chưa có nhóm thực hiện. Tạo nhóm cho từng đơn vị hoặc tạo tự động từ danh sách đơn vị.",
+    "lead": "Trưởng nhóm",
+    "columns": {
+      "team": "Nhóm",
+      "code": "Mã",
+      "company": "Đơn vị",
+      "members": "Thành viên"
+    },
+    "fields": {
+      "name": "Tên nhóm",
+      "code": "Mã",
+      "company": "Đơn vị",
+      "noCompany": "Chưa có đơn vị"
+    },
+    "actions": {
+      "create": "Thêm nhóm",
+      "delete": "Xóa nhóm",
+      "seed": "Tạo nhóm theo đơn vị",
+      "addMember": "Thêm thành viên",
+      "removeMember": "Loại {{name}}",
+      "setLead": "Đặt làm trưởng nhóm",
+      "unsetLead": "Bỏ vai trò trưởng nhóm"
+    },
+    "deleteConfirm": "Xóa nhóm “{{name}}”? Thành viên và quyền của nhóm sẽ bị gỡ. Các thư mục sẽ không còn nhóm phụ trách.",
+    "seeded_one": "Đã tạo {{count}} nhóm và gán {{folders}} thư mục WIP.",
+    "seeded_other": "Đã tạo {{count}} nhóm và gán {{folders}} thư mục WIP.",
+    "ownerTeam": {
+      "label": "Nhóm phụ trách",
+      "none": "Chưa giao nhóm",
+      "help": "Nhóm làm việc trong thư mục WIP này. Chế độ chỉ nhóm phụ trách sẽ chặn người ngoài nhóm."
+    },
+    "reason": {
+      "title": "Ngoại lệ cho người ngoài nhóm",
+      "message": "Đây là thư mục WIP của nhóm “{{team}}”. Việc cấp quyền cho người ngoài nhóm sẽ được ghi nhật ký. Hãy nêu lý do.",
+      "confirm": "Cấp quyền"
+    },
+    "whoCanSee": {
+      "via": "quy tắc WIP theo nhóm",
+      "note": "Thư mục “{{folder}}” là WIP của nhóm “{{team}}”. Chỉ thành viên và người được cấp ngoại lệ mới được truy cập."
+    }
+  },
+  "codes": {
+    "suitability": "Mục đích sử dụng",
+    "revision": "Lần sửa đổi",
+    "chipSuitability": "Mã mục đích sử dụng {{code}}",
+    "chipRevision": "Lần sửa đổi {{code}}",
+    "warning": "Cảnh báo",
+    "panel": {
+      "heading": "Mã",
+      "current": "V{{version}}",
+      "none": "Phiên bản này chưa có mã.",
+      "edit": "Sửa mã",
+      "override": "Ghi đè mã"
+    },
+    "editor": {
+      "title": "Mã của V{{version}}",
+      "stateHelp": "{{state}}. Mã mục đích hợp lệ gồm {{codes}}. Dạng mã sửa đổi {{revision}}.",
+      "noStateHelp": "Thư mục chưa có trạng thái CDE. Có thể dùng mọi mã thuộc bộ mã dự án.",
+      "nextRevision": "Lần sửa đổi tiếp theo {{revision}}",
+      "useNext": "Sử dụng",
+      "reason": "Lý do",
+      "reasonHelp": "Phiên bản đang ở trạng thái {{state}}. Chỉ quản trị viên được ghi đè mã. Lý do sẽ được ghi nhật ký.",
+      "reasonRequired": "Nhập lý do.",
+      "save": "Lưu mã",
+      "clear": "Trống"
+    },
+    "upload": {
+      "heading": "Mã ISO 19650",
+      "help": "Áp dụng cho mọi tệp tải lên lần này. {{state}} dùng mã mục đích {{codes}} và mã sửa đổi dạng {{revision}}.",
+      "noStateHelp": "Thư mục chưa có trạng thái CDE. Có thể để trống hoặc dùng mọi mã trong dự án.",
+      "autoFill": "Nếu để trống, hệ thống tự điền mã mục đích và lần sửa đổi tiếp theo của từng tệp.",
+      "multipleVersions": "Nhiều tệp được cập nhật. Để trống mã sửa đổi để hệ thống tự tăng cho từng tệp."
+    },
+    "errors": {
+      "suitabilityUnknown": "{{value}} không thuộc bộ mã mục đích của dự án. Các mã hợp lệ gồm {{allowed}}.",
+      "suitabilityState": "Không thể dùng {{value}} ở trạng thái {{state}}. Các mã hợp lệ gồm {{allowed}}.",
+      "revisionFormat": "Mã sửa đổi {{value}} sai quy tắc. Dạng hợp lệ là {{allowed}}.",
+      "revisionState": "Không thể dùng mã sửa đổi {{value}} ở trạng thái {{state}}. Dạng hợp lệ là {{allowed}}."
+    },
+    "settings": {
+      "schemeHelp": {
+        "iso_uk_na": "WIP dùng S0 với P01.01, P01.02… Chia sẻ dùng S1–S4 với P01, P02… Phát hành dùng A1…An, B1…Bn, CR với C01, C02…",
+        "legacy_r": "Dùng R00, R01… cho mọi trạng thái. Mã mục đích không phụ thuộc trạng thái.",
+        "custom": "Mã sửa đổi theo ISO và mã mục đích riêng của dự án.",
+        "letter_rev": "Dùng A, B… Z rồi AA, AB… cho mọi trạng thái khi nhập từ Autodesk Forma / ACC. Mã mục đích không phụ thuộc trạng thái."
+      },
+      "save": "Lưu bộ mã",
+      "apply": "Áp dụng cho tệp hiện có",
+      "applyHelp": "Chuyển thuộc tính sửa đổi và mục đích cũ của phiên bản hiện hành sang bộ mã đã lưu. Chỉ điền các mã còn trống.",
+      "applied": "Đã áp dụng cho {{count}} phiên bản. Còn {{unmapped}} giá trị chưa chuyển.",
+      "saved": "Đã lưu.",
+      "allowedHeading": "Mã hợp lệ theo trạng thái",
+      "state": "Trạng thái",
+      "ownList": "Áp dụng danh sách mã mục đích riêng của dự án.",
+      "unmappedHeading": "Giá trị chưa chuyển",
+      "unmappedHelp": "Giá trị cũ chưa khớp bộ mã vẫn được lưu trong thuộc tính. Hãy đặt mã thủ công cho các phiên bản này.",
+      "unmappedEmpty": "Đã chuyển hết giá trị cũ.",
+      "unmappedTruncated": "Chỉ hiển thị {{count}} mục đầu.",
+      "file": "Tệp",
+      "field": "Trường",
+      "value": "Giá trị"
+    }
+  },
+  "transitions": {
+    "heading": "Chuyển trạng thái",
+    "sendToShared": "Gửi sang khu vực chia sẻ",
+    "publish": "Phát hành",
+    "next": "Bước tiếp theo cần xét duyệt để chuyển từ {{from}} sang {{to}}.",
+    "dialog": {
+      "heading": "Chuyển trạng thái",
+      "suitability": "Mục đích sử dụng của bản sao",
+      "revisions": "Mã sửa đổi đề xuất",
+      "notEnforced": "Dự án chưa bật kiểm soát chuyển trạng thái. Bản sao giữ mã của phiên bản được xem xét."
+    },
+    "override": {
+      "open": "Ghi đè",
+      "title": "Chuyển ngoại lệ cho {{name}}",
+      "description": "Chuyển tệp vào thư mục đích ngoài quy tắc. Chỉ quản trị viên dự án được thực hiện và lý do sẽ được ghi nhật ký.",
+      "target": "Đích",
+      "reason": "Lý do",
+      "save": "Chuyển theo ngoại lệ"
+    }
+  },
+  "statusHints": {
+    "returned": "Đã trả lại sau khi xem xét. Hãy chỉnh sửa và trình lại.",
+    "superseded": "Đã phát hành phiên bản mới hơn. Đây là bản lưu trữ.",
+    "withdrawn": "Bản chia sẻ này bị từ chối phát hành."
+  },
+  "transitionEditor": {
+    "enforce": "Áp dụng bảng chuyển trạng thái",
+    "enforceHelp": "Chỉ cho tải trực tiếp theo bảng và chuyển trạng thái qua quy trình đã chỉ định. Quản trị viên phải nêu lý do khi dùng ngoại lệ. Các mô-đun Enterprise cũng áp dụng quy tắc này.",
+    "archiveFolder": "Thư mục lưu trữ",
+    "archiveHelp": "Khi phát hành bản mới, hệ thống sao chép bản trước vào đây và giữ đường dẫn tương đối trong khu vực phát hành.",
+    "noFolder": "Chưa đặt",
+    "defaultsNote": "Bảng trống. Khi bật kiểm soát, hệ thống áp dụng mặc định ISO 19650. Tải lên WIP, sau đó qua xét duyệt để chia sẻ và phát hành.",
+    "add": "Thêm quy tắc chuyển",
+    "remove": "Gỡ",
+    "defaults": "Dùng mặc định ISO 19650",
+    "save": "Lưu quy tắc chuyển",
+    "saved": "Đã lưu.",
+    "anyWorkflow": "Mọi quy trình xét duyệt"
+  },
+  "supersession": {
+    "supersededBy": "Bị thay thế bởi",
+    "supersedes": "Thay thế cho",
+    "noAccess": "Bạn không thể mở tệp này.",
+    "summaryBy": "bị thay thế bởi {{target}}",
+    "summarySupersedes": "thay thế cho {{target}}"
+  },
+  "deliveryPlan": {
+    "title": "Kế hoạch chuyển giao thông tin",
+    "description": "Sản phẩm, thời hạn, mục đích và lần sửa đổi của từng nhóm theo TIDP và MIDP. Trạng thái lấy từ hồ sơ trong CDE.",
+    "tabs": {
+      "label": "Kế hoạch",
+      "midp": "Kế hoạch tổng thể (MIDP)",
+      "tidp": "{{team}} (TIDP)"
+    },
+    "export": {
+      "xlsx": "Xuất Excel",
+      "csv": "Xuất CSV"
+    },
+    "filters": {
+      "search": "Tìm mã hoặc tiêu đề",
+      "team": "Nhóm thực hiện",
+      "allTeams": "Tất cả nhóm",
+      "status": "Trạng thái",
+      "allStatuses": "Tất cả trạng thái",
+      "late": "Chỉ hiện mục trễ hạn"
+    },
+    "columns": {
+      "code": "Mã hồ sơ",
+      "title": "Tiêu đề",
+      "team": "Nhóm thực hiện",
+      "discipline": "Bộ môn",
+      "docType": "Loại",
+      "dueShared": "Hạn chia sẻ",
+      "duePublished": "Hạn phát hành",
+      "status": "Trạng thái",
+      "document": "Hồ sơ",
+      "actions": "Thao tác"
+    },
+    "statuses": {
+      "not_started": "Chưa bắt đầu",
+      "wip": "Đang thực hiện",
+      "shared": "Đã chia sẻ",
+      "published": "Đã phát hành"
+    },
+    "late": {
+      "shared": "Quá hạn chia sẻ",
+      "published": "Quá hạn phát hành"
+    },
+    "summary": "{{count}} sản phẩm · {{late}} trễ hạn",
+    "empty": "Chưa có sản phẩm trong kế hoạch.",
+    "emptyFiltered": "Không có sản phẩm phù hợp với bộ lọc.",
+    "noTeams": "Dự án chưa có nhóm thực hiện. Quản trị viên tạo nhóm trong Cài đặt dự án → CDE → Nhóm thực hiện.",
+    "notMember": "Bạn chưa thuộc nhóm nào trong dự án nên chưa có kế hoạch để xem. Quản trị viên xem được toàn bộ kế hoạch.",
+    "noTeam": "(chưa có nhóm)",
+    "notVisible": "Bạn không có quyền xem",
+    "notRegistered": "Chưa có hồ sơ mang mã này",
+    "milestones": {
+      "heading": "Mốc chuyển giao",
+      "none": "Chưa có mốc.",
+      "add": "Thêm mốc",
+      "edit": "Sửa mốc",
+      "code": "Mã",
+      "name": "Tên",
+      "dueDate": "Ngày",
+      "noDate": "chưa đặt ngày",
+      "deleteConfirm": "Xóa mốc “{{name}}”? Các chỉ tiêu của mốc này sẽ bị gỡ khỏi mọi sản phẩm."
+    },
+    "lead": {
+      "label": "Trưởng nhóm",
+      "none": "Chưa có trưởng nhóm",
+      "hint": "Trưởng nhóm và quản trị viên dự án có thể sửa kế hoạch của nhóm."
+    },
+    "deliverable": {
+      "add": "Thêm sản phẩm",
+      "edit": "Sửa sản phẩm",
+      "delete": "Xóa",
+      "deleteConfirm": "Xóa sản phẩm {{code}} khỏi kế hoạch?",
+      "codeHint": "Mã hồ sơ theo quy tắc đặt tên của dự án, bỏ qua các trường không thuộc mã.",
+      "targets": "Mã mục đích và sửa đổi dự kiến theo từng mốc",
+      "suitability": "Mục đích sử dụng",
+      "revision": "Lần sửa đổi",
+      "notes": "Ghi chú",
+      "save": "Lưu",
+      "saved": "Đã lưu sản phẩm."
+    },
+    "import": {
+      "button": "Nhập",
+      "title": "Nhập kế hoạch chuyển giao",
+      "hint": "Dùng Excel (.xlsx) hoặc CSV có hàng tiêu đề gồm Mã hồ sơ, Tiêu đề, Nhóm thực hiện, Bộ môn, Loại, một cột cho mỗi mốc (“S2 / P01”), Hạn chia sẻ, Hạn phát hành, Ghi chú. Mã mới được thêm, mã đã có được cập nhật. Có thể nhập lại tệp đã xuất.",
+      "file": "Tệp",
+      "into": "Giao các dòng chưa có nhóm cho",
+      "check": "Kiểm tra",
+      "apply": "Nhập",
+      "report": "{{created}} mới, {{updated}} cập nhật, {{unchanged}} giữ nguyên.",
+      "errors": "Hãy sửa các dòng sau trước khi nhập. Chưa có dữ liệu nào được nhập.",
+      "row": "Dòng {{row}}",
+      "done": "Đã nhập {{created}} mục mới và cập nhật {{updated}} mục."
+    },
+    "cancel": "Hủy"
+  }
+}

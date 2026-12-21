@@ -1,0 +1,15 @@
+{
+  "entities": {
+    "schedule": "Tiến độ",
+    "model": "Mô hình"
+  },
+  "import": {
+    "fields": {
+      "description": "Mô tả",
+      "category": "Danh mục"
+    }
+  },
+  "groups": {
+    "noStorey": "Chưa có tầng"
+  }
+}

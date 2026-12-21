@@ -1,0 +1,51 @@
+{
+  "page": {
+    "title": "Biểu mẫu",
+    "tabs": {
+      "forms": "Biểu mẫu",
+      "templates": "Mẫu"
+    },
+    "actions": {
+      "report": "Báo cáo"
+    }
+  },
+  "list": {
+    "options": {
+      "allStatuses": "Tất cả trạng thái"
+    },
+    "fields": {
+      "from": "Từ",
+      "to": "Đến"
+    },
+    "columns": {
+      "number": "Số"
+    }
+  },
+  "templates": {
+    "actions": {
+      "workflow": "quy trình phê duyệt",
+      "archive": "Lưu trữ"
+    }
+  },
+  "editor": {
+    "defaultSection": "Chung"
+  },
+  "item": {
+    "moveUp": "Lên",
+    "moveDown": "Xuống",
+    "maxPhotosAfter": "Ảnh"
+  },
+  "media": {
+    "pending": "Đang chờ"
+  },
+  "workflow": {
+    "notePlaceholder": "Ghi chú (tùy chọn)"
+  },
+  "flow": {
+    "steps": {
+      "badges": {
+        "saved": "Đã lưu"
+      }
+    }
+  }
+}

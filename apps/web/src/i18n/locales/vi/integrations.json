@@ -1,0 +1,22 @@
+{
+  "consent": {
+    "actions": {
+      "approve": "Phê duyệt"
+    }
+  },
+  "opencde": {
+    "options": {
+      "notSelected": "Chưa chọn"
+    },
+    "actions": {
+      "cancel": "Hủy"
+    },
+    "upload": {
+      "fields": {
+        "targetFolder": "Thư mục đích",
+        "revision": "Lần sửa đổi"
+      },
+      "noStandard": "Thư mục chưa có quy tắc đặt tên."
+    }
+  }
+}
