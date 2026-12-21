@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, not, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { getAiMode, getProjectAiPolicy } from "../../ai/settings.js";
+import { consultCli, personalCli, providerStatus } from "./cli-access.js";
 import { localAnswer, questionTerms } from "./assistant.js";
 import type { FastifyInstance } from "fastify";
 import {
@@ -113,9 +114,23 @@ const EXCERPT_SIDE = 80;
  * read is never counted, ranked or excerpted.
  */
 export async function searchRoutes(api: FastifyInstance, { db, jobs }: AppDeps) {
+  api.get<{ Params: { pid: string } }>("/projects/:pid/document-assistant/providers", async (req, reply) => {
+    reply.header("Cache-Control", "private, no-store");
+    const access = await projectAccess(db, req.params.pid, req.user!);
+    const allowed = await personalCli(db, req, access);
+    const ollama = !!process.env.NNI_OLLAMA_MODEL?.trim() && await getAiMode(db) !== "off"
+      && (await getProjectAiPolicy(db, access.project.id)).enabled;
+    const [codex, claude] = await Promise.all([providerStatus("codex", allowed), providerStatus("claude", allowed)]);
+    return { ollama, codex, claude };
+  });
+
   api.post<{ Params: { pid: string } }>("/projects/:pid/document-assistant", async (req, reply) => {
     const access = await projectAccess(db, req.params.pid, req.user!);
-    const { question } = z.object({ question: z.string().trim().min(2).max(160) }).parse(req.body);
+    const { question, provider, confirmation } = z.object({
+      question: z.string().trim().min(2).max(160),
+      provider: z.enum(["keyword", "ollama", "codex", "claude"]).optional(),
+      confirmation: z.string().max(96).optional(),
+    }).parse(req.body);
     const q = questionTerms(question);
     reply.header("Cache-Control", "private, no-store");
     if (!q) return { answer: null, sources: [], truncated: false };
@@ -123,6 +138,11 @@ export async function searchRoutes(api: FastifyInstance, { db, jobs }: AppDeps) 
     const sources = hits.results.map(hit => ({
       id: hit.id, name: hit.name, version: hit.currentVersion, folder: hit.folderPath, page: hit.page, snippet: hit.snippet,
     }));
+    const result = { answer: null, sources, truncated: hits.truncated };
+    if (provider === "keyword") return result;
+    if (provider === "codex" || provider === "claude") {
+      return { ...result, ...await consultCli(db, req, access, provider, question, hits.results, confirmation) };
+    }
     const model = process.env.NNI_OLLAMA_MODEL?.trim();
     const enabled = model && sources.length && await getAiMode(db) !== "off" && (await getProjectAiPolicy(db, access.project.id)).enabled;
     const answer = enabled ? await localAnswer(model, question, sources) : null;

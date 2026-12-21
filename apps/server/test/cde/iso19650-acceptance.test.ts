@@ -23,6 +23,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { AuditVerifyDto, CdeSettingsDto } from "@sitekeep/shared";
+import * as cli from "../../src/modules/documents/cli.js";
 import { buildApp } from "../../src/app/build-app.js";
 import { hashPassword } from "../../src/core/security/auth.js";
 import { openDb, type DbHandle } from "../../src/db/index.js";
@@ -310,6 +311,58 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
         vi.unstubAllGlobals();
         vi.unstubAllEnvs();
         await handle.db.delete(systemSettings).where(eq(systemSettings.key, "ai.mode"));
+      }
+    });
+
+    it("binds CLI consent to the local admin, provider, question and eligible excerpts", async () => {
+      const url = P() + "/document-assistant";
+      const input = { provider: "codex", question: "Beam height" };
+      const send = vi.spyOn(cli, "cliAnswer").mockResolvedValue("3500 [1]");
+      vi.spyOn(cli, "cliStatus").mockResolvedValue("ready");
+      vi.stubEnv("HOST", "127.0.0.1");
+      vi.stubEnv("NNI_CLI_EMAIL", "");
+      try {
+        expect((await admin.post(url, input)).body.state).toBe("blocked");
+        vi.stubEnv("NNI_CLI_EMAIL", "admin@7d.test");
+        expect((await designer.get(url + "/providers")).body.codex).toBe("blocked");
+        expect((await admin.get(url + "/providers")).body.claude).toBe("ready");
+        const preview = (await admin.post(url, input)).body;
+        expect(preview.preview.evidence).toEqual([{ref:1,snippet:"Beam height 3500 mm"}]);
+        const confirmed = { ...input, confirmation: preview.confirmation };
+        expect((await admin.post(url, {...confirmed,provider:"claude"})).body.state).toBe("preview");
+        expect((await admin.post(url, {...confirmed,question:"Beam"})).body.state).toBe("preview");
+        expect((await designer.post(url, confirmed)).body.state).toBe("blocked");
+        await admin.post(url, {...confirmed,provider:"keyword"});
+        expect(send).not.toHaveBeenCalled();
+        expect((await admin.post(url, confirmed)).body.answer).toContain("3500");
+        expect(send).toHaveBeenCalledWith("codex","Beam height",[{ref:1,snippet:"Beam height 3500 mm"}]);
+        const toggle = "/admin/privacy/connections/ai:nni-codex";
+        expect((await admin.put(toggle, {enabled:false})).status).toBe(200);
+        expect((await admin.get(url + "/providers")).body).toMatchObject({codex:"blocked",claude:"ready"});
+        expect((await admin.post(url, confirmed)).body.state).toBe("blocked");
+        expect((await admin.put(toggle, {enabled:true})).status).toBe(200);
+        const { version } = await latest(doc1);
+        await handle.db.update(versionTexts).set({content:"Beam height 4200 mm info@example.org"}).where(eq(versionTexts.versionId, version.id));
+        const revised = (await admin.post(url, confirmed)).body;
+        expect(revised.state).toBe("preview");
+        expect(revised.preview.evidence[0].snippet).toContain("4200");
+        expect(revised.preview.evidence[0].snippet).not.toContain("info@example.org");
+        await handle.db.update(versionTexts).set({content:"Beam height 3500 mm"}).where(eq(versionTexts.versionId, version.id));
+        await handle.db.update(files).set({ securityClass: "sensitive" }).where(eq(files.id, doc1));
+        expect((await admin.post(url, confirmed)).body.state).toBe("noEvidence");
+        await handle.db.update(files).set({ securityClass: null }).where(eq(files.id, doc1));
+        await handle.db.insert(projectAiSettings).values({projectId:pid,enabled:true,allowExternal:false});
+        expect((await admin.post(url, confirmed)).body.state).toBe("blocked");
+        await handle.db.delete(projectAiSettings).where(eq(projectAiSettings.projectId,pid));
+        await handle.db.insert(systemSettings).values({key:"ai.mode",value:"local_only"});
+        expect((await admin.post(url, confirmed)).body.state).toBe("blocked");
+        expect(send).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.restoreAllMocks();
+        vi.unstubAllEnvs();
+        await handle.db.update(files).set({ securityClass: null }).where(eq(files.id, doc1));
+        await handle.db.delete(projectAiSettings).where(eq(projectAiSettings.projectId,pid));
+        await handle.db.delete(systemSettings).where(eq(systemSettings.key,"ai.mode"));
       }
     });
   }

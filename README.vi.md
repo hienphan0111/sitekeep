@@ -27,6 +27,26 @@ Dữ liệu thử nghiệm dùng PGlite và tệp cục bộ tại `apps/server/
 
 Nếu triển khai với Docker, xem [hướng dẫn gốc](README.md#quick-start-docker) và dùng cả `docker-compose.yml` lẫn `docker-compose.build.yml` để dựng từ mã nguồn của nhánh này. Ảnh dựng sẵn của dự án gốc chưa có bản Việt hóa.
 
+## Chọn Codex CLI hoặc Claude Code trên máy cá nhân
+
+Mở PowerShell bằng tài khoản Windows đã đăng nhập CLI. Kiểm tra bằng `codex login status` hoặc `claude auth status`. Nếu cần đăng nhập, dùng `codex login` rồi chọn ChatGPT, hoặc `claude auth login` rồi chọn gói Claude của bạn. Chỉ cần cài CLI muốn dùng. Bản đã thử trên Windows dùng Codex CLI 0.177.4 và Claude Code 2.1.353.
+
+```powershell
+.\tools\start-vi.ps1 -Cli
+```
+
+1. Nhập email **tài khoản NNI-CDE của chính bạn** khi được hỏi. Lần khởi tạo đầu tiên dùng email quản trị viên vừa tạo. Có thể truyền trước bằng `-CliEmail`. Nếu muốn dùng cả Ollama đã chạy ở cổng 11434, dùng `-Cli -TroLy`.
+2. Mở [NNI-CDE](http://127.0.0.1:8787) trên máy đó. Trong dự án, vào **Hôm nay → Tra cứu hồ sơ** và chọn **Codex CLI**, **Claude Code**, **Ollama** hoặc **Từ khóa**. Trình duyệt nhớ lựa chọn theo tài khoản và dự án.
+3. Với CLI, nhập câu hỏi có từ khóa rồi chọn **Xem trước**. Kiểm tra chính xác câu hỏi và đoạn trích hiển thị trong khung. Chỉ nhấn **Gửi qua…** khi được phép chia sẻ các nội dung này với dịch vụ tương ứng. Chọn **Hủy** để dừng. Sau 10 phút hoặc khi nội dung thay đổi, hệ thống yêu cầu xem lại.
+4. Nếu không thấy trạng thái đã đăng nhập, kiểm tra phiên CLI và tải lại trang. Sau khi cài CLI, khởi động lại máy chủ. Nếu hết hạn mức hoặc dịch vụ gặp lỗi, có thể chủ động chuyển về **Từ khóa**.
+
+### Phạm vi sử dụng và dữ liệu
+
+- Mỗi người tự đăng nhập CLI trên máy cá nhân. Chỉ phiên trình duyệt của tài khoản được chỉ định có quyền quản trị dự án mới dùng được CLI. Giữ máy chủ ở địa chỉ 127.0.0.1. Không chia sẻ thuê bao qua máy chủ chung, proxy hoặc API. Không nhập khóa, mật khẩu hay mã đăng nhập của nhà cung cấp vào NNI-CDE.
+- NNI-CDE gọi tệp thực thi CLI chính thức, kiểm tra kiểu đăng nhập trước mỗi lượt và không tự chuyển sang API key hay dịch vụ khác. Lượt hỏi dùng hạn mức theo [chính sách Codex](https://developers.openai.com/codex/auth) và [chính sách Claude Code](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan). Xem thêm [điều kiện sử dụng Claude Code](https://code.claude.com/docs/en/legal-and-compliance).
+- Khi chưa có chính sách riêng, `-Cli` cho phép tài khoản trên bật gửi ra ngoài theo từng lượt xác nhận trong lần chạy này. Không sửa cấu hình AI của hệ thống hoặc dự án. Các thiết lập chặn AI, chỉ dùng nội bộ, cấm gửi ra ngoài của dự án, công tắc chặn toàn bộ và công tắc từng CLI trong phần quản trị quyền riêng tư đều có hiệu lực.
+- Trong dữ liệu hồ sơ, CLI chỉ nhận câu hỏi và nội dung các đoạn được đánh số trong khung xem trước. Hệ thống loại trừ lớp bảo mật cấm gửi ra ngoài và áp dụng bộ che thông tin cá nhân sẵn có. Bộ lọc có thể bỏ sót dữ liệu nhạy cảm. Hãy tự kiểm tra nội dung trước khi xác nhận. Tệp gốc, đường dẫn và tên hồ sơ không được đính kèm. Dịch vụ ngoài có chính sách lưu giữ dữ liệu riêng.
+
 ## Bật trợ lý cục bộ trên máy Windows đã chuẩn bị
 
 Bản chạy tại máy dùng Ollama v0.40.25 và [Qwen3 0.6B](https://ollama.com/library/qwen3%3A0.6b). Thư mục `NNI-CDE-local` đặt cạnh thư mục mã nguồn, chứa `ollama.exe`, `lib` và `models`. Các tệp này nằm ngoài Git. Tại thư mục mã nguồn, chạy lệnh sau trong cửa sổ PowerShell thứ nhất và giữ cửa sổ mở.
@@ -86,7 +106,7 @@ Bấm **Tạo phiếu từ hồ sơ**, chọn tệp được phép trình và b�
 
 Nhập mã tệp hoặc cụm từ ngắn trong **Tra cứu hồ sơ**. Chờ hệ thống lập chỉ mục sau khi tải tệp mới. Kết quả gồm tối đa sáu tệp theo quyền của người hỏi. Nhấn tên tệp để mở hồ sơ. Nếu có nội dung trích xuất, hệ thống hiện đoạn trích và số trang PDF khi xác định được. Tệp chỉ có tên trùng khớp vẫn được liệt kê.
 
-Khi bật mô hình, máy chủ gửi câu hỏi và các đoạn trích được phép xem đến Ollama tại `127.0.0.1`. Mô hình chọn một đoạn liên quan và ứng dụng hiện nguyên văn. Tính năng này chưa hỗ trợ trò chuyện nhiều lượt hay tổng hợp toàn bộ tài liệu. Khi tắt AI ở hệ thống hoặc dự án, không có đoạn trích, hoặc mô hình không phản hồi, vẫn có thể tìm theo từ khóa.
+Khi chọn Ollama, máy chủ gửi câu hỏi và các đoạn trích được phép xem đến mô hình tại `127.0.0.1`. Khi chọn một trong hai CLI, ứng dụng yêu cầu xác nhận trước khi gửi đến dịch vụ bên ngoài. Mô hình chọn đoạn liên quan nhất và ứng dụng hiện đoạn đó kèm số nguồn. Tính năng này chưa hỗ trợ trò chuyện nhiều lượt hay tổng hợp toàn bộ tài liệu. Khi tắt AI ở hệ thống hoặc dự án, không có đoạn trích, hoặc mô hình không phản hồi, vẫn có thể tìm theo từ khóa.
 
 ### Ký số PDF
 
@@ -127,7 +147,7 @@ Cả bốn mẫu kế thừa bộ mã mục đích sử dụng và lần sửa �
 
 ## Phạm vi Việt hóa và kiểm thử
 
-Bản này có đủ 6.890 khóa web, 2.909 khóa máy chủ, 954 khóa dùng chung và 171 mục riêng trong trình xem BIM. Một phần được dịch máy cục bộ. Cần rà soát thêm thuật ngữ với người phụ trách nghiệp vụ. Dữ liệu cũ, nội dung do người dùng nhập, dịch vụ bên ngoài và mô-đun thương mại có thể dùng ngôn ngữ khác. OCR khung tên vẫn dùng các gói ngôn ngữ sẵn có của dự án gốc.
+Bản này có đủ 6.914 khóa web, 2.909 khóa máy chủ, 954 khóa dùng chung và 171 mục riêng trong trình xem BIM. Một phần được dịch máy cục bộ. Cần rà soát thêm thuật ngữ với người phụ trách nghiệp vụ. Dữ liệu cũ, nội dung do người dùng nhập, dịch vụ bên ngoài và mô-đun thương mại có thể dùng ngôn ngữ khác. OCR khung tên vẫn dùng các gói ngôn ngữ sẵn có của dự án gốc.
 
 Khi chỉnh sửa bộ mẫu, cập nhật [mẫu chung](apps/server/templates/iso19650-vi.json) hoặc [cấu hình từng giai đoạn](apps/server/templates/src/iso19650-vi.mjs), sau đó chạy `node apps/server/templates/src/iso19650-vi.mjs` để tạo lại ba tệp JSON. Kiểm tra bằng các lệnh sau.
 

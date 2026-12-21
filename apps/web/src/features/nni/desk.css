@@ -22,10 +22,14 @@
 .nni-lookup { border-top: 1px solid var(--border); padding-top: 12px; }
 .nni-lookup label { font-weight: 600; margin: 0; }
 .nni-lookup input { flex: 1 1 270px; min-width: 0; }
+.nni-lookup select { width: auto; flex: 0 1 auto; max-width: 100%; }
+.nni-preview { background: var(--surface-2); border-left: 3px solid var(--primary); border-radius: 6px; padding: 14px; margin: 12px 0; }
+.nni-preview p { white-space: pre-wrap; }
+.nni-preview button { height: auto; white-space: normal; min-height: 34px; }
 .nni-source { padding: 8px 0; font-size: 13px; }
 @media (max-width: 780px) {
   .nni-filters, .nni-row { grid-template-columns: minmax(0, 1fr); }
   .nni-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nni-totals button:last-child { grid-column: 1 / -1; display: flex; justify-content: flex-start; gap: 12px; align-items: center; }
-  .nni-lookup label { flex-basis: 100%; }
+  .nni-lookup select, .nni-lookup label, .nni-lookup form button { flex-basis: 100%; }
 }

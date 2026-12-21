@@ -33,6 +33,7 @@ import {
   putSetting,
 } from "../ai/settings.js";
 import { oauthClients, outboundLog, projectAiSettings, projects, shareLinks, tokens, users } from "../db/schema.js";
+import { configuredClis } from "../modules/documents/cli.js";
 import { getSharingSettings } from "../modules/documents/share-settings.js";
 import { toCsv } from "../docintel/export.js";
 import { badRequest, forbidden } from "../core/platform/http.js";
@@ -198,6 +199,14 @@ export async function privacyRoutes(api: FastifyInstance, deps: ResolvedDeps) {
         toggleable: true,
         lastUsedAt: last.get(id) ?? null,
         notes: [p.model, ...(defaultId === p.id ? [t("privacy:connections.default")] : []), ...(p.apiKeyEnc ? [t("privacy:connections.apiKeyStored")] : [])],
+      });
+    }
+    for (const cli of configuredClis()) {
+      const id = `ai:${cli.id}`;
+      out.push({
+        id, kind: "ai", name: cli.name, host: hostOf(cli.url), location: "external",
+        enabled: !connectionDisabled(id), toggleable: true, lastUsedAt: last.get(id) ?? null,
+        notes: [t("privacy:connections.fromEnvironment")],
       });
     }
     const envUrl = deps.reportLlm?.baseUrl;
@@ -485,7 +494,7 @@ export async function privacyRoutes(api: FastifyInstance, deps: ResolvedDeps) {
       // A core connection, a configured AI provider or one a module declared (privacy/connections.ts);
       // an id switched off earlier can always be turned back on.
       const known =
-        id === "ai:env" ||
+        id === "ai:env" || configuredClis().some(cli => `ai:${cli.id}` === id) ||
         (AI_PROVIDER_CONNECTION.test(id)
           ? (await getProviders(db)).some((p) => `ai:${p.id}` === id)
           : OIDC_PROVIDER_CONNECTION.test(id)
