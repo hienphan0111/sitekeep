@@ -4,6 +4,7 @@
     "noUploadPermission": "Bạn không có quyền tải lên thư mục này.",
     "editLocked": "Tệp hiện đang được chỉnh sửa trong trình duyệt bởi {{name}}. Tải lên phiên bản mới sau khi phiên chỉnh sửa đã đóng.",
     "editLockedUnknown": "Tệp hiện đang được chỉnh sửa trong trình duyệt bởi người dùng. Tải lên phiên bản mới sau khi phiên chỉnh sửa đã đóng.",
-    "nameNotStandard": "Tên tệp không tuân theo tiêu chuẩn đặt tên của thư mục: {{errors}}"
+    "nameNotStandard": "Tên tệp không tuân theo tiêu chuẩn đặt tên của thư mục: {{errors}}",
+    "publishConflict": "Tệp đã thay đổi sau khi kiểm tra. Làm mới phiên bản trước khi tải lên."
   }
 }

@@ -1,14 +1,17 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { NAMING_CHARSETS, checkStandard, validateName, type NamingStandard } from "@sitekeep/shared";
+import { cdeStateOf } from "../../cde/state.js";
+import { loadCodeSettings, codeErrorMsg } from "../../cde/codes.js";
+import { assertDirectWriteAllowed } from "../../workflow/service.js";
+import { codeProfile, validateCodes, NAMING_CHARSETS, checkStandard, validateName, type NamingStandard } from "@sitekeep/shared";
 import type { AppDeps } from "../../app/deps.js";
 import { FolderTree, projectAccess, requireAction, requireProjectAdmin } from "../../core/security/access.js";
 import { audit } from "../../core/platform/audit.js";
 import type { Db } from "../../db/index.js";
 import { namingStandards } from "../../db/schema.js";
 import { badRequest, notFound } from "../../core/platform/http.js";
-import { msg, requestLanguage } from "../../i18n/index.js";
+import { msg, render, requestLanguage } from "../../i18n/index.js";
 import { invalidateNameFields } from "./name-fields.js";
 
 const valueSchema = z.object({
@@ -116,12 +119,31 @@ export async function namingRoutes(api: FastifyInstance, { db }: AppDeps) {
   api.post<{ Params: { pid: string } }>("/projects/:pid/naming/validate", async (req) => {
     const a = await projectAccess(db, req.params.pid, req.user!);
     const body = z
-      .object({ folderId: z.string().uuid(), names: z.array(z.string().min(1)).min(1).max(1000) })
+      .object({
+        folderId: z.string().uuid(),
+        names: z.array(z.string().min(1)).min(1).max(1000),
+        codes: z.object({
+          suitabilityCode: z.string().trim().min(1).max(20),
+          revisionCode: z.string().trim().min(1).max(20),
+        }).optional(),
+      })
       .parse(req.body);
     const tree = await FolderTree.load(db, a.project.id);
     requireAction(tree, a, body.folderId, "upload");
     const standard = await standardForFolder(db, tree, body.folderId);
+    let preflight;
+    if (body.codes) {
+      await assertDirectWriteAllowed(db, tree, body.folderId);
+      const state = cdeStateOf(tree, body.folderId);
+      const profile = codeProfile(await loadCodeSettings(db, a.project.id));
+      const checked = validateCodes(profile, state, body.codes);
+      preflight = {
+        state, ...checked.codes,
+        errors: checked.errors.map(error => render(requestLanguage(req), codeErrorMsg(profile, state, error))),
+      };
+    }
     return {
+      ...(preflight ? { preflight } : {}),
       standard: standard?.name ?? null,
       results: body.names.map((name) =>
         standard ? { name, ...validateName(standard, name, requestLanguage(req)) } : { name, ok: true, errors: [], fields: [] },

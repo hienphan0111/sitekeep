@@ -28,6 +28,8 @@ export type FileRow = typeof files.$inferSelect;
 export type VersionRow = typeof fileVersions.$inferSelect;
 
 export interface AddVersionOptions {
+  /** Optimistic upload from a publisher: current version UUID or "new" for create only. */
+  expectedVersionId?: string;
   /** WOPI PutFile has already checked its own lock. */
   ignoreEditLock?: boolean;
   /** Language of the uploader (validation messages). */
@@ -80,12 +82,15 @@ export async function addVersion(
     const txDb = tx as unknown as Db;
     const guard = { projectId: a.project.id, access: a, source: opts.source ?? "upload", lang: opts.lang } as const;
     await checkUpload(txDb, { ...guard, folderId, name, existingFileId: existing?.id ?? null });
+    const expected = opts.expectedVersionId;
+    if (expected !== undefined && !existing && expected !== "new") throw conflict(msg("files:errors.publishConflict"));
     let previous: CdeCodes | null = null;
     if (existing) {
       const [current] = await tx
-        .select({ suitabilityCode: fileVersions.suitabilityCode, revisionCode: fileVersions.revisionCode })
+        .select({ id: fileVersions.id, suitabilityCode: fileVersions.suitabilityCode, revisionCode: fileVersions.revisionCode })
         .from(fileVersions)
         .where(and(eq(fileVersions.fileId, existing.id), eq(fileVersions.version, existing.currentVersion)));
+      if (expected !== undefined && current?.id !== expected) throw conflict(msg("files:errors.publishConflict"));
       previous = current ?? null;
     }
     // Codes: the ones asked for, else the legacy attributes ("Uygunluk", "Revizyon") that fit.

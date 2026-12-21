@@ -274,6 +274,22 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
   });
 
   if (templateId === "iso19650-vi") {
+    it("preflights Revit metadata and refuses to update a version that changed since preview", async () => {
+      const url = P() + "/naming/validate";
+      const input = {folderId:F.wipDesigner, names:[DOC1], codes:{suitabilityCode:"S0", revisionCode:"P01.01"}};
+      const good = await designer.post(url,input);
+      expect(good.body.preflight).toMatchObject({state:"wip",errors:[]});
+      const bad = await designer.post(url,{...input,codes:{suitabilityCode:"A1",revisionCode:"C01"}});
+      expect(bad.body.preflight.errors.length).toBeGreaterThan(0);
+      expect((await contractor.post(url,input)).status).not.toBe(200);
+      const {version} = await latest(doc1);
+      const upload = P() + "/folders/" + F.wipDesigner + "/files";
+      for (const expectedVersionId of ["new", "00000000-0000-4000-8000-000000000000"]) {
+        expect((await designer.upload(upload,DOC1,{expectedVersionId})).status).toBe(400);
+      }
+      expect((await latest(doc1)).version.id).toBe(version.id);
+    });
+
     it("retrieves only the requester's WIP sources and rejects an empty question", async () => {
       const url = `${P()}/document-assistant`;
       const input = { question: "Tìm hồ sơ ACC-TSR-ZZ-01-DR-A-0001" };

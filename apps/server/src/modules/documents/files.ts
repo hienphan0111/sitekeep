@@ -147,7 +147,7 @@ export async function fileRoutes(api: FastifyInstance, deps: AppDeps) {
         continue;
       }
       try {
-        const r = await addVersion(db, a, folderId, s.name, s.obj, comment, attributes, can(perm.level, "edit"), defs, { lang, codes });
+        const r = await addVersion(db, a, folderId, s.name, s.obj, comment, attributes, can(perm.level, "edit"), defs, { lang, codes, expectedVersionId: fields.expectedVersionId });
         // Enforcement off (D-8): a code held by another document (ISO-3) and suitability / revision
         // codes that do not fit the state (ISO-2) are stored with warnings.
         const warning = await documentCodeWarning(db, r.file, a.principal);
