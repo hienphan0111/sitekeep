@@ -5,6 +5,7 @@ import { LocationLinkField } from "../../../shared/ui/LocationSelect";
 import { Link } from "react-router-dom";
 import { can, docCompareKind, validateAttributes, viewerFor, viewerPath, type EffectiveAttributeDto, type IfcSummary, type PermissionLevel } from "@sitekeep/shared";
 import { formatDate, formatNumber, formatSize } from "../../../shared/api/api";
+import { Signing } from "../../nni/Signing";
 import { documentsApi } from "../api";
 import { showToast } from "../../../shared/ui/Toast";
 import { useLoad, useProject } from "../../../app/context/project";
@@ -175,6 +176,9 @@ export function FileDrawer({
               <a className="btn" href={documentsApi.downloadUrl(projectId, file.latest.id)}>
                 {t("drawer.actions.download", { version: file.currentVersion })}
               </a>
+            )}
+            {canDownload && /\.pdf$/i.test(file.name) && (
+              <Signing key={file.latest.id} url={documentsApi.downloadUrl(projectId, file.latest.id)} name={file.name} version={file.currentVersion} />
             )}
             {viewer.kind !== "ifc" && viewer.kind !== "none" && (
               <Link className="btn primary" to={viewerPath(projectId, file.name, file.latest.id)} title={t("derivative.openAs", { kind: viewer.label })}>

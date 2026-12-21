@@ -11,7 +11,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 3. Licence texts of the npm packages
 4. NOTICE files of the npm packages
 
-## 1. npm packages (351)
+## 1. npm packages (362)
 
 | Package | Version | Licence | Source |
 |---|---|---|---|
@@ -58,6 +58,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | @hono/node-server | 2.1.8 | MIT | https://github.com/honojs/node-server |
 | @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 |  |
 | @kurkle/color | 0.3.4 | MIT | https://github.com/kurkle/color |
+| @libpdf/core | 0.5.4 | MIT | https://github.com/LibPDF-js/core |
 | @lukeed/ms | 2.0.2 | MIT | https://github.com/lukeed/ms |
 | @modelcontextprotocol/sdk | 1.32.2 | MIT | https://github.com/modelcontextprotocol/typescript-sdk |
 | @napi-rs/canvas | 1.0.10 | MIT | https://github.com/Brooooooklyn/canvas |
@@ -72,12 +73,16 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | @napi-rs/canvas-linux-x64-musl | 1.0.10 | MIT | https://www.npmjs.com/package/@napi-rs/canvas-linux-x64-musl |
 | @napi-rs/canvas-win32-arm64-msvc | 1.0.10 | MIT | https://www.npmjs.com/package/@napi-rs/canvas-win32-arm64-msvc |
 | @napi-rs/canvas-win32-x64-msvc | 1.0.10 | MIT | https://www.npmjs.com/package/@napi-rs/canvas-win32-x64-msvc |
+| @noble/ciphers | 2.5.0 | MIT | https://github.com/paulmillr/noble-ciphers |
+| @noble/hashes | 1.8.0 | MIT | https://github.com/paulmillr/noble-hashes |
+| @noble/hashes | 2.5.1 | MIT | https://github.com/paulmillr/noble-hashes |
 | @nodable/entities | 3.1.0 | MIT | https://github.com/nodable/val-parsers |
 | @node-saml/node-saml | 5.2.0 | MIT | https://github.com/node-saml/node-saml |
 | @pdf-lib/fontkit | 1.1.1 | MIT | https://github.com/Hopding/fontkit |
 | @pdf-lib/standard-fonts | 1.0.0 | MIT | https://github.com/Hopding/standard-fonts |
 | @pdf-lib/upng | 1.0.1 | MIT | https://github.com/Hopding/upng |
 | @pinojs/redact | 0.4.0 | MIT | https://github.com/pinojs/redact |
+| @scure/base | 2.5.1 | MIT | https://github.com/paulmillr/scure-base |
 | @sitekeephq/bim-viewer | 0.13.0 | AGPL-3.0-only | https://github.com/hienphan0111/sitekeep/tree/vi-iso19650/packages/bim-viewer |
 | @smithy/core | 3.41.1 | Apache-2.0 | https://github.com/smithy-lang/smithy-typescript/tree/HEAD/packages/core |
 | @smithy/credential-provider-imds | 4.5.2 | Apache-2.0 | https://github.com/smithy-lang/smithy-typescript/tree/HEAD/packages/credential-provider-imds |
@@ -108,6 +113,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | ajv | 8.20.0 | MIT | https://github.com/ajv-validator/ajv |
 | ajv-formats | 3.0.1 | MIT | https://github.com/ajv-validator/ajv-formats |
 | anynum | 1.0.1 | MIT | https://github.com/NaturalIntelligence/anynum |
+| asn1js | 3.1.0 | BSD-3-Clause | https://github.com/PeculiarVentures/ASN1.js |
 | async-retry | 1.3.3 | MIT | https://github.com/vercel/async-retry |
 | atomic-sleep | 1.0.0 | MIT | https://github.com/davidmarkclements/atomic-sleep |
 | avvio | 9.3.0 | MIT | https://github.com/fastify/avvio |
@@ -121,6 +127,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | buffer-crc32 | 1.0.0 | MIT | https://github.com/brianloveswords/buffer-crc32 |
 | buffer-equal-constant-time | 1.0.1 | BSD-3-Clause | https://github.com/goinstant/buffer-equal-constant-time |
 | bytes | 3.1.2 | MIT | https://github.com/visionmedia/bytes.js |
+| bytestreamjs | 2.0.1 | BSD-3-Clause | https://github.com/PeculiarVentures/ByteStream.js |
 | call-bind-apply-helpers | 1.0.2 | MIT | https://github.com/ljharb/call-bind-apply-helpers |
 | call-bound | 1.0.4 | MIT | https://github.com/ljharb/call-bound |
 | camera-controls | 3.1.2 | MIT | https://github.com/yomotsu/camera-controls |
@@ -222,6 +229,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | loglevel | 1.9.2 | MIT | https://github.com/pimterry/loglevel |
 | loose-envify | 1.4.0 | MIT | https://github.com/zertosh/loose-envify |
 | lru-cache | 11.1.0 | ISC | https://github.com/isaacs/node-lru-cache |
+| lru-cache | 11.6.4 | BlueOak-1.0.0 | https://github.com/isaacs/node-lru-cache |
 | math-intrinsics | 1.1.0 | MIT | https://github.com/es-shims/math-intrinsics |
 | media-typer | 1.1.1 | MIT | https://github.com/jshttp/media-typer |
 | merge-descriptors | 2.0.0 | MIT | https://github.com/sindresorhus/merge-descriptors |
@@ -268,6 +276,7 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | pino-abstract-transport | 3.0.0 | MIT | https://github.com/pinojs/pino-abstract-transport |
 | pino-std-serializers | 7.1.0 | MIT | https://github.com/pinojs/pino-std-serializers |
 | pkce-challenge | 5.0.1 | MIT | https://github.com/crouchcd/pkce-challenge |
+| pkijs | 3.4.3 | BSD-3-Clause | https://github.com/PeculiarVentures/PKI.js |
 | postgres-array | 2.0.0 | MIT | https://github.com/bendrucker/postgres-array |
 | postgres-bytea | 1.0.1 | MIT | https://github.com/bendrucker/postgres-bytea |
 | postgres-date | 1.0.7 | MIT | https://github.com/bendrucker/postgres-date |
@@ -276,6 +285,8 @@ SiteKeep Community is free software under the GNU Affero General Public License,
 | process-warning | 4.0.1 | MIT | https://github.com/fastify/process-warning |
 | process-warning | 5.1.0 | MIT | https://github.com/fastify/process-warning |
 | proxy-addr | 2.0.8 | MIT | https://github.com/jshttp/proxy-addr |
+| pvtsutils | 1.3.6 | MIT | https://github.com/PeculiarVentures/pvtsutils |
+| pvutils | 1.2.0 | MIT | https://github.com/PeculiarVentures/pvutils |
 | qrcode-generator | 2.0.4 | MIT | https://github.com/kazuhikoarase/qrcode-generator |
 | qs | 6.17.1 | BSD-3-Clause | https://github.com/ljharb/qs |
 | quick-format-unescaped | 4.0.4 | MIT | https://github.com/davidmarkclements/quick-format |
@@ -585,7 +596,7 @@ The image is based on the official `node:22-bookworm-slim` image (Debian GNU/Lin
 
 Packages with the same licence text share one copy of it; each package's copyright lines are listed with it.
 
-### 3.1 MIT (104 packages)
+### 3.1 MIT (106 packages)
 
 - @babel/runtime@7.29.10: Copyright (c) 2014-present Sebastian McKenzie and other contributors
 - @fastify/accept-negotiator@2.1.0: Copyright (c) 2022-present The Fastify team <https://github.com/fastify/fastify#team>
@@ -601,6 +612,7 @@ Packages with the same licence text share one copy of it; each package's copyrig
 - @fastify/send@4.2.1: Copyright (c) 2012 TJ Holowaychuk; Copyright (c) 2014-2022 Douglas Christopher Wilson; Copyright (c) 2023-present The Fastify team <https://github.com/fastify/fastify#team>
 - @fastify/static@10.1.12: Copyright (c) 2017-present The Fastify team <https://github.com/fastify/fastify#team>
 - @hono/node-server@2.1.8: Copyright (c) 2022 - present, Yusuke Wada and Hono contributors
+- @libpdf/core@0.5.4: Copyright (c) 2026 Lucas Smith
 - @lukeed/ms@2.0.2: Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
 - @modelcontextprotocol/sdk@1.32.2: Copyright (c) 2024 Anthropic, PBC
 - @napi-rs/canvas@1.0.10: Copyright (c) 2020 lynweklm@gmail.com
@@ -661,6 +673,7 @@ Packages with the same licence text share one copy of it; each package's copyrig
 - pkce-challenge@5.0.1: Copyright (c) 2019
 - process-warning@4.0.1: Copyright (c) Fastify
 - process-warning@5.1.0: Copyright (c) 2020-present The Fastify team <https://github.com/fastify/fastify#team>
+- pvtsutils@1.3.6: Copyright (c) 2017-2024 Peculiar Ventures, LLC
 - react@18.3.1: Copyright (c) Facebook, Inc. and its affiliates.
 - react-dom@18.3.1: Copyright (c) Facebook, Inc. and its affiliates.
 - react-router@7.18.6: Copyright (c) React Training LLC 2015-2019; Copyright (c) Remix Software Inc. 2020-2021; Copyright (c) Shopify Inc. 2022-2023
@@ -1386,9 +1399,10 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### 3.9 BlueOak-1.0.0 (4 packages)
+### 3.9 BlueOak-1.0.0 (5 packages)
 
 - @isaacs/nonrecursive-glob-match@1.1.0
+- lru-cache@11.6.4
 - minipass@7.1.3
 - path-scurry@3.0.0
 - sax@1.6.1
@@ -1451,7 +1465,36 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
 ```
 
-### 3.10 Apache-2.0 (3 packages)
+### 3.10 MIT (4 packages)
+
+- @noble/ciphers@2.5.0: Copyright (c) 2022 Paul Miller (https://paulmillr.com); Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>
+- @noble/hashes@1.8.0: Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+- @noble/hashes@2.5.1: Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+- @scure/base@2.5.1: Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+
+```text
+The MIT License (MIT)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+### 3.11 Apache-2.0 (3 packages)
 
 - @aws-sdk/core@3.981.2: Copyright 2018 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 - @dimforge/rapier3d-compat@0.12.0: Copyright 2020 Dimforge EURL
@@ -1659,7 +1702,7 @@ Apache License
    limitations under the License.
 ```
 
-### 3.11 MIT (3 packages)
+### 3.12 MIT (3 packages)
 
 - buffer-crc32@1.0.0: Copyright (c) 2013-2024 Brian J. Brennan
 - eventsource@3.0.7: Copyright (c) EventSource GitHub organisation
@@ -1685,7 +1728,7 @@ FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TOR
 ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 3.12 MPL-2.0 (3 packages)
+### 3.13 MPL-2.0 (3 packages)
 
 - dxf-viewer@1.0.49: Copyright (c) 2024 SIA SPH Engineering <www.sphengineering.com>; Copyright (c) 2024 `dxf-viewer` contributors
 - mtx-decompressor@1.8.0
@@ -2067,7 +2110,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### 3.13 ISC (3 packages)
+### 3.14 ISC (3 packages)
 
 - fastq@1.20.3: Copyright (c) 2015-2020, Matteo Collina <matteo.collina@gmail.com>
 - setprototypeof@1.2.0: Copyright (c) 2015, Wes Todd
@@ -2087,7 +2130,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### 3.14 (MIT AND Zlib), MIT (3 packages)
+### 3.15 (MIT AND Zlib), MIT (3 packages)
 
 - pako@1.0.11: Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
 - pako@2.1.0: Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
@@ -2115,7 +2158,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### 3.15 MIT (3 packages)
+### 3.16 MIT (3 packages)
 
 - readable-stream@2.3.8
 - readable-stream@3.6.2
@@ -2171,7 +2214,7 @@ IN THE SOFTWARE.
 """
 ```
 
-### 3.16 0BSD (3 packages)
+### 3.17 0BSD (3 packages)
 
 - tslib@1.14.1: Copyright (c) Microsoft Corporation.
 - tslib@2.3.0: Copyright (c) Microsoft Corporation.
@@ -2190,7 +2233,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### 3.17 Apache-2.0 (2 packages)
+### 3.18 Apache-2.0 (2 packages)
 
 - @electric-sql/pglite@0.5.17
 - pdfjs-dist@6.3.289
@@ -2374,7 +2417,7 @@ PERFORMANCE OF THIS SOFTWARE.
    END OF TERMS AND CONDITIONS
 ```
 
-### 3.18 OFL-1.1 (2 packages)
+### 3.19 OFL-1.1 (2 packages)
 
 - @fontsource-variable/inter@5.3.0: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 - @fontsource/noto-sans@5.3.0: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic) NotoSans-Italic[wdth,wght].ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
@@ -2472,7 +2515,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### 3.19 MIT (2 packages)
+### 3.20 MIT (2 packages)
 
 - bignumber.js@9.3.1: Copyright © `<2025>` `Michael Mclaughlin`
 - xxhash-wasm@1.1.0: Copyright © 2017 Michael Jungo
@@ -2503,7 +2546,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 3.20 ISC (2 packages)
+### 3.21 ISC (2 packages)
 
 - earcut@3.2.4: Copyright (c) 2026, Mapbox
 - zod-to-json-schema@3.25.2: Copyright (c) 2020, Stefan Terdell
@@ -2524,7 +2567,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ```
 
-### 3.21 BSD-3-Clause (2 packages)
+### 3.22 BSD-3-Clause (2 packages)
 
 - fast-uri@3.1.9: Copyright (c) 2011-2021, Gary Court until https://github.com/garycourt/uri-js/commit/a1acf730b4bba3f1097c9f52e7d9d3aba8cdcaae; Copyright (c) 2021-present The Fastify team <https://github.com/fastify/fastify#team>
 - fast-uri@4.2.3: Copyright (c) 2011-2021, Gary Court until https://github.com/garycourt/uri-js/commit/a1acf730b4bba3f1097c9f52e7d9d3aba8cdcaae; Copyright (c) 2021-present The Fastify team <https://github.com/fastify/fastify#team>
@@ -2560,7 +2603,7 @@ The complete list of contributors can be found at:
 - https://github.com/garycourt/uri-js/graphs/contributors
 ```
 
-### 3.22 Apache-2.0 (2 packages)
+### 3.23 Apache-2.0 (2 packages)
 
 - tesseract.js@7.0.0
 - tesseract.js-core@7.0.0
@@ -2769,7 +2812,7 @@ The complete list of contributors can be found at:
    limitations under the License.
 ```
 
-### 3.23 Apache-2.0 (1 package)
+### 3.24 Apache-2.0 (1 package)
 
 - @aws/lambda-invoke-store@0.3.0
 
@@ -2950,7 +2993,7 @@ The complete list of contributors can be found at:
       of your accepting any such warranty or additional liability.
 ```
 
-### 3.24 MIT (1 package)
+### 3.25 MIT (1 package)
 
 - @fastify/busboy@3.2.2: Copyright (c) 2021-present The Fastify team <https://github.com/fastify/fastify#team>
 
@@ -2978,7 +3021,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.25 MIT (1 package)
+### 3.26 MIT (1 package)
 
 - @tweenjs/tween.js@23.1.3: Copyright (c) 2010-2012 Tween.js authors.
 
@@ -3006,7 +3049,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### 3.26 MIT (1 package)
+### 3.27 MIT (1 package)
 
 - @xmldom/is-dom-node@1.0.1: Copyright (c) 2023 Chris Barth
 
@@ -3032,7 +3075,42 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.27 MIT (1 package)
+### 3.28 BSD-3-Clause (1 package)
+
+- asn1js@3.1.0: Copyright (c) 2014, GMO GlobalSign; Copyright (c) 2015-2022, Peculiar Ventures
+
+```text
+All rights reserved.
+
+Author 2014-2019, Yury Strozhevsky
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice, this
+  list of conditions and the following disclaimer in the documentation and/or
+  other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### 3.29 MIT (1 package)
 
 - balanced-match@4.0.4
 
@@ -3062,7 +3140,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.28 MIT (1 package)
+### 3.30 MIT (1 package)
 
 - bowser@2.15.1: Copyright 2015, Dustin Diaz (the "Original Author")
 
@@ -3106,7 +3184,7 @@ programs and associated documentation files created by the
 Original Author, when distributed with the Software.
 ```
 
-### 3.29 MIT (1 package)
+### 3.31 MIT (1 package)
 
 - brace-expansion@5.0.13
 
@@ -3136,7 +3214,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.30 BSD-3-Clause (1 package)
+### 3.32 BSD-3-Clause (1 package)
 
 - buffer-equal-constant-time@1.0.1: Copyright (c) 2013, GoInstant Inc., a salesforce.com company
 
@@ -3154,7 +3232,42 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.31 MIT (1 package)
+### 3.33 BSD-3-Clause (1 package)
+
+- bytestreamjs@2.0.1: Copyright (c) 2016-2022, Peculiar Ventures
+
+```text
+All rights reserved.
+
+Author 2016-2019, Yury Strozhevsky
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice, this
+  list of conditions and the following disclaimer in the documentation and/or
+  other materials provided with the distribution.
+
+* Neither the name of the {organization} nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### 3.34 MIT (1 package)
 
 - core-util-is@1.0.3
 
@@ -3180,7 +3293,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 ```
 
-### 3.32 Apache-2.0 (1 package)
+### 3.35 Apache-2.0 (1 package)
 
 - echarts@6.1.0
 
@@ -3404,7 +3517,7 @@ The following files embed [d3.js](https://github.com/d3/d3) BSD 3-Clause:
 See `/licenses/LICENSE-d3` for details of the license.
 ```
 
-### 3.33 BlueOak-1.0.0 (1 package)
+### 3.36 BlueOak-1.0.0 (1 package)
 
 - glob@14.0.7
 
@@ -3474,7 +3587,7 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
 ```
 
-### 3.34 Apache-2.0 (1 package)
+### 3.37 Apache-2.0 (1 package)
 
 - idb-keyval@6.3.0: Copyright 2016, Jake Archibald
 
@@ -3492,7 +3605,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### 3.35 MIT (1 package)
+### 3.38 MIT (1 package)
 
 - is-url@1.2.4
 
@@ -3518,7 +3631,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### 3.36 BSD-2-Clause (1 package)
+### 3.39 BSD-2-Clause (1 package)
 
 - json-schema-typed@8.0.2
 
@@ -3582,7 +3695,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.37 MIT (1 package)
+### 3.40 MIT (1 package)
 
 - jszip@3.10.1: Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
 
@@ -4237,7 +4350,7 @@ copy of the Program in return for a fee.
                      END OF TERMS AND CONDITIONS
 ```
 
-### 3.38 MIT (1 package)
+### 3.41 MIT (1 package)
 
 - lie@3.3.0
 
@@ -4251,7 +4364,7 @@ The above copyright notice and this permission notice shall be included in all c
 **THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
 ```
 
-### 3.39 BSD-3-Clause (1 package)
+### 3.42 BSD-3-Clause (1 package)
 
 - light-my-request@6.6.0: Copyright (c) 2017 The Fastify Team; Copyright (c) 2012-2017, Project contributors; Copyright (c) 2012-2014, Walmart
 
@@ -4287,7 +4400,7 @@ The complete list of contributors can be found at:
 - https://github.com/fastify/light-my-request/graphs/contributors
 ```
 
-### 3.40 BlueOak-1.0.0 (1 package)
+### 3.43 BlueOak-1.0.0 (1 package)
 
 - minimatch@11.0.13
 
@@ -4349,7 +4462,7 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim._**
 ```
 
-### 3.41 MIT-0 (1 package)
+### 3.44 MIT-0 (1 package)
 
 MIT No Attribution (MIT-0) does not require keeping the copyright notice or the licence text; the package is listed for completeness.
 
@@ -4372,7 +4485,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.42 MIT (1 package)
+### 3.45 MIT (1 package)
 
 - pend@1.2.0: Copyright (c) 2014 Andrew Kelley
 
@@ -4400,7 +4513,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### 3.43 ISC (1 package)
+### 3.46 ISC (1 package)
 
 - pg-int8@1.0.1: Copyright © 2017, Charmander <~@charmander.me>
 
@@ -4418,7 +4531,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### 3.44 MIT (1 package)
+### 3.47 MIT (1 package)
 
 - pino-std-serializers@7.1.0
 
@@ -4432,7 +4545,42 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 3.45 MIT (1 package)
+### 3.48 BSD-3-Clause (1 package)
+
+- pkijs@3.4.3: Copyright (c) 2014, GlobalSign; Copyright (c) 2015-2019, Peculiar Ventures
+
+```text
+All rights reserved.
+
+Author 2014-2019, Yury Strozhevsky
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice, this
+  list of conditions and the following disclaimer in the documentation and/or
+  other materials provided with the distribution.
+
+* Neither the name of the {organization} nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### 3.49 MIT (1 package)
 
 - process-nextick-args@2.0.1
 
@@ -4458,7 +4606,37 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.**
 ```
 
-### 3.46 BSD-3-Clause (1 package)
+### 3.50 MIT (1 package)
+
+- pvutils@1.2.0: Copyright (c) 2016-2019, Peculiar Ventures
+
+```text
+MIT License
+
+All rights reserved.
+
+Author 2016-2019, Yury Strozhevsky
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### 3.51 BSD-3-Clause (1 package)
 
 - qs@6.17.1: Copyright (c) 2014, Nathan LaFreniere and other [contributors](https://github.com/ljharb/qs/graphs/contributors)
 
@@ -4493,7 +4671,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.47 MIT (1 package)
+### 3.52 MIT (1 package)
 
 - retry@0.13.1: Copyright (c) 2011:
 
@@ -4520,7 +4698,7 @@ Felix Geisendörfer (felix@debuggable.com)
  THE SOFTWARE.
 ```
 
-### 3.48 BSD-3-Clause (1 package)
+### 3.53 BSD-3-Clause (1 package)
 
 - secure-json-parse@4.1.0: Copyright (c) 2019, Sideway Inc, and project contributors; Copyright (c) 2019-present The Fastify team
 
@@ -4544,7 +4722,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.49 MIT (1 package)
+### 3.54 MIT (1 package)
 
 - string.prototype.codepointat@0.2.1
 
@@ -4571,7 +4749,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### 3.50 BSD-2-Clause (1 package)
+### 3.55 BSD-2-Clause (1 package)
 
 - webidl-conversions@3.0.1: Copyright (c) 2014, Domenic Denicola
 
@@ -4589,7 +4767,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 3.51 MIT (1 package)
+### 3.56 MIT (1 package)
 
 - zlibjs@0.3.1
 
@@ -4624,7 +4802,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
  */
 ```
 
-### 3.52 BSD-3-Clause (1 package)
+### 3.57 BSD-3-Clause (1 package)
 
 - zrender@6.1.0: Copyright (c) 2017, Baidu Inc.
 
