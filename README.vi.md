@@ -27,6 +27,22 @@ Dữ liệu thử nghiệm dùng PGlite và tệp cục bộ tại `apps/server/
 
 Nếu triển khai với Docker, xem [hướng dẫn gốc](README.md#quick-start-docker) và dùng cả `docker-compose.yml` lẫn `docker-compose.build.yml` để dựng từ mã nguồn của nhánh này. Ảnh dựng sẵn của dự án gốc chưa có bản Việt hóa.
 
+## Bật trợ lý cục bộ trên máy Windows đã chuẩn bị
+
+Bản chạy tại máy dùng Ollama v0.40.25 và [Qwen3 0.6B](https://ollama.com/library/qwen3%3A0.6b). Thư mục `NNI-CDE-local` đặt cạnh thư mục mã nguồn, chứa `ollama.exe`, `lib` và `models`. Các tệp này nằm ngoài Git. Tại thư mục mã nguồn, chạy lệnh sau trong cửa sổ PowerShell thứ nhất và giữ cửa sổ mở.
+
+```powershell
+.\tools\ollama-vi.ps1
+```
+
+Trong cửa sổ thứ hai, cũng từ thư mục mã nguồn, chạy lệnh sau.
+
+```powershell
+.\tools\start-vi.ps1 -TroLy
+```
+
+Dừng bằng Ctrl+C trong từng cửa sổ. Nếu không cần AI, chỉ chạy `start-vi.ps1` như trên. Khi cài trên máy khác, có thể dùng Ollama đã cài, tải mô hình bằng `ollama pull qwen3:0.6b` rồi khởi động dịch vụ cục bộ ở cổng 11434 và dùng `-TroLy`. Không mở cổng dịch vụ mô hình ra Internet. Tùy chọn `-TroLy` yêu cầu mô hình đã có. Khi vận hành máy chủ trực tiếp, tên mô hình do quản trị viên đặt trong biến `NNI_OLLAMA_MODEL`.
+
 ## Tạo dự án
 
 1. Dùng **Tạo dự án → Thiết lập từng bước → Tiếng Việt**. Chọn một trong bốn mẫu tiếng Việt dưới đây. Có thể chuyển ngôn ngữ giao diện bằng nút VI, EN hoặc TR. Ngôn ngữ giao diện không đổi tên thư mục của dự án đã tạo.
@@ -48,6 +64,46 @@ Mỗi mẫu dùng bốn nhóm thực hiện và bốn trạng thái CDE. Ba mẫ
 Các ví dụ giả định dự án mang mã `DA01`, đơn vị thiết kế mang mã `TK` và nhà thầu mang mã `NT`. Thay mã theo đơn vị đã gán và thống nhất bộ mã trong BEP trước khi áp dụng. Nhóm thiết kế được đề xuất làm đầu mối ở mẫu thiết kế, nhà thầu ở hai mẫu còn lại.
 
 Tham khảo [tài liệu hướng dẫn TCVN 14177-1 và 14177-2 của VSQI](https://tieuchuan.vsqi.gov.vn/tai-lieu-huong-dan-ap-dung-tcvn-14177-12024-tcvn-14177-22024-to-chuc-va-so-hoa-thong-tin-ve-cong-trinh-xay-dung-bao-gom-mo-hinh-thong-tin-cong-trinh-bim--quan-ly-thong-tin-su-dung-mo-hinh-thong-tin-cong-trinh-t659.html) và [hướng dẫn BIM của Bộ Xây dựng, phần quy ước đặt tên](https://kinhtexaydung.gov.vn/wp-content/uploads/2026/11/Huong-dan-chung-ap-dung-chung-Mo-hinh-thong-tin-cong-trinh-BIM-kem-QD-1986-QD-BXD-ngay-18-11-2026.pdf#page=150). Mã loại tài liệu, thời hạn và cách giao việc trong NNI-CDE là ví dụ có thể điều chỉnh.
+
+## Điều hành hồ sơ
+
+![Bảng điều hành hồ sơ trên dữ liệu minh họa](docs/images/nni-desk.png)
+
+Trong **Hôm nay → Điều hành hồ sơ**, bảng trên cùng đếm các tệp người dùng được phép xem theo trạng thái thư mục. Năm ô bên dưới đếm phiếu xét duyệt. Bấm một ô để lọc rồi chọn loại phiếu hoặc tìm theo mã, tên. Có thể tìm không dấu. Phiếu quá hạn và phiếu chờ tôi xử lý là các tập con của phiếu đang xét duyệt. Chỉ số đã kết thúc bao gồm cả phiếu bị từ chối. Mở phiếu để đọc kết quả từng tệp và lịch sử.
+
+Bấm **Tạo phiếu từ hồ sơ**, chọn tệp được phép trình và bấm **Bắt đầu xét duyệt**. Chọn quy trình, nhập tiêu đề, vị trí, căn cứ và câu hỏi cần giải quyết. Hệ thống ghim phiên bản hiện tại của từng tệp. Người xử lý ghi phản hồi trong nhận xét của tệp và chọn kết quả của bước. Dùng bản đã chia sẻ cho các phiếu liên đơn vị. Khi cần chuyển trạng thái CDE, dùng quy trình chuyển trạng thái riêng được cấu hình cho dự án.
+
+| Mã phiếu | Mục đích | Bước 1 | Bước 2 |
+|---|---|---|---|
+| RFI | Yêu cầu thông tin | Thiết kế trả lời trong 3 ngày | Tư vấn xác nhận trong 2 ngày |
+| MA | Vật liệu | Tư vấn kiểm tra trong 5 ngày | Chủ đầu tư chấp thuận trong 3 ngày |
+| MS | Biện pháp thi công | Tư vấn xem xét trong 5 ngày | Chủ đầu tư chấp thuận trong 5 ngày |
+| IR | Nghiệm thu | Tư vấn kiểm tra trong 2 ngày | Chủ đầu tư xác nhận trong 2 ngày |
+
+Đây là các mẫu xét duyệt hồ sơ của bản Community. Chọn người phụ trách và chỉnh thời hạn trong phần quy trình dự án theo phân công thực tế. Bốn mẫu áp dụng cho dự án tạo mới. Dự án cũ cần quản trị viên thêm quy trình tương ứng, giữ tiền tố `[RFI]`, `[MA]`, `[MS]`, `[IR]` để bộ lọc nhận diện. Không có thao tác tự thay đổi quy trình đã chạy.
+
+### Tra cứu có trích dẫn
+
+Nhập mã tệp hoặc cụm từ ngắn trong **Tra cứu hồ sơ**. Chờ hệ thống lập chỉ mục sau khi tải tệp mới. Kết quả gồm tối đa sáu tệp theo quyền của người hỏi. Nhấn tên tệp để mở hồ sơ. Nếu có nội dung trích xuất, hệ thống hiện đoạn trích và số trang PDF khi xác định được. Tệp chỉ có tên trùng khớp vẫn được liệt kê.
+
+Khi bật mô hình, máy chủ gửi câu hỏi và các đoạn trích được phép xem đến Ollama tại `127.0.0.1`. Mô hình chọn một đoạn liên quan và ứng dụng hiện nguyên văn. Tính năng này chưa hỗ trợ trò chuyện nhiều lượt hay tổng hợp toàn bộ tài liệu. Khi tắt AI ở hệ thống hoặc dự án, không có đoạn trích, hoặc mô hình không phản hồi, vẫn có thể tìm theo từ khóa.
+
+### Ký số PDF
+
+Mở thông tin tệp PDF có quyền tải xuống, chọn **Ký số PDF**, chọn chứng thư `.p12` hoặc `.pfx`, nhập mật khẩu rồi chọn thêm trang ký riêng, đặt dấu ở góc phải dưới trang đầu hoặc chỉ ký số. Kiểm tra vùng đặt dấu trước khi sử dụng bản sao. Dùng HTTPS hoặc localhost. Tệp chứng thư có giới hạn 2 MiB.
+
+Ứng dụng dùng [LibPDF](https://libpdf.documenso.com/docs/guides/signatures) để ký trong trình duyệt ở mức B-B. Bản sao tải về có hậu tố `-signed.pdf`. Dấu hiển thị là nhãn NNI-CDE và phiên bản, không phải con dấu pháp nhân. Không dùng dịch vụ cấp dấu thời gian, USB token hay ký từ xa. Tệp đã ký hoặc được bảo vệ có thể bị từ chối. Mở bản sao bằng công cụ kiểm tra chữ ký và đối chiếu chứng thư trước khi phát hành. Nếu cần quản lý bản ký trên CDE, nộp lại đúng mã hồ sơ theo quy trình được duyệt. Thao tác ký không tự phê duyệt hay ghi đè tệp nguồn.
+
+### Kết nối Revit 2026
+
+Lệnh [Publish IFC4](tools/revit-nni/Publish.cs) xuất mô hình dự án đang mở theo [API xuất IFC của Autodesk](https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API-MainReference/files/html/7efa4eb3-8d94-b8e7-f608-3dbae751331d.htm) và gửi tệp qua API tải lên của CDE. Phiên bản thử nghiệm được biên dịch với Revit 2026.5 và .NET 10. Cần Revit có bộ xuất IFC và SDK .NET tương ứng. Để chuẩn bị DLL và tệp khai báo mà chưa kích hoạt lệnh, chạy `.\tools\revit-nni\Install.ps1 -PrepareOnly`.
+
+1. Đóng Revit rồi chạy `.\tools\revit-nni\Install.ps1` để đăng ký lệnh trong `%APPDATA%\Autodesk\Revit\Addins\2026` của người dùng hiện tại. Giữ nguyên vị trí mã nguồn sau khi đăng ký.
+2. Quản trị viên cho phép khóa API có quyền ghi nếu phù hợp. Tạo khóa cá nhân giới hạn theo dự án và thời hạn. Vào Hồ sơ, mở thư mục WIP của nhóm được quyền tải lên và sao chép URL dạng `/projects/<id>/files/<id>`.
+3. Trong **Add-Ins → External Tools → NNI-CDE - Publish IFC4**, dán URL đầy đủ, nhập mã chưa có đuôi tệp như `DA01-TK-ZZ-01-M3-A-0002`, nhập khóa rồi xác nhận đúng máy chủ. Tên trùng sẽ tạo phiên bản mới. Kiểm tra kết quả ở Hồ sơ trước khi gửi lại nếu kết nối bị ngắt.
+4. Để gỡ, đóng Revit và bỏ riêng tệp `NNI-CDE.addin` trong thư mục đăng ký. Thu hồi khóa khi không còn dùng.
+
+Đã thử lớp truyền tệp bằng IFC mẫu với máy chủ cục bộ. Cần thử xuất từ mô hình Revit thực tế trước khi đưa vào vận hành. Lệnh hiện truyền IFC một chiều và không đồng bộ tệp RVT.
 
 ## Thử quy trình xét duyệt hồ sơ
 
@@ -71,7 +127,7 @@ Cả bốn mẫu kế thừa bộ mã mục đích sử dụng và lần sửa �
 
 ## Phạm vi Việt hóa và kiểm thử
 
-Bản này có đủ 6.844 khóa web, 2.909 khóa máy chủ, 954 khóa dùng chung và 171 mục riêng trong trình xem BIM. Một phần được dịch máy cục bộ. Cần rà soát thêm thuật ngữ với người phụ trách nghiệp vụ. Dữ liệu cũ, nội dung do người dùng nhập, dịch vụ bên ngoài và mô-đun thương mại có thể dùng ngôn ngữ khác. OCR khung tên vẫn dùng các gói ngôn ngữ sẵn có của dự án gốc.
+Bản này có đủ 6.890 khóa web, 2.909 khóa máy chủ, 954 khóa dùng chung và 171 mục riêng trong trình xem BIM. Một phần được dịch máy cục bộ. Cần rà soát thêm thuật ngữ với người phụ trách nghiệp vụ. Dữ liệu cũ, nội dung do người dùng nhập, dịch vụ bên ngoài và mô-đun thương mại có thể dùng ngôn ngữ khác. OCR khung tên vẫn dùng các gói ngôn ngữ sẵn có của dự án gốc.
 
 Khi chỉnh sửa bộ mẫu, cập nhật [mẫu chung](apps/server/templates/iso19650-vi.json) hoặc [cấu hình từng giai đoạn](apps/server/templates/src/iso19650-vi.mjs), sau đó chạy `node apps/server/templates/src/iso19650-vi.mjs` để tạo lại ba tệp JSON. Kiểm tra bằng các lệnh sau.
 
