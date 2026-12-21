@@ -5,5 +5,5 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../Transfer.cs" Link="Transfer.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../Transfer.cs" Link="Transfer.cs" /><Compile Include="../Protocol.cs" Link="Protocol.cs" /></ItemGroup>
 </Project>
