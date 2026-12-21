@@ -19,14 +19,14 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { AuditVerifyDto, CdeSettingsDto } from "@sitekeep/shared";
 import { buildApp } from "../../src/app/build-app.js";
 import { hashPassword } from "../../src/core/security/auth.js";
 import { openDb, type DbHandle } from "../../src/db/index.js";
-import { auditLog, documentCodes, fileVersions, files, folders, users } from "../../src/db/schema.js";
+import { auditLog, documentCodes, fileVersions, files, folders, users, projectAiSettings, systemSettings, versionTexts } from "../../src/db/schema.js";
 import { JobQueue } from "../../src/jobs/queue.js";
 import { LocalStorage } from "../../src/core/platform/storage.js";
 
@@ -272,6 +272,48 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
     expect((await designer.upload(`${P()}/folders/${F.wipDesigner}/files`, "ACC-TSR-ZZ-01-DR-A-0001.dwg")).status).toBe(200);
   });
 
+  if (templateId === "iso19650-vi") {
+    it("retrieves only the requester's WIP sources and rejects an empty question", async () => {
+      const url = `${P()}/document-assistant`;
+      const input = { question: "Tìm hồ sơ ACC-TSR-ZZ-01-DR-A-0001" };
+      expect((await designer.post(url, { question: "  " })).status).toBe(400);
+      const found = await designer.post(url, input);
+      expect(found.status).toBe(200);
+      expect(found.body.sources).toContainEqual(expect.objectContaining({ id: doc1, name: DOC1 }));
+      const other = await contractor.post(url, input);
+      expect(other.status).toBe(200);
+      expect(other.body.sources).toEqual([]);
+    });
+
+    it("limits model input to visible excerpts and observes both AI switches", async () => {
+      const { version } = await latest(doc1);
+      await handle.db.insert(versionTexts).values({ versionId: version.id, projectId: pid, source: "pdf", content: "Beam height 3500 mm" });
+      const send = vi.fn(async () => Response.json({message:{ content: '{"ref":1}' }}));
+      vi.stubEnv("NNI_OLLAMA_MODEL", "fixture");
+      vi.stubGlobal("fetch", send);
+      const ask = (who: Api) => who.post(`${P()}/document-assistant`, {question: "Beam height"});
+      try {
+        expect((await ask(contractor)).body.sources).toEqual([]);
+        expect(send).not.toHaveBeenCalled();
+        const ok = await ask(designer);
+        expect(ok.body.answer).toContain("3500");
+        expect(send).toHaveBeenCalledTimes(1);
+        await handle.db.insert(projectAiSettings).values({ projectId: pid, enabled: false })
+          .onConflictDoUpdate({ target: projectAiSettings.projectId, set: {enabled: false} });
+        expect((await ask(designer)).body.answer).toBeNull();
+        await handle.db.delete(projectAiSettings).where(eq(projectAiSettings.projectId, pid));
+        await handle.db.insert(systemSettings).values({key:"ai.mode",value:"off"})
+          .onConflictDoUpdate({ target: systemSettings.key, set: {value:"off"} });
+        expect((await ask(designer)).body.answer).toBeNull();
+        expect(send).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.unstubAllGlobals();
+        vi.unstubAllEnvs();
+        await handle.db.delete(systemSettings).where(eq(systemSettings.key, "ai.mode"));
+      }
+    });
+  }
+
   it("copies an approved document to Shared with the chosen suitability and P01, visible to every party (ISO-1, ISO-2, ISO-5)", async () => {
     await share(doc1, "approved", "S2");
     const copy = (await fileIn(F.shared, DOC1))!;
@@ -284,6 +326,30 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
     expect((await latest(doc1)).file.folderId).toBe(F.wipDesigner);
     for (const party of [contractor, consultant, client]) expect((await party.get(`${P()}/files/${doc1Shared}`)).status).toBe(200);
   });
+
+  if (templateId.startsWith("iso19650-vi")) {
+    it("routes four NNI dossier types and resolves an RFI on the shared version", async () => {
+      const templates = (await admin.get(`${P()}/workflow-templates?kind=review`)).body;
+      const select = (code: string) => templates.find((t: { name: string }) => t.name.startsWith(`[${code}]`));
+      for (const code of ["RFI", "MA", "MS", "IR"]) expect(select(code)?.steps.length).toBeGreaterThanOrEqual(2);
+      const versionId = (await latest(doc1Shared)).version.id;
+      const started = await contractor.post(`${P()}/reviews`, {
+        templateId: select("RFI").id, versionIds: [versionId], name: "Cao độ dầm", note: "Xác nhận cao độ dầm trục A",
+      });
+      expect(started.status, JSON.stringify(started.body)).toBe(200);
+      const review = started.body;
+      const answer = (who: Api, comment: string) => who.post(`${P()}/reviews/${review.id}/submit`, {
+        files: [{ reviewFileId: review.files[0].id, outcome: "approved", comment }],
+      });
+      expect((await answer(client, "Sai bước")).status).toBeGreaterThanOrEqual(400);
+      expect((await answer(designer, "Cao độ +3.600")).status).toBe(200);
+      expect((await answer(consultant, "Đã đối chiếu")).status).toBe(200);
+      const detail = (await contractor.get(`${P()}/reviews/${review.id}`)).body;
+      expect(detail.status).toBe("completed");
+      expect(JSON.stringify(detail)).toContain("Cao độ +3.600");
+      expect(detail.files[0].fileVersionId).toBe(versionId);
+    });
+  }
 
   it("publishes through the two-step review (consultant, then client) as A1 / C01 (ISO-1)", async () => {
     await publish(doc1Shared, "A1");

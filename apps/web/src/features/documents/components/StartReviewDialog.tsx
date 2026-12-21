@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { type FileDto, type WorkflowTemplateDto } from "@sitekeep/shared";
 import { i18n, label } from "../../../i18n";
 import { api, type ReviewPreview } from "../../../shared/api/api";
+import { dossierType } from "../../nni/register";
 import { documentsApi } from "../api";
 import { useLoad } from "../../../app/context/project";
 import { Dialog } from "../../../shared/ui/Dialog";
@@ -61,6 +62,7 @@ export function StartReviewDialog({
     [projectId, targetId],
   );
   const template = templates?.find((tpl) => tpl.id === (templateId || templates[0]?.id));
+  const dossier = dossierType(template?.name ?? "");
   const numbered = !!template?.chain?.namePattern;
 
   // The template's copy rule is the default; the starter can change it.
@@ -171,6 +173,7 @@ export function StartReviewDialog({
         </div>
       )}
       <FieldLabel htmlFor="review-note" text={t("startReview.fields.note")} hint={t("startReview.hints.note")} />
+      {dossier && <p className="small muted">{i18n.t("works:nni.notes")}</p>}
       <textarea id="review-note" aria-describedby={hintId("review-note")} value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 60 }} />
       <label className="row" style={{ color: "var(--text)", fontSize: 13 }} title={t("startReview.hints.copy")}>
         <input type="checkbox" style={{ width: "auto" }} checked={copy} onChange={(e) => setCopy(e.target.checked)} />

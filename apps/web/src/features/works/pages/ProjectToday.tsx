@@ -17,6 +17,7 @@ import { HUB_LABELS } from "../../../app/navigation/nav";
 import { useLoad, useProject } from "../../../app/context/project";
 import { NewRecordDialog } from "../components/NewRecordDialog";
 import { useEmbedded } from "../../../app/context/embedded";
+import { Desk } from "../../nni/Desk";
 import { TodaySummary } from "../components/TodaySummary";
 import { LoadingIndicator } from "../../../shared/ui/LoadingIndicator";
 import { GettingStarted } from "../../projects/components/GettingStarted";
@@ -58,6 +59,7 @@ export function ProjectTodayPage() {
         </button>
       </div>
       {error && <p className="error">{error}</p>}
+      <Desk key={project.id} pid={project.id} />
       <GettingStarted />
       {data && <TodaySummary projectId={project.id} summary={data.summary} onSummary={onSummary} />}
       {!data && !error && <LoadingIndicator />}

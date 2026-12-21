@@ -10,6 +10,7 @@ export const READ_ONLY_POSTS: ReadonlySet<string> = new Set([
   "/api/v1/templates/preview",
   "/api/v1/projects/setup/preview",
   // "Sor" assistant: reads with the caller's rights; its own tool calls are read-only.
+  "/api/v1/projects/:pid/document-assistant",
   "/api/v1/projects/:pid/ask",
   "/api/v1/projects/:pid/ask/:jobId/cancel",
   "/api/v1/projects/:pid/schedules/:sid/summary",

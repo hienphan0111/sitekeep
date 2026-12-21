@@ -1,4 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, not, or, sql, type SQL } from "drizzle-orm";
+import { z } from "zod";
+import { getAiMode, getProjectAiPolicy } from "../../ai/settings.js";
+import { localAnswer, questionTerms } from "./assistant.js";
 import type { FastifyInstance } from "fastify";
 import {
   can,
@@ -110,6 +113,22 @@ const EXCERPT_SIDE = 80;
  * read is never counted, ranked or excerpted.
  */
 export async function searchRoutes(api: FastifyInstance, { db, jobs }: AppDeps) {
+  api.post<{ Params: { pid: string } }>("/projects/:pid/document-assistant", async (req, reply) => {
+    const access = await projectAccess(db, req.params.pid, req.user!);
+    const { question } = z.object({ question: z.string().trim().min(2).max(160) }).parse(req.body);
+    const q = questionTerms(question);
+    reply.header("Cache-Control", "private, no-store");
+    if (!q) return { answer: null, sources: [], truncated: false };
+    const hits = await runDocSearch(db, access, { q, limit: 6, content: true });
+    const sources = hits.results.map(hit => ({
+      id: hit.id, name: hit.name, version: hit.currentVersion, folder: hit.folderPath, page: hit.page, snippet: hit.snippet,
+    }));
+    const model = process.env.NNI_OLLAMA_MODEL?.trim();
+    const enabled = model && sources.length && await getAiMode(db) !== "off" && (await getProjectAiPolicy(db, access.project.id)).enabled;
+    const answer = enabled ? await localAnswer(model, question, sources) : null;
+    return { answer, sources, truncated: hits.truncated };
+  });
+
   // Counts beside the panel's filters and the live result count (#191).
   api.get<{ Params: { pid: string }; Querystring: Record<string, string | string[] | undefined> }>(
     "/projects/:pid/search/facets",

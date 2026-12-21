@@ -1,6 +1,6 @@
 ﻿# Chạy bản Community trên máy cá nhân với cơ sở dữ liệu PGlite riêng.
 [CmdletBinding()]
-param([switch]$KhoiTao, [ValidateRange(1024,65535)][int]$Port = 8787)
+param([switch]$KhoiTao, [switch]$TroLy, [ValidateRange(1024,65535)][int]$Port = 8787)
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -19,6 +19,12 @@ $settings = @{
     ADMIN_EMAIL = ""
     ADMIN_PASSWORD = ""
     ADMIN_MUST_CHANGE_PASSWORD = "0"
+}
+if ($TroLy) {
+    if ($Port -eq 11434) { throw "Cổng 11434 dành cho Ollama." }
+    $models = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 4
+    if ($models.models.name -notcontains "qwen3:0.6b") { throw "Thiếu mô hình qwen3:0.6b." }
+    $settings.NNI_OLLAMA_MODEL = "qwen3:0.6b"
 }
 $backup = @{}
 try {

@@ -466,6 +466,158 @@
           ]
         }
       ]
+    },
+    {
+      "name": "[RFI] Yêu cầu thông tin",
+      "kind": "review",
+      "steps": [
+        {
+          "name": "Thiết kế trả lời",
+          "assignees": [
+            {
+              "slot": "tasarimci"
+            }
+          ],
+          "rule": "any",
+          "days": 3,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit",
+            "rejected"
+          ]
+        },
+        {
+          "name": "Tư vấn xác nhận phản hồi",
+          "assignees": [
+            {
+              "slot": "musavir"
+            }
+          ],
+          "rule": "any",
+          "days": 2,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "[MA] Trình duyệt vật liệu",
+      "kind": "review",
+      "steps": [
+        {
+          "name": "Tư vấn kiểm tra hồ sơ vật liệu",
+          "assignees": [
+            {
+              "slot": "musavir"
+            }
+          ],
+          "rule": "any",
+          "days": 5,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit",
+            "rejected"
+          ]
+        },
+        {
+          "name": "Chủ đầu tư chấp thuận",
+          "assignees": [
+            {
+              "slot": "idare"
+            }
+          ],
+          "rule": "any",
+          "days": 3,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "[MS] Biện pháp thi công",
+      "kind": "review",
+      "steps": [
+        {
+          "name": "Tư vấn xem xét biện pháp",
+          "assignees": [
+            {
+              "slot": "musavir"
+            }
+          ],
+          "rule": "any",
+          "days": 5,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit",
+            "rejected"
+          ]
+        },
+        {
+          "name": "Chủ đầu tư chấp thuận",
+          "assignees": [
+            {
+              "slot": "idare"
+            }
+          ],
+          "rule": "any",
+          "days": 5,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit",
+            "rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "[IR] Nghiệm thu",
+      "kind": "review",
+      "steps": [
+        {
+          "name": "Tư vấn kiểm tra hiện trường",
+          "assignees": [
+            {
+              "slot": "musavir"
+            }
+          ],
+          "rule": "any",
+          "days": 2,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit",
+            "rejected"
+          ]
+        },
+        {
+          "name": "Chủ đầu tư xác nhận nghiệm thu",
+          "assignees": [
+            {
+              "slot": "idare"
+            }
+          ],
+          "rule": "any",
+          "days": 2,
+          "outcomes": [
+            "approved",
+            "approved_with_comments",
+            "revise_resubmit",
+            "rejected"
+          ]
+        }
+      ]
     }
   ]
 }

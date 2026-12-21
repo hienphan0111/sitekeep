@@ -1,0 +1,31 @@
+.nni-desk { margin: 0 0 18px; min-width: 0; overflow-wrap: anywhere; }
+.nni-desk h2 { font-size: 18px; margin: 0; }
+.nni-states { display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 13px; margin: 16px 0; }
+.nni-states b { font-variant-numeric: tabular-nums; color: var(--text); }
+.nni-totals, .nni-filters, .nni-row { display: grid; gap: 8px; margin: 12px 0; }
+.nni-totals { grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr)); }
+.nni-totals button { display: block; text-align: left; white-space: normal; padding: 10px 13px; height: auto; }
+.nni-totals button { background: var(--surface-2); border-color: var(--border); color: var(--text-2); }
+.nni-totals button:hover, .nni-totals button[aria-pressed=true] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.nni-totals button[aria-pressed=true] { box-shadow: inset 0 -3px currentColor; }
+.nni-totals button[data-status=running] strong { color: var(--primary); }
+.nni-totals button[data-status=completed] strong { color: var(--ok); }
+.nni-totals button[data-status=mine] strong { color: var(--warn); }
+.nni-states span { display: inline-flex; align-items: center; gap: 5px; }
+.nni-states span::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--muted); }
+.nni-states span:nth-of-type(1)::before { background: var(--warn); }
+.nni-states span:nth-of-type(2)::before { background: var(--primary); }
+.nni-states span:nth-of-type(3)::before { background: var(--ok); }
+.nni-totals strong { display: block; font-size: 24px; line-height: 1.35; }
+.nni-filters, .nni-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.4fr); }
+.nni-row { align-items: center; font-size: 13px; border-top: 1px solid var(--border); padding-top: 10px; }
+.nni-lookup { border-top: 1px solid var(--border); padding-top: 12px; }
+.nni-lookup label { font-weight: 600; margin: 0; }
+.nni-lookup input { flex: 1 1 270px; min-width: 0; }
+.nni-source { padding: 8px 0; font-size: 13px; }
+@media (max-width: 780px) {
+  .nni-filters, .nni-row { grid-template-columns: minmax(0, 1fr); }
+  .nni-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nni-totals button:last-child { grid-column: 1 / -1; display: flex; justify-content: flex-start; gap: 12px; align-items: center; }
+  .nni-lookup label { flex-basis: 100%; }
+}
