@@ -114,16 +114,13 @@ Mở thông tin tệp PDF có quyền tải xuống, chọn **Ký số PDF**, ch
 
 Ứng dụng dùng [LibPDF](https://libpdf.documenso.com/docs/guides/signatures) để ký trong trình duyệt ở mức B-B. Bản sao tải về có hậu tố `-signed.pdf`. Dấu hiển thị là nhãn NNI-CDE và phiên bản, không phải con dấu pháp nhân. Không dùng dịch vụ cấp dấu thời gian, USB token hay ký từ xa. Tệp đã ký hoặc được bảo vệ có thể bị từ chối. Mở bản sao bằng công cụ kiểm tra chữ ký và đối chiếu chứng thư trước khi phát hành. Nếu cần quản lý bản ký trên CDE, nộp lại đúng mã hồ sơ theo quy trình được duyệt. Thao tác ký không tự phê duyệt hay ghi đè tệp nguồn.
 
-### Kết nối Revit 2026
+### NNI-CDE Publisher cho Revit
 
-Lệnh [Publish IFC4](tools/revit-nni/Publish.cs) xuất mô hình dự án đang mở theo [API xuất IFC của Autodesk](https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API-MainReference/files/html/7efa4eb3-8d94-b8e7-f608-3dbae751331d.htm) và gửi tệp qua API tải lên của CDE. Phiên bản thử nghiệm được biên dịch với Revit 2026.5 và .NET 10. Cần Revit có bộ xuất IFC và SDK .NET tương ứng. Để chuẩn bị DLL và tệp khai báo mà chưa kích hoạt lệnh, chạy `.\tools\revit-nni\Install.ps1 -PrepareOnly`.
+Tab **NNI-CDE** có bảy lệnh để kết nối, xuất RVT hoặc IFC4, xuất hàng loạt PDF và DWG, kiểm tra mã ISO 19650, cập nhật phiên bản từ máy lên CDE, gửi xét duyệt và mở trợ lý hồ sơ. Xem [hướng dẫn Publisher](tools/revit-nni/README.vi.md) để chọn bản dựng, thiết lập khóa và kiểm tra trước khi gửi.
 
-1. Đóng Revit rồi chạy `.\tools\revit-nni\Install.ps1` để đăng ký lệnh trong `%APPDATA%\Autodesk\Revit\Addins\2026` của người dùng hiện tại. Giữ nguyên vị trí mã nguồn sau khi đăng ký.
-2. Quản trị viên cho phép khóa API có quyền ghi nếu phù hợp. Tạo khóa cá nhân giới hạn theo dự án và thời hạn. Vào Hồ sơ, mở thư mục WIP của nhóm được quyền tải lên và sao chép URL dạng `/projects/<id>/files/<id>`.
-3. Trong **Add-Ins → External Tools → NNI-CDE - Publish IFC4**, dán URL đầy đủ, nhập mã chưa có đuôi tệp như `DA01-TK-ZZ-01-M3-A-0002`, nhập khóa rồi xác nhận đúng máy chủ. Tên trùng sẽ tạo phiên bản mới. Kiểm tra kết quả ở Hồ sơ trước khi gửi lại nếu kết nối bị ngắt.
-4. Để gỡ, đóng Revit và bỏ riêng tệp `NNI-CDE.addin` trong thư mục đăng ký. Thu hồi khóa khi không còn dùng.
+Đóng Revit rồi chạy `.\tools\revit-nni\Install.ps1` để dựng và đăng ký cho các phiên bản đã cài trong nhóm 2022, 2024, 2025, 2026 và 2027. Dùng `-Years 2026` để chỉ chọn bản 2026. Dùng `-PrepareOnly` nếu chỉ cần dựng. Bản thử nghiệm chưa ký số. Không dùng chung khóa giữa người dùng.
 
-Đã thử lớp truyền tệp bằng IFC mẫu với máy chủ cục bộ. Cần thử xuất từ mô hình Revit thực tế trước khi đưa vào vận hành. Lệnh hiện truyền IFC một chiều và không đồng bộ tệp RVT.
+Kiểm thử phía CDE bằng `npm test -w @sitekeep/server -- test/cde/iso19650-acceptance.test.ts` và giao thức .NET bằng `dotnet run --project tools/revit-nni/tests/Contract.csproj`. Sau khi dựng đủ năm bản DLL, thêm `-- --artifacts` vào lệnh .NET để kiểm tra tham chiếu API và các lớp lệnh. Các bài kiểm thử này không thay thế việc xuất thử trong Revit.
 
 ## Thử quy trình xét duyệt hồ sơ
 
@@ -147,7 +144,7 @@ Cả bốn mẫu kế thừa bộ mã mục đích sử dụng và lần sửa �
 
 ## Phạm vi Việt hóa và kiểm thử
 
-Bản này có đủ 6.914 khóa web, 2.909 khóa máy chủ, 954 khóa dùng chung và 171 mục riêng trong trình xem BIM. Một phần được dịch máy cục bộ. Cần rà soát thêm thuật ngữ với người phụ trách nghiệp vụ. Dữ liệu cũ, nội dung do người dùng nhập, dịch vụ bên ngoài và mô-đun thương mại có thể dùng ngôn ngữ khác. OCR khung tên vẫn dùng các gói ngôn ngữ sẵn có của dự án gốc.
+Bản này có đủ 6.914 khóa web, 2.915 khóa máy chủ, 954 khóa dùng chung và 171 mục riêng trong trình xem BIM. Một phần được dịch máy cục bộ. Cần rà soát thêm thuật ngữ với người phụ trách nghiệp vụ. Dữ liệu cũ, nội dung do người dùng nhập, dịch vụ bên ngoài và mô-đun thương mại có thể dùng ngôn ngữ khác. OCR khung tên vẫn dùng các gói ngôn ngữ sẵn có của dự án gốc.
 
 Khi chỉnh sửa bộ mẫu, cập nhật [mẫu chung](apps/server/templates/iso19650-vi.json) hoặc [cấu hình từng giai đoạn](apps/server/templates/src/iso19650-vi.mjs), sau đó chạy `node apps/server/templates/src/iso19650-vi.mjs` để tạo lại ba tệp JSON. Kiểm tra bằng các lệnh sau.
 

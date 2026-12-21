@@ -1,0 +1,47 @@
+# NNI-CDE Publisher cho Revit
+
+## Dùng trên máy đã cài
+
+1. Chạy máy chủ từ thư mục mã nguồn NNI-CDE đã dựng bằng `.\tools\start-vi.ps1`. Nếu dùng trợ lý Codex hoặc Claude, thêm `-Cli`. Giữ cửa sổ máy chủ mở.
+2. Mở [NNI-CDE trên máy](http://127.0.0.1:8787) và đăng nhập. Vào **Tài khoản → Mã thông báo truy cập API**. Tạo khóa cá nhân **Đọc + viết**, giới hạn theo dự án và thời hạn. Cần quản trị viên cho phép tạo khóa có quyền ghi. Chỉ khóa này dùng để kết nối Revit với CDE.
+3. Mở Revit và một dự án. Bản thử nghiệm chưa ký số. Nếu Revit hỏi về **NNI-CDE Publisher**, kiểm tra nguồn và đường dẫn DLL. Chỉ chọn **Load Once** nếu bạn tin cậy bản dựng và muốn nạp cho lần chạy này.
+4. Vào tab **NNI-CDE → Kết nối**, nhập địa chỉ gốc của máy chủ và khóa. Xác nhận đúng máy chủ, chọn dự án, nhấp đúp vào thư mục WIP của nhóm rồi chọn **Dùng thư mục này**. Với máy chủ từ xa, dùng HTTPS. Đổi dự án hoặc thư mục qua **Kết nối → Đổi thư mục**. Kiểm tra lại đích khi chuyển mô hình trong cùng phiên Revit.
+5. Chọn **ISO 19650**. Nhập mã hồ sơ không có đuôi tệp. Ví dụ mô hình `DA01-TK-ZZ-01-M3-A-0002`, bản vẽ `DA01-TK-ZZ-01-DR-A-0001`. Đối chiếu với mã dự án và quy tắc thật. Trạng thái lấy từ thư mục. Ví dụ WIP trong mẫu NNI thường dùng S0 và P01.01. Kiểm tra lại từng lần phát hành.
+
+## Các lệnh trên Ribbon
+
+| Lệnh | Cách dùng |
+| --- | --- |
+| Kết nối | Khóa chỉ dùng trong bộ nhớ của phiên Revit. Chọn **Ngắt kết nối** trước khi bàn giao máy. Thu hồi khóa trong CDE sau khi dùng xong. |
+| Xuất mô hình | Chọn IFC4, RVT hoặc cả hai. IFC xuất từ mô hình đang mở. RVT là bản đã lưu trên đĩa. Hãy lưu trước khi gửi. Với mô hình chia sẻ công việc, chỉ dùng bản local. Không hỗ trợ RVT trên đám mây, Revit Server hay tệp trung tâm trực tiếp. |
+| Xuất bản vẽ | Chọn các tờ in được và PDF, DWG hoặc cả hai. Sửa mã từng tờ trong bảng. Mỗi định dạng tạo một tệp cho mỗi tờ. DWG gộp view và dừng nếu cần gửi thêm tệp phụ, chẳng hạn ảnh liên kết. |
+| ISO 19650 | Kiểm tra tên theo quy tắc đã cấu hình, trạng thái thư mục, Suitability và Revision. Nếu chưa cấu hình tiêu chuẩn đặt tên, phần tên chỉ được kiểm tra ký tự cơ bản. Máy chủ còn kiểm tra mã trùng, khóa tệp và thuộc tính bắt buộc khi nhận tệp. |
+| Đồng bộ | Chọn phiên bản hiện tại và một tệp cùng tên trên máy. So sánh SHA-256. Nếu khác, xác nhận để tạo phiên bản mới từ máy lên CDE. Lệnh không tải xuống, ghi đè RVT trên máy hoặc đồng bộ với Revit Central. |
+| Gửi xét duyệt | Chọn quy trình, nhập tên phiếu, chọn các phiên bản. Nếu luồng yêu cầu, chọn thư mục đích và mã mục đích sử dụng. Xem trước rồi xác nhận. Ví dụ từ WIP chọn quy trình kiểm tra nhóm, đích Shared và S2 nếu dự án cho phép. |
+| Trợ lý AI | Chọn Codex CLI, Claude Code, Ollama hoặc Từ khóa. Mở màn hình Tra cứu hồ sơ của cùng dự án trong trình duyệt. Không kèm khóa, câu hỏi hoặc mô hình. Với CLI, cần máy chủ cá nhân đã chạy với `-Cli`, đúng tài khoản quản trị dự án và xác nhận riêng cho từng lượt gửi. |
+
+**Khi gửi nhiều tệp**, add-in chuẩn bị cả lô trước rồi gửi từng tệp. Nếu có sự cố, các phiên bản đã được máy chủ xác nhận vẫn còn. Kiểm tra **Hồ sơ** trước khi thử lại. Nếu CDE đã có phiên bản khác với lúc xem trước, tải lại danh sách trước khi gửi. Việc tải tệp lên WIP không tự chuyển sang trạng thái Published.
+
+## Cài trên máy khác
+
+Đóng Revit và giải nén gói vào một thư mục riêng. Kiểm tra nguồn tải trước khi chạy. Từ PowerShell tại thư mục đã giải nén, chạy
+
+```powershell
+.\Install.ps1 -FromPackage
+```
+
+Trình cài đăng ký cho người dùng Windows hiện tại. Bổ sung `-Years 2026` để chỉ cài một bản. Dùng `.\Install.ps1 -Uninstall` khi đã đóng Revit để bỏ đăng ký. Lệnh gỡ chỉ xóa manifest NNI-CDE đúng định danh, giữ bản DLL trong thư mục cục bộ.
+
+| Revit | Bản API dùng để dựng | Runtime |
+| --- | --- | --- |
+| 2022 | 22.0.0.0 | .NET Framework 4.8 |
+| 2024 | 24.3.60.0 | .NET Framework 4.8 |
+| 2025 | 25.4.60.0, tham chiếu Nice3point | .NET 8 |
+| 2026 | 26.5.0.0 | .NET 10 |
+| 2027 | 27.3.0.0 | .NET 10 |
+
+Dùng bản cập nhật Revit và runtime tương ứng. Nếu môi trường khác, dựng lại từ mã nguồn với SDK .NET 10 và API của bản Revit đích. Từ thư mục mã nguồn NNI-CDE, chạy `.\tools\revit-nni\Install.ps1 -Years 2026`. Dùng `-PrepareOnly` để chỉ dựng và chuẩn bị manifest. Bản 2025 có thể dựng tham chiếu khi chưa cài Revit 2025. Không phát hành kèm thư viện của Autodesk.
+
+Cần máy chủ NNI-CDE cùng phiên bản có hỗ trợ kiểm tra mã trước khi gửi và kiểm tra phiên bản cũ. Sau khi cập nhật mã nguồn, chạy `npm run build` và khởi động lại máy chủ. Thử trước trong dự án riêng với mô hình mẫu.
+
+[Mã nguồn và hướng dẫn NNI-CDE](https://github.com/hienphan0111/sitekeep/tree/vi-iso19650) · [AGPL-3.0](https://github.com/hienphan0111/sitekeep/blob/vi-iso19650/LICENSE)
