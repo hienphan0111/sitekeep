@@ -93,3 +93,56 @@ internal sealed class ChangeDialog : Dialog {
         Label("Thay đổi sẽ được ghi vào lịch sử vấn đề trên CDE.");
     }
 }
+
+internal sealed class NewIssueDialog : Dialog {
+    public readonly F.TextBox Subject,Details;
+    public readonly F.ComboBox Priority,Assignee,Model;
+    public readonly F.DateTimePicker Due;
+    public DateTime? Deadline {get;private set;}
+
+    public NewIssueDialog(string project,string view,IssueMember[] members,Item[] models)
+        :base("Tạo vấn đề",project+"\n"+view,"Xem trước") {
+        Subject=Field("Tiêu đề bắt buộc","");
+        Subject.MaxLength=300;
+        Details=TextArea("Mô tả","",3,false);
+        Details.MaxLength=10000;
+        Priority=Choice(new[]{"Thấp","Bình thường","Cao","Khẩn cấp"},"Mức ưu tiên");
+        Priority.SelectedIndex=1;
+        Assignee=Choice(new object[]{"Chưa phân công"}.Concat(members.Where(m=>m.Available)).ToArray(),"Người xử lý");
+        Due=OptionalDate("Hạn xử lý · Đánh dấu để đặt ngày");
+        Model=Choice(new object[]{"Không liên kết phiên bản"}.Concat(models).ToArray(),"Liên kết IFC trong thư mục đang kết nối");
+        Model.Enabled=models.Length>0;
+        Next.Enabled=false;
+        Subject.TextChanged+=(_,_)=>Next.Enabled=!string.IsNullOrWhiteSpace(Subject.Text);
+    }
+
+    // Recreating the Win32 date picker on a second ShowDialog resets its checkbox.
+    // Read the native state before closing, and restore it when editing the draft.
+    protected override void OnFormClosing(F.FormClosingEventArgs e) {
+        Deadline=Due.Checked?Due.Value.Date:null;
+        base.OnFormClosing(e);
+    }
+    protected override void OnVisibleChanged(EventArgs e) {
+        base.OnVisibleChanged(e);
+        if(Visible && Due!=null) {
+            if(Deadline.HasValue)Due.Value=Deadline.Value;
+            Due.Checked=Deadline.HasValue;
+        }
+    }
+
+    public IssueDraft Draft(CapturedView view) =>
+        IssueDraft.Make(Subject.Text,Details.Text,IssueDraft.Priorities[Priority.SelectedIndex],
+            Assignee.SelectedItem as IssueMember,Deadline,view,Model.SelectedItem as Item);
+}
+
+internal sealed class IssuePreviewDialog : Dialog {
+    public IssuePreviewDialog(string project,string title,string summary,string details,System.Drawing.Image picture)
+        :base("Xác nhận tạo vấn đề",project,"Tạo trên CDE") {
+        ((F.Button)CancelButton!).Text="Quay lại";
+        Label(title+"\n"+summary);
+        ViewImage(picture);
+        if(!string.IsNullOrWhiteSpace(details))TextArea("Mô tả",details,3,true);
+        Label("Ảnh 3D và mã IFC của các cấu kiện sẽ được gửi lên CDE. Người được giao có thể nhận thông báo.");
+        ActiveControl=(F.Control)CancelButton!;
+    }
+}

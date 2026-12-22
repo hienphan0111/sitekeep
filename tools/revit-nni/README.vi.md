@@ -25,6 +25,17 @@ Publisher dùng mã `versionId` máy chủ trả về cho từng tệp và đố
 4. Nhấp đúp hoặc chọn **Xem chi tiết** để kiểm tra quy trình, người gửi, thư mục nhận và kết quả từng phiên bản. Một phiếu đã hoàn tất vẫn có thể gồm tệp phải sửa và trình lại. Nếu báo **Lỗi sao chép**, kiểm tra thư mục nhận trên CDE trước khi phát hành.
 5. Chọn **Mở phiếu trên web** để xem ý kiến hoặc xử lý theo quyền của bạn. Trình duyệt dùng phiên đăng nhập riêng. Đường dẫn chỉ chứa địa chỉ máy chủ, mã dự án và mã phiếu. Khóa API không được đưa vào đường dẫn.
 
+## Tạo vấn đề từ góc nhìn 3D
+
+1. Mở góc nhìn 3D của mô hình và chỉnh khung nhìn để thấy rõ vị trí cần xử lý. Chọn một hoặc nhiều cấu kiện rồi vào **NNI-CDE → Phối hợp → Tạo vấn đề**. Nếu chưa chọn, chọn các cấu kiện khi Revit yêu cầu rồi bấm **Finish**. Dùng **Esc** để hủy chọn.
+2. Kiểm tra dự án và tên khung nhìn. Khi chưa kết nối, nhập khóa có quyền ghi và chọn dự án. Muốn liên kết với mô hình trên web, dùng **Kết nối** trước để chọn thư mục chứa IFC.
+3. Nhập tiêu đề, mô tả và mức ưu tiên. Chọn thành viên đã hoạt động trong dự án để giao việc. Đánh dấu ô **Hạn xử lý** rồi chọn ngày. Bỏ trống người nhận hoặc bỏ dấu chọn nếu chưa cần phân công hoặc đặt hạn.
+4. Nếu thư mục có IFC, bạn có thể chọn phiên bản đang hiển thị của tệp tương ứng. Lựa chọn được giữ theo mã phiên bản trên CDE. Mặc định **Không liên kết phiên bản**. Khi không liên kết, ảnh và các mã IFC vẫn được gửi nhưng trang web có thể cần bạn mở mô hình tương ứng.
+5. Chọn **Xem trước** để kiểm tra ảnh, số cấu kiện, dự án, phiên bản, người nhận và thời hạn. **Quay lại** để sửa. Nếu ảnh chưa đúng, hủy lệnh và điều chỉnh góc nhìn trong Revit. Chỉ khi chọn **Tạo trên CDE**, Publisher mới gửi dữ liệu vấn đề và có thể thông báo cho người được giao.
+6. Sau khi có số vấn đề, chọn **Mở trên web** hoặc xem lại bằng **Vấn đề BCF**. Nếu bị ngắt kết nối khi gửi, kiểm tra danh sách trước khi tạo lại.
+
+Ảnh PNG lấy từ vùng nhìn 3D trong Revit. Kiểm tra cả các đối tượng xung quanh trong ảnh trước khi gửi. Add-in không tải tệp RVT hoặc IFC lên trong lệnh này. Chọn tối đa 5.000 cấu kiện của tài liệu đang mở, có mã IFC riêng biệt. Không chọn đối tượng chú thích hoặc Revit Link. Máy chủ nhận ảnh, mã IFC và thông số camera theo hệ tọa độ nội bộ Revit quy đổi sang mét. Nếu mô hình IFC xuất theo gốc tọa độ khác, góc nhìn trên web có thể lệch. Hãy đối chiếu ảnh và mã IFC.
+
 ## Xử lý vấn đề IFC và BCF trong Revit
 
 1. Mở mô hình nguồn rồi chọn **NNI-CDE → Phối hợp → Vấn đề BCF**. Nếu đang kết nối, lệnh mở dự án CDE hiện tại. Nếu chưa kết nối, có thể chọn dự án tạm mà không cần chọn thư mục tải lên.
@@ -43,7 +54,7 @@ Khi tên dự án, quy trình hoặc tệp dài hơn ô chọn, xem nội dung �
 
 Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ chọn tệp của Windows, thông báo bảo mật và cảnh báo mô hình của Revit vẫn do hệ thống tương ứng quản lý.
 
-Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 31 tình huống ở 3 kích thước vùng làm việc, tổng cộng 465 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 33 tình huống ở 3 kích thước vùng làm việc, tổng cộng 495 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
 
 ## Nếu không kết nối được
 
@@ -64,6 +75,7 @@ Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ
 | Đồng bộ | Chọn phiên bản hiện tại và một tệp cùng tên trên máy. So sánh SHA-256. Nếu khác, xác nhận để tạo phiên bản mới từ máy lên CDE. Lệnh không tải xuống, ghi đè RVT trên máy hoặc đồng bộ với Revit Central. |
 | Gửi xét duyệt | Chọn quy trình, nhập tên phiếu, chọn các phiên bản. Nếu luồng yêu cầu, chọn thư mục đích và mã mục đích sử dụng. Xem trước rồi xác nhận. Ví dụ từ WIP chọn quy trình kiểm tra nhóm, đích Shared và S2 nếu dự án cho phép. |
 | Theo dõi phiếu | Lọc phiếu theo trạng thái, xem bước hiện tại, hạn xử lý và kết quả từng phiên bản. Mở đúng phiếu trên web để xử lý. |
+| Tạo vấn đề | Chọn cấu kiện trong mô hình 3D, kiểm tra ảnh, gán người xử lý và thời hạn rồi xác nhận gửi. |
 | Vấn đề BCF | Tìm vấn đề, định vị cấu kiện IFC, xem và gửi phản hồi, cập nhật trạng thái, mở vấn đề trên web. |
 | Trợ lý AI | Chọn Codex CLI, Claude Code, Ollama hoặc Từ khóa. Mở màn hình Tra cứu hồ sơ của cùng dự án trong trình duyệt. Không kèm khóa, câu hỏi hoặc mô hình. Với CLI, cần máy chủ cá nhân đã chạy với `-Cli`, đúng tài khoản quản trị dự án và xác nhận riêng cho từng lượt gửi. |
 

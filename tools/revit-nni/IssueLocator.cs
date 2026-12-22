@@ -4,23 +4,24 @@ using Autodesk.Revit.UI;
 namespace NniCde;
 
 internal static class IssueLocator {
+    public static string? Key(Element element) {
+        var stored=IfcKeys.Normalize(element.get_Parameter(BuiltInParameter.IFC_GUID)?.AsString());
+        if(stored!=null)return stored;
+        try {
+            var id=ExportUtils.GetExportId(element.Document,element.Id);
+            return id==Guid.Empty ? null : IfcKeys.FromGuid(id);
+        } catch(Autodesk.Revit.Exceptions.ArgumentException) {
+            return null;
+        }
+    }
+
     // Keep all Revit API work inside the command on the host thread.
     public static void Show(Document doc,HashSet<string> keys) {
         if(keys.Count==0)return;
         var matches=new ComponentMatches<ElementId>(keys);
         using var elements=new FilteredElementCollector(doc);
         foreach(var element in elements.WhereElementIsNotElementType().WhereElementIsViewIndependent()) {
-            var stored=IfcKeys.Normalize(element.get_Parameter(BuiltInParameter.IFC_GUID)?.AsString());
-            if(stored!=null) {
-                matches.Add(element.Id,stored);
-                continue;
-            }
-            try {
-                var id=ExportUtils.GetExportId(doc,element.Id);
-                if(id!=Guid.Empty)matches.Add(element.Id,IfcKeys.FromGuid(id));
-            } catch(Autodesk.Revit.Exceptions.ArgumentException) {
-                // A non-exportable element has no IFC identifier.
-            }
+            matches.Add(element.Id,Key(element));
         }
         var found=matches.Found;
         string report=$"Tìm thấy {found.Count} cấu kiện trong {doc.Title}. Không khớp {matches.Unmatched} mã, trùng {matches.Ambiguous} mã.";

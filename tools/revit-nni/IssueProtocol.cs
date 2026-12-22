@@ -44,6 +44,7 @@ internal sealed class Issue {
     [DataMember] public string? projectId {get;set;}
     [DataMember] public string? title {get;set;}
     [DataMember] public string? description {get;set;}
+    [DataMember] public string? assigneeUserId {get;set;}
     [DataMember] public string? assigneeName {get;set;}
     [DataMember] public string? priority {get;set;}
     [DataMember] public string? dueDate {get;set;}
@@ -92,6 +93,8 @@ internal sealed class Issue {
 
 [DataContract]
 internal sealed class IssueView {
+    [DataMember] public string? snapshot {get;set;}
+    [DataMember] public string[]? fileVersionIds {get;set;}
     [DataMember] public string[]? selection {get;set;}
     [DataMember] public string? globalId {get;set;}
     [DataMember] public IssueVisibility? visibility {get;set;}

@@ -73,6 +73,27 @@ try { new IssueReply("   ");throw new Exception("Empty reply accepted"); } catch
 Check(Json.Write(new IssueReply("  Hoàn tất  "))=="""{"body":"Hoàn tất"}""");
 Console.WriteLine("IFC identifier, issue search, status and reply checks passed.");
 
+var eye=IssueCamera.Point(10,20,30);
+Check(Math.Abs(eye[0]-3.048)<1e-8 && Math.Abs(eye[1]-9.144)<1e-8 && Math.Abs(eye[2]+6.096)<1e-8);
+var camera=IssueCamera.Create(eye,[0,0,0],[0,1,0],1.6,false,10,0);
+Check(camera.projection=="orthographic" && camera.viewToWorldScale==3.048 && camera.fov==null);
+var perspective=IssueCamera.Create(eye,[0,0,0],[0,1,0],1.6,true,10,5);
+Check(perspective.projection=="perspective" && Math.Abs(perspective.fov!.Value-90)<1e-8);
+var owner=new IssueMember{userId=Guid.NewGuid().ToString(),name="Kỹ sư"};
+var samplePng=Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=");
+var view=new CapturedView(camera,[ifc],samplePng);
+var create=IssueDraft.Make("  Kiểm tra  ","Mô tả","high",owner,new DateTime(2027,2,3),view,null);
+Check(create.assigneeUserId==owner.userId && create.title=="Kiểm tra" && create.dueDate=="2027-02-03");
+Check(create.viewpoint.selection.Single()==ifc && !create.viewpoint.fileVersionIds.Any());
+Check(!Json.Write(IssueDraft.Make("Test","","normal",null,null,view,null)).Contains("assigneeUserId"));
+foreach(var invalid in new string[][]{[],["bad"],[ifc,ifc]}) {
+    try {new CapturedView(camera,invalid,samplePng); throw new Exception("Invalid selection");}catch(ArgumentException){}
+}
+try {new CapturedView(camera,[ifc],new byte[3000000]);throw new Exception("Oversized image");}catch(ArgumentException){}
+owner.pending=true;
+try {IssueDraft.Make("Test","","normal",owner,null,view,null);throw new Exception("Pending member");}catch(ArgumentException){}
+Console.WriteLine("Issue selection, camera, snapshot, assignee and date passed.");
+
 var projectId=Guid.NewGuid().ToString();
 var ticketId=Guid.NewGuid().ToString();
 var ticket=Json.Read<ReviewStatus>(System.Text.Json.JsonSerializer.Serialize(new {
@@ -123,12 +144,12 @@ if(args.Length==1 && args[0]=="--artifacts") {
         Check(refs.Length==2 && refs.All(a=>a.Version.Major==year-2000));
         var types=md.TypeDefinitions.Select(md.GetTypeDefinition)
             .Where(t=>md.GetString(t.Namespace)=="NniCde").ToDictionary(t=>md.GetString(t.Name));
-        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","Submit","Track","Issues","Assistant"}) {
+        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","Submit","Track","Issues","CreateIssue","Assistant"}) {
             var t=types[name];
             Check(t.Attributes.HasFlag(System.Reflection.TypeAttributes.Public));
             if(name!="Publisher") Check(md.GetString(md.GetTypeDefinition((TypeDefinitionHandle)t.BaseType).Name)=="Command");
         }
-        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + nine commands");
+        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + ten commands");
     }
 }
 // Revit keeps an open write handle even when the project was saved.
@@ -265,6 +286,15 @@ if (args.Length >= 3 && args[0]=="--fixture") {
     Check(tracked.WebLink(origin,project.Id).AbsolutePath=="/projects"+root+"/reviews/"+created.Id);
     Check(tracked.files!.Length==batch.Count && tracked.files.All(file=>file.version==1 && file.fileName!=null));
     Console.WriteLine("Review list, exact detail and project link passed.");
+
+    var members=await Transfer.Api<IssueMember[]>(http,origin,key,root+"/members",default);
+    var member=members.First(m=>!m.pending);
+    var modelFile=(await Transfer.Api<Item>(http,origin,key,listing,default)).files!.FirstOrDefault(f=>f.name!.EndsWith(".ifc"));
+    var request=IssueDraft.Make("Kiểm tra từ Revit","Thử ảnh và cấu kiện","high",member,DateTime.Today.AddDays(3),view,modelFile);
+    var receiptIssue=await Transfer.Api<Issue>(http,origin,key,root+"/issues",default,request);
+    var persisted=await Transfer.Api<Issue>(http,origin,key,root+receiptIssue.Path(project.Id),default);
+    Check(request.Matches(persisted) && persisted.viewpoint!.snapshot==view.snapshot && persisted.assigneeUserId==member.userId);
+    Console.WriteLine("Assigned issue, date, camera, model version and snapshot persisted.");
 
     // Exercise the same endpoints as imported BCF topics on the disposable project.
     var sampleIssue=await Transfer.Api<Issue>(http,origin,key,root+"/issues",default,new IssueSample {

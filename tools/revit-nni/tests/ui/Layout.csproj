@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../ReviewTracking.cs" Link="ReviewTracking.cs" />
+    <Compile Include="../../IssueDraft.cs" Link="IssueDraft.cs" />
     <Compile Include="../../IssueProtocol.cs" Link="IssueProtocol.cs" />
     <Compile Include="../../Protocol.cs" Link="Protocol.cs" />
     <Compile Include="../../ProjectDialogs.cs" Link="ProjectDialogs.cs" />

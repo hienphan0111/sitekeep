@@ -35,6 +35,32 @@ internal static class Program {
             description="Kiểm tra cao độ tuyến ống trước khi phát hành bản vẽ phối hợp.",
             viewpoint=new IssueView{selection=["004I8pH5LcTuYPghlCtUx$"]}};
         var replies=new[]{new IssueComment{authorName="Phạm Hà",body="Đề nghị nhóm cơ điện kiểm tra khoảng hở.",createdAt="2026-12-21T02:00:00Z"}};
+        var member=new IssueMember{name="Nguyễn Minh An",userId=Guid.NewGuid().ToString(),email="an@example.test"};
+        var invited=new IssueMember{name="Chờ xác nhận",userId=Guid.NewGuid().ToString(),pending=true};
+        using var picture=ExampleView();
+        using(var back=new NewIssueDialog(project,"3D",[member],[files[0]]){Opacity=0}) {
+            var due=new DateTime(2027,2,3);
+            bool returned=false;
+            back.VisibleChanged+=(_,_)=>{
+                if(!back.Visible)return;
+                back.BeginInvoke(new Action(()=>{
+                    if(!returned) {
+                        back.Subject.Text="Kiểm tra";
+                        back.Assignee.SelectedIndex=1;
+                        back.Model.SelectedIndex=1;
+                        back.Due.Value=due;
+                        back.Due.Checked=true;
+                    } else {
+                        Console.WriteLine($"Reopened assignment {back.Assignee.SelectedIndex}, model {back.Model.SelectedIndex}, deadline {back.Due.Checked} {back.Due.Value:d}");
+                    }
+                    back.Next.PerformClick();
+                }));
+            };
+            if(back.ShowDialog()!=DialogResult.OK)throw new Exception("Draft cancelled");
+            returned=true;
+            if(back.ShowDialog()!=DialogResult.OK || back.Deadline!=due || back.Due.Value.Date!=due ||
+               back.Assignee.SelectedIndex!=1 || back.Model.SelectedIndex!=1)throw new Exception("Issue draft lost when returning from preview");
+        }
         int scenarios=0;
         foreach(int dpi in new[]{96,120,144,168,192}) {
             foreach(var bounds in new[]{new Rectangle(0,0,2560,1440),new Rectangle(0,0,1280,720),new Rectangle(0,0,1024,768)}) {
@@ -42,6 +68,11 @@ internal static class Program {
                     using(form) {
                         form.Opacity=0;
                         form.Show();
+                        if(form is NewIssueDialog draft) {
+                            if(draft.Due.Checked)throw new Exception("Unexpected initial deadline");
+                            draft.Due.Value=new DateTime(2027,2,3);
+                            draft.Due.Checked=true;
+                        }
                         form.Fit(bounds,dpi);
                         if(args.Length==1 && dpi==144 && bounds.Width==2560) Render(form,args[0],id);
                         if(!bounds.Contains(form.Bounds)) throw new Exception(id+" outside "+bounds);
@@ -68,6 +99,13 @@ internal static class Program {
                         if(form is ReceiptDialog receipt && (receipt.Next.Enabled!=(id=="receipt") ||
                             receipt.Next.Focused || ((Button)receipt.CancelButton!).DialogResult!=DialogResult.Cancel))
                             throw new Exception("Unsafe review action");
+                        if(form is NewIssueDialog create) {
+                            if(!create.Next.Enabled || create.Assignee.Items.Count!=2 || create.Model.Items.Count!=2 ||
+                                create.Assignee.SelectedItem!=member || create.Model.SelectedItem!=files[0] || !create.Due.Checked)
+                                throw new Exception("Issue draft fields changed");
+                            create.Subject.Text="  ";
+                            if(create.Next.Enabled)throw new Exception("Blank issue title");
+                        }
                         if(form is IssueListDialog board) {
                             board.Query.Text="zzz";
                             if(board.Next.Enabled || board.Selected!=null)throw new Exception("Stale issue");
@@ -154,6 +192,16 @@ internal static class Program {
                 Verify("track",tracker);
                 Verify("track-empty",new TrackingDialog(project));
                 Verify("track-detail",new DecisionDialog(project,completed));
+                var create=new NewIssueDialog(project,"Góc nhìn 3D · 2 cấu kiện",[member,invited],[files[0]]);
+                if(create.Next.Enabled || create.Due.Checked || create.Assignee.SelectedIndex!=0 || create.Model.SelectedIndex!=0)
+                    throw new Exception("Unexpected assignment or link");
+                create.Subject.Text=issue.title;
+                create.Details.Text=issue.description;
+                create.Assignee.SelectedIndex=1;
+                create.Model.SelectedIndex=1;
+                create.Priority.SelectedIndex=2;
+                Verify("new-issue",create);
+                Verify("new-issue-preview",new IssuePreviewDialog(project,issue.title!,"Ưu tiên cao   ·   Nguyễn Minh An   ·   03/02/2027\n2 cấu kiện   ·   "+Code+".ifc   ·   V1",issue.description!,picture));
                 var issues=new IssueListDialog(project);
                 issues.LoadRows([issue],false);
                 Verify("issues",issues);
@@ -189,6 +237,28 @@ internal static class Program {
         if(!large.Next.Enabled)throw new Exception("Failed to update selection");
         Console.WriteLine("Review selection limit passed.");
         TestProgress();
+    }
+
+    // Synthetic view for sizing the preview without accessing a user's model.
+    static Bitmap ExampleView() {
+        var image=new Bitmap(840,360);
+        using var g=Graphics.FromImage(image);
+        g.Clear(Color.FromArgb(242,246,250));
+        g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        using var grid=new Pen(Color.FromArgb(212,224,235),1);
+        for(int x=-1000;x<2000;x+=90) {
+            g.DrawLine(grid,x,0,x+860,360);
+            g.DrawLine(grid,x,0,x-860,360);
+        }
+        void Beam(int x,int y,int dx,int dy,int depth,Brush top,Brush side) {
+            g.FillPolygon(side,new Point[]{new(x,y),new(x+dx,y+dy),new(x+dx,y+dy+depth),new(x,y+depth)});
+            g.FillPolygon(top,new Point[]{new(x,y),new(x+dx,y+dy),new(x+dx-65,y+dy-28),new(x-65,y-28)});
+        }
+        Beam(88,290,740,-310,62,Brushes.LightSteelBlue,Brushes.SlateGray);
+        Beam(85,65,760,319,42,Brushes.DeepSkyBlue,Brushes.SteelBlue);
+        using var highlight=new Pen(Color.DarkOrange,5);
+        g.DrawEllipse(highlight,306,112,157,135);
+        return image;
     }
 
     static void TestProgress() {

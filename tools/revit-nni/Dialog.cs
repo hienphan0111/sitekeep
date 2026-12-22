@@ -176,6 +176,28 @@ internal class Dialog : F.Form {
         });
         return box;
     }
+    protected F.DateTimePicker OptionalDate(string name) {
+        var caption=Caption(name);
+        var picker=Put(new F.DateTimePicker{Format=F.DateTimePickerFormat.Custom,CustomFormat="dd/MM/yyyy",
+            ShowCheckBox=true,Checked=false,AccessibleName=name});
+        rows.Add((y,width)=>{
+            int top=PlaceLabel(caption,MarginX,y,width)+Px(4);
+            picker.SetBounds(MarginX,top,width,picker.PreferredHeight);
+            return picker.Bottom;
+        });
+        return picker;
+    }
+
+    protected void ViewImage(Image picture) {
+        var preview=Put(new F.PictureBox{Image=picture,SizeMode=F.PictureBoxSizeMode.Zoom,
+            BackColor=Color.FromArgb(239,244,249),AccessibleName="Ảnh góc nhìn 3D"});
+        rows.Add((y,width)=>{
+            int height=Math.Min(Px(268),Math.Max(Px(126),(int)(width*(double)picture.Height/picture.Width)));
+            preview.SetBounds(MarginX,y,width,height);
+            return preview.Bottom;
+        });
+    }
+
     public F.TextBox Field(string label,string value) {
         var name=Caption(label);
         var box=Input(label,value);
