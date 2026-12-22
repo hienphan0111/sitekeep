@@ -2,7 +2,7 @@
 
 ## Mở báo cáo
 
-1. Vào **Phối hợp → BIM 5D**. Chọn tệp IFC và **Phiên bản** cần tính.
+1. Vào **BIM 5D → Khối lượng IFC**. Chọn tệp IFC và **Phiên bản** cần tính.
 2. Chọn **Chỉ bản đang chọn** ở mục **So với** khi bóc riêng một phiên bản. Để tính chênh lệch, chọn phiên bản cũ hơn của cùng tệp ở **So với**.
 3. Bấm **Bóc khối lượng**. Nếu máy chủ đang lập lại chỉ mục IFC, trang sẽ thử lại tự động trong vài phút.
 
@@ -10,7 +10,7 @@ Quản trị viên dự án có thể cấu hình đơn giá, cấp quyền xem 
 
 ## Nhập đơn giá và ánh xạ IFC
 
-Quản trị viên mở **Đơn giá và ánh xạ IFC**. Danh mục công tác, quy tắc IFC và danh sách người xem dùng chung cho dự án. **Ngân sách và các gán riêng chỉ áp dụng cho các phiên bản của tệp IFC đang chọn.**
+Quản trị viên mở **Đơn giá và ánh xạ IFC**. Bấm **Lấy từ dự toán** để chuyển giá từ [dự toán và báo giá](NNI_ESTIMATE.vi.md). Danh mục công tác, quy tắc IFC và danh sách người xem dùng chung cho dự án. **Ngân sách và các gán riêng chỉ áp dụng cho các phiên bản của tệp IFC đang chọn.**
 
 1. Trong **Đơn giá**, chọn **Thêm công tác** hoặc **Tạo mã từ lớp IFC**. Rà lại tên, đơn vị và mã được gợi ý. Nhập nguồn để người kiểm tra có thể đối chiếu.
 2. Trong **Quy tắc IFC**, chọn mã công tác cho từng lớp. Có thể giới hạn theo loại cấu kiện, vật liệu hoặc cả hai. Quy tắc có nhiều điều kiện khớp hơn được ưu tiên.
