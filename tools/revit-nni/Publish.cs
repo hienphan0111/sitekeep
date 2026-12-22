@@ -1,5 +1,4 @@
 using System.IO;
-using System.Security.Cryptography;
 using Autodesk.Revit.DB;
 using F=System.Windows.Forms;
 
@@ -84,9 +83,7 @@ internal static class Publish {
     private static string Prepare(Document? doc,Output item,string dir) {
         var path=Path.Combine(dir,item.Name);
         if(item.Local!=null) {
-            using var source=new FileStream(item.Local,FileMode.Open,FileAccess.Read,FileShare.Read);
-            using var copy=File.Create(path);
-            source.CopyTo(copy);
+            SavedFile.CopyVerified(item.Local,path);
             return path;
         }
         var stem=Path.GetFileNameWithoutExtension(item.Name);
@@ -154,7 +151,7 @@ internal static class Publish {
             sending=true;
             foreach(var item in items) {
                 current=item.Name;
-                if(pinned?.latest?.sha256!=null && Digest(item.Prepared!)==pinned.latest.sha256.ToLowerInvariant())
+                if(pinned?.latest?.sha256!=null && SavedFile.Digest(item.Prepared!)==pinned.latest.sha256.ToLowerInvariant())
                     throw new InvalidDataException("Nội dung trùng phiên bản hiện tại. Không tạo phiên bản mới.");
                 var v=s.Upload(item.Prepared!,item.Name,codes,item.Expected);
                 completed.Add(item.Name+"  ·  V"+v);
@@ -170,11 +167,5 @@ internal static class Publish {
         }
         Dialog.Tell($"Đã gửi {completed.Count} tệp tới {s.Destination}\n"+string.Join("\n",completed.Take(15))+
             (completed.Count>15?"\nXem toàn bộ kết quả trong Hồ sơ.":""));
-    }
-
-    public static string Digest(string path) {
-        using var hash=SHA256.Create();
-        using var stream=File.OpenRead(path);
-        return BitConverter.ToString(hash.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
     }
 }

@@ -45,6 +45,23 @@ if(args.Length==1 && args[0]=="--artifacts") {
         Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + seven commands");
     }
 }
+// Revit keeps an open write handle even when the project was saved.
+var tempDir = Directory.CreateTempSubdirectory("nni-open-model-");
+try {
+    var modelPath = Path.Combine(tempDir.FullName, "model.rvt");
+    var savedCopy = Path.Combine(tempDir.FullName, "saved.rvt");
+    using var writer = new FileStream(modelPath, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
+    writer.Write(Encoding.UTF8.GetBytes("saved model"));
+    writer.Flush();
+    SavedFile.CopyVerified(modelPath, savedCopy);
+    Check(File.ReadAllText(savedCopy) == "saved model");
+    Check(SavedFile.Digest(modelPath) == SavedFile.Digest(savedCopy));
+    writer.WriteByte(42);
+    writer.Flush();
+    Check(SavedFile.Digest(modelPath) != SavedFile.Digest(savedCopy));
+    Console.WriteLine("Snapshot of a model held open for writing passed.");
+} finally { tempDir.Delete(true); }
+
 var handler = new Capture();
 using var client = new HttpClient(handler);
 using var file = new MemoryStream(Encoding.UTF8.GetBytes("ISO-10303-21;"));
@@ -85,8 +102,13 @@ if (args.Length == 3 && args[0]=="--fixture") {
     Plan.Check(valid,input.names);
     Check(valid.preflight!.state=="wip");
     async Task<int> Push(string expected) {
-        using var bytes = File.OpenRead(args[2]);
-        return await Transfer.Send(http,endpoint,key,name,bytes,default,input.codes,expected);
+        var staging = Directory.CreateTempSubdirectory("nni-test-upload-");
+        try {
+            var copy = Path.Combine(staging.FullName, name);
+            SavedFile.CopyVerified(args[2], copy);
+            using var bytes = File.OpenRead(copy);
+            return await Transfer.Send(http,endpoint,key,name,bytes,default,input.codes,expected);
+        } finally { staging.Delete(true); }
     }
     Check(await Push("new")==1);
     var first = (await Transfer.Api<Item>(http,origin,key,listing,default)).files!;

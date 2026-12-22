@@ -13,7 +13,7 @@
 | Lệnh | Cách dùng |
 | --- | --- |
 | Kết nối | Khóa chỉ dùng trong bộ nhớ của phiên Revit. Chọn **Ngắt kết nối** trước khi bàn giao máy. Thu hồi khóa trong CDE sau khi dùng xong. |
-| Xuất mô hình | Chọn IFC4, RVT hoặc cả hai. IFC xuất từ mô hình đang mở. RVT là bản đã lưu trên đĩa. Hãy lưu trước khi gửi. Với mô hình chia sẻ công việc, chỉ dùng bản local. Không hỗ trợ RVT trên đám mây, Revit Server hay tệp trung tâm trực tiếp. |
+| Xuất mô hình | Chọn IFC4, RVT hoặc cả hai. IFC xuất từ mô hình đang mở. RVT là bản đã lưu trên đĩa. Hãy lưu trước khi gửi. Publisher đọc được tệp đang mở, tạo bản sao riêng và đối chiếu SHA-256 với tệp nguồn. Nếu nội dung thay đổi trong lúc sao chép, hãy chờ lưu xong rồi thử lại. Với mô hình chia sẻ công việc, chỉ dùng bản local. Không hỗ trợ RVT trên đám mây, Revit Server hay tệp trung tâm trực tiếp. |
 | Xuất bản vẽ | Chọn các tờ in được và PDF, DWG hoặc cả hai. Sửa mã từng tờ trong bảng. Mỗi định dạng tạo một tệp cho mỗi tờ. DWG gộp view và dừng nếu cần gửi thêm tệp phụ, chẳng hạn ảnh liên kết. |
 | ISO 19650 | Kiểm tra tên theo quy tắc đã cấu hình, trạng thái thư mục, Suitability và Revision. Nếu chưa cấu hình tiêu chuẩn đặt tên, phần tên chỉ được kiểm tra ký tự cơ bản. Máy chủ còn kiểm tra mã trùng, khóa tệp và thuộc tính bắt buộc khi nhận tệp. |
 | Đồng bộ | Chọn phiên bản hiện tại và một tệp cùng tên trên máy. So sánh SHA-256. Nếu khác, xác nhận để tạo phiên bản mới từ máy lên CDE. Lệnh không tải xuống, ghi đè RVT trên máy hoặc đồng bộ với Revit Central. |

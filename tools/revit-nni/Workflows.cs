@@ -28,7 +28,7 @@ internal static class Workflows {
         if(picker.ShowDialog()!=F.DialogResult.OK)throw new OperationCanceledException();
         if(!string.Equals(Path.GetFileName(picker.FileName),name,StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Tệp trên máy phải có cùng tên với hồ sơ đã chọn.");
-        var hash=Dialog.Wait("So sánh nội dung",ct=>Task.Run(()=>Publish.Digest(picker.FileName),ct));
+        var hash=Dialog.Wait("So sánh nội dung",ct=>Task.Run(()=>SavedFile.Digest(picker.FileName),ct));
         if(string.Equals(hash,selected.latest!.sha256,StringComparison.OrdinalIgnoreCase)) {
             Dialog.Tell($"Nội dung trùng V{selected.currentVersion}. Không tạo phiên bản mới.");
             return;

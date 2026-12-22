@@ -1,10 +1,41 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace NniCde;
+
+// Revit retains write access to the saved RVT. Read through that handle sharing
+// policy, then compare the private copy with a second read before any upload.
+internal static class SavedFile {
+    private static FileStream Open(string path) =>
+        new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+    private static string Hash(Stream stream) {
+        using var sha = SHA256.Create();
+        return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+    }
+
+    public static string Digest(string path) {
+        using var file = Open(path);
+        return Hash(file);
+    }
+
+    public static void CopyVerified(string path, string destination) {
+        using var source = Open(path);
+        var modified = File.GetLastWriteTimeUtc(path);
+        var length = source.Length;
+        using var copy = new FileStream(destination, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+        source.CopyTo(copy);
+        copy.Position = 0;
+        source.Position = 0;
+        if (length == 0 || copy.Length != length || Hash(copy) != Hash(source) ||
+            source.Length != length || File.GetLastWriteTimeUtc(path) != modified)
+            throw new InvalidDataException("Tệp trống hoặc đã thay đổi khi tạo bản sao. Hãy lưu xong rồi thử lại.");
+    }
+}
 
 // Small projections of the REST responses. Use the platform serializer on both CLR generations.
 [DataContract]
