@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IfcScanModel, IfcScanPair } from "@sitekeep/shared";
-import { disciplineFor, groupPairs, pairViewpoint, matchKey } from "../../src/features/coordination/ifc-scan";
+import { compareScans, compatibleScans, issueKey, summarizeRows, disciplineFor, groupPairs, pairViewpoint, matchKey } from "../../src/features/coordination/ifc-scan";
 
 const models: IfcScanModel[] = ["MEP", "A", "S"].map((discipline, i) => ({
   discipline: discipline as IfcScanModel["discipline"], fileId: "f" + i, versionId: "v" + i, version: 1, fileName: i + ".ifc",
@@ -29,5 +29,35 @@ describe("IFC coordination", () => {
     expect(matchKey(view)).toEqual(matchKey(pairViewpoint(models, { ...hit, a: hit.b, b: hit.a })));
     expect(matchKey(view)).not.toEqual(matchKey({ ...view, fileVersionIds: ["v0", "new"] }));
     expect(matchKey(view)).not.toEqual(matchKey({ ...view, selection: ["g1", "g0"] }));
+  });
+});
+
+describe("IFC scan lifecycle", () => {
+  const make = (id: string, pairs: IfcScanPair[], list = models) => ({
+    id, models: list, pairs, count: pairs.length, status: "done" as const, createdAt: "2026-01-0" + id,
+    type: "clearance" as const, toleranceMm: 50, watching: false, autoSourceId: null, canWatch: true, error: null,
+  });
+  const old = make("1", [hit, { ...hit, b: side(2) }]);
+  const current = make("2", [{ ...hit, a: side(1), b: side(0) }, { ...hit, a: side(1), b: side(2) }],
+    models.map(m => ({ ...m, versionId: m.versionId + "new" })));
+  it("classifies changed versions and keeps the original viewer indices for resolved pairs", () => {
+    const rows = compareScans(current, old);
+    expect(rows.map(r => [r.state, r.report.id, r.index])).toEqual([["persisting","2",0],["added","2",1],["resolved","1",1]]);
+    expect(compareScans(make("3", []), old).every(r => r.state === "resolved")).toBe(true);
+    expect(compareScans(old, null).every(r => r.state === "baseline")).toBe(true);
+    expect(issueKey(pairViewpoint(models,hit),new Map(models.map(m => [m.versionId,m.fileId])))).toBe(rows[0]?.key);
+  });
+  it("does not compare different rules, newer reports, failed scans or unrelated files", () => {
+    expect(compatibleScans(current, [old, current, make("3", []), { ...old, toleranceMm: 10 },
+      { ...old, status: "failed" }, { ...old, type: "hard" }, { ...old, models: models.slice(1) }])).toEqual([old]);
+  });
+  it("separates the geometric status from actual Issue closure and overdue dates", () => {
+    const stats = summarizeRows([
+      { unit: "MEP", discipline: "A × M", issue: { status: "closed", dueDate: "2025-12-22" } },
+      { unit: "MEP", discipline: "A × M", issue: { status: "open", dueDate: "2025-12-22" } },
+      { unit: "-", discipline: "A × S", issue: undefined },
+    ], "2026-01-01");
+    expect(stats.byUnit.get("MEP")).toEqual({ total: 2, linked: 2, closed: 1, overdue: 1 });
+    expect(stats.byDiscipline.get("A × S")?.linked).toBe(0);
   });
 });

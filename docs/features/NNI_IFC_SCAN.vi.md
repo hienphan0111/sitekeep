@@ -19,11 +19,28 @@ Ngưỡng nhập bằng mm, tối đa 10.000 mm. Khoảng hở yêu cầu phải
 - Chọn nhóm bộ môn, ví dụ **Kiến trúc × Cơ điện**. Mỗi kết quả có tên, lớp IFC, mã GlobalId của hai cấu kiện và tọa độ XYZ theo trục IFC, đơn vị mét.
 - Bấm **Xem 3D** để mở đúng hai phiên bản, cô lập và tô màu cặp cấu kiện. Có thể bỏ chọn **Chỉ hiện hai cấu kiện này** để xem xung quanh. Bấm **Về báo cáo** để tiếp tục.
 - Chọn **Tạo vấn đề**. Kiểm tra tiêu đề, mô tả, người phụ trách, hạn xử lý và mức ưu tiên trước khi bấm **Tạo**. Vấn đề lưu góc nhìn, hai phiên bản IFC và các GlobalId. Nội dung vấn đề được chia sẻ trong dự án và có thể phát sinh thông báo cho người nhận. Xóa chi tiết nhạy cảm khỏi mô tả trước khi gửi.
-- Khi mở lại, báo cáo tìm vấn đề đã có theo nhãn `NNI-IFC`, hai mã phiên bản và mã cấu kiện tương ứng. Nếu hai người cùng tạo trước khi làm mới, vẫn có thể có bản trùng. Trong Revit, dùng **NNI-CDE → Vấn đề BCF**. Nếu một GlobalId xuất hiện ở nhiều vị trí liên kết, kiểm tra đúng vị trí trong mô hình phối hợp.
-- Khi nhận phiên bản mới, chạy lại cùng chế độ và cùng ngưỡng để so sánh. Báo cáo cũ giữ nguyên phiên bản cũ. Việc tải tệp lên chưa tự chạy lại kiểm tra hoặc đóng vấn đề.
+- Từ báo cáo, hệ thống nhận diện vấn đề đã tạo theo nhãn `NNI-IFC` cùng cặp mã tệp và GlobalId. Giữ nguyên nhãn và góc nhìn gốc để tái sử dụng liên kết qua các phiên bản. Nếu hai người cùng tạo một vấn đề, máy chủ trả về số vấn đề đã có cho người gửi sau. Mở lại báo cáo để kiểm tra. Trong Revit, dùng **NNI-CDE → Vấn đề BCF** để xem góc nhìn ban đầu.
+
+## Theo dõi phiên bản và tiến độ
+
+1. Quản trị viên dự án mở một lần kiểm tra thành công trên các phiên bản hiện hành rồi bấm **Tự quét khi có phiên bản mới**. Mỗi tổ hợp tệp, kiểu kiểm tra và ngưỡng chỉ có một cấu hình đang theo dõi. Chọn **Dừng tự quét** tại báo cáo gốc để dừng cho lần tiếp theo. Các lần đã chạy và các tác vụ đã xếp hàng vẫn được giữ.
+2. Khi NNI-CDE lập chỉ mục thành công cho phiên bản IFC mới nhất của một tệp đang theo dõi, máy chủ dùng phiên bản hiện hành của tất cả tệp trong nhóm để chạy lại. Máy chủ giữ bộ môn, chế độ và ngưỡng của báo cáo gốc. Tài khoản bật theo dõi cần còn hoạt động, còn quyền quản trị và xem các tệp. Kiểm tra trạng thái lập chỉ mục và quyền nếu không thấy lần chạy mới. Trong **Lịch sử kiểm tra**, mở dòng **Tự động** rồi dùng liên kết **Cấu hình theo dõi** để về báo cáo gốc.
+3. **So sánh với** mặc định chọn lần thành công gần nhất trước đó trong lịch sử có cùng tệp, kiểu kiểm tra và ngưỡng. Chọn một mốc khác hoặc **Xem riêng lần này**. Phần mềm so sánh theo cặp mã tệp và GlobalId, không phụ thuộc thứ tự nạp mô hình. Nếu phần mềm xuất IFC đổi GlobalId, một cấu kiện có thể được ghi nhận là cũ đã mất và mới phát sinh.
+4. Bấm thẻ thay đổi hoặc tên bộ môn và đơn vị để lọc danh sách. Có thể kết hợp các điều kiện. Nút **Tất cả** bỏ bộ lọc. **Làm mới** cập nhật thông tin vấn đề sau khi giao việc hoặc đổi trạng thái.
+
+| Nhóm | Ý nghĩa |
+| --- | --- |
+| Mới phát sinh | Chỉ có ở lần hiện tại. |
+| Còn tồn tại | Có ở cả hai lần, kể cả khi độ xuyên hoặc khoảng hở thay đổi. |
+| Không còn va chạm | Chỉ có ở mốc cũ. **Xem 3D bản cũ** mở lại hai phiên bản trước. Cần xác minh trước khi đóng vấn đề. |
+| Mốc ban đầu | Đang xem riêng một lần kiểm tra. |
+
+**Tiến độ xử lý** tính trên toàn bộ các cặp trong hai lần kiểm tra, mỗi cặp khớp chỉ tính một lần. Đơn vị lấy từ đơn vị được giao, sau đó từ đơn vị của người phụ trách. Quá hạn gồm vấn đề chưa đóng có hạn trước ngày hiện tại trên máy người xem. Việc biến mất khỏi mô hình không tự đóng vấn đề. Khi vấn đề đã đóng nhưng va chạm quay lại, hãy mở vấn đề cũ để quyết định xử lý tiếp.
+
+**Xuất Excel** tải bảng chi tiết. **In / Lưu PDF** mở bản xem trước, bấm lần nữa và chọn lưu PDF trên khổ A4 ngang. Hai bản xuất đều chứa toàn bộ nhóm kể cả khi đang lọc. Trong bản in, số trong ngoặc vuông chỉ thứ tự tệp ở dòng hiện tại hoặc dòng so sánh. Chia báo cáo theo bộ môn nếu trình duyệt gặp khó khăn với nhiều nghìn dòng.
 
 ## Phạm vi và vận hành
 
 - Tính năng đọc IFC có hình học và GlobalId. Chưa kiểm tra va chạm trong cùng một tệp, chưa tự ghép mô hình khác gốc bằng IfcMapConversion. Nên xuất cùng hệ tọa độ từ Revit. Tệp RVT cần xuất IFC trước.
-- Mỗi lần quét giới hạn 100.000 cấu kiện, 5 triệu tam giác, 500.000 cặp cần tính chi tiết, 5.000 kết quả và 5 phút cho bộ tính. Khi vượt giới hạn, chia theo khu vực, tầng hoặc bộ môn rồi chạy lại. Lịch sử xét 100 lần kiểm tra gần nhất của dự án và chỉ hiển thị báo cáo khi người dùng còn quyền xem toàn bộ tệp nguồn.
-- Cập nhật cả máy chủ, thư viện dùng chung và web. Sao lưu cơ sở dữ liệu trước khi nâng cấp. Chạy `npm run build` và khởi động lại bằng `.\tools\start-vi.ps1` trên Windows. Lần khởi động đầu áp dụng migration `0087_nni_ifc_scans` để thêm bảng lưu báo cáo. Dùng cùng thư mục dữ liệu đã cấu hình cho máy chủ. Không cần cài lại Publisher.
+- Mỗi lần quét giới hạn 100.000 cấu kiện, 5 triệu tam giác, 500.000 cặp cần tính chi tiết, 5.000 kết quả và 5 phút cho bộ tính. Khi vượt giới hạn, chia theo khu vực, tầng hoặc bộ môn rồi chạy lại. Lịch sử xét 100 lần kiểm tra gần nhất của dự án cùng các báo cáo gốc đang theo dõi và chỉ hiển thị báo cáo khi người dùng còn quyền xem toàn bộ tệp nguồn.
+- Cập nhật cả máy chủ, thư viện dùng chung và web. Sao lưu cơ sở dữ liệu trước khi nâng cấp. Chạy `npm run build` và khởi động lại bằng `.\tools\start-vi.ps1` trên Windows. Lần khởi động đầu áp dụng migration `0087_nni_ifc_scans` và `0088_ifc_lifecycle` nếu chưa có. Việc theo dõi tự động mặc định tắt. Dùng cùng thư mục dữ liệu đã cấu hình cho máy chủ. Không cần cài lại Publisher.

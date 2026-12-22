@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { IFC_DISCIPLINES, type IfcScanInput, type IfcScanReport, type IfcScanSummary, type IfcScanPair, type IfcDiscipline } from "@sitekeep/shared";
+import { IFC_DISCIPLINES, type IfcScanInput, type IfcScanSummary, type IfcDiscipline } from "@sitekeep/shared";
 import { api, formatDate } from "../../../shared/api/api";
 import { useLoad, useProject } from "../../../app/context/project";
 import { LoadingIndicator } from "../../../shared/ui/LoadingIndicator";
-import { NewIssueDialog } from "./NewIssueDialog";
-import { disciplineFor, groupPairs, matchKey, pairViewpoint } from "../ifc-scan";
+import { ScanLifecycle } from "./ScanLifecycle";
+import { disciplineFor } from "../ifc-scan";
 import "./ifc-scans.css";
 
 const empty = { versionId: "", discipline: "Other" as IfcDiscipline };
@@ -95,7 +95,7 @@ function ScanForm() {
     {history.error && <p className="error">{history.error}</p>}
     {history.data?.length === 0 && <p className="muted">{t("scan.noHistory")}</p>}
     {history.data?.map(r => <Link className="card scan-history" key={r.id} to={path + "/" + r.id}>
-      <span><strong>{t(`scan.${r.type}`)} · {t("scan.threshold", { mm: r.toleranceMm })}</strong> · {formatDate(r.createdAt)}
+      <span>{r.watching && <span className="badge ok">{t("scan.tracked")}</span>} {r.autoSourceId && <span className="badge info">{t("scan.automatic")}</span>} <strong>{t(`scan.${r.type}`)} · {t("scan.threshold", { mm: r.toleranceMm })}</strong> · {formatDate(r.createdAt)}
         <small>{r.models.map(m => m.fileName + " V" + m.version).join(" × ")}</small></span>
       <span className={"badge " + (r.status === "failed" ? "danger" : "info")}>{r.status === "done" ? t("scan.count", { n: r.count }) : t(`run.${r.status}`)}</span>
     </Link>)}
@@ -118,70 +118,7 @@ function Report({ id }: { id: string }) {
       </div>
       {pending(row) && <p role="status">{t("scan.working")}</p>}
       {row.error && <p className="error" role="alert">{row.error}</p>}
-      {row.status === "done" && (row.count ? <Pairs report={row} /> : <p role="status">{t("scan.none")}</p>)}
+      {row.status === "done" && <ScanLifecycle report={row} />}
     </>}
-  </>;
-}
-
-function Pairs({ report }: { report: IfcScanReport }) {
-  const { t, i18n } = useTranslation("coordination");
-  const project = useProject();
-  const { models, pairs } = report;
-  const groups = useMemo(() => groupPairs(models, pairs), [report]);
-  const [active, setActive] = useState(0);
-  const [limit, setLimit] = useState(40);
-  const [creating, setCreating] = useState<IfcScanPair | null>(null);
-  const issues = useLoad(() => api.issues(project.id), [project.id]);
-  const linked = useMemo(() => new Map((issues.data ?? []).flatMap(i =>
-    i.labels?.includes("NNI-IFC") && i.viewpoint ? [[matchKey(i.viewpoint), i] as const] : [])), [issues.data]);
-  function measure(pair: IfcScanPair) {
-    const distance = (Math.abs(pair.distance) * 1000).toLocaleString(i18n.language, { maximumFractionDigits: 2 });
-    return pair.distance === 0 ? t("scan.touch") : t(pair.distance < 0 ? "scan.depth" : "scan.gap", { distance });
-  }
-  function label(side: IfcScanPair["a"]) {
-    return side.name || side.ifcClass;
-  }
-  function detail(side: IfcScanPair["a"]) {
-    const model = models[side.model]!;
-    return [model.fileName + " V" + model.version, side.ifcClass, side.storey, side.system, side.globalId].filter(Boolean).join(" · ");
-  }
-  const group = groups[active]!;
-  return <>
-    <h2>{t("scan.count", { n: pairs.length })}</h2>
-    <div className="row wrap scan-groups" role="group" aria-label={t("scan.discipline")}>
-      {groups.map((g, i) => <button key={i} aria-pressed={active === i} className={active === i ? "primary" : ""}
-        onClick={() => { setActive(i); setLimit(40); }}>
-        {g.disciplines.map(d => t(`scan.${d}`)).join(" × ")} · {g.indices.length}
-      </button>)}
-    </div>
-    {issues.error && <p className="error">{issues.error}</p>}
-    {group.indices.slice(0, limit).map(index => {
-      const pair = pairs[index]!;
-      const view = pairViewpoint(models, pair);
-      const issue = linked.get(matchKey(view));
-      const params = new URLSearchParams({ v: view.fileVersionIds.join(","), scan: report.id, pair: String(index) });
-      return <article className="card scan-pair" key={index}>
-        <div><strong>#{index + 1}</strong><span className={"badge " + (pair.distance < 0 ? "danger" : "warn")}>{measure(pair)}</span>
-          <small>XYZ · {pair.point.map(n => n.toFixed(3)).join(" / ")} m</small></div>
-        <div>{[pair.a, pair.b].map(side => <div key={side.model} className="scan-side">
-          <strong>{label(side)}</strong><small>{detail(side)}</small>
-        </div>)}</div>
-        <div className="row wrap">
-          <Link className="btn" to={`/projects/${project.id}/viewer?${params}`}>{t("scan.open3d")}</Link>
-          {issue ? <Link className="btn" to={`/projects/${project.id}/issues/${issue.id}`}>#{issue.number} · {issue.assigneeName || issue.title}</Link>
-            : <button className="primary" disabled={!issues.data || !!issues.error} onClick={() => setCreating(pair)}>{t("scan.issue")}</button>}
-        </div>
-      </article>;
-    })}
-    {group.indices.length > limit && <button onClick={() => setLimit(limit + 40)}>{t("scan.more")}</button>}
-    {creating && <NewIssueDialog
-      initialTitle={`[IFC] ${label(creating.a)} × ${label(creating.b)}`.slice(0, 300)}
-      scan={{
-        description: [measure(creating), detail(creating.a), detail(creating.b), "XYZ (m) " + creating.point.map(n => n.toFixed(3)).join(" / ")].join("\n").slice(0, 10000),
-        viewpoint: pairViewpoint(models, creating), labels: ["NNI-IFC", group.disciplines.join("-")],
-      }}
-      onClose={() => setCreating(null)}
-      onCreated={issue => { issues.setData(old => [issue, ...(old ?? [])]); setCreating(null); }}
-    />}
   </>;
 }

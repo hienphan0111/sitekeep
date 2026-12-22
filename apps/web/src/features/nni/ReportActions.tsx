@@ -8,8 +8,8 @@ import { label } from "../../i18n";
 import { sheetFor, type Table } from "./report";
 import "./report.css";
 
-type Props = {title: string; headers: string[]; rows: Table; info?: string; wide?: boolean};
-function Report({title,headers,rows,info,wide}: Props) {
+type Props = {title: string; headers: string[]; rows: Table; info?: string; wide?: boolean; printRows?: Table; widths?: number[]};
+export function Report({title,headers,rows,info,wide,printRows,widths}: Props) {
   const {t}=useTranslation("works",{keyPrefix:"nni"});
   const project=useProject();
   const [open,setOpen]=useState(false);
@@ -43,8 +43,10 @@ function Report({title,headers,rows,info,wide}: Props) {
         <header><strong>NNI-CDE</strong> · {stamp}</header>
         <h2>{title}</h2>
         {info && <p>{info}</p>}
-        <table className={wide?"nni-wide":""}><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
-          <tbody>{rows.map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody>
+        <table className={wide?"nni-wide":""}>
+          {widths && <colgroup>{widths.map((w,i) => <col key={i} style={{width: w+"%"}} />)}</colgroup>}
+          <thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
+          <tbody>{(printRows ?? rows).map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody>
         </table>
         <footer><b>{t("prepared")}</b><b>{t("verified")}</b></footer>
       </div>

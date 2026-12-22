@@ -27,3 +27,29 @@
   .ifc-scans .scan-line label:first-child { grid-column: 1/-1; }
   .ifc-scans .scan-history { flex-wrap: wrap; }
 }
+
+.ifc-scans .scan-watch { align-items: center; margin-bottom: 14px; }
+.ifc-scans .scan-watch label { flex: 1 1 360px; }
+.ifc-scans .scan-watch select { display: block; max-width: 100%; width: 100%; margin-top: 4px; text-overflow: ellipsis; }
+.ifc-scans .scan-tools { gap: 8px; align-items: center; margin: 16px 0 12px; }
+.ifc-scans .scan-tools h2 { margin: 0; }
+.scan-metrics, .scan-breakdowns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)); gap: 10px; }
+.ifc-scans .scan-metrics > * { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 9px; text-align: left; }
+.ifc-scans .scan-metrics button { box-shadow: none; border-left: 4px solid var(--primary); white-space: normal; }
+.ifc-scans .scan-metrics [data-state=added] { border-left-color: #d95244; }
+.ifc-scans .scan-metrics [data-state=persisting] { border-left-color: #cc8505; }
+.ifc-scans .scan-metrics [data-state=resolved] { border-left-color: #138265; }
+.ifc-scans .scan-metrics [aria-pressed=true] { outline: 2px solid var(--primary); }
+.scan-metrics b { font-size: 23px; line-height: 1; }
+.scan-metrics progress { width: 100%; accent-color: #138265; }
+.scan-breakdowns { margin: 14px 0; grid-template-columns: repeat(auto-fit,minmax(min(475px,100%),1fr)); }
+.ifc-scans .scan-breakdown { min-width: 0; overflow: auto; padding: 0; }
+.ifc-scans .scan-breakdown :is(th,td) { padding: 10px 8px; white-space: normal; font-size: 12px; text-align: center; }
+.ifc-scans .scan-breakdown :is(th,td):first-child { text-align: left; width: 37%; }
+.ifc-scans .scan-breakdown button { white-space: normal; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
+.ifc-scans .scan-pair[data-state=resolved] { border-left: 4px solid #138265; }
+@media (max-width: 540px) {
+  .scan-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ifc-scans .scan-breakdown :is(th,td) { padding: 6px 3px; }
+  .ifc-scans .scan-tools .spacer { display: none; }
+}

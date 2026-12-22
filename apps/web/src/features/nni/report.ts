@@ -25,6 +25,10 @@ export async function sheetFor(title: string, project: string, headers: string[]
   sheet["!cols"] = headers.map((h,i) => ({wch: Math.min(66, rows.reduce((width,r) =>
     Math.max(width, String(r[i] ?? "").length+4), Math.max(14,h.length+4)))}));
   sheet["!autofilter"] = {ref: utils.encode_range({s:{r:2,c:0},e:{r:2+rows.length,c:headers.length-1}})};
+  if (project.includes("\n")) {
+    sheet["!rows"] = [{hpt: 22}, {hpt: 18 * project.split("\n").length}, {hpt: 22},
+      ...rows.map(row => ({hpt: 17 * Math.max(...row.map(value => String(value).split("\n").length))}))];
+  }
   sheet["!merges"] = [0,1].map(r=>({s:{r,c:0},e:{r,c:headers.length-1}}));
   utils.book_append_sheet(book,sheet,"NNI-CDE");
   return write(book,{type:"array",bookType:"xlsx",compression:true});
