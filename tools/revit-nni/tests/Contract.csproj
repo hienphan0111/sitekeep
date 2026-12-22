@@ -12,5 +12,6 @@
     <Compile Include="../IssueDraft.cs" Link="IssueDraft.cs" />
     <Compile Include="../IssueProtocol.cs" Link="IssueProtocol.cs" />
     <Compile Include="../Protocol.cs" Link="Protocol.cs" />
+    <Compile Include="../CompareProtocol.cs" Link="CompareProtocol.cs" />
   </ItemGroup>
 </Project>

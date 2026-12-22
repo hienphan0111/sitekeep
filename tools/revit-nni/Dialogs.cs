@@ -32,6 +32,36 @@ internal sealed class Session : IDisposable {
         run(active??temporary!);
     }
 
+    public void Compare(Action<HashSet<(string Key,string? Instance)>> locate) {
+        while(true) {
+            var sources=CompareSource.List(Api<CompareRevision[]>("/models?all=1"));
+            if(sources.Length==0) {
+                Dialog.Tell("Dự án chưa có tệp IFC nào có ít nhất hai phiên bản bạn được phép đọc.");
+                return;
+            }
+            using var picker=new CompareSourceDialog(Origin.Authority+"  /  "+Project.name,sources);
+            while(true) {
+                var action=picker.ShowDialog();
+                if(action==F.DialogResult.Retry)break;
+                if(action!=F.DialogResult.OK)return;
+                var pair=picker.Pair;
+                CompareChange[] rows;
+                try {
+                    rows=Dialog.Wait("So sánh IFC",ct=>pair.Load(http,Origin,key,Prefix,ct),
+                        "Đang chờ CDE lập chỉ mục và so sánh hai phiên bản.");
+                } catch(InvalidDataException error) {
+                    Dialog.Error(error.Message);
+                    continue;
+                }
+                using var result=new CompareChangesDialog(pair,rows);
+                var choice=result.ShowDialog();
+                if(choice==F.DialogResult.Retry)continue;
+                if(choice==F.DialogResult.OK)locate(result.Targets);
+                return;
+            }
+        }
+    }
+
     private static Session Connect(string? projectAction) {
         using var form=new ConnectionDialog(server,active?.Destination);
         var host=form.Host;

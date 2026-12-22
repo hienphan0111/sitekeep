@@ -34,6 +34,17 @@ internal static class Program {
             status="open",dueDate="2026-12-25",assigneeName="Nguyễn Minh An",
             description="Kiểm tra cao độ tuyến ống trước khi phát hành bản vẽ phối hợp.",
             viewpoint=new IssueView{selection=["004I8pH5LcTuYPghlCtUx$"]}};
+        var fileKey=Guid.NewGuid().ToString();
+        var inputs=CompareSource.List(Enumerable.Range(1,3).Select(n=>new CompareRevision{
+            id=Guid.NewGuid().ToString(),fileId=fileKey,fileName=Code+".ifc",folderPath="01-WIP / Đơn vị thiết kế",
+            version=n,revisionCode="P01.0"+n,suitabilityCode="S0"}).ToArray());
+        CompareChange[] changes=[
+            new(){kind="changed",name="Tường ngoài",ifcClass="IfcWall",storey="Tầng 02",discipline="A",
+                guid="3vB2YO$MX4xv5uCqZZG0A1",ambiguous=false,placement=true,geometry=true,properties=true},
+            new(){kind="added",name="Cửa sổ",ifcClass="IfcWindow",storey="Tầng 01",guid="3vB2YO$MX4xv5uCqZZG0A2",ambiguous=false},
+            new(){kind="removed",name="Cửa chính",ifcClass="IfcDoor",storey="Tầng 02",guid="3vB2YO$MX4xv5uCqZZG0A3",ambiguous=false},
+            new(){kind="added",name="Cửa phụ",ifcClass="IfcDoor",storey="Tầng 02",guid="3vB2YO$MX4xv5uCqZZG0A4",ambiguous=true}
+        ];
         var replies=new[]{new IssueComment{authorName="Phạm Hà",body="Đề nghị nhóm cơ điện kiểm tra khoảng hở.",createdAt="2026-12-21T02:00:00Z"}};
         var member=new IssueMember{name="Nguyễn Minh An",userId=Guid.NewGuid().ToString(),email="an@example.test"};
         var invited=new IssueMember{name="Chờ xác nhận",userId=Guid.NewGuid().ToString(),pending=true};
@@ -60,6 +71,26 @@ internal static class Program {
             returned=true;
             if(back.ShowDialog()!=DialogResult.OK || back.Deadline!=due || back.Due.Value.Date!=due ||
                back.Assignee.SelectedIndex!=1 || back.Models.CheckedItems.Count!=1)throw new Exception("Issue draft lost when returning from preview");
+        }
+        var pages=Enumerable.Range(1,201).Select(n=>new CompareChange{
+            kind="added",name=n==201 ? path : "Cửa số "+n,
+            guid=IfcKeys.FromGuid(Guid.NewGuid()),ambiguous=false
+        }).ToArray();
+        using(var paged=new CompareChangesDialog(new ComparePair(inputs[0].Versions[1],inputs[0].Versions[0]),pages){Opacity=0}) {
+            paged.Show();
+            var buttons=paged.Entries.Parent!.Controls.OfType<Button>().ToArray();
+            var forward=buttons.Single(b=>b.Text=="Trang sau");
+            var back=buttons.Single(b=>b.Text=="Trang trước");
+            if(back.Enabled || !forward.Enabled || paged.Entries.Items.Count!=200)throw new Exception("IFC first page");
+            paged.Entries.ClearSelected();
+            if(paged.Next.Enabled || !paged.Info.Text.Contains("Chọn"))throw new Exception("IFC no selection");
+            forward.PerformClick();
+            if(!back.Enabled || forward.Enabled || paged.Entries.Items.Count!=1 ||
+                !paged.Targets.SetEquals([(pages[200].guid!,null)]))throw new Exception("IFC last page");
+            paged.Query.Text="Cửa số 199";
+            if(back.Enabled || forward.Enabled || !paged.Targets.SetEquals([(pages[198].guid!,null)]))
+                throw new Exception("IFC target stale after filtering on last page");
+            Console.WriteLine("IFC page navigation and selection reset passed.");
         }
         int scenarios=0;
         foreach(int dpi in new[]{96,120,144,168,192}) {
@@ -124,6 +155,31 @@ internal static class Program {
                             if(change.Next.Enabled)throw new Exception("No status change");
                             change.State.SelectedIndex=1;
                             if(!change.Next.Enabled)throw new Exception("Cannot change status");
+                        }
+                        if(form is CompareSourceDialog picker) {
+                            if(picker.Pair.From.version!=2 || picker.Pair.To.version!=3)throw new Exception("Default IFC pair");
+                            picker.To.SelectedIndex=1;
+                            if(picker.From.Items.Count!=1 || picker.Pair.From.version!=1 || picker.Pair.To.version!=2)
+                                throw new Exception("Stale IFC pair");
+                        }
+                        if(form is CompareChangesDialog comparison) {
+                            if(id=="compare-empty") {
+                                if(comparison.Next.Enabled || comparison.Targets.Count!=0)throw new Exception("Empty comparison");
+                            } else {
+                                if(!comparison.Next.Enabled || comparison.Targets.Count!=1)throw new Exception("Missing IFC target");
+                                comparison.Entries.SetSelected(1,true);
+                                if(comparison.Targets.Count!=2)throw new Exception("IFC multi-selection");
+                                comparison.Entries.SetSelected(2,true);
+                                if(comparison.Next.Enabled || comparison.Targets.Count!=0)throw new Exception("Mixed RVT versions");
+                                comparison.Filter.SelectedIndex=3;
+                                if(!comparison.Next.Enabled || !comparison.Info.Text.Contains("V2") || comparison.Targets.Count!=1)
+                                    throw new Exception("Removed element needs previous RVT");
+                                comparison.Query.Text="zzz";
+                                if(comparison.Next.Enabled || comparison.Targets.Count!=0)throw new Exception("Stale IFC target");
+                                comparison.Query.Clear();
+                                comparison.Filter.SelectedIndex=7;
+                                if(comparison.Next.Enabled || comparison.Entries.Items.Count!=1)throw new Exception("Ambiguous IFC target");
+                            }
                         }
                         if(form is TrackingDialog tracker) {
                             if(id=="track-empty") {
@@ -240,6 +296,11 @@ internal static class Program {
                 reply.Body.Text="Đã điều chỉnh cao độ ống gió tại trục A. Vui lòng kiểm tra lại.";
                 Verify("issue-reply",reply);
                 Verify("issue-status",new ChangeDialog(issue));
+                var pickVersions=new CompareSourceDialog(project,inputs);
+                var versionsPair=pickVersions.Pair;
+                Verify("compare-source",pickVersions);
+                Verify("compare-changes",new CompareChangesDialog(versionsPair,changes));
+                Verify("compare-empty",new CompareChangesDialog(versionsPair,[]));
                 Verify("assistant",new AssistantDialog("DA01 · Dự án mẫu"));
                 Verify("publish",new PublishPreviewDialog(Destination,versions,false));
                 Verify("quality",new PublishPreviewDialog(Destination,versions,false,[

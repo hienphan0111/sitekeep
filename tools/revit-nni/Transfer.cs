@@ -6,6 +6,7 @@ using System.Text;
 namespace NniCde;
 
 internal static class Transfer {
+    internal sealed class IndexPreparing : Exception {}
     public static Uri Server(string value) {
         var url = SafeUri(value);
         if (url.AbsolutePath != "/") throw new ArgumentException("Nhập địa chỉ gốc của máy chủ, không kèm đường dẫn.");
@@ -92,7 +93,10 @@ internal static class Transfer {
             var reason = "Kiểm tra đăng nhập, quyền truy cập và cấu hình dự án.";
             try {
                 var error = Json.Read<Item>(text);
-                reason = error.results?.FirstOrDefault()?.errors?.FirstOrDefault() ?? error.message ?? reason;
+                if(req.Method==HttpMethod.Get && url.AbsolutePath.EndsWith("/compare/impact",StringComparison.Ordinal) &&
+                   response.StatusCode==System.Net.HttpStatusCode.Conflict && error?.error=="preparing")
+                    throw new IndexPreparing();
+                reason = error?.results?.FirstOrDefault()?.errors?.FirstOrDefault() ?? error?.message ?? reason;
             } catch (System.Runtime.Serialization.SerializationException) { }
             throw new InvalidDataException($"NNI-CDE · HTTP {(int)response.StatusCode} · {reason.Replace(key.Trim(), "***")}");
         }

@@ -88,6 +88,7 @@ internal sealed class Item {
     [DataMember] public string? revisionCode { get; set; }
     [DataMember] public string? suitabilityCode { get; set; }
     [DataMember] public string? message { get; set; }
+    [DataMember] public string? error { get; set; }
     [DataMember] public string? targetFolderPath { get; set; }
     [DataMember] public int currentVersion { get; set; }
     [DataMember] public int version { get; set; }

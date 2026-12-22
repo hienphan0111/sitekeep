@@ -73,6 +73,14 @@ Trong **Vấn đề BCF**, bật **Chỉ hiện va chạm IFC** để lọc nhã
 
 Khóa chỉ đọc dùng được để xem và định vị. Gửi phản hồi hoặc đổi trạng thái cần khóa ghi và quyền tương ứng trên dự án. Nếu có người cập nhật trước, máy chủ có thể báo HTTP 409. Đọc lại thông tin mới rồi quyết định có cần thay đổi nữa hay không.
 
+## So sánh IFC và định vị thay đổi
+
+1. Cập nhật máy chủ và Publisher cùng phiên bản. Kết nối dự án có ít nhất hai phiên bản của một tệp IFC. Lệnh so sánh chỉ cần quyền đọc cả hai phiên bản trong dự án cho phép phối hợp.
+2. Mở bản RVT tương ứng với IFC mới, chọn **NNI-CDE → Phối hợp → So sánh IFC**. Chọn tệp, bản mới, bản cũ và bấm **So sánh**. Máy chủ có thể cần thời gian lập lại chỉ mục cũ.
+3. Lọc theo loại thay đổi hoặc tìm theo tên, lớp IFC, tầng, bộ môn hay GlobalId. Giữ **Ctrl** hoặc **Shift** để chọn nhiều dòng trên cùng trang rồi bấm **Định vị trong Revit**. Một cấu kiện có thể vừa đổi hình học, vừa đổi vị trí và thuộc tính.
+4. Với các dòng đã xóa, mở bản RVT tương ứng với IFC cũ và chọn riêng nhóm này. Nếu mã bị trùng, thiếu hoặc không khớp mô hình đang mở, hãy đối chiếu GlobalId và nguồn xuất.
+5. Trên web, vào **Phối hợp → Thay đổi IFC** để mở 3D, xem khối lượng, xuất Excel/PDF hoặc phân tích tác động bằng AI. Xem [hướng dẫn đầy đủ](https://github.com/hienphan0111/sitekeep/blob/vi-iso19650/docs/features/NNI_MODEL_COMPARE.vi.md).
+
 ## Giao diện trên màn hình có độ phóng đại cao
 
 Hộp thoại tự đo chữ và xuống dòng theo chiều rộng màn hình. Khi chiều cao bị giới hạn, cuộn phần nội dung phía trên thanh nút để xem đầy đủ. Nút chính và nút Hủy vẫn hiển thị. Khi thay đổi màn hình, có thể đóng rồi mở lại lệnh để Revit nhận DPI của màn hình mới.
@@ -81,7 +89,7 @@ Khi tên dự án, quy trình hoặc tệp dài hơn ô chọn, xem nội dung �
 
 Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ chọn tệp của Windows, thông báo bảo mật và cảnh báo mô hình của Revit vẫn do hệ thống tương ứng quản lý.
 
-Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 39 tình huống ở 3 kích thước vùng làm việc, tổng cộng 585 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 42 tình huống ở 3 kích thước vùng làm việc, tổng cộng 630 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
 
 ## Nếu không kết nối được
 
@@ -104,6 +112,7 @@ Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ
 | Theo dõi phiếu | Lọc phiếu theo trạng thái, xem bước hiện tại, hạn xử lý và kết quả từng phiên bản. Mở đúng phiếu trên web để xử lý. |
 | Tạo vấn đề | Chọn cấu kiện trong mô hình 3D, kiểm tra ảnh, gán người xử lý và thời hạn rồi xác nhận gửi. |
 | Vấn đề BCF | Tìm vấn đề, định vị cấu kiện IFC, xem và gửi phản hồi, cập nhật trạng thái, mở vấn đề trên web. |
+| So sánh IFC | Chọn hai phiên bản của cùng tệp, lọc thay đổi và định vị theo GlobalId trong mô hình đang mở. |
 | Trợ lý AI | Chọn Codex CLI, Claude Code, Ollama hoặc Từ khóa. Mở màn hình Tra cứu hồ sơ của cùng dự án trong trình duyệt. Không kèm khóa, câu hỏi hoặc mô hình. Với CLI, cần máy chủ cá nhân đã chạy với `-Cli`, đúng tài khoản quản trị dự án và xác nhận riêng cho từng lượt gửi. |
 
 **Khi gửi nhiều tệp**, add-in chuẩn bị cả lô trước rồi gửi từng tệp. Nếu có sự cố, các phiên bản đã được máy chủ xác nhận vẫn còn. Kiểm tra **Hồ sơ** trước khi thử lại. Nếu CDE đã có phiên bản khác với lúc xem trước, tải lại danh sách trước khi gửi. Việc tải tệp lên WIP không tự chuyển sang trạng thái Published.

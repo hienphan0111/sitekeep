@@ -4,6 +4,25 @@ using System.Reflection.PortableExecutable;
 using System.Net;
 using System.Text;
 
+// Read-only test for a disposable project. The token is never logged or passed on the command line.
+if (args.Length==5 && args[0]=="--compare-check") {
+    var origin=Transfer.Server(args[1]);
+    Check(origin.IsLoopback);
+    var root="/"+Guid.Parse(args[2]);
+    using var http=Transfer.Client();
+    using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(60));
+    var key=Console.ReadLine()!;
+    var models=CompareSource.List(await Transfer.Api<CompareRevision[]>(http,origin,key,root+"/models?all=1",timeout.Token));
+    var versions=models.Single(f=>f.Versions.Any(m=>m.id==args[3])).Versions;
+    var pair=new ComparePair(versions.Single(m=>m.id==args[3]),versions.Single(m=>m.id==args[4]));
+    var rows=await pair.Load(http,origin,key,root,timeout.Token);
+    foreach(var kind in new[]{"added","changed","removed"}) {
+        var selected=rows.Where(r=>r.kind==kind).ToArray();
+        Check(selected.Length>0 && CompareChange.Targets(selected).Count==selected.Length);
+        Console.WriteLine($"Publisher IFC {kind} · {selected.Length} unique targets");
+    }
+    return;
+}
 var qa=Json.Read<Item>("""{"preflight":{"quality":{"minimum":85,"grids":["A","B"],"elevations":[0,3.6],"toleranceMm":5,"requirements":["IFCWALL:Pset_WallCommon.FireRating","*:BEP.Code"]}}}""").preflight!.quality!;
 Check(qa.minimum==85);
 var native=qa.CheckReferences(["A","1"],[0.004,3.65]).ToArray();
@@ -272,14 +291,15 @@ if(args.Length==1 && args[0]=="--artifacts") {
         Check(refs.Length==2 && refs.All(a=>a.Version.Major==year-2000));
         var types=md.TypeDefinitions.Select(md.GetTypeDefinition)
             .Where(t=>md.GetString(t.Namespace)=="NniCde").ToDictionary(t=>md.GetString(t.Name));
-        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","Submit","Track","Issues","CreateIssue","Assistant"}) {
+        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","CompareIfc","Submit","Track","Issues","CreateIssue","Assistant"}) {
             var t=types[name];
             Check(t.Attributes.HasFlag(System.Reflection.TypeAttributes.Public));
             if(name!="Publisher") Check(md.GetString(md.GetTypeDefinition((TypeDefinitionHandle)t.BaseType).Name)=="Command");
         }
-        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + ten commands");
+        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + eleven commands");
     }
 }
+await CompareTests.Run();
 // Revit keeps an open write handle even when the project was saved.
 var tempDir = Directory.CreateTempSubdirectory("nni-open-model-");
 try {

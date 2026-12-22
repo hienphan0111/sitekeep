@@ -33,6 +33,8 @@ public sealed class Publisher : IExternalApplication {
             "M5,5 L21,5 21,13 M5,5 L5,27 18,27 M10,11 L16,11 M10,16 L13,16 M15,21 L20,25 29,14");
         Add<Sync>(review,"Đồng bộ","So sánh nội dung và tải lên phiên bản mới.",
             "M5,14 A11,11 0 0 1 26,11 L26,5 M26,11 L20,11 M27,18 A11,11 0 0 1 6,21 L6,27 M6,21 L12,21");
+        Add<CompareIfc>(review,"So sánh IFC","So sánh hai phiên bản cùng tệp IFC và định vị cấu kiện thay đổi trong Revit.",
+            "M4,4 L13,4 13,28 4,28 Z M19,4 L28,4 28,28 19,28 Z M7,16 L10,16 M21,16 L26,16 M23.5,13.5 L23.5,18.5");
         Add<Submit>(review,"Gửi xét duyệt","Xem trước và tạo phiếu theo quy trình của dự án.",
             "M3,14 L29,4 20,29 14,18 Z M14,18 L29,4 M14,18 L12,26 17,23");
         Add<Track>(review,"Theo dõi phiếu","Xem tiến độ, hạn xử lý và kết quả theo phiên bản trong dự án.",
@@ -89,6 +91,11 @@ public abstract class Command : IExternalCommand {
 [Transaction(TransactionMode.Manual)] public sealed class Sync:Command {protected override void Run(Document doc)=>Workflows.Sync(Session.Current());}
 [Transaction(TransactionMode.Manual)] public sealed class Submit:Command {protected override void Run(Document doc)=>Workflows.Submit(Session.Current());}
 [Transaction(TransactionMode.Manual)] public sealed class Track:Command {protected override void Run(Document doc)=>Session.TrackReviews();}
+[Transaction(TransactionMode.Manual)]
+public sealed class CompareIfc:Command {
+    protected override void Run(Document doc) =>
+        Session.InProject("So sánh IFC",s=>s.Compare(keys=>IssueLocator.Show(doc,keys)));
+}
 [Transaction(TransactionMode.Manual)]
 public sealed class Issues:Command {
     protected override void Run(Document doc) =>
