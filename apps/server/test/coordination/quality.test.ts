@@ -50,3 +50,12 @@ it("converts millimetres, reads grid tags and classification relations", async (
   expect(r.checks.grid.failed).toBe(0);
   expect(r.checks.classification.failed).toBe(2);
 });
+
+it("uses type properties for occurrences without an override and rejects empty IFC data", async () => {
+  const typed = arch.replace("#140=", `#160=IFCWALLTYPE('3vB2YO$MX4xv5uCqZZG0A9',#5,'Type',$,$,(#132),$,$,$,.STANDARD.);
+#161=IFCRELDEFINESBYTYPE('3vB2YO$MX4xv5uCqZZG0B1',#5,$,$,(#117),#160);
+#140=`);
+  const r = await scan(typed);
+  expect(r.checks.property).toEqual({ total:4, failed:0 });
+  await expect(scan(arch.replaceAll("IFCWALL(","IFCGROUP(").replace("IFCSLAB(","IFCGROUP("))).rejects.toThrow();
+});

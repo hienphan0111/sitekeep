@@ -44,7 +44,38 @@ internal sealed class ServerInfo {
 }
 
 [DataContract]
+internal sealed class NativeRules {
+    [DataMember] public int minimum { get; set; }
+    [DataMember] public double toleranceMm { get; set; }
+    [DataMember] public double[]? elevations { get; set; }
+    [DataMember] public string[]? grids { get; set; }
+    [DataMember] public string[]? requirements { get; set; }
+    [DataMember] public bool classification { get; set; }
+
+    public IEnumerable<string> CheckReferences(string[] names,double[] metres) {
+        foreach(var tag in grids??[])
+            if(!names.Contains(tag,StringComparer.Ordinal))yield return "Thiếu trục theo BEP · "+tag;
+        foreach(var h in elevations??[])
+            if(!metres.Any(v=>Math.Abs(h-v)<=toleranceMm/1000.0+1e-9))
+                yield return $"Không có cao độ dự án trong dung sai · {h:0.###} m";
+    }
+
+    // A named Revit parameter is only an indication. The IFC exporter can remap both class and property.
+    public IEnumerable<string> Fields(string ifcClass) {
+        foreach(var rule in requirements??[]) {
+            var sep=rule.IndexOf(':');
+            var dot=rule.IndexOf('.');
+            if(sep<1 || dot<=sep+1 || dot==rule.Length-1)continue;
+            var scope=rule.Substring(0,sep);
+            if(scope=="*" || scope.Equals(ifcClass,StringComparison.OrdinalIgnoreCase))
+                yield return rule.Substring(dot+1);
+        }
+    }
+}
+
+[DataContract]
 internal sealed class Item {
+    [DataMember] public NativeRules? quality { get; set; }
     [DataMember] public string? id { get; set; }
     [DataMember] public string? name { get; set; }
     [DataMember] public string? rootFolderId { get; set; }

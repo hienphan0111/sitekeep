@@ -74,10 +74,14 @@ internal sealed class AssistantDialog : Dialog {
 }
 
 internal sealed class PublishPreviewDialog : Dialog {
-    public PublishPreviewDialog(string destination,string[] files,bool checkOnly)
+    public PublishPreviewDialog(string destination,string[] files,bool checkOnly,string[]? quality=null)
         :base($"Kiểm tra ISO 19650   /   {files.Length} tệp",destination,
             checkOnly?"Đóng":"Xác nhận gửi",singleAction:checkOnly) {
         ListArea(new F.ListBox(),"Danh sách tệp",9).Items.AddRange(files);
+        if(quality!=null) {
+            ListArea(new F.ListBox(),"Kiểm tra mô hình trước khi xuất",7).Items.AddRange(quality);
+            Label("Đây là cảnh báo sơ bộ. Có thể hủy để sửa mô hình trước khi xuất. Điểm chính thức tính trên tệp IFC.");
+        }
         Label(checkOnly ? "Đã kiểm tra tên theo cấu hình hiện có, trạng thái thư mục và mã phiên bản. Không tải lên." :
             "Kiểm tra máy chủ, thư mục và phiên bản trước khi gửi. Tệp trùng tên sẽ tạo phiên bản mới. Mỗi tệp được ghi riêng.");
     }

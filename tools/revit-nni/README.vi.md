@@ -8,6 +8,14 @@
 4. Vào tab **NNI-CDE → Kết nối**, nhập địa chỉ gốc đang chạy rồi bấm **Kiểm tra máy chủ**. Bước này không gửi khóa. Khi đã xác nhận đúng địa chỉ, dán riêng chuỗi khóa và bấm **Chọn dự án**. Xác nhận đúng máy chủ, chọn dự án, chọn WIP rồi mở thư mục của nhóm bằng nút **Mở thư mục con**, phím Enter hoặc nhấp đúp. Kiểm tra đường dẫn rồi chọn **Dùng thư mục này**. Với máy chủ từ xa, dùng HTTPS. Đổi dự án hoặc thư mục qua **Kết nối → Đổi thư mục**. Kiểm tra lại đích khi chuyển mô hình trong cùng phiên Revit.
 5. Chọn **ISO 19650**. Nhập mã hồ sơ không có đuôi tệp. Ví dụ mô hình `DA01-TK-ZZ-01-M3-A-0002`, bản vẽ `DA01-TK-ZZ-01-DR-A-0001`. Đối chiếu với mã dự án và quy tắc thật. Trạng thái lấy từ thư mục. Ví dụ WIP trong mẫu NNI thường dùng S0 và P01.01. Kiểm tra lại từng lần phát hành.
 
+## Kiểm tra mô hình trước khi xuất
+
+Khi chọn IFC hoặc RVT ở **ISO 19650** hoặc **Xuất mô hình**, xem phần **Kiểm tra mô hình trước khi xuất** trong cửa sổ xác nhận. Publisher đọc mô hình chính đang mở, hiển thị tọa độ chia sẻ của gốc nội bộ, góc hướng Bắc, số tầng, lưới trục và cảnh báo trùng từ Revit. Các tham chiếu này có thể khác hệ tọa độ được ghi trong IFC.
+
+Nếu máy chủ đã lưu quy tắc BEP, Publisher đối chiếu nhãn trục, cao độ dự án và tìm tham số cùng tên trên cấu kiện hoặc kiểu. Kiểm tra tham số sơ bộ áp dụng cho tường, sàn, cửa đi, cửa sổ và yêu cầu chung `*` trên các phần tử thuộc nhóm mô hình độc lập với khung nhìn. Không quét mô hình liên kết. Danh sách chỉ trích một số ví dụ để định vị bằng ID. Ánh xạ tham số khi xuất có thể làm thay đổi kết quả.
+
+Chọn **Hủy** để sửa hoặc **Xác nhận gửi** để tiếp tục. Kiểm tra sơ bộ không tự sửa và không chặn xuất vì điểm. Nếu dự án có ngưỡng, máy chủ kiểm tra bản IFC đã xuất khi trình duyệt. Khi bị từ chối, vào **Phối hợp → Chất lượng mô hình** trên web, kiểm tra đúng phiên bản, sửa nguồn và gửi phiên bản mới. Nếu chỉ gửi RVT thì không có điểm IFC.
+
 ## Trình duyệt ngay sau khi xuất
 
 1. Dùng **Xuất mô hình**, **Xuất bản vẽ** hoặc **Đồng bộ**. Khi CDE xác nhận đủ tệp, kiểm tra tên, phiên bản, lần sửa đổi và mục đích sử dụng rồi chọn **Trình duyệt ngay**. Chọn **Đóng** nếu chỉ muốn lưu hồ sơ.
@@ -63,7 +71,7 @@ Khi tên dự án, quy trình hoặc tệp dài hơn ô chọn, xem nội dung �
 
 Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ chọn tệp của Windows, thông báo bảo mật và cảnh báo mô hình của Revit vẫn do hệ thống tương ứng quản lý.
 
-Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 35 tình huống ở 3 kích thước vùng làm việc, tổng cộng 525 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 36 tình huống ở 3 kích thước vùng làm việc, tổng cộng 540 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
 
 ## Nếu không kết nối được
 

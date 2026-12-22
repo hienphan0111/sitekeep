@@ -111,7 +111,9 @@ internal static class Publish {
         var info=$"{s.Destination}\n{standard}   ·   {state}   ·   {codes.suitabilityCode}   ·   {codes.revisionCode}";
         s.Status=codes.suitabilityCode;
         s.Revision=codes.revisionCode;
-        using var preview=new PublishPreviewDialog(info,lines.ToArray(),checkOnly);
+        var quality=doc!=null && names.Any(n=>n.EndsWith(".ifc",StringComparison.OrdinalIgnoreCase) ||
+            n.EndsWith(".rvt",StringComparison.OrdinalIgnoreCase)) ? ModelReadiness.Inspect(doc,data.preflight.quality) : null;
+        using var preview=new PublishPreviewDialog(info,lines.ToArray(),checkOnly,quality);
         preview.Ask();
         if(checkOnly)return;
         var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"nni-publish-"+Guid.NewGuid().ToString("N")));

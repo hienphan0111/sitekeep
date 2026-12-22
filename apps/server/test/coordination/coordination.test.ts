@@ -243,6 +243,10 @@ describe("model coordination", () => {
     expect((await admin.put(apiPath,{...body,rules:{...body.rules,requirements:["invalid"]}})).status).toBe(400);
     expect((await admin.put(apiPath,body)).status).toBe(200);
     expect((await admin.put(apiPath,body)).status).toBe(409);
+    const preflight = await admin.post(root + "/naming/validate", {
+      folderId, names:["ARC-Model.ifc"], codes:{suitabilityCode:"S0",revisionCode:"P01.01"},
+    });
+    expect(preflight.body.preflight?.quality).toEqual(body.rules);
     const run = apiPath + "/" + version.arch;
     expect((await osman.post(run)).status).toBe(404);
     expect((await semih.post(apiPath + "/" + version.ids)).status).toBe(400);
@@ -259,6 +263,11 @@ describe("model coordination", () => {
     expect(preview.body.problems.join(" ")).toContain("ARC-Model.ifc");
     expect((await admin.post(root+"/reviews",start)).status).toBe(400);
     expect((await admin.post(root+"/reviews/preview",{...start,versionIds:[version.ids]})).body.ok).toBe(true);
+    const running = await admin.post(root+"/reviews",{...start,versionIds:[version.ids]});
+    expect(running.status).toBe(200);
+    const extra = await admin.post(root+"/reviews/"+running.body.id+"/files",{ versionIds:[version.arch] });
+    expect(extra.status).toBe(400);
+    expect(JSON.stringify(extra.body)).toContain("ARC-Model.ifc");
     expect((await admin.put(apiPath,{revision:1,rules:{...config.body.rules,minimum:100}})).status).toBe(200);
     expect((await admin.post(run)).body.score).toBe(100);
     expect((await admin.post(root+"/reviews/preview",start)).body.ok).toBe(true);

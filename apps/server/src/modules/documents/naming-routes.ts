@@ -9,7 +9,7 @@ import type { AppDeps } from "../../app/deps.js";
 import { FolderTree, projectAccess, requireAction, requireProjectAdmin } from "../../core/security/access.js";
 import { audit } from "../../core/platform/audit.js";
 import type { Db } from "../../db/index.js";
-import { namingStandards } from "../../db/schema.js";
+import { namingStandards, qualityPolicies } from "../../db/schema.js";
 import { badRequest, notFound } from "../../core/platform/http.js";
 import { msg, render, requestLanguage } from "../../i18n/index.js";
 import { invalidateNameFields } from "./name-fields.js";
@@ -137,7 +137,10 @@ export async function namingRoutes(api: FastifyInstance, { db }: AppDeps) {
       const state = cdeStateOf(tree, body.folderId);
       const profile = codeProfile(await loadCodeSettings(db, a.project.id));
       const checked = validateCodes(profile, state, body.codes);
+      const [policy] = body.names.some(name=>/\.(?:ifc|rvt)$/i.test(name))
+        ? await db.select().from(qualityPolicies).where(eq(qualityPolicies.projectId,a.project.id)) : [];
       preflight = {
+        ...(policy ? { quality:policy.rules } : {}),
         state, ...checked.codes,
         errors: checked.errors.map(error => render(requestLanguage(req), codeErrorMsg(profile, state, error))),
       };

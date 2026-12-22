@@ -4,6 +4,38 @@ using System.Reflection.PortableExecutable;
 using System.Net;
 using System.Text;
 
+var qa=Json.Read<Item>("""{"preflight":{"quality":{"minimum":85,"grids":["A","B"],"elevations":[0,3.6],"toleranceMm":5,"requirements":["IFCWALL:Pset_WallCommon.FireRating","*:BEP.Code"]}}}""").preflight!.quality!;
+Check(qa.minimum==85);
+var native=qa.CheckReferences(["A","1"],[0.004,3.65]).ToArray();
+Check(native.Length==2 && native[0].Contains("B") && native[1].Contains("3"));
+Check(!qa.CheckReferences(["A","B"],[0,3.6]).Any());
+Check(qa.Fields("IfcWall").SequenceEqual(new[]{"FireRating","Code"}));
+Check(qa.Fields("IfcDoor").SequenceEqual(new[]{"Code"}));
+Check(!new NativeRules().CheckReferences([],[]).Any());
+// Disposable loopback project only. V1 lacks a BEP property and V2 corrects it.
+if(args.Length==6 && args[0]=="--quality-fixture") {
+    var origin=Transfer.Server(args[1]);
+    Check(origin.IsLoopback);
+    var root="/"+Guid.Parse(args[2]);
+    var key=Console.ReadLine()!;
+    using var fixtureClient=Transfer.Client();
+    var codes=new Validation {folderId=Guid.Parse(args[3]).ToString(),names=["DA01-TK-ZZ-01-M3-A-0002.ifc"],codes=new Codes("S0","P01.02")};
+    var validation=await Transfer.Api<Item>(fixtureClient,origin,key,root+"/naming/validate",default,codes);
+    Plan.Check(validation,codes.names);
+    Check(validation.preflight!.quality!.Fields("IFCWALL").Contains("FireRating"));
+    var flow=(await Transfer.Api<Item[]>(fixtureClient,origin,key,root+"/workflow-templates?kind=review",default)).First(t=>t.name!.StartsWith("[RFI]"));
+    var request=new Review {name="Kiểm tra mô hình",templateId=flow.Id,versionIds=[Guid.Parse(args[4]).ToString()]};
+    var old=await Transfer.Api<Item>(fixtureClient,origin,key,root+"/reviews/preview",default,request);
+    Check(!old.ok && old.problems!.Any(line=>line.Contains("V1") && line.Contains("/100")));
+    var corrected=new Review {name=request.name,templateId=flow.Id,versionIds=[Guid.Parse(args[5]).ToString()]};
+    var next=await Transfer.Api<Item>(fixtureClient,origin,key,root+"/reviews/preview",default,corrected);
+    Check(next.ok && corrected.Matches(next,preview:true));
+    var saved=await Transfer.Api<Item>(fixtureClient,origin,key,root+"/reviews",default,corrected);
+    Check(corrected.Matches(saved,preview:false));
+    Console.WriteLine("Publisher BEP preflight, V1 refusal and V2 review verified.");
+    return;
+}
+
 var path = $"/projects/{Guid.NewGuid()}/files/{Guid.NewGuid()}";
 static void Check(bool ok) { if (!ok) throw new InvalidOperationException("Contract failed"); }
 foreach (var invalid in new[] { "http://cde.example" + path, "file:///C:/project", "https://me@cde.example"+path, "https://cde.example/projects/x/files/x" })

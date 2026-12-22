@@ -223,6 +223,16 @@ internal static class Program {
                 Verify("issue-status",new ChangeDialog(issue));
                 Verify("assistant",new AssistantDialog("DA01 · Dự án mẫu"));
                 Verify("publish",new PublishPreviewDialog(Destination,versions,false));
+                Verify("quality",new PublishPreviewDialog(Destination,versions,false,[
+                    "Mô hình chính · 5 cao độ · 12 trục · 2 cảnh báo Revit",
+                    "Cảnh báo cấu kiện trùng trong Revit · 1",
+                    "Gốc nội bộ theo tọa độ chia sẻ (m) · X 0 · Y 0 · Z 0",
+                    "Góc hướng Bắc · 0° · Kiểm tra lại hệ trục trong IFC sau khi xuất.",
+                    "Kiểm tra trùng · ID 1202, 1340",
+                    "Trình duyệt IFC cần đạt 95/100 trên CDE.",
+                    "ID 1428 · Kiểm tra tham số FireRating",
+                    "Thiếu trục theo BEP · B"
+                ]));
                 Verify("verified",new PublishPreviewDialog(path,versions,true));
                 Verify("notice",new NoticeDialog("Đã tạo phiếu xét duyệt.",false));
                 Verify("error",new NoticeDialog("Máy chủ từ chối kết nối tại http://127.0.0.1:8787. Kiểm tra cổng 8787 và dịch vụ NNI-CDE đã chạy chưa.",true));

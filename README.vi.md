@@ -156,6 +156,7 @@ Cả bốn mẫu kế thừa bộ mã mục đích sử dụng và lần sửa �
 
 ## Thử IFC, BCF và kế hoạch chuyển giao
 
+- Vào **Phối hợp → Chất lượng mô hình** để chấm điểm từng phiên bản IFC, cấu hình quy tắc BEP, xuất Excel/PDF và đặt ngưỡng xét duyệt. Xem [hướng dẫn kiểm tra chất lượng](docs/features/NNI_MODEL_QUALITY.vi.md).
 - Vào **Phối hợp → Va chạm IFC** để kiểm tra giao cắt và khoảng hở giữa các bộ môn, mở cặp cấu kiện trong 3D và giao vấn đề. Trung tâm điều phối BIM hỗ trợ ma trận dung sai theo bộ môn, tự quét, đối chiếu phiên bản, quyết định có lịch sử, gợi ý qua Codex CLI hoặc Claude Code khi được phép, KPI theo đơn vị và biên bản họp Excel hoặc PDF. Xem [hướng dẫn kiểm tra va chạm](docs/features/NNI_IFC_SCAN.vi.md).
 
 - Tải tệp IFC hợp lệ vào thư mục WIP. Đợi chuyển đổi rồi mở **Trình xem mô hình**. Chọn mô hình, ghim vấn đề, lưu góc nhìn và giao người xử lý.
