@@ -368,6 +368,7 @@ export const ISSUE_PRIORITY_LABELS_TR: Record<IssuePriority, string> = {
  * position / target / projection and fileVersionIds is optional, so older viewpoints stay valid.
  */
 export interface IssueViewpoint {
+  ifcScanId?: string;
   /** BCF viewpoint GUID; set by the server when missing (older viewpoints get a derived one on export). */
   guid?: string;
   camera: {

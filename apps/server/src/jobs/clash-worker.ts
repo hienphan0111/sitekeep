@@ -1287,9 +1287,16 @@ async function main() {
     if (!used.has(e.idx)) continue;
     out[e.idx] = { model: e.model, globalId: e.globalId, ifcClass: e.ifcClass, name: e.name, storey: e.storey, system: e.system };
   }
+  // Include non-clashing elements as evidence. Missing and ambiguous IDs cannot prove a fix.
+  const geometry = input.crossFileOnly ? input.models.map(()=>Object.create(null) as Record<string,string>) : undefined;
+  if (geometry) for (const e of elements) {
+    if (!/^[0-3][0-9A-Za-z_$]{21}$/.test(e.globalId) || /^0+$/.test(e.globalId)) continue;
+    const classes = geometry[e.model]!;
+    classes[e.globalId] = e.globalId in classes ? "" : e.ifcClass;
+  }
   parentPort?.postMessage({
     type: "done",
-    elements: out, elementCounts,
+    elements: out, elementCounts, geometry,
     clashes,
     stats: {
       elementsA,

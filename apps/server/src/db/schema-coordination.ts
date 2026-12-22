@@ -2,7 +2,7 @@
 import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
-  IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
+  IfcRoute, IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
   ClashGroupBy,
   ClashRunStats,
   ClashRunStatus,
@@ -88,6 +88,8 @@ export const ifcScans = pgTable(
     projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
+    routing: jsonb("routing").$type<Record<string,IfcRoute>>().notNull().default({}),
+    dispatch: jsonb("dispatch").$type<{created:number; skipped:number; failed:boolean}>(),
     watchKey: text("watch_key"),
     watchUserId: uuid("watch_user_id").references(() => users.id, { onDelete: "set null" }),
     autoSourceId: uuid("auto_source_id"),
@@ -107,6 +109,12 @@ export const ifcScans = pgTable(
     uniqueIndex("nni_ifc_auto").on(t.projectId, t.autoKey),
   ],
 );
+
+// Geometry actually inspected by the full IFC scan, private to verification.
+export const ifcGeometry = pgTable("nni_ifc_geometry", {
+  versionId: uuid("version_id").primaryKey().references(()=>fileVersions.id,{onDelete:"cascade"}),
+  classes: jsonb("classes").$type<Record<string,string>>().notNull(),
+});
 
 export const ifcDecisions = pgTable("nni_ifc_decisions", {
   id: id(),

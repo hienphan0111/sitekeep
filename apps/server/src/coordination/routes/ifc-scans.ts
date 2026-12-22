@@ -8,13 +8,14 @@ import { projectCompanyIds } from "../../projects/companies.js";
 import { consultCli } from "../../modules/documents/cli-access.js";
 import { audit } from "../../core/platform/audit.js";
 import { badRequest, conflict, forbidden, notFound } from "../../core/platform/http.js";
-import { fileVersions, files, ifcScans, ifcDecisions, projects, users } from "../../db/schema.js";
+import { fileVersions, files, ifcScans, ifcGeometry, ifcDecisions, projects, users } from "../../db/schema.js";
 import { msg, currentLanguage } from "../../i18n/index.js";
 import { renderStoredText, storedText } from "../../jobs/job-text.js";
 import { wasmDir } from "../../jobs/queue.js";
 import type { ClashElementOut, ClashOut } from "../../jobs/clash-worker.js";
 import { projectModules, requireModule } from "../../projects/modules.js";
 import { isIfc, runWorker } from "../service.js";
+import { registerRouting, routeNewClashes } from "./ifc-routing.js";
 import { context, fileVisible, type Ctx } from "./coordination.js";
 
 const request = z.object({
@@ -30,7 +31,7 @@ const request = z.object({
 });
 
 type Row = typeof ifcScans.$inferSelect;
-type Output = { elementCounts: number[]; elements: Record<number, ClashElementOut>; clashes: ClashOut[] };
+type Output = { geometry:Record<string,string>[]; elementCounts: number[]; elements: Record<number, ClashElementOut>; clashes: ClashOut[] };
 const limits = { maxElements: 100000, maxTriangles: 5000000, maxCandidatePairs: 500000, maxClashes: 5000, timeoutMs: 300000 };
 
 function summary(r: Omit<Row, "pairs">): IfcScanSummary {
@@ -42,6 +43,7 @@ function summary(r: Omit<Row, "pairs">): IfcScanSummary {
 }
 
 export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }: AppDeps) {
+  registerRouting(api,db);
   const path = "/projects/:pid/ifc-scans";
   type Project = { Params: { pid: string } };
 
@@ -86,7 +88,12 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
         a: result.elements[a]!, b: result.elements[b]!, point, distance,
       }));
       const models = scan.models.map((m, i) => ({ ...m, elementCount: result.elementCounts[i] }));
-      await db.update(ifcScans).set({ status: "done", pairs, count: pairs.length, models }).where(where);
+      await db.transaction(async tx => {
+        await tx.insert(ifcGeometry).values(models.map((m,i)=>({
+          versionId:m.versionId, classes:result.geometry[i]!,
+        }))).onConflictDoNothing();
+        await tx.update(ifcScans).set({ status: "done", pairs, count: pairs.length, models }).where(where);
+      });
     } catch (e) {
       // Raw storage and parser errors can contain private server paths.
       const error = e instanceof Error && /^\u2063(?:clash\.(?!failed)|jobs:clash\.timeLimit|coordination:errors\.versionNotFound)/.test(e.message)
@@ -94,6 +101,8 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
       await db.update(ifcScans).set({ status: "failed", error }).where(where);
       throw e;
     }
+    // Failure to assign cannot invalidate a completed geometry report.
+    if (scan.autoSourceId) await routeNewClashes(db,scan);
   });
 
   async function latest(row: Omit<Row, "pairs">, ctx: Ctx) {
@@ -131,7 +140,7 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
           .where(and(eq(ifcScans.projectId, projectId), eq(ifcScans.watchKey, watchKey)));
         if (other && other.id !== id) throw conflict(msg("coordination:errors.ifcWatching"));
       }
-      await tx.update(ifcScans).set({ watchKey, watchUserId: enabled ? ctx.a.user.id : null }).where(eq(ifcScans.id, id));
+      await tx.update(ifcScans).set({ watchKey, watchUserId: enabled ? ctx.a.user.id : null, ...(!enabled && {routing:{}}) }).where(eq(ifcScans.id, id));
     });
     await audit(db, { projectId, userId: ctx.a.user.id, action: "ifc.watch", targetType: "ifc_scan", targetId: id, details: { enabled } });
     return { enabled };
@@ -156,11 +165,11 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
       if (!models || !models.some(m => m.versionId === versionId)) continue;
       const autoKey = [root.id, ...models.map(m => m.versionId).sort()].join("/");
       const next = await db.transaction(async tx => {
-        const [enabled] = await tx.select({ id: ifcScans.id }).from(ifcScans)
+        const [enabled] = await tx.select({ id: ifcScans.id, routing: ifcScans.routing }).from(ifcScans)
           .where(and(eq(ifcScans.id, root.id), eq(ifcScans.watchUserId, owner.id), isNotNull(ifcScans.watchKey))).for("update");
         if (!enabled) return null;
         const [inserted] = await tx.insert(ifcScans).values({
-          projectId: root.projectId, createdBy: owner.id, autoSourceId: root.id, autoKey,
+          projectId: root.projectId, createdBy: owner.id, autoSourceId: root.id, autoKey, routing:enabled.routing,
           type: root.type, toleranceMm: root.toleranceMm, matrix: root.matrix, models,
         }).onConflictDoNothing().returning({ id: ifcScans.id });
         return inserted;
@@ -294,6 +303,8 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
     const decisions = history.map(({ pairIndex, revision, status, reason, createdAt, authorId }) => ({
       pairIndex, revision, status, reason, createdAt: createdAt.toISOString(), author: authorId ? authors.get(authorId) ?? null : null,
     }));
-    return { ...summary(row), canWatch: ctx.a.isProjectAdmin, pairs: row.pairs, decisions };
+    const current = row.models.every(m=>versions.get(m.versionId)?.file.currentVersion===m.version);
+    return { ...summary(row), canWatch: ctx.a.isProjectAdmin, pairs: row.pairs, decisions, current,
+      routing: ctx.a.isProjectAdmin ? row.routing : undefined, dispatch:row.dispatch };
   });
 }

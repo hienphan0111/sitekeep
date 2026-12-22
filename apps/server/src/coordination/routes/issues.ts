@@ -22,6 +22,7 @@ import { notifyIssueAssigned } from "../issue-assigned.js";
 
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
 export const viewpointSchema = z.object({
+  ifcScanId: z.string().uuid().optional(),
   camera: viewpointCameraSchema,
   fileVersionIds: z.array(z.string().uuid()).max(100),
   selection: z.array(z.string().max(64)).max(5000).optional(),

@@ -1,5 +1,5 @@
 /** Model coordination (Sprint E): model sets, clash tests and IDS checks. */
-import type { IssuePriority, IssueStatus, ViewpointMeasurement, ViewpointSections } from "../core/types.js";
+import type { IssueViewpoint, IssuePriority, IssueStatus, ViewpointMeasurement, ViewpointSections } from "../core/types.js";
 
 /** One file of a model set: the latest version (versionId null) or a pinned version. */
 export interface ModelSetItem {
@@ -291,7 +291,26 @@ export interface IfcDecision {
   author: string | null;
   createdAt: string;
 }
+export function pairViewpoint(models: IfcScanModel[], { a, b, point: [x, y, z] }: IfcScanPair): IssueViewpoint {
+  const selection = [a.globalId, b.globalId];
+  return {
+    camera: { position: [x + 3, z + 2, -y + 3], target: [x, z, -y], projection: "perspective", fov: 45 },
+    sceneOffset: [0, 0, 0],
+    fileVersionIds: [models[a.model]!.versionId, models[b.model]!.versionId],
+    selection, visibility: { defaultVisible: false, exceptions: [...new Set(selection)] },
+    coloring: a.globalId === b.globalId ? undefined : [
+      { color: "DB4848", guids: [a.globalId] }, { color: "1683C8", guids: [b.globalId] },
+    ],
+  };
+}
+
+export type IfcRoute = { discipline: IfcDiscipline; assigneeUserId: string; priority: IssuePriority; days: number };
+export type IfcCheck = {state:"unknown"|"pending"|"clear"|"present"; type?:ClashType; toleranceMm?:number;
+  models?: {fileName:string;version:number;globalId:string}[]; distanceMm?:number; scanId?:string};
 export interface IfcScanReport extends IfcScanSummary {
+  routing?: Record<string,IfcRoute>;
+  dispatch?: {created:number; skipped:number; failed:boolean} | null;
+  current?: boolean;
   decisions: IfcDecision[];
   canWatch: boolean;
   pairs: IfcScanPair[];

@@ -713,6 +713,80 @@ describe("model coordination", () => {
     } finally {send.mockRestore();vi.unstubAllEnvs();}
   });
 
+  it("routes open IFC pairs once, follows discipline ownership and verifies current geometry", async () => {
+    const root = `/projects/${projectId}`;
+    const path = root+"/ifc-scans";
+    const mep = await upload("routing.ifc", fixture("coord-mep-v2.ifc"));
+    const arch = await upload("routing-arch.ifc", fixture("coord-arch.ifc"));
+    await jobs.drain();
+    const user = (await admin.get(root+"/members")).body.find((m:any)=>m.name==="Semih");
+    const input = {type:"clearance",toleranceMm:10,matrix:{"A/MEP":50},models:[
+      {versionId:arch.versionId,discipline:"A"},{versionId:mep.versionId,discipline:"MEP"}]};
+    const scan=(await admin.post(path,input)).body;
+    await jobs.drain();
+    const url=path+"/"+scan.id;
+    const report=(await admin.get(url)).body;
+    expect(report.count).toBe(2);
+    const route={discipline:"MEP",assigneeUserId:user.userId,priority:"high",days:4};
+    const routing={key:"A/MEP",route};
+    const assign={key:routing.key,route,indices:[0,1]};
+    expect((await semih.post(url+"/assign",assign)).status).toBe(403);
+    expect((await admin.put(url+"/routing",routing)).status).toBe(409);
+    expect((await admin.patch(url+"/watch",{enabled:true})).status).toBe(200);
+    expect((await semih.put(url+"/routing",routing)).status).toBe(403);
+    expect((await admin.put(url+"/routing",{...routing,route:{...route,discipline:"S"}})).status).toBe(400);
+    expect((await admin.put(url+"/routing",routing)).status).toBe(200);
+    expect((await admin.get(url)).body.routing["A/MEP"]).toEqual(route);
+    expect((await admin.post(url+"/pairs/0/decision",{status:"excluded",reason:"opening",revision:0})).status).toBe(200);
+    expect((await admin.post(url+"/assign",{...assign,indices:[3]})).status).toBe(400);
+    const submit=()=>admin.post(url+"/assign",assign);
+    const results=await Promise.all([submit(),submit()]);
+    expect(results.map(r=>r.body.created).sort()).toEqual([0,1]);
+    const list=async ()=>(await admin.get(root+"/issues")).body.filter((i:any)=>i.labels?.includes("NNI-IFC") &&
+      i.viewpoint?.fileVersionIds.includes(arch.versionId));
+    const initial=await list();
+    expect(initial).toHaveLength(1);
+    expect(initial[0]).toMatchObject({assigneeUserId:user.userId,priority:"high"});
+    expect(initial[0].dueDate).toBeTruthy();
+    expect(initial[0].viewpoint.selection.sort()).toEqual([report.pairs[1].a.globalId,report.pairs[1].b.globalId].sort());
+    const next=await upload("routing.ifc",fixture("coord-mep.ifc"));
+    await jobs.drain();
+    const all=await list();
+    expect(all).toHaveLength(2);
+    const latest=all.find((i:any)=>i.viewpoint.fileVersionIds.includes(next.versionId));
+    expect(latest.viewpoint.selection.sort()).toEqual([DUCT,WALL1].sort());
+    expect(latest.labels).toContain("NNI-MEP");
+    expect((await submit()).status).toBe(409);
+    const verify=root+"/issues/"+latest.id+"/ifc-check";
+    expect((await osman.get(verify)).status).toBe(404);
+    expect((await semih.get(verify)).body).toMatchObject({state:"present",toleranceMm:50,type:"clearance"});
+    const moved=fixture("coord-mep.ifc").toString().replace("2.5,-1.,1.5","92.5,-1.,1.5");
+    await upload("routing.ifc",moved);
+    await jobs.drain();
+    expect((await semih.get(verify)).body).toMatchObject({state:"clear"});
+    await upload("routing.ifc",fixture("coord-mep-v2.ifc"));
+    await jobs.drain();
+    expect((await admin.get(verify)).body).toMatchObject({state:"unknown"});
+    // Keep the pipe's own ID and geometry. Replacing it with the duct ID would also
+    // remove a different clash and introduce it again on the following export.
+    const twin=moved.split("\n").find(line=>line.startsWith("#207="))!.replace("#207=","#208=");
+    await upload("routing.ifc",moved.replace("#240=",twin+"\n#240="));
+    await jobs.drain();
+    expect((await admin.get(verify)).body.state).toBe("unknown");
+    expect(await list()).toHaveLength(2);
+    await upload("routing.ifc",fixture("coord-mep.ifc"));
+    await jobs.drain();
+    expect((await admin.get(verify)).body.state).toBe("present");
+    expect(await list()).toHaveLength(2);
+    expect((await admin.get(root+"/issues/"+latest.id)).body.status).toBe("open");
+    expect((await admin.patch(url+"/watch",{enabled:false})).status).toBe(200);
+    expect((await admin.get(url)).body.routing).toEqual({});
+    await upload("routing.ifc",fixture("coord-mep.ifc"));
+    await jobs.drain();
+    expect((await admin.get(verify)).body.state).toBe("pending");
+    expect(await list()).toHaveLength(2);
+  });
+
   it("creates pinned quality issues once, rechecks new versions and separates missing elements from fixes", async () => {
     const root = `/projects/${projectId}`;
     const path = root+"/model-quality";
