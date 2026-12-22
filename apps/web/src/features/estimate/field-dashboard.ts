@@ -22,7 +22,7 @@ export function budgetStatus(budget:number|null,revised:number){
 type Movement={month:string;change:number;claim:number;payment:number};
 
 /** The effective date is the document date. Filter by day before grouping by month. */
-export function contractHistory({entries,contract}:ExecutionView,asOf?:string){
+export function contractHistory({entries,contract,finance}:ExecutionView,asOf?:string){
   if(asOf && asOf<contract.content.date)return null;
   const activity=new Map<string,Movement>();
   for(const item of entries){
@@ -35,6 +35,20 @@ export function contractHistory({entries,contract}:ExecutionView,asOf?:string){
     else row.change+=item.value;
     activity.set(month,row);
   }
+  let offsets=0,otherCash=0;
+  for(const e of finance??[]){
+    if(e.status!=="approved" || (asOf && e.date>asOf))continue;
+    if(e.kind==="request"){
+      offsets+=e.recovery+e.retention+e.deduction+e.tax;
+      continue;
+    }
+    const amount=e.kind==="refund"?-e.amount:e.amount;
+    const month=e.date.slice(0,7);
+    const row=activity.get(month)??{month,change:0,claim:0,payment:0};
+    row.payment+=amount;
+    otherCash+=amount;
+    activity.set(month,row);
+  }
   let revised=contract.total,certified=0,paid=0;
   const months=[...activity.values()].sort((a,b)=>a.month.localeCompare(b.month)).map(row=>{
     revised+=row.change;
@@ -42,7 +56,7 @@ export function contractHistory({entries,contract}:ExecutionView,asOf?:string){
     paid+=row.payment;
     return {...row,revised,certified,paid};
   });
-  return {revised,certified,paid,months};
+  return {revised,certified,paid,months,due:certified-(paid-otherCash)-offsets};
 }
 
 export function indexPending(e:unknown){

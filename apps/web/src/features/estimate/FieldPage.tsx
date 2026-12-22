@@ -8,14 +8,19 @@ import {formatDay} from "../../shared/lib/format";
 import {Editor} from "./Controls";
 import {money} from "./calculate";
 import {tr,costLabel} from "./labels";
+import {fieldFinance} from "@sitekeep/shared";
+import {FinanceRegister} from "./FinanceRegister";
+import {FinanceForecast} from "./FinanceForecast";
+import {PaymentDossier} from "./PaymentDossier";
 import {FieldDashboard} from "./FieldDashboard";
 import {FieldCertificates} from "./FieldCertificates";
 import {FieldVariations} from "./FieldVariations";
+import type {FieldTools} from "./field-tools";
 import {FieldReport} from "./FieldReport";
 import "./field.css";
 
 const useLabels=()=>useTranslation("coordination",{keyPrefix:"execution"});
-const sections=["summary","variations","certificates","payments","budgetTab"] as const;
+const sections=["summary","variations","certificates","finance","payments","budgetTab","forecast"] as const;
 const root=(id:string)=>"/projects/"+id+"/estimates";
 const ledger=(id:string)=>"/projects/"+id+"/bim5d/ledger";
 
@@ -88,6 +93,7 @@ function Register({id,area,contract}:Props){
     }
   }
   const tools={view,send,issue};
+  const totals=fieldFinance(view);
   const hasCertificate=view.entries.some(e=>e.status==="approved"&&e.kind==="certificate");
   return <>
     <div className="row wrap ce-tools">
@@ -98,14 +104,21 @@ function Register({id,area,contract}:Props){
     {area!=="summary"&&<div className="ce-stats">
       <div><span>{t("revised")}</span><strong>{money(view.revised)} đ</strong></div>
       <div><span>{t("certified")}</span><strong>{money(view.certified)} đ</strong></div>
-      <div><span>{t("paid")}</span><strong>{money(view.paid)} đ</strong></div>
-      <div><span>{t("balance")}</span><strong data-testid="field-due">{money(view.certified-view.paid)} đ</strong></div>
+      <div><span>{t("cashPaid")}</span><strong data-testid="field-cashPaid">{money(totals.cashPaid)} đ</strong></div>
+      <div><span>{t("balance")}</span><strong data-testid="field-due">{money(totals.due)} đ</strong></div>
     </div>}
-    {area==="summary"?<FieldDashboard view={view} id={id}/>:area==="certificates"||area==="payments"?
+    {area==="summary"?<FieldDashboard view={view} id={id}/>:
+      area==="finance"?<Finances tools={tools}/>:
+      area==="forecast"?<FinanceForecast id={id} view={view}/>:area==="certificates"||area==="payments"?
       <FieldCertificates key={area} tools={tools} mode={area}/>:
       <FieldVariations key={area} tools={tools} mode={area==="budgetTab"?"budget":"variations"}/>}
     {settling&&<Settle id={id} view={view} close={()=>settle(false)}/>}
   </>;
+}
+
+function Finances({tools}:{tools:FieldTools}){
+  const [request,show]=useState("");
+  return request?<PaymentDossier view={tools.view} id={request} close={()=>show("")}/>:<FinanceRegister tools={tools} dossier={show}/>;
 }
 
 function Settle({id,view,close}:{id:string;view:ExecutionView;close:()=>void}){

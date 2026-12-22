@@ -1,0 +1,20 @@
+.ff-board .ff-inputs { display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end; }
+.ff-board .ff-inputs input { width:100%; }
+.ff-board .fd-pair dl { display:block; }
+.ff-board .fd-pair dl>div { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px; }
+.ff-board .fd-pair dl>div+div { margin-top:7px; }
+.ff-board .fd-pair dl>div:last-child { padding-top:8px;border-top:1px solid var(--border);font-weight:600; }
+.ff-board .fd-pair .ce-scroll { margin-bottom:10px; }
+.ff-board .ce-scroll th:not(:first-child) { text-align:right; }
+.ff-board td.ff-value { min-width:160px;color:var(--text); }
+.ff-board .ff-value .fd-track { margin-top:4px; }
+@container field-dashboard (max-width:560px) {
+  .ff-board .ff-inputs { grid-template-columns:minmax(0,1fr); }
+  .ff-board td.ff-value { min-width:112px; }
+}
+
+.ff-report>section:nth-of-type(-n+3) :is(th,td):not(:first-child) {text-align:right;font-variant-numeric:tabular-nums}
+@media print {
+  .nni-paper.ff-report {page:financeForecast}
+  @page financeForecast {size:A4 portrait;margin:14mm}
+}

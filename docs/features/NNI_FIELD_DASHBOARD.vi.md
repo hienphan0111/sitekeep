@@ -11,7 +11,8 @@ Bảng đầu trang dùng toàn bộ chứng từ đã duyệt của hợp đồ
 | Hợp đồng gốc | Giá trị tại thời điểm chốt hồ sơ hợp đồng. |
 | Sau phát sinh | Giá trị gốc cộng các phát sinh tăng và trừ các phát sinh giảm đã duyệt. |
 | Đã nghiệm thu | Tổng giá trị các kỳ nghiệm thu đã duyệt. Phần chưa nghiệm thu bằng giá trị sau phát sinh trừ tổng đã nghiệm thu. |
-| Đã thanh toán | Tổng thanh toán đã duyệt. Phần đã nghiệm thu chưa trả bằng tổng nghiệm thu trừ tổng thanh toán. |
+| Thực chi ròng | Tiền đã trả trực tiếp theo kỳ cộng tạm ứng và khoản giữ lại đã trả, trừ hoàn ứng trực tiếp. |
+| Còn phải trả sau giảm trừ | Giá trị nghiệm thu trừ tiền đã trả theo kỳ, thu hồi qua đề nghị, giữ lại, khấu trừ khác và thuế khấu trừ. |
 | Ngân sách | So sánh ngân sách hiện tại của hợp đồng với toàn bộ giá trị đã cam kết sau phát sinh. Cảnh báo hiển thị cả số tiền vượt ngân sách. |
 
 Ngân sách chưa thiết lập sẽ không có tỷ lệ. Nếu đặt ngân sách bằng 0, mọi cam kết dương đều được báo vượt và hệ thống chỉ hiện chênh lệch bằng tiền.
@@ -28,7 +29,7 @@ Ngân sách chưa thiết lập sẽ không có tỷ lệ. Nếu đặt ngân s�
 
 ## Đọc biểu đồ tháng
 
-Mỗi tháng có chứng từ đã duyệt hiển thị ba thanh lũy kế cho giá trị hợp đồng sau phát sinh, nghiệm thu và thanh toán. Các thanh trong cùng trang dùng chung thang tiền. Mở **Xem số liệu từng tháng** để xem riêng phần phát sinh, nghiệm thu và thanh toán trong tháng. Tháng được xác định theo ngày ghi trên chứng từ. Trang đầu hiển thị tối đa 12 tháng gần nhất có hoạt động.
+Mỗi tháng có chứng từ đã duyệt hiển thị ba thanh lũy kế cho giá trị hợp đồng sau phát sinh, nghiệm thu và thực chi ròng. Các thanh trong cùng trang dùng chung thang tiền. Mở **Xem số liệu từng tháng** để xem riêng phần phát sinh, nghiệm thu và thực chi ròng trong tháng. Thực chi tháng có thể âm khi nhà thầu hoàn ứng. Tháng được xác định theo ngày ghi trên chứng từ. Trang đầu hiển thị tối đa 12 tháng gần nhất có hoạt động.
 
 Ví dụ, tháng 1 có nghiệm thu 100 triệu đồng. Tháng 2 thanh toán 60 triệu đồng cho kỳ đó. Ở ngày chốt 31/01, phần hợp đồng hiển thị 100 triệu đồng đã nghiệm thu và 0 đồng đã thanh toán. Trên bảng hiện tại, phần đã nghiệm thu chưa trả còn 40 triệu đồng.
 

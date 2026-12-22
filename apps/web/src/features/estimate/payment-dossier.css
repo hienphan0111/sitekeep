@@ -1,0 +1,22 @@
+.pd-sheet {overflow-wrap:anywhere}
+.pd-sheet h2 {margin:1rem 0 .4rem}
+.pd-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:1.5rem}
+.pd-groups dl>div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem 1rem;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.pd-groups dt,.pd-groups dd {min-width:0;flex:1 1 145px}
+.pd-groups dd {font-weight:600;text-align:right;margin:0;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+.pd-groups .pd-net {color:var(--primary);font-weight:700;font-size:1.1em}
+.pd-report .nni-heading,.pd-report footer b {white-space:pre-line;text-align:center}
+.pd-report .nni-heading {font-weight:600;margin-top:1em}
+.pd-report>h2 {text-align:center}
+.pd-report>section:nth-of-type(-n+2) td:last-child {text-align:right;font-variant-numeric:tabular-nums}
+.pd-report>section:first-of-type tr:nth-last-child(2) td {font-weight:bold;background:#ecf5ff}
+.pd-report footer {padding-bottom:4em}
+@media print {
+  .nni-paper.pd-report {page:paymentDossier}
+  .pd-report>section:nth-of-type(3) {break-before:page}
+  .pd-report footer {padding-top:1em}
+  @page paymentDossier {size:A4 portrait;margin:15mm}
+}
+.nni-paper.pd-report>section :is(th,td) {padding:.35em .5em;line-height:1.25}
+.pd-report>section:nth-of-type(3) :is(td,th):nth-child(n+4) {text-align:right}
+.pd-report>section:first-of-type tr:last-child td:last-child {font-style:italic}

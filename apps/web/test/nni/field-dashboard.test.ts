@@ -52,6 +52,18 @@ describe("contract movements by document date",()=>{
     expect(contractHistory(data,"2026-01-05")).toMatchObject({revised:1000,certified:0,paid:0,months:[]});
     expect(contractHistory(data,"2026-01-04")).toBeNull();
   });
+  it("counts cash, offsets and releases exactly once at the selected cutoff",()=>{
+    const finance=[
+      {kind:"advance",date:"2026-01-31",amount:150,status:"approved"},
+      {kind:"request",date:"2026-03-07",retention:5,tax:4,recovery:30,deduction:1,status:"approved"},
+      {kind:"refund",date:"2026-03-08",amount:50,status:"approved"},
+      {kind:"release",date:"2026-03-09",amount:5,status:"approved"},
+      {kind:"release",date:"2026-03-09",amount:5,status:"rejected"},
+    ] as ExecutionView["finance"];
+    expect(contractHistory({...data,finance},"2026-01-31")).toMatchObject({paid:150,due:100});
+    expect(contractHistory({...data,finance},"2026-03-07")).toMatchObject({paid:150,due:260});
+    expect(contractHistory({...data,finance})).toMatchObject({paid:355,due:10});
+  });
   it("keeps a zero budget distinct from a missing one and avoids unbounded ratios",()=>{
     expect(budgetStatus(null,200)).toBeNull();
     expect(budgetStatus(0,200)).toEqual({balance:-200,ratio:null});

@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Link} from "react-router-dom";
+import {fieldFinance} from "@sitekeep/shared";
 import type {BoqReport,ExecutionView} from "@sitekeep/shared";
 import {useLoad} from "../../app/context/project";
 import {api} from "../../shared/api/api";
@@ -20,6 +21,7 @@ const scale=(n:number,total:number)=>100*Math.min(1,Math.max(0,n/Math.max(total,
 
 export function FieldDashboard({id,view}:Props){
   const {t}=useLabels();
+  const finance=fieldFinance(view);
   const budget=budgetStatus(view.budget,view.revised);
   const over=budget!==null&&budget.balance<0;
   return <div className="fd-board" data-testid="field-dashboard">
@@ -32,8 +34,8 @@ export function FieldDashboard({id,view}:Props){
           <small>{t("changes")} · {signed(view.revised-view.contract.total)}</small></div>
         <div><span>{t("certified")}</span><strong data-testid="field-certified">{formatNumber(view.certified)}</strong>
           <small>{t("pending")} · {formatNumber(view.revised-view.certified)}</small></div>
-        <div><span>{t("paid")}</span><strong data-testid="field-paid">{formatNumber(view.paid)}</strong>
-          <small>{t("due")} · {formatNumber(view.certified-view.paid)}</small></div>
+        <div><span>{t("paid")}</span><strong data-testid="field-paid">{formatNumber(finance.cashPaid)}</strong>
+          <small>{t("due")} · {formatNumber(finance.due)}</small></div>
       </div>
       <div className={over?"ce-warning":"ce-tip"} data-testid="field-budget">
         {budget&&view.budget!==null ? <>
@@ -123,7 +125,7 @@ function Compare({id,view}:Props){
   </section>;
 }
 
-async function readModel(id:string,version:string,signal:AbortSignal){
+export async function readModel(id:string,version:string,signal:AbortSignal){
   const path="/projects/"+id;
   const plan=await get<Plan>(path+"/timeline/"+version,{signal});
   let report:BoqReport|null=null;
@@ -196,7 +198,7 @@ function Snapshot({id,view,version}:Props&{version:string}){
               <dt>{t("adjusted")}</dt><dd>{formatNumber(snapshot.revised)}</dd>
               <dt>{t("certified")}</dt><dd>{formatNumber(snapshot.certified)}</dd>
               <dt>{t("paid")}</dt><dd>{formatNumber(snapshot.paid)}</dd>
-              <dt>{t("due")}</dt><dd>{formatNumber(snapshot.certified-snapshot.paid)}</dd>
+              <dt>{t("due")}</dt><dd>{formatNumber(snapshot.due)}</dd>
             </dl>:<p className="muted">{t(summary.asOf<view.contract.content.date?"before":"missingValue")}</p>}
           </div>
         </div>

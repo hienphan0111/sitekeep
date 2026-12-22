@@ -1,3 +1,5 @@
+import {changeFinance,financeBalances,fieldHeadroom,financeCutoff} from "./finance.js";
+import type {FinanceEntry,FinanceCommand,FinanceIssue} from "./finance.js";
 import type {CostRecord,CostLine} from "./estimates.js";
 
 export type FieldQuantity={id:string;quantity:number};
@@ -11,18 +13,18 @@ export type FieldEntry=FieldPayload & {
   author:string;updatedAt:string;decidedAt:string|null;decidedBy:string|null;reason:string;
 };
 export type BudgetEvent={amount:number|null;note:string;by:string;at:string};
-export type FieldData={entries:FieldEntry[];budgets:BudgetEvent[]};
+export type FieldData={finance?:FinanceEntry[];entries:FieldEntry[];budgets:BudgetEvent[]};
 export type FieldLine=CostLine & {original:number;accepted:number};
 export type ExecutionView=FieldData & {
   contract:CostRecord;revision:number;admin:boolean;
   lines:FieldLine[];budget:number|null;revised:number;certified:number;paid:number;
 };
-export type FieldCommand=
+export type FieldCommand=FinanceCommand
   | {action:"save";id?:string;payload:FieldPayload}
   | {action:"approve";id:string}
   | {action:"reject";id:string;reason:string}
   | {action:"budget";amount:number|null;note:string};
-export type FieldIssue="duplicate"|"invalid"|"quantity"|"budget"|"period"|"certificate"|"overpay"|"date"|"empty"|"limit"|"closed"|"notFound"|"permission"|"negative"|"conflict";
+export type FieldIssue=FinanceIssue|"duplicate"|"invalid"|"quantity"|"budget"|"period"|"certificate"|"overpay"|"date"|"empty"|"limit"|"closed"|"notFound"|"permission"|"negative"|"conflict";
 export type FieldPreview={value:number;revised:number;certified:number;paid:number}|{error:FieldIssue};
 
 import {ledgerTotals,roundDong} from "./costing.js";
@@ -104,15 +106,16 @@ export function previewField(v:ExecutionView,p:FieldPayload,id?:string):FieldPre
   if(v.contract.stage!=="contract"||!v.contract.finalizedAt)return invalid("closed");
   if(!p.title.trim()||!p.code.trim()||p.title.length>250||p.code.length>80||p.note.length>1500)return invalid("invalid");
   if(!validDate(p.date)||p.date<v.contract.content.date)return invalid("date");
+  if(p.date<financeCutoff(v))return invalid("financeDate");
   if(v.entries.some(e=>e.id!==id&&e.kind===p.kind&&key(e.code)===key(p.code)))return invalid("duplicate");
   const {paid,revised,certified}=v;
   if(p.kind==="payment"){
     if(!safe(p.amount)||p.amount===0)return invalid("invalid");
-    const cert=v.entries.find(e=>e.id===p.certificateId&&e.kind==="certificate"&&e.status==="approved");
-    if(!cert)return invalid("certificate");
-    if(p.date<cert.date)return invalid("date");
-    const used=v.entries.reduce((s,e)=>e.kind==="payment"&&e.status==="approved"&&e.certificateId===cert.id?s+e.amount:s,0);
-    if(p.amount>cert.value!-used)return invalid("overpay");
+    const b=financeBalances(v).find(b=>b.certificate.id===p.certificateId);
+    if(!b)return invalid("certificate");
+    if(p.date<(b.request??b.certificate).date)return invalid("date");
+    if(p.amount>b.due)return invalid("overpay");
+    if(p.amount>fieldHeadroom(v))return invalid("advanceLimit");
     return {paid:paid+p.amount,certified,revised,value:p.amount};
   }
   const approved=v.entries.filter(e=>e.status==="approved"&&e.kind!=="payment");
@@ -164,6 +167,7 @@ export function previewField(v:ExecutionView,p:FieldPayload,id?:string):FieldPre
     if(total===undefined)return invalid("limit");
     const adjusted=total+v.contract.content.adjustment;
     if(!safe(adjusted)||adjusted<certified)return invalid("negative");
+    if(revised-adjusted>fieldHeadroom(v))return invalid("advanceLimit");
     if(adjusted>certified&&lines.every(line=>line.quantity===line.accepted))return invalid("conflict");
     return {value:adjusted-revised,revised:adjusted,certified,paid};
   }
@@ -182,13 +186,14 @@ export function previewField(v:ExecutionView,p:FieldPayload,id?:string):FieldPre
 
 type Author={id:string;at:string;by:string};
 export function changeField(view:ExecutionView,cmd:FieldCommand,who:Author):ExecutionView|{error:FieldIssue}{
-  const {contract,revision,admin,entries,budgets}=view;
+  if(cmd.action==="financeSave"||cmd.action==="financeApprove"||cmd.action==="financeReject")return changeFinance(view,cmd,who);
+  const {contract,revision,admin,entries,budgets,finance}=view;
   if(!admin&&cmd.action!=="save")return invalid("permission");
   if(contract.stage!=="contract"||!contract.finalizedAt)return invalid("closed");
   if(cmd.action==="budget"){
     if(!cmd.note.trim()||cmd.note.length>1000||(cmd.amount!==null&&!safe(cmd.amount)))return invalid("budget");
     const entry={at:who.at,by:who.by,note:cmd.note.trim(),amount:cmd.amount};
-    return fieldView(contract,revision+1,{entries,budgets:[...budgets,entry]},admin);
+    return fieldView(contract,revision+1,{entries,finance,budgets:[...budgets,entry]},admin);
   }
   const prev=cmd.id?entries.find(e=>e.id===cmd.id):undefined;
   if(cmd.id&&!prev)return invalid("notFound");
@@ -216,5 +221,5 @@ export function changeField(view:ExecutionView,cmd:FieldCommand,who:Author):Exec
   }
   const updated=entries.filter(e=>e.id!==next.id);
   updated.push(next);
-  return fieldView(contract,revision+1,{entries:updated,budgets},admin);
+  return fieldView(contract,revision+1,{entries:updated,budgets,finance},admin);
 }

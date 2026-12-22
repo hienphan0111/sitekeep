@@ -1,11 +1,11 @@
 import {useMemo,useState} from "react";
 import {useTranslation} from "react-i18next";
-import {remainingFieldQuantity,previewField,type FieldPayload,type ExecutionView} from "@sitekeep/shared";
+import {remainingFieldQuantity,financeBalances,financeCutoff,fieldHeadroom,previewField,type FieldPayload,type ExecutionView} from "@sitekeep/shared";
 import {formatDay,formatNumber} from "../../shared/lib/format";
 import {money,norm} from "./calculate";
 import {tr} from "./labels";
 import {Editor,Grid,Pager} from "./Controls";
-import {certificateBalances,certificateDates,periodQuantities,type Certificate,type Payment} from "./field-cert";
+import {certificateDates,periodQuantities,type Certificate,type Payment} from "./field-cert";
 import type {FieldTools} from "./field-tools";
 
 const useLabels=()=>useTranslation("coordination",{keyPrefix:"fieldCert"});
@@ -22,15 +22,18 @@ export function FieldForm({tools,entry,payments,close}:Props){
   const [revision]=useState(view.revision);
   const [code,setCode]=useState(entry?.code??""),[title,setTitle]=useState(entry?.title??"");
   const [note,setNote]=useState(entry?.note??"");
-  const balances=useMemo(()=>certificateBalances(view.entries),[view.entries]);
+  const balances=useMemo(()=>financeBalances(view),[view]);
   const [ref,select]=useState(()=>entry?.kind==="payment"?entry.certificateId:balances.find(b=>b.due>0)?.certificate.id??"");
   const selected=balances.find(b=>b.certificate.id===ref);
   const [amount,setAmount]=useState(entry?.kind==="payment"?String(entry.amount):"");
   const [limits]=useState(()=>certificateDates(view.entries,view.contract.content.date,today()));
   const [start,setStart]=useState(entry?.kind==="certificate"?entry.start:limits.start);
   const [end,setEnd]=useState(entry?.kind==="certificate"?entry.end:limits.end);
-  const minDate=payments?selected?.certificate.date??view.contract.content.date:end;
-  const [date,setDate]=useState(()=>entry?.date??(payments?(today()<minDate?minDate:today()):limits.date));
+  const basis=payments?selected?.request?.date??selected?.certificate.date??view.contract.content.date:end;
+  const floor=financeCutoff(view);
+  const payable=selected&&Math.min(selected.due,fieldHeadroom(view));
+  const minDate=basis<floor?floor:basis;
+  const [date,setDate]=useState(()=>entry?.date??(payments?(today()<minDate?minDate:today()):limits.date<floor?floor:limits.date));
   const [values,change]=useState<Record<string,string>>(()=>entry?.kind==="certificate"?
     Object.fromEntries(entry.quantities.map(q=>[q.id,String(q.quantity)])):{});
   const left=useMemo(()=>new Map(view.lines.map(l=>[l.id,remainingFieldQuantity(l)])),[view.lines]);
@@ -63,17 +66,20 @@ export function FieldForm({tools,entry,payments,close}:Props){
     {payments?<div className="fc-payment">
       <label>{t("certificate")}<select required data-testid="field-cert-ref" value={ref} onChange={e=>{
         const choice=balances.find(b=>b.certificate.id===e.target.value);
-        if(choice&&choice.certificate.date>date)setDate(choice.certificate.date);
+        const earliest=choice?.request?.date??choice?.certificate.date;
+        if(earliest&&earliest>date)setDate(earliest);
         select(e.target.value);
       }}>
         {balances.filter(b=>b.due>0||b.certificate.id===ref).map(({certificate:c,due})=>
           <option value={c.id} key={c.id}>{c.code} · {c.title} · {formatDay(c.end)} · {money(due)} đ</option>)}
       </select></label>
-      <label>{t("amount")}<input data-testid="field-amount" type="number" min={1} max={selected?.due} step={1} required
+      <label>{t("amount")}<input data-testid="field-amount" type="number" min={1} max={payable} step={1} required
         value={amount} onChange={e=>setAmount(e.target.value)}/></label>
       {selected&&<div className="fc-summary">
         <span>{t("due")} · <b>{money(selected.due)}</b></span>
         <span>{t("paid")} · {money(selected.paid)}</span>
+        {payable!==undefined&&payable<selected.due&&<span>{t("available")} · {money(payable)}</span>}
+        {selected.request&&<span>{t("offset")} · {selected.request.code} · {money(selected.certificate.value!-selected.paid-selected.due)}</span>}
       </div>}
       <small className="muted">{t("intHint")}</small>
     </div>:<>

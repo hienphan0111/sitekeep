@@ -13,6 +13,7 @@ Mở **BIM 5D** trên thanh bên của dự án. Người quản trị dự án 
 | Tổng hợp vật tư | Kiểm tra tổng lượng tài nguyên và giá hiện trường. |
 | Dự toán hạng mục | Kiểm tra chi phí trực tiếp, hệ số và thuế. Dùng [Excel có công thức](NNI_LINKED_EXCEL.vi.md) để thử phương án ngoài phần mềm. |
 | Hồ sơ chi phí | Lưu số liệu tại thời điểm lập, so sánh với hồ sơ trước, xuất Excel hoặc in từng hồ sơ. |
+| [Tài chính dự án](NNI_PORTFOLIO.vi.md) | Đối chiếu ngân sách và số dư nhiều hợp đồng, tổng hợp theo nhà thầu. |
 | [Thi công](NNI_EXECUTION.vi.md) | Theo dõi hợp đồng đã chốt, phát sinh, nghiệm thu, thanh toán, ngân sách và đối chiếu 4D–5D. |
 | [Khối lượng IFC](NNI_BOQ.vi.md) | Chọn **Đơn giá và ánh xạ IFC → Lấy từ dự toán → Gợi ý mã theo cấu kiện Revit / IFC**. Kiểm tra đơn vị và xác nhận mã cho từng GlobalId trước khi lưu. Cần IFC đã lập chỉ mục. |
 

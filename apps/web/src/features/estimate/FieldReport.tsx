@@ -1,13 +1,16 @@
 import {useTranslation} from "react-i18next";
-import {remainingFieldQuantity,type ExecutionView,type FieldEntry} from "@sitekeep/shared";
+import {fieldFinance,remainingFieldQuantity,type ExecutionView,type FieldEntry} from "@sitekeep/shared";
 import {Report} from "../nni/ReportActions";
-import {formatDay,formatDate} from "../../shared/lib/format";
+import {formatDay,formatDate,formatNumber} from "../../shared/lib/format";
 import {tr,costLabel} from "./labels";
 import {money} from "./calculate";
 
 export function FieldReport({view:v}:{view:ExecutionView}){
   const {t}=useTranslation("coordination",{keyPrefix:"execution"});
   const c=v.contract;
+  const {t:r}=useTranslation("coordination",{keyPrefix:"financeRegister"});
+  const f=fieldFinance(v);
+  const refs=new Map(v.finance?.map(e=>[e.id,e.code]));
   const byId=new Map(v.lines.map(l=>[l.id,l]));
   const docs=new Map(v.entries.map(r=>[r.id,r.code]));
   const groups=new Map(c.content.scopes.map(g=>[g.id,g.name]));
@@ -25,11 +28,14 @@ export function FieldReport({view:v}:{view:ExecutionView}){
       });
     })
   });
-  return <Report wide compact title={t("track")+" · #"+c.number+" · "+c.title}
+  return <Report wide compact printNumber={n=>formatNumber(n,{maximumFractionDigits:15})} title={t("track")+" · #"+c.number+" · "+c.title}
     info={[c.content.party,t("revision")+" "+v.revision,t("revised")+" "+money(v.revised)+" đ"].filter(Boolean).join(" · ")}
     headers={[t("totalPeriod"),tr("valueVnd")]}
     rows={[[t("budgetTab"),v.budget??t("unset")],[t("original"),c.total],[t("variations"),v.revised-c.total],
-      [t("revised"),v.revised],[t("certified"),v.certified],[t("paid"),v.paid],[t("balance"),v.certified-v.paid]]}
+      [t("revised"),v.revised],[t("certified"),v.certified],[t("paid"),v.paid],[r("advance"),f.advances],
+      [r("refund"),f.refunds],[r("recovery"),f.recovered],[r("outstandingAdvance"),f.outstandingAdvance],
+      [r("retention"),f.retention],[r("release"),f.released],[r("retained"),f.retained],[r("deduction"),f.deductions],
+      [r("tax"),f.tax],[t("cashPaid"),f.cashPaid],[t("balance"),f.due]]}
     sections={()=>[
       {title:t("basis"),headers:[tr("section"),tr("code"),tr("workName"),tr("unitShort"),t("contractQty"),t("updatedQty"),t("certified"),t("remainingQty"),tr("unitPrice")],
         rows:v.lines.map(l=>[groups.get(l.group)??"",l.code,l.name,l.unit,l.original,l.quantity,l.accepted,remainingFieldQuantity(l),l.rate])},
@@ -40,5 +46,14 @@ export function FieldReport({view:v}:{view:ExecutionView}){
       detail("variation"),detail("certificate"),
       {title:t("budgetTab"),headers:[tr("date"),tr("valueVnd"),costLabel("updatedBy"),t("evidence")],
         rows:v.budgets.map(b=>[formatDate(b.at),b.amount??t("unset"),b.by,b.note])},
+      ...(v.finance?.length?[{title:t("finance"),headers:[tr("category"),tr("code"),costLabel("title"),tr("date"),
+        t("periodTitle"),costLabel("state"),tr("valueVnd"),t("decision"),t("when"),tr("note")],
+        rows:v.finance.map(e=>[r(e.kind),e.code,e.title,formatDay(e.date),e.kind==="request"?docs.get(e.certificateId)??"":
+          e.kind==="release"?refs.get(e.requestId)??"":"",t(e.status),e.value??"—",e.decidedBy??"",
+          e.decidedAt?formatDate(e.decidedAt):"",[e.note,e.reason].filter(Boolean).join(" · ")])},
+        {title:r("request"),headers:[tr("code"),costLabel("state"),r("contractNo"),r("previousPaid"),r("recovery"),
+          r("retention"),r("deduction"),r("tax"),r("vat"),r("variationValue"),r("net")],
+          rows:v.finance.flatMap(e=>e.kind==="request"?[[e.code,t(e.status),e.contractNo,e.snapshot?.previousPaid??"—",
+            e.recovery,e.retention,e.deduction,e.tax,e.vat??"—",e.variationValue??"—",e.value??"—"]]:[])}]:[]),
     ]}/>;
 }

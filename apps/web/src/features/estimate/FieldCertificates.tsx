@@ -1,11 +1,11 @@
 import {useMemo,useState} from "react";
 import {useTranslation} from "react-i18next";
-import {previewField,type ExecutionView} from "@sitekeep/shared";
+import {financeBalances,previewField,type ExecutionView} from "@sitekeep/shared";
 import {formatDate,formatDay,formatNumber} from "../../shared/lib/format";
 import {Editor,Grid,Modal,Pager} from "./Controls";
 import {money,norm} from "./calculate";
 import {costLabel,tr} from "./labels";
-import {certificateBalances,type Certificate,type Payment} from "./field-cert";
+import {type Certificate,type Payment} from "./field-cert";
 import type {FieldTools} from "./field-tools";
 import {FieldForm} from "./field-cert-form";
 import "./field-cert.css";
@@ -31,7 +31,7 @@ function Register({tools,mode}:Props){
   const [query,find]=useState(""),[status,filter]=useState("");
   const rows=useMemo(()=>view.entries.filter((e):e is RecordItem=>e.kind===(payments?"payment":"certificate"))
     .sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)),[view.entries,payments]);
-  const balances=useMemo(()=>certificateBalances(view.entries),[view.entries]);
+  const balances=useMemo(()=>financeBalances(view),[view]);
   const codes=new Map(balances.map(b=>[b.certificate.id,b.certificate.code]));
   const available=balances.some(b=>b.due>0);
   const matches=rows.filter(e=>(!status||e.status===status) &&
@@ -88,10 +88,10 @@ function Register({tools,mode}:Props){
   </>;
 }
 
-function Balances({balances,open}:{balances:ReturnType<typeof certificateBalances>;open:(panel:Panel)=>void}){
+function Balances({balances,open}:{balances:ReturnType<typeof financeBalances>;open:(panel:Panel)=>void}){
   const {t}=useLabels();
   const [page,go]=useState(0);
-  const headers=[t("period"),t("certified"),t("paid"),t("due")];
+  const headers=[t("period"),t("certified"),t("paid"),t("offset"),t("due")];
   return <section className="card ce-panel fc-table">
     <h2>{t("balances")}</h2>
     <Grid label={t("balances")} headers={headers}>
@@ -101,7 +101,8 @@ function Balances({balances,open}:{balances:ReturnType<typeof certificateBalance
         </td>
           <td className="ce-number" data-label={headers[1]}>{money(c.value)}</td>
           <td className="ce-number" data-label={headers[2]}>{money(paid)}</td>
-          <td className="ce-number" data-label={headers[3]}><strong>{money(due)}</strong></td>
+          <td className="ce-number" data-label={headers[3]}>{money(c.value!-paid-due)}</td>
+          <td className="ce-number" data-label={headers[4]}><strong>{money(due)}</strong></td>
         </tr>)}
     </Grid>
     <Pager page={page} set={go} total={balances.length}/>

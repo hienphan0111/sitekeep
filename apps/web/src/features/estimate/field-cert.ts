@@ -3,18 +3,6 @@ import type {FieldEntry,FieldQuantity} from "@sitekeep/shared";
 export type Certificate=Extract<FieldEntry,{kind:"certificate"}>;
 export type Payment=Extract<FieldEntry,{kind:"payment"}>;
 
-export function certificateBalances(entries:FieldEntry[]){
-  const paidById=new Map<string,number>();
-  for(const p of entries){
-    if(p.kind!=="payment" || p.status!=="approved")continue;
-    paidById.set(p.certificateId,(paidById.get(p.certificateId)??0)+p.amount);
-  }
-  return entries.filter((e):e is Certificate=>e.kind==="certificate"&&e.status==="approved").map(certificate=>{
-    const paid=paidById.get(certificate.id)??0;
-    return {certificate,paid,due:(certificate.value??0)-paid};
-  });
-}
-
 export function certificateDates(entries:FieldEntry[],contractDate:string,today:string){
   let start=contractDate,date=contractDate;
   for(const e of entries){

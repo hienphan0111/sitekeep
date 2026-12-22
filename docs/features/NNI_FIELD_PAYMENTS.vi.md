@@ -22,11 +22,11 @@ Giá trị trực tiếp của từng dòng bằng khối lượng trong kỳ nh
 
 ## Ghi nhận thanh toán
 
-1. Vào **Thanh toán**, kiểm tra **Công nợ theo kỳ đã duyệt**. Mỗi dòng hiển thị giá trị nghiệm thu, số tiền đã được xác nhận và số dư phải trả của riêng kỳ đó.
-2. Bấm **Ghi nhận thanh toán**. Nhập số chứng từ, nội dung, ngày thanh toán và chọn đúng biên bản còn dư. Ngày thanh toán từ ngày lập biên bản trở đi.
+1. Vào **Thanh toán**, kiểm tra **Công nợ theo kỳ đã duyệt**. Mỗi dòng hiển thị giá trị nghiệm thu, số tiền trả trực tiếp, tổng giảm trừ theo đề nghị đã duyệt và số dư phải trả của riêng kỳ đó.
+2. Bấm **Ghi nhận thanh toán**. Nhập số chứng từ, nội dung, ngày thanh toán và chọn đúng biên bản còn dư. Ngày thanh toán từ ngày lập biên bản trở đi. Sau chứng từ tài chính đầu tiên được duyệt, dùng ngày từ chứng từ thi công hoặc tài chính đã duyệt gần nhất trở đi.
 3. Nhập số tiền dương, bằng đồng nguyên, không vượt số dư của kỳ. Nếu thanh toán nhiều lần cho cùng một biên bản, lập chứng từ riêng cho từng lần. Một chứng từ trong ứng dụng chỉ đối chiếu một kỳ.
 4. Kiểm tra số dư kỳ sau thanh toán và lũy kế hợp đồng. Ghi chú căn cứ, bấm **Lưu bản nháp** rồi duyệt theo quy trình trên. Có thể lọc theo mã, nội dung hoặc trạng thái để xem lại.
 
 Ví dụ, kỳ đã duyệt trị giá 12.000.000 đ. Sau khi duyệt chứng từ 7.000.000 đ, số dư của kỳ còn 5.000.000 đ. Một bản nháp 6.000.000 đ vượt số dư sẽ không thể duyệt.
 
-**Phạm vi** · Chức năng dùng để ghi nhận chứng từ thực tế và theo dõi công nợ. Việc phê duyệt trong ứng dụng không tạo lệnh chuyển tiền ngân hàng. Các khoản ứng trước khi chưa có biên bản nghiệm thu không thuộc luồng này.
+**Phạm vi** · Chức năng dùng để ghi nhận chứng từ thực tế và theo dõi công nợ. Việc phê duyệt trong ứng dụng không tạo lệnh chuyển tiền ngân hàng. Ghi nhận các khoản ứng trước và giảm trừ trong [Tài chính](NNI_FINANCE_REGISTER.vi.md). Bảng hiển thị riêng hạn mức có thể chi nếu tạm ứng chưa thu hồi làm giảm số được phép thanh toán.

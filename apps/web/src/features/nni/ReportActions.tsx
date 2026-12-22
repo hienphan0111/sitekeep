@@ -8,8 +8,8 @@ import { label } from "../../i18n";
 import { sheetFor, type ReportSection } from "./report";
 import "./report.css";
 
-type Props = ReportSection & {info?: string; wide?: boolean; compact?: boolean; paperClassName?:string; sections?:ReportSection[] | (()=>ReportSection[])};
-export function Report({title,headers,rows,info,wide,compact,printRows,widths,paperClassName,sections=[]}: Props) {
+type Props = ReportSection & {info?: string; wide?: boolean; compact?: boolean; paperClassName?:string; signatures?:[string,string]; printNumber?:(value:number)=>string; heading?:string; sections?:ReportSection[] | (()=>ReportSection[])};
+export function Report({title,headers,rows,info,wide,compact,printRows,widths,paperClassName,signatures,printNumber,heading,sections=[]}: Props) {
   const {t}=useTranslation("works",{keyPrefix:"nni"});
   const project=useProject();
   const [open,setOpen]=useState(false);
@@ -45,6 +45,7 @@ export function Report({title,headers,rows,info,wide,compact,printRows,widths,pa
           <button onClick={()=>setOpen(false)}>{t("cancelCli")}</button>
         </div>
         <header><strong>NNI-CDE</strong> · {stamp}</header>
+        {heading&&<div className="nni-heading">{heading}</div>}
         <h2>{title}</h2>
         {info && <p>{info}</p>}
         {[{title,headers,rows,printRows,widths},...printing].map(({title,headers,rows,printRows,widths},idx)=>
@@ -53,10 +54,10 @@ export function Report({title,headers,rows,info,wide,compact,printRows,widths,pa
             <table className={wide?"nni-wide":""}>
               {widths && <colgroup>{widths.map((w,i) => <col key={i} style={{width: w+"%"}} />)}</colgroup>}
               <thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
-              <tbody>{(printRows ?? rows).map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody>
+              <tbody>{(printRows ?? rows).map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j}>{printNumber&&typeof c==="number"?printNumber(c):c}</td>)}</tr>)}</tbody>
             </table>
           </section>)}
-        <footer><b>{t("prepared")}</b><b>{t("verified")}</b></footer>
+        <footer><b>{signatures?.[0]??t("prepared")}</b><b>{signatures?.[1]??t("verified")}</b></footer>
       </div>
     </div>,document.body)}
   </>;

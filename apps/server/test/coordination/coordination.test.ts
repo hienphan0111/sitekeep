@@ -1041,8 +1041,37 @@ describe("model coordination", () => {
     const settlement=(await semih.post(ledger,{...snapshot,executionRevision:7})).body;
     expect(settlement).toMatchObject({stage:"settlement",total:880,content:{lines:[{id:line.id,quantity:8}]}});
     expect((await admin.get(ledger+"/"+row.id)).body.total).toBe(1100);
+    const portfolio=path+"/portfolio";
+    const initial=await semih.get(portfolio);
+    expect(initial.body).toMatchObject([{id:row.id,party:"Team",revision:7,cashPaid:800,due:80}]);
+    expect(initial.body[0]).not.toHaveProperty("content");
+    expect((await admin.get(other.split("/execution/")[0]+"/portfolio")).body).toEqual([]);
+    const advance={...info,code:"A",kind:"advance",amount:100};
+    const finance={revision:7,action:"financeSave",payload:advance};
+    expect((await semih.post(url,{...finance,payload:{...advance,snapshot:{}}})).status).toBe(400);
+    const a=(await semih.post(url,finance)).body.finance[0];
+    const confirm={action:"financeApprove",id:a.id,revision:8};
+    expect((await semih.post(url,confirm)).status).toBe(403);
+    expect((await admin.post(url,confirm)).status).toBe(200);
+    expect((await admin.post(url,confirm)).status).toBe(409);
+    const request={...info,code:"R",kind:"request",certificateId,owner:"O",contractNo:"C",packageName:"P",
+      invoice:"",attachments:"",vat:80,variationValue:0,recovery:20,retention:10,deduction:5,tax:5};
+    const req=(await semih.post(url,{...finance,revision:9,payload:request})).body.finance[1];
+    const result=await admin.post(url,{...confirm,id:req.id,revision:10});
+    expect(result.body.finance[1]).toMatchObject({value:40,snapshot:{previousPaid:800,revision:11,outstandingAdvance:80}});
+    const more={...save,revision:11,payload:{...payment,code:"P2",amount:41}};
+    expect((await admin.post(url,more)).body.details).toEqual({issue:"overpay"});
+    const release={...info,kind:"release",requestId:req.id,amount:11,code:"H"};
+    expect((await admin.post(url,{...finance,revision:11,payload:release})).body.details).toEqual({issue:"retentionLimit"});
+    const paid=(await admin.post(url,{...more,payload:{...more.payload,amount:40}})).body;
+    expect((await admin.post(url,{...approve,revision:12,id:paid.entries[3].id})).status).toBe(200);
+    const end=await semih.get(portfolio);
+    expect(end.body).toMatchObject([{id:row.id,original:1100,revised:1320,paid:840,cashPaid:940,due:0,
+      retained:10,deductions:5,tax:5,budget:1200,outstandingAdvance:80}]);
+    expect((await semih.get(url)).body.finance[1].snapshot.previousPaid).toBe(800);
     expect((await admin.put(path,{...book,revision:1,editors:[]})).status).toBe(200);
     expect((await semih.get(url)).status).toBe(403);
+    expect((await semih.get(portfolio)).status).toBe(403);
     expect((await semih.post(url,{...save,revision:7})).status).toBe(403);
   });
 

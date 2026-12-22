@@ -1,6 +1,7 @@
 import {expect,it} from "vitest";
 import type {FieldEntry} from "@sitekeep/shared";
-import {certificateBalances,certificateDates,periodQuantities} from "../../src/features/estimate/field-cert";
+import {financeBalances} from "@sitekeep/shared";
+import {certificateDates,periodQuantities} from "../../src/features/estimate/field-cert";
 
 const cert:FieldEntry={id:"one",kind:"certificate",status:"approved",start:"2028-01-01",end:"2028-02-29",
   date:"2028-03-02",title:"First",code:"A",value:100,note:"",author:"Admin",updatedAt:"",quantities:[],
@@ -13,7 +14,7 @@ it("only deducts confirmed receipts against their own approved certificate",()=>
   const other={...cert,id:"two",value:110};
   const entries:FieldEntry[]=[cert,other,{...cert,id:"three",status:"draft"},pay,
     {...pay,id:"step",amount:20,value:20},{...pay,id:"skip",status:"rejected"},{...pay,id:"pending",status:"draft"}];
-  expect(certificateBalances(entries)).toEqual([{certificate:cert,paid:80,due:20},{certificate:other,paid:0,due:110}]);
+  expect(financeBalances({entries})).toMatchObject([{certificate:cert,paid:80,due:20},{certificate:other,paid:0,due:110}]);
 });
 
 it("defaults to the next available period across leap days and respects the document date",()=>{

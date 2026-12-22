@@ -1,3 +1,4 @@
+import {financeCutoff} from "@sitekeep/shared";
 import {useMemo,useState} from "react";
 import {useTranslation} from "react-i18next";
 import {addFieldQuantity,previewField,type CostLine,type ExecutionView,type FieldPreview} from "@sitekeep/shared";
@@ -145,7 +146,7 @@ function Review({tools,entry,mode,close}:{tools:FieldTools;entry:ChangeEntry;mod
 function Proposal({tools,original,close,saved}:{tools:FieldTools;original?:ChangeEntry;close:()=>void;saved:()=>void}){
   const {t}=useLabels();
   const v=tools.view,scopes=v.contract.content.scopes;
-  const minimum=earliestChange(v.contract.content.date,v.entries);
+  const minimum=earliestChange(financeCutoff(v),v.entries);
   const [p,set]=useState<Variation>(()=>{
     const d=new Date();
     const today=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
