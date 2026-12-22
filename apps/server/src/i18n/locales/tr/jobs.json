@@ -15,6 +15,7 @@
     "exit": "IFC konum işlemi {{code}} koduyla bitti."
   },
   "clash": {
+    "emptyModel": "{{index}}. modelde kullanılabilir eleman geometrisi yok.",
     "timeLimit": "Çakışma testi {{minutes}} dakikalık süre sınırını aştı. Seçimleri daraltın (dosya, sınıf veya özellik filtresi).",
     "tooManyElements": "Seçimde çok fazla eleman var ({{count}}; sınır {{limit}} / taraf). Sınıf veya dosya filtresiyle daraltın.",
     "tooManyElementsAB": "Seçimde çok fazla eleman var (A: {{a}}, B: {{b}}; sınır {{limit}} / taraf). Sınıf veya dosya filtresiyle daraltın.",

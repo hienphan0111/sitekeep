@@ -603,6 +603,13 @@
       "when": 1796655268598,
       "tag": "0086_bridge_options",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1797900000000,
+      "tag": "0087_nni_ifc_scans",
+      "breakpoints": true
     }
   ]
 }

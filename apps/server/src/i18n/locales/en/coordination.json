@@ -1,5 +1,6 @@
 {
   "entities": {
+    "ifcScan": "Clash report",
     "view": "Viewpoint",
     "modelSet": "Model set",
     "folder": "Folder",
@@ -14,6 +15,8 @@
     "selectionSet": "Selection set"
   },
   "errors": {
+    "distinctIfc": "Select distinct IFC files.",
+    "scanFailed": "Unable to read IFC geometry. Check the input files and try again.",
     "versionNotFound": "Version not found.",
     "setEditOwner": "Only the creator or a project administrator can change the model set.",
     "setDeleteOwner": "Only the creator or a project administrator can delete the model set.",

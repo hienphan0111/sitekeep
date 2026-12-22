@@ -15,6 +15,7 @@
     "exit": "The IFC location process ended with code {{code}}."
   },
   "clash": {
+    "emptyModel": "Model {{index}} has no usable element geometry.",
     "timeLimit": "The clash test exceeded its {{minutes}}-minute time limit. Narrow the selections (file, class or property filter).",
     "tooManyElements": "Too many elements in the selection ({{count}}; limit {{limit}} per side). Narrow it with a class or file filter.",
     "tooManyElementsAB": "Too many elements in the selection (A: {{a}}, B: {{b}}; limit {{limit}} per side). Narrow it with a class or file filter.",

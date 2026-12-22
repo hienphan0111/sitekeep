@@ -1,5 +1,6 @@
 {
   "entities": {
+    "ifcScan": "Báo cáo va chạm",
     "view": "Góc nhìn",
     "modelSet": "Bộ mô hình",
     "folder": "Thư mục",
@@ -14,6 +15,8 @@
     "selectionSet": "Tập lựa chọn"
   },
   "errors": {
+    "distinctIfc": "Hãy chọn các tệp IFC khác nhau.",
+    "scanFailed": "Không thể đọc mô hình IFC. Hãy kiểm tra tệp và thử lại.",
     "versionNotFound": "Không tìm thấy phiên bản.",
     "setEditOwner": "Chỉ người tạo hoặc quản trị viên dự án mới có thể thay đổi bộ mô hình.",
     "setDeleteOwner": "Chỉ người tạo hoặc quản trị viên dự án mới có thể xóa bộ mô hình.",

@@ -15,6 +15,7 @@
     "exit": "Quá trình định vị IFC kết thúc với mã {{code}}."
   },
   "clash": {
+    "emptyModel": "Mô hình thứ {{index}} không có cấu kiện có hình học để kiểm tra.",
     "timeLimit": "Thử nghiệm va chạm vượt quá giới hạn thời gian {{minutes}} phút của nó. Thu hẹp các lựa chọn (tệp, lớp hoặc bộ lọc thuộc tính).",
     "tooManyElements": "Quá nhiều phần tử trong vùng chọn ({{count}}; giới hạn {{limit}} mỗi bên). Thu hẹp nó bằng một lớp hoặc bộ lọc tệp.",
     "tooManyElementsAB": "Quá nhiều phần tử trong vùng chọn (A: {{a}}, B: {{b}}; giới hạn {{limit}} mỗi bên). Thu hẹp nó bằng một lớp hoặc bộ lọc tệp.",

@@ -230,6 +230,40 @@ describe("model coordination", () => {
     await jobs.drain();
   });
 
+  it("scans pinned IFC files across disciplines, excludes self clashes and protects results", async () => {
+    const path = `/projects/${projectId}/ifc-scans`;
+    const models = [{ versionId: version.arch, discipline: "A" }, { versionId: version.mep, discipline: "MEP" }];
+    const body = { models, type: "hard", toleranceMm: 0 };
+    const run = async (type: string, toleranceMm: number) => {
+      const created = await semih.post(path, { ...body, type, toleranceMm });
+      expect(created.status, JSON.stringify(created.body)).toBe(200);
+      const url = path + "/" + created.body.id;
+      await jobs.drain();
+      const result = await admin.get(url);
+      expect(result.body.status, result.body.error).toBe("done");
+      expect((await osman.get(url)).status).toBe(404);
+      return result.body;
+    };
+    const hard = await run("hard", 0);
+    expect(hard.models.map((m: any) => m.versionId)).toEqual([version.arch, version.mep]);
+    expect(hard.count).toBe(1);
+    expect(hard.pairs).toHaveLength(1);
+    expect(hard.pairs[0].distance).toBeCloseTo(-0.2, 3);
+    expect(hard.pairs[0].point[0]).toBeCloseTo(2.5, 3);
+    expect([hard.pairs[0].a.globalId, hard.pairs[0].b.globalId].sort()).toEqual([WALL1, DUCT].sort());
+    const clear = await run("clearance", 50);
+    expect(clear.pairs.some((c: any) => Math.abs(c.distance - 0.03) < 0.0001)).toBe(true);
+    expect(clear.pairs.every((c: any) => c.a.model !== c.b.model)).toBe(true);
+    expect((await run("hard", 210)).count).toBe(0);
+    expect((await semih.get(path)).body).toHaveLength(3);
+    expect((await osman.get(path)).body).toEqual([]);
+    expect((await osman.post(path, body)).status).toBe(404);
+    for (const patch of [
+      { models: [models[0], models[0]] }, { models: [models[0], { versionId: version.ids, discipline: "S" }] },
+      { type: "clearance" }, { toleranceMm: -1 }, { models: [models[0]] },
+    ]) expect((await admin.post(path, { ...body, ...patch })).status).toBe(400);
+  });
+
   it("creates model sets with latest / pinned versions and saved views", async () => {
     // Members without access to the files cannot build a set from them.
     expect(

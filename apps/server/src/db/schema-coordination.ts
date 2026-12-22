@@ -1,7 +1,8 @@
 /** Model coordination (Sprint E): model sets, saved views and IDS reports. Clash tests are the Coordinate module's. */
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
+  IfcScanModel, IfcScanPair,
   ClashGroupBy,
   ClashRunStats,
   ClashRunStatus,
@@ -78,4 +79,22 @@ export const idsReports = pgTable(
     finishedAt: timestamp("finished_at", { withTimezone: true }),
   },
   (t) => [index("ids_reports_project_idx").on(t.projectId, t.createdAt)],
+);
+
+export const ifcScans = pgTable(
+  "nni_ifc_scans",
+  {
+    id: id(),
+    projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    models: jsonb("models").$type<IfcScanModel[]>().notNull(),
+    type: text("type").$type<ClashType>().notNull(),
+    toleranceMm: real("tolerance_mm").notNull(),
+    status: text("status").$type<ClashRunStatus>().notNull().default("queued"),
+    count: integer("count").notNull().default(0),
+    error: text("error"),
+    pairs: jsonb("pairs").$type<IfcScanPair[]>().notNull().default([]),
+  },
+  (t) => [index("nni_ifc_scans_project_idx").on(t.projectId, t.createdAt)],
 );

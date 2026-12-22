@@ -56,6 +56,7 @@ import { templateRoutes } from "../templates/routes.js";
 import { worksRoutes } from "../works/routes/works.js";
 import { AskBridge } from "../core/platform/ask-bridge.js";
 import { coordinationRoutes } from "../coordination/routes/coordination.js";
+import { ifcScanRoutes } from "../coordination/routes/ifc-scans.js";
 import { idsRoutes } from "../coordination/routes/ids.js";
 import { enforceTokenScope } from "../core/security/token-scope.js";
 import { enforcePasswordChange } from "../core/security/password-change.js";
@@ -275,6 +276,7 @@ export async function buildApp(input: AppDeps): Promise<FastifyInstance> {
       await updateRoutes(api, deps);
       await coordinationRoutes(api, deps);
       await idsRoutes(api, deps);
+      await ifcScanRoutes(api, deps);
       await docIntelRoutes(api, deps);
       await sheetRoutes(api, deps);
       await docCompareRoutes(api, deps);

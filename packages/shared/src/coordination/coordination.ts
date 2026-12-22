@@ -254,3 +254,31 @@ export interface IdsReportDto {
   createdAt: string;
   finishedAt: string | null;
 }
+
+// NNI-CDE federated scans. Indices on each side refer to the immutable models array.
+export const IFC_DISCIPLINES = ["A", "S", "MEP", "M", "E", "P", "C", "Other"] as const;
+export type IfcDiscipline = (typeof IFC_DISCIPLINES)[number];
+export interface IfcScanInput {
+  models: { versionId: string; discipline: IfcDiscipline }[];
+  type: ClashType;
+  toleranceMm: number;
+}
+export type IfcScanModel = IfcScanInput["models"][number] & { fileId: string; fileName: string; version: number };
+export type IfcScanElement = Omit<ClashElementDto, "fileId" | "versionId"> & { model: number };
+export interface IfcScanPair {
+  a: IfcScanElement;
+  b: IfcScanElement;
+  point: [number, number, number];
+  distance: number;
+}
+export interface IfcScanSummary extends IfcScanInput {
+  id: string;
+  createdAt: string;
+  models: IfcScanModel[];
+  status: ClashRunStatus;
+  count: number;
+  error: string | null;
+}
+export interface IfcScanReport extends IfcScanSummary {
+  pairs: IfcScanPair[];
+}

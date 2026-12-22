@@ -1,5 +1,6 @@
 {
   "entities": {
+    "ifcScan": "Çakışma raporu",
     "view": "Görünüm",
     "modelSet": "Model seti",
     "folder": "Klasör",
@@ -14,6 +15,8 @@
     "selectionSet": "Seçim kümesi"
   },
   "errors": {
+    "distinctIfc": "Farklı IFC dosyaları seçin.",
+    "scanFailed": "IFC geometrisi okunamadı. Dosyaları kontrol edip tekrar deneyin.",
     "versionNotFound": "Versiyon bulunamadı.",
     "setEditOwner": "Model setini yalnızca oluşturan veya proje yöneticisi değiştirebilir.",
     "setDeleteOwner": "Model setini yalnızca oluşturan veya proje yöneticisi silebilir.",

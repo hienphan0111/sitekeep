@@ -62,6 +62,7 @@ interface Input {
   /** Metres. Hard: ignore penetrations up to this depth. Clearance: required distance. */
   tolerance: number;
   models: ModelInput[];
+  crossFileOnly?: boolean;
   limits: { maxElements: number; maxTriangles: number; maxCandidatePairs: number; maxClashes: number; timeoutMs: number };
 }
 
@@ -1212,7 +1213,7 @@ function candidatePairs(elements: Element[], margin: number): [Element, Element]
     prune(activeB, x);
     const test = (others: Element[], itIsA: boolean) => {
       for (const o of others) {
-        if (o === it || !overlapsYZ(it, o)) continue;
+        if (o === it || (input.crossFileOnly && it.model === o.model) || !overlapsYZ(it, o)) continue;
         const lo = Math.min(it.idx, o.idx);
         const hi = Math.max(it.idx, o.idx);
         const key = lo * n + hi;
@@ -1244,7 +1245,9 @@ async function main() {
   const totals = { triangles: 0 };
   const t0 = Date.now();
   for (let i = 0; i < input.models.length; i++) {
+    const before = elements.length;
     await loadModel(api, input.models[i]!, i, elements, totals);
+    if (input.crossFileOnly && before === elements.length) throw new ClashError(jt("clash.emptyModel", { index: i + 1 }));
     checkTime();
   }
   const elementsA = elements.filter((e) => e.inA).length;
