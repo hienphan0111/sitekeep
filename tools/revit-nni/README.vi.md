@@ -5,14 +5,18 @@
 1. Chạy máy chủ từ thư mục mã nguồn NNI-CDE đã dựng bằng `.\tools\start-vi.ps1`. Nếu dùng trợ lý Codex hoặc Claude, thêm `-Cli`. Giữ cửa sổ máy chủ mở.
 2. Mở [NNI-CDE trên máy](http://127.0.0.1:8787) và đăng nhập. Vào **Tài khoản → Mã thông báo truy cập API**. Tạo khóa cá nhân **Đọc + viết**, giới hạn theo dự án và thời hạn. Cần quản trị viên cho phép tạo khóa có quyền ghi. Chỉ khóa này dùng để kết nối Revit với CDE.
 3. Mở Revit và một dự án. Bản thử nghiệm chưa ký số. Nếu Revit hỏi về **NNI-CDE Publisher**, kiểm tra nguồn và đường dẫn DLL. Chỉ chọn **Load Once** nếu bạn tin cậy bản dựng và muốn nạp cho lần chạy này.
-4. Vào tab **NNI-CDE → Kết nối**, nhập địa chỉ gốc đang chạy rồi bấm **Kiểm tra máy chủ**. Bước này không gửi khóa. Khi đã xác nhận đúng địa chỉ, dán riêng chuỗi khóa và bấm **Chọn dự án**. Xác nhận đúng máy chủ, chọn dự án, nhấp đúp vào thư mục WIP của nhóm rồi chọn **Dùng thư mục này**. Với máy chủ từ xa, dùng HTTPS. Đổi dự án hoặc thư mục qua **Kết nối → Đổi thư mục**. Kiểm tra lại đích khi chuyển mô hình trong cùng phiên Revit.
+4. Vào tab **NNI-CDE → Kết nối**, nhập địa chỉ gốc đang chạy rồi bấm **Kiểm tra máy chủ**. Bước này không gửi khóa. Khi đã xác nhận đúng địa chỉ, dán riêng chuỗi khóa và bấm **Chọn dự án**. Xác nhận đúng máy chủ, chọn dự án, chọn WIP rồi mở thư mục của nhóm bằng nút **Mở thư mục con**, phím Enter hoặc nhấp đúp. Kiểm tra đường dẫn rồi chọn **Dùng thư mục này**. Với máy chủ từ xa, dùng HTTPS. Đổi dự án hoặc thư mục qua **Kết nối → Đổi thư mục**. Kiểm tra lại đích khi chuyển mô hình trong cùng phiên Revit.
 5. Chọn **ISO 19650**. Nhập mã hồ sơ không có đuôi tệp. Ví dụ mô hình `DA01-TK-ZZ-01-M3-A-0002`, bản vẽ `DA01-TK-ZZ-01-DR-A-0001`. Đối chiếu với mã dự án và quy tắc thật. Trạng thái lấy từ thư mục. Ví dụ WIP trong mẫu NNI thường dùng S0 và P01.01. Kiểm tra lại từng lần phát hành.
 
 ## Giao diện trên màn hình có độ phóng đại cao
 
 Hộp thoại tự đo chữ và xuống dòng theo chiều rộng màn hình. Khi chiều cao bị giới hạn, cuộn phần nội dung phía trên thanh nút để xem đầy đủ. Nút chính và nút Hủy vẫn hiển thị. Khi thay đổi màn hình, có thể đóng rồi mở lại lệnh để Revit nhận DPI của màn hình mới.
 
-Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%.
+Khi tên dự án, quy trình hoặc tệp dài hơn ô chọn, xem nội dung đầy đủ ngay dưới ô. Danh sách tệp có thể cuộn. Khi chuyển giao xong, cửa sổ kết quả liệt kê các tệp và phiên bản đã nhận. Khi hủy trong lúc gửi, đợi thao tác dừng và kiểm tra lại các phiên bản đã có trên CDE.
+
+Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ chọn tệp của Windows, thông báo bảo mật và cảnh báo mô hình của Revit vẫn do hệ thống tương ứng quản lý.
+
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 21 tình huống ở 3 kích thước vùng làm việc, tổng cộng 315 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
 
 ## Nếu không kết nối được
 

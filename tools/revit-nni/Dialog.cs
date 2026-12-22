@@ -22,7 +22,10 @@ internal class Dialog : F.Form {
     private int Px(int value) => (int)Math.Round(value * scale / 96.0);
     private int MarginX => Px(22);
 
-    public Dialog(string title,string note,string action) {
+    private readonly bool singleAction;
+    protected F.Label Subtitle=>subtitle;
+    public Dialog(string title,string note,string action,bool singleAction=false) {
+        this.singleAction=singleAction;
         Text="NNI-CDE  /  "+title;
         AutoScaleMode=F.AutoScaleMode.None;
         StartPosition=F.FormStartPosition.Manual;
@@ -45,12 +48,23 @@ internal class Dialog : F.Form {
         Next.ForeColor=Color.White;
         Next.FlatAppearance.BorderColor=Blue;
         Next.FlatAppearance.MouseOverBackColor=Color.FromArgb(0,66,128);
+        Next.EnabledChanged+=(_,_)=>{
+            Next.BackColor=Next.Enabled ? Blue : Color.FromArgb(222,230,238);
+            Next.ForeColor=Next.Enabled ? Color.White : Ink;
+            Next.FlatAppearance.BorderColor=Next.Enabled ? Blue : Color.FromArgb(190,204,217);
+        };
         Next.DialogResult=F.DialogResult.OK;
-        footer.Controls.AddRange(new F.Control[]{cancel,Next});
-        CancelButton=cancel;
+        if(singleAction) {
+            cancel.Dispose();
+            footer.Controls.Add(Next);
+            CancelButton=Next;
+        } else {
+            footer.Controls.AddRange(new F.Control[]{cancel,Next});
+            CancelButton=cancel;
+        }
         DpiChanged+=(_,e)=> {
             if(IsHandleCreated && Visible)
-                BeginInvoke(new Action(()=>Fit(F.Screen.FromControl(this).WorkingArea,DeviceDpi)));
+                BeginInvoke(new Action(()=>{if(!IsDisposed && Visible) Fit(F.Screen.FromControl(this).WorkingArea,DeviceDpi);}));
         };
     }
 
@@ -90,7 +104,7 @@ internal class Dialog : F.Form {
             var width=Math.Min(Px(632),work.Width-frame.Width-Px(24));
             var heightLimit=work.Height-frame.Height-Px(24);
             int inset=MarginX;
-            int bottom=Buttons(new[]{cancel,Next},Px(13),width-2*inset,true)+Px(13);
+            int bottom=Buttons(singleAction ? new[]{Next} : new[]{cancel,Next},Px(13),width-2*inset,true)+Px(13);
             var room=heightLimit-bottom;
             var contentWidth=width;
             int total=RowHeight(Px(17),contentWidth-2*inset);
@@ -104,9 +118,12 @@ internal class Dialog : F.Form {
                 new Point(work.Left+(work.Width-size.Width)/2,work.Top+(work.Height-size.Height)/2);
             Bounds=new Rectangle(Math.Max(work.Left,Math.Min(position.X,work.Right-size.Width)),
                 Math.Max(work.Top,Math.Min(position.Y,work.Bottom-size.Height)),size.Width,size.Height);
+            var previousScroll=viewport.AutoScrollPosition;
             viewport.AutoScrollPosition=Point.Empty;
             viewport.SetBounds(0,0,width,visibleHeight);
             body.SetBounds(0,0,contentWidth,total);
+            if(Visible && previousScroll.Y<0)
+                viewport.AutoScrollPosition=new Point(0,-previousScroll.Y);
             footer.SetBounds(0,visibleHeight,width,bottom);
         } finally {
             body.ResumeLayout(true);
@@ -200,6 +217,7 @@ internal class Dialog : F.Form {
         return items;
     }
     public F.ComboBox Choice(object[] options,string name) {
+        var caption=Caption(name);
         var box=Put(new F.ComboBox{DropDownStyle=F.ComboBoxStyle.DropDownList,AccessibleName=name});
         box.DropDown+=(_,_)=>{
             var room=F.Screen.FromControl(box).WorkingArea.Right-box.PointToScreen(Point.Empty).X;
@@ -209,13 +227,24 @@ internal class Dialog : F.Form {
         };
         box.Items.AddRange(options);
         if(options.Length>0) box.SelectedIndex=0;
+        var fullText=Caption("");
+        box.SelectedIndexChanged+=(_,_)=>{
+            if(Visible) Fit(F.Screen.FromControl(this).WorkingArea,DeviceDpi);
+        };
         rows.Add((y,width)=>{
-            box.SetBounds(MarginX,y,width,box.PreferredHeight);
-            return box.Bottom;
+            int top=PlaceLabel(caption,MarginX,y,width)+Px(4);
+            box.SetBounds(MarginX,top,width,box.PreferredHeight);
+            string selected=box.SelectedItem?.ToString()??"";
+            bool overflow=F.TextRenderer.MeasureText(selected,box.Font).Width>width-Px(30);
+            fullText.Visible=overflow;
+            if(!overflow) { fullText.Bounds=Rectangle.Empty; return box.Bottom; }
+            fullText.Text=selected;
+            return PlaceLabel(fullText,MarginX,box.Bottom+Px(4),width);
         });
         return box;
     }
     public T ListArea<T>(T list,string name,int lines=8) where T:F.Control {
+        var caption=Caption(name);
         list.AccessibleName=name;
         Put(list);
         if(list is F.ListBox box) {
@@ -223,6 +252,7 @@ internal class Dialog : F.Form {
             box.HorizontalScrollbar=true;
         }
         rows.Add((y,width)=>{
+            y=PlaceLabel(caption,MarginX,y,width)+Px(4);
             int height=(Font.Height+Px(4))*lines+Px(12);
             if(list is F.DataGridView grid) {
                 int row=Font.Height+Px(12);
@@ -244,29 +274,27 @@ internal class Dialog : F.Form {
     public void Ask() {
         if (ShowDialog()!=F.DialogResult.OK) throw new OperationCanceledException();
     }
-    public static bool Confirm(string text) => F.MessageBox.Show(text,"NNI-CDE",F.MessageBoxButtons.YesNo,
-        F.MessageBoxIcon.Question,F.MessageBoxDefaultButton.Button2)==F.DialogResult.Yes;
-    public static void Tell(string text) => F.MessageBox.Show(text,"NNI-CDE",F.MessageBoxButtons.OK,F.MessageBoxIcon.Information);
-
-    // Only network and file I/O run asynchronously. All Revit API work stays in Execute.
-    public static T Wait<T>(string title,Func<CancellationToken,Task<T>> fn) {
-        using var progress=new F.Form {Text="NNI-CDE · "+title,ClientSize=new Size(440,62),
-            StartPosition=F.FormStartPosition.CenterScreen, FormBorderStyle=F.FormBorderStyle.FixedDialog,
-            MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false};
-        progress.Controls.Add(new F.ProgressBar {Dock=F.DockStyle.Fill,Style=F.ProgressBarStyle.Marquee});
-        using var cancel=new CancellationTokenSource();
-        Exception? error=null;
-        T value=default!;
-        bool done=false;
-        progress.FormClosing+=(_,e)=>{if(!done){e.Cancel=true;cancel.Cancel();}};
-        progress.Shown+=async (_,_)=>{
-            try { value=await fn(cancel.Token); }
-            catch(Exception ex) { error=ex; }
-            finally {done=true;progress.Close();}
-        };
-        progress.ShowDialog();
-        if(error!=null) throw error;
-        if(!done) throw new OperationCanceledException();
-        return value;
+    protected void ProgressBar() {
+        var bar=Put(new F.ProgressBar{Style=F.ProgressBarStyle.Marquee,AccessibleName="Tiến độ"});
+        rows.Add((y,width)=>{
+            bar.SetBounds(MarginX,y,width,Px(14));
+            return bar.Bottom;
+        });
+    }
+    public static bool Confirm(string address) {
+        using var prompt=new ServerConfirmationDialog(address);
+        return prompt.ShowDialog()==F.DialogResult.OK;
+    }
+    public static void Tell(string text) {
+        using var prompt=new NoticeDialog(text,false);
+        prompt.ShowDialog();
+    }
+    public static void Error(string text) {
+        using var prompt=new NoticeDialog(text,true);
+        prompt.ShowDialog();
+    }
+    public static T Wait<T>(string title,Func<CancellationToken,Task<T>> fn,string? file=null) {
+        using var progress=new ProgressDialog(title,file);
+        return progress.Run(fn);
     }
 }

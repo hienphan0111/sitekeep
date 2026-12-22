@@ -111,10 +111,7 @@ internal static class Publish {
         var info=$"{s.Destination}\n{standard}   ·   {state}   ·   {codes.suitabilityCode}   ·   {codes.revisionCode}";
         s.Status=codes.suitabilityCode;
         s.Revision=codes.revisionCode;
-        using var preview=new Dialog($"Kiểm tra ISO 19650   /   {items.Count} tệp",info,checkOnly?"Đóng":"Xác nhận gửi");
-        preview.ListArea(new F.ListBox(),"Danh sách tệp",Math.Min(9,Math.Max(3,items.Count))).Items.AddRange(lines.ToArray());
-        preview.Label(checkOnly ? "Đã kiểm tra tên theo cấu hình hiện có, trạng thái thư mục và mã phiên bản. Không tải lên." :
-            "Đọc kỹ máy chủ, thư mục và phiên bản trước khi gửi. Tệp trùng tên sẽ tạo phiên bản mới. Mỗi tệp được ghi riêng.");
+        using var preview=new PublishPreviewDialog(info,lines.ToArray(),checkOnly);
         preview.Ask();
         if(checkOnly)return;
         var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"nni-publish-"+Guid.NewGuid().ToString("N")));
@@ -137,15 +134,17 @@ internal static class Publish {
                 completed.Add(item.Name+"  ·  V"+v);
             }
         } catch(Exception ex) {
-            var detail=ex is InvalidDataException or ArgumentException ? ex.Message :
+            var detail=ex is OperationCanceledException ?
+                "Đã hủy yêu cầu. Kiểm tra các phiên bản trên CDE trước khi gửi lại." :
+                ex is InvalidDataException or ArgumentException ? ex.Message :
                 ex is IOException ? "Kiểm tra dung lượng, quyền đọc và tệp đang bị khóa." :
                 sending ? "Kết nối bị ngắt. Kiểm tra phiên bản trước khi gửi lại." : "Kiểm tra bộ xuất, tờ bản vẽ và mô hình trong Revit.";
             throw new InvalidDataException($"Dừng tại {current}. CDE đã xác nhận {completed.Count}/{items.Count} tệp.\n{detail}\n"+string.Join("\n",completed.Take(12)));
         } finally {
             try {dir.Delete(true);}
-            catch(Exception e) when(e is IOException or UnauthorizedAccessException){Dialog.Tell("Cần dọn thư mục tạm: "+dir.FullName);}
+            catch(Exception e) when(e is IOException or UnauthorizedAccessException){Dialog.Error("Cần dọn thư mục tạm · "+dir.FullName);}
         }
-        Dialog.Tell($"Đã gửi {completed.Count} tệp tới {s.Destination}\n"+string.Join("\n",completed.Take(15))+
-            (completed.Count>15?"\nXem toàn bộ kết quả trong Hồ sơ.":""));
+        using var receipt=new ReceiptDialog(s.Destination,completed.ToArray());
+        receipt.ShowDialog();
     }
 }

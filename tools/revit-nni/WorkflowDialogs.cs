@@ -1,0 +1,74 @@
+using F=System.Windows.Forms;
+
+namespace NniCde;
+
+internal sealed class SyncDialog : Dialog {
+    public readonly F.ComboBox Files;
+    public SyncDialog(string destination,Item[] files)
+        :base("Đồng bộ phiên bản",destination,"So sánh tệp") {
+        Files=Choice(files,"Tệp trên CDE");
+        Label("Chỉ tải phiên bản mới khi nội dung thay đổi. Không ghi đè mô hình đang mở hoặc đồng bộ với Central.");
+        var details=Label("");
+        void ShowVersion() {
+            var f=(Item)Files.SelectedItem!;
+            details.Text=$"V{f.currentVersion}   ·   {f.latest?.revisionCode}   ·   {f.latest?.suitabilityCode}\nSHA-256   {f.latest?.sha256}";
+        }
+        ShowVersion();
+        Files.SelectedIndexChanged+=(_,_)=>ShowVersion();
+    }
+}
+
+internal sealed class RevisionDialog : Dialog {
+    public readonly F.TextBox Status, Revision;
+    public RevisionDialog(int version,string path,string status,string revision)
+        :base($"Cập nhật V{version} → V{version+1}","Tệp nguồn · "+path,"Kiểm tra") {
+        Label("Nội dung khác với phiên bản trên CDE. Kiểm tra chiều cập nhật và mã sửa đổi trước khi gửi.");
+        (Status,Revision)=Codes(status,revision);
+    }
+}
+
+internal sealed class ReviewDialog : Dialog {
+    public readonly F.ComboBox Flow;
+    public readonly F.TextBox Subject, Status;
+    public readonly F.CheckedListBox Files;
+    public readonly F.CheckBox Target;
+
+    public ReviewDialog(string destination,Item[] flows,Item[] files)
+        :base("Gửi xét duyệt",destination,"Xem trước phiếu") {
+        Flow=Choice(flows,"Quy trình");
+        Subject=Field("Tên phiếu","");
+        Files=ListArea(new F.CheckedListBox{CheckOnClick=true},"Tệp xét duyệt");
+        Files.Items.AddRange(files);
+        Target=Options("Chọn thư mục nhận sau khi duyệt")[0];
+        Status=Field("Mục đích sử dụng ở đích","");
+        Status.Enabled=false;
+        Target.CheckedChanged+=(_,_)=>Status.Enabled=Target.Checked;
+    }
+}
+
+internal sealed class ReviewPreviewDialog : Dialog {
+    public ReviewPreviewDialog(string destination,string subject,string flow,string target,Item[] chosen)
+        :base("Xác nhận gửi xét duyệt",destination,"Gửi xét duyệt") {
+        Label(flow+" · "+subject+"\nThư mục nhận · "+target);
+        ListArea(new F.ListBox(),"Phiên bản xét duyệt").Items.AddRange(chosen);
+    }
+}
+
+internal sealed class AssistantDialog : Dialog {
+    public readonly F.ComboBox Provider;
+    public AssistantDialog(string project)
+        :base("Trợ lý hồ sơ",project,"Mở trợ lý") {
+        Provider=Choice(new[]{"Codex CLI · ChatGPT","Claude Code · Claude","Ollama · Trên máy","Từ khóa"},"Nguồn tra cứu");
+        Label("Mở NNI-CDE trong trình duyệt và đăng nhập bằng tài khoản của bạn. Không tự động gửi mô hình hoặc khóa API.");
+    }
+}
+
+internal sealed class PublishPreviewDialog : Dialog {
+    public PublishPreviewDialog(string destination,string[] files,bool checkOnly)
+        :base($"Kiểm tra ISO 19650   /   {files.Length} tệp",destination,
+            checkOnly?"Đóng":"Xác nhận gửi",singleAction:checkOnly) {
+        ListArea(new F.ListBox(),"Danh sách tệp",9).Items.AddRange(files);
+        Label(checkOnly ? "Đã kiểm tra tên theo cấu hình hiện có, trạng thái thư mục và mã phiên bản. Không tải lên." :
+            "Kiểm tra máy chủ, thư mục và phiên bản trước khi gửi. Tệp trùng tên sẽ tạo phiên bản mới. Mỗi tệp được ghi riêng.");
+    }
+}

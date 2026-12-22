@@ -7,6 +7,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Protocol.cs" Link="Protocol.cs" />
+    <Compile Include="../../ProjectDialogs.cs" Link="ProjectDialogs.cs" />
+    <Compile Include="../../WorkflowDialogs.cs" Link="WorkflowDialogs.cs" />
+    <Compile Include="../../FeedbackDialogs.cs" Link="FeedbackDialogs.cs" />
     <Compile Include="../../Dialog.cs" Link="Dialog.cs" />
     <Compile Include="../../ExportDialogs.cs" Link="ExportDialogs.cs" />
   </ItemGroup>

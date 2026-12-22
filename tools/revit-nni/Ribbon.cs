@@ -66,9 +66,12 @@ public abstract class Command : IExternalCommand {
             return Result.Succeeded;
         } catch(OperationCanceledException) {return Result.Cancelled;}
         catch(Exception ex) {
-            message=ex is ArgumentException or InvalidDataException ? ex.Message :
-                "Không hoàn tất lệnh. Kiểm tra kết nối, quyền dự án và tệp nguồn. "+ex.GetType().Name;
-            return Result.Failed;
+            var detail=ex is ArgumentException or InvalidDataException ? ex.Message :
+                "Kiểm tra kết nối, quyền dự án và tệp nguồn. "+ex.GetType().Name;
+            // Cancel the command after showing one readable diagnostic. Revit would
+            // otherwise show a second generic failure dialog for the same error.
+            try { Dialog.Error(detail); return Result.Cancelled; }
+            catch { message=detail; return Result.Failed; }
         }
     }
 }

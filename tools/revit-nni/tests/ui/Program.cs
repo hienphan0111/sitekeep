@@ -10,60 +10,110 @@ internal static class Program {
     static void Main(string[] args) {
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
+        var workflows=new[]{new Item{name="[RFI] Yêu cầu thông tin"}};
+        var files=Enumerable.Range(1,35).Select(n=>new Item{
+            name=$"DA01-TK-ZZ-01-M3-A-{n:0000}.ifc",currentVersion=n,
+            latest=new Item{version=n,suitabilityCode="S0",revisionCode="P01.01",sha256=new string('a',64)}
+        }).ToArray();
+        var versions=files.Select(f=>f.name+" · V"+f.currentVersion).ToArray();
+        var path=Destination+" / "+new string('M',130);
+        var address="http://127.0.0.1:18787";
+        int scenarios=0;
         foreach(int dpi in new[]{96,120,144,168,192}) {
-            foreach(var bounds in new[]{new Rectangle(0,0,2560,1440),new Rectangle(0,0,1280,720)}) {
-                using var model=new ModelDialog(Destination,Code,"S0","P01.01",false);
-                using var check=new ModelDialog(Destination+" / "+new string('M',110),Code,"S0","P01.01",true);
-                using var drawing=new DrawingDialog(Destination,"S0","P01.01");
-                drawing.Sheets.Rows.Add(false,"M000 · Trang bìa",Code);
-                using var review=new Dialog("Gửi xét duyệt",Destination,"Xem trước phiếu");
-                review.Label("Quy trình");
-                review.Choice(new[]{"[RFI] Yêu cầu thông tin"},"Quy trình");
-                review.Field("Tên phiếu","");
-                review.ListArea(new CheckedListBox(),"Tệp xét duyệt");
-                review.Options("Chọn thư mục nhận sau khi duyệt");
-                review.Field("Mục đích sử dụng ở đích","");
-                using var connect=new Dialog("Kết nối dự án","Dùng khóa API cá nhân của NNI-CDE. Khóa chỉ dùng trong phiên Revit này. Cần quyền ghi để tải lên hoặc tạo phiếu.","Kết nối mới");
-                connect.Field("Máy chủ NNI-CDE · nhập đúng giao thức và cổng","http://127.0.0.1:8787");
-                connect.Actions("Kiểm tra máy chủ");
-                connect.Field("Khóa API cá nhân","").UseSystemPasswordChar=true;
-                connect.Label("Đang kết nối · "+Destination);
-                connect.Actions("Ngắt kết nối","Đổi thư mục");
-                using var folder=new Dialog("Thư mục hồ sơ","Nhấp đúp để mở thư mục con.","Dùng thư mục này");
-                var path=folder.Label(Destination);
-                folder.ListArea(new ListBox(),"Thư mục con");
-                folder.Actions("Lên một cấp");
-                folder.Label("Có quyền tải lên · Quy tắc CDE sẽ được kiểm tra trước khi gửi.");
-                using var sync=new Dialog("Đồng bộ phiên bản",Destination,"So sánh tệp");
-                sync.Choice(new[]{Code+".rvt"},"Tệp trên CDE");
-                sync.Label("V2 · P01.01 · S0\nSHA-256   "+new string('9',64));
-                using var assistant=new Dialog("Trợ lý hồ sơ",Destination,"Mở trợ lý");
-                assistant.Choice(new[]{"Codex CLI · ChatGPT","Claude Code · Claude"},"Nguồn tra cứu");
-                using var preview=new Dialog("Kiểm tra ISO 19650   /   2 tệp",Destination+"\nS0  ·  P01.01","Xác nhận gửi");
-                preview.ListArea(new ListBox(),"Phiên bản").Items.AddRange(new[]{Code+".ifc",Code+".rvt"});
-                preview.Label("Kiểm tra máy chủ, thư mục và phiên bản trước khi gửi.");
-                foreach(var form in new Dialog[]{model,check,drawing,review,connect,folder,sync,assistant,preview}) {
-                    form.Opacity=0;
-                    form.Show();
-                    form.Fit(bounds,dpi);
-                    if(form==folder) path.Text+=" / "+new string('X',120);
-                    if(form==folder) form.Fit(bounds,dpi);
-                    if(args.Length==1 && dpi==144 && bounds.Width==2560 && (form==model || form==drawing || form==review || form==check || form==connect)) Render(form,args[0],form==model?"model":form==drawing?"drawing":form==review?"review":form==check?"check":"connect");
-                    if(!bounds.Contains(form.Bounds)) throw new Exception("Form outside working area "+form.Bounds);
-                    Inspect(form);
-                    var viewport=form.Controls.OfType<Panel>().Single(panel=>panel.AutoScroll);
-                    if(viewport.HorizontalScroll.Visible) throw new Exception("Unexpected horizontal scroll");
-                    if(viewport.Controls[0].Height>viewport.Height && !viewport.VerticalScroll.Visible)
-                        throw new Exception("Scroll needed for small screens");
+            foreach(var bounds in new[]{new Rectangle(0,0,2560,1440),new Rectangle(0,0,1280,720),new Rectangle(0,0,1024,768)}) {
+                void Verify(string id,Dialog form) {
+                    using(form) {
+                        form.Opacity=0;
+                        form.Show();
+                        form.Fit(bounds,dpi);
+                        if(args.Length==1 && dpi==144 && bounds.Width==2560) Render(form,args[0],id);
+                        if(!bounds.Contains(form.Bounds)) throw new Exception(id+" outside "+bounds);
+                        Inspect(form);
+                        var viewport=form.Controls.OfType<Panel>().Single(panel=>panel.AutoScroll);
+                        if(viewport.HorizontalScroll.Visible) throw new Exception(id+" unexpected horizontal scroll");
+                        if(viewport.Controls[0].Height>viewport.Height && !viewport.VerticalScroll.Visible)
+                            throw new Exception(id+" missing scroll");
+                        if(!form.Next.Visible || form.Next.Bottom>form.Next.Parent!.Height)
+                            throw new Exception(id+" hidden action");
+                        if(form is ServerConfirmationDialog && (!((Control)form.CancelButton!).Focused || form.Next.Focused))
+                            throw new Exception("Connection must require explicit confirmation");
+                        if(form is FolderDialog folder) {
+                            folder.SetFolder(path,false,true,Array.Empty<Item>());
+                            folder.Fit(bounds,dpi);
+                            Inspect(folder);
+                            if(!folder.Next.Enabled || folder.CurrentPath!=path) throw new Exception("Wrong target");
+                        }
+                        if(form is SyncDialog sync) {
+                            sync.Files.SelectedIndex=1;
+                            sync.Fit(bounds,dpi);
+                            Inspect(form);
+                        }
+                        if(form is ReviewDialog review) {
+                            if(review.Status.Enabled) throw new Exception("Unexpected destination");
+                            review.Target.Checked=true;
+                            if(!review.Status.Enabled) throw new Exception("Missing destination");
+                        }
+                        scenarios++;
+                    }
                 }
+                var model=new ModelDialog(Destination,Code,"S0","P01.01",false);
+                var check=new ModelDialog(path,Code,"S0","P01.01",true);
+                var drawing=new DrawingDialog(Destination,"S0","P01.01");
+                drawing.Sheets.Rows.Add(false,"M000 · Trang bìa",Code);
                 if(!model.Ifc.Checked || model.Rvt.Checked || model.Pdf!=null || check.Pdf==null || !drawing.Pdf.Checked)
                     throw new Exception("Unexpected format defaults.");
-                Console.WriteLine($"{dpi} DPI / {bounds.Size} · model {model.ClientSize} · action {model.Next.Width} / preferred {model.Next.PreferredSize.Width}");
+                Verify("model",model);
+                Verify("check",check);
+                Verify("drawing",drawing);
+                Verify("initial",new ConnectionDialog(address,null));
+                Verify("connect",new ConnectionDialog(address,Destination));
+                Verify("confirm",new ServerConfirmationDialog(address));
+                Verify("project",new ProjectDialog("127.0.0.1:18787",new[]{new Item{name=path}}));
+                var folder=new FolderDialog("DA01 · Dự án mẫu");
+                folder.SetFolder("/",true,false,new[]{new Item{name="01-WIP (Đang thực hiện)"},new Item{name="02-SHARED (Đã chia sẻ)"}});
+                if(folder.Next.Enabled || folder.Next.BackColor.GetBrightness()<0.7f) throw new Exception("Root folder must not be selected");
+                Verify("folder",folder);
+                Verify("sync",new SyncDialog(Destination,files));
+                Verify("revision",new RevisionDialog(2,"D:\\DA01\\"+Code+".ifc","S0","P01.02"));
+                var review=new ReviewDialog(Destination,workflows,files);
+                review.Subject.Text="Xác nhận cao độ ống gió";
+                review.Files.SetItemChecked(0,true);
+                Verify("review",review);
+                Verify("review-preview",new ReviewPreviewDialog(Destination,"Xác nhận cao độ ống gió","[RFI] Yêu cầu thông tin","Theo quy trình",files.Take(2).ToArray()));
+                Verify("assistant",new AssistantDialog("DA01 · Dự án mẫu"));
+                Verify("publish",new PublishPreviewDialog(Destination,versions,false));
+                Verify("verified",new PublishPreviewDialog(path,versions,true));
+                Verify("notice",new NoticeDialog("Đã tạo phiếu xét duyệt.",false));
+                Verify("error",new NoticeDialog("Máy chủ từ chối kết nối tại http://127.0.0.1:8787. Kiểm tra cổng 8787 và dịch vụ NNI-CDE đã chạy chưa.",true));
+                Verify("multiline",new NoticeDialog(string.Join("\n",versions),true));
+                Verify("receipt",new ReceiptDialog(Destination,versions));
+                Verify("progress",new ProgressDialog("Đang gửi tệp",Code+".rvt"));
+                Verify("waiting",new ProgressDialog("Nạp thư mục"));
+                Console.WriteLine($"{dpi} DPI / {bounds.Size} · {scenarios} checks");
             }
         }
+        TestProgress();
+    }
+
+    static void TestProgress() {
+        using var completed=new ProgressDialog("Thử hoàn tất"){Opacity=0};
+        if(completed.Run(_=>Task.FromResult(42))!=42) throw new Exception("Missing result");
+        using var failed=new ProgressDialog("Thử báo lỗi"){Opacity=0};
+        try { failed.Run(_=>Task.FromException<int>(new IOException("sample"))); throw new Exception("Missing error"); }
+        catch(IOException e) when(e.Message=="sample") {}
+        using var pending=new ProgressDialog("Thử hủy"){Opacity=0};
+        try {
+            pending.Run(async token=>{
+                pending.BeginInvoke(new Action(()=>pending.Next.PerformClick()));
+                await Task.Delay(3000,token);
+                return false;
+            });
+            throw new Exception("Cancel did not stop the operation");
+        } catch(OperationCanceledException) {}
+        Console.WriteLine("Progress completion, error and cancellation passed.");
     }
     static void Inspect(Control parent) {
-        var children=parent.Controls.Cast<Control>().ToList();
+        var children=parent.Controls.Cast<Control>().Where(c=>c.Visible).ToList();
         for(int i=0;i<children.Count;i++) {
             var c=children[i];
             if(c is not Panel && !parent.ClientRectangle.Contains(c.Bounds))
