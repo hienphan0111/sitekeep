@@ -33,6 +33,8 @@ Kiểm tra số cấu kiện đo được ở **cả hai phiên bản**. Nếu c
 
 Khi bản mới đang là phiên bản hiện hành, chọn **Đề nghị thay đổi thiết kế** để gắn các cấu kiện cần duyệt với bản vẽ, chi phí và tiến độ. Xem [quy trình lập và đóng phiếu](NNI_DESIGN_CHANGES.vi.md).
 
+Chọn **BIM 5D** để [tính chi phí cho cặp phiên bản đang xem](NNI_BOQ.vi.md). Dùng cùng bảng giá để xác định phần chênh lệch do khối lượng thay đổi.
+
 ## Định vị trong Revit
 
 1. Mở mô hình RVT dùng để xuất phiên bản IFC mới. Vào **NNI-CDE → Phối hợp → So sánh IFC**, chọn tệp, hai phiên bản rồi bấm **So sánh**.

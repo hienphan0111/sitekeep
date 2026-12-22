@@ -40,6 +40,10 @@ Xuất phiên bản mới hơn vào **cùng tệp IFC**, giữ nguyên GlobalId.
 
 Nhóm dự án cần kiểm tra riêng bản vẽ, chi phí và tiến độ thực tế. Phiếu không tự đóng. Khi mọi cấu kiện đã chọn đều khớp trên phiên bản mới nhất, **người duyệt cấp cuối hoặc quản trị viên** chọn **Đóng phiếu**. Nếu có bản mới trước khi đóng, hãy kiểm tra lại.
 
+## Đối chiếu chi phí
+
+Mở **Chi phí BIM 5D → Tính theo phiếu** để [bóc khối lượng cho các cấu kiện trên phiếu](NNI_BOQ.vi.md). Quản trị viên được lưu kết quả cho phiếu đang xét duyệt hoặc đã duyệt. Các bản lưu nằm trong mục **Chi phí BIM 5D**, tách biệt với ước tính ban đầu. Quyền xem chi phí BIM 5D được cấp riêng. Khi cần xuất chi tiết đơn giá và khối lượng, dùng nút xuất ở trang BIM 5D.
+
 ## Xuất hồ sơ
 
 - Trong **Phiếu thay đổi**, chọn **Xuất Excel** hoặc **In / Lưu PDF** để tổng hợp toàn bộ phiếu bạn có quyền xem. Các bộ lọc trên màn hình không giới hạn nội dung xuất.
