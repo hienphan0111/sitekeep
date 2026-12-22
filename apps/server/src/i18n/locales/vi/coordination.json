@@ -15,6 +15,9 @@
     "selectionSet": "Tập lựa chọn"
   },
   "errors": {
+    "qualityBelow": "{{name}} đạt {{score}}/100, thấp hơn mức yêu cầu {{minimum}}. Xem Phối hợp → Chất lượng mô hình.",
+    "qualityFailed": "Không kiểm tra được {{name}}. Kiểm tra tệp IFC, giới hạn xử lý và thử lại.",
+    "qualityStale": "Quy tắc BEP đã thay đổi. Hãy tải lại và kiểm tra lại.",
     "decisionStale": "Quyết định đã thay đổi. Hãy tải lại báo cáo trước khi lưu.",
     "ifcDuplicate": "Cặp cấu kiện đã có vấn đề #{{number}}. Hãy mở lại báo cáo để xem.",
     "ifcWatching": "Đã có một lần quét theo dõi cùng nhóm tệp và ngưỡng.",

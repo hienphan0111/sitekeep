@@ -14,6 +14,7 @@ import { enterStep } from "./chain.js";
 import { isAssignee } from "./engine.js";
 import { currentStepDelegates, enterStepDelegates, isStepDelegate } from "./delegation.js";
 import { afterEvaluate, evaluateReview, notifyStepAssignees } from "./review-engine.js";
+import { qualityProblems } from "../coordination/quality.js";
 import { planReviewTransition } from "../cde/review-transition.js";
 import { SUBJECT_REVIEW, reviewLabel, reviewLink, type InstanceRow, type ReviewCtx, type ReviewRow } from "./review-types.js";
 import { actorFor, memberWithRoles, notify, projectMemberRows, resolveAssigneeUsers } from "./service.js";
@@ -174,6 +175,8 @@ export async function addReviewFiles(ctx: ReviewCtx, a: ProjectAccess, review: R
     if (!can(tree.permission(a.principal, r.files.folderId).level, "view"))
       throw forbidden(msg("workflow:errors.noViewPermission", { name: r.files.name }));
   }
+  const problems = await qualityProblems(ctx, a.project.id, tree, rows);
+  if (problems.length) throw badRequest(problems.join(" "), problems);
   const { instance, added } = await db.transaction(async (tx) => {
     const instance = await lockInstance(tx, review.id);
     if (!canEditReviewFiles(a, review, instance)) throw forbidden(msg("workflow:errors.editFilesNotAllowed"));

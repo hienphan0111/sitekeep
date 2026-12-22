@@ -15,6 +15,9 @@
     "selectionSet": "Selection set"
   },
   "errors": {
+    "qualityBelow": "{{name}} scored {{score}}/100, below {{minimum}}. See Coordination → Model quality.",
+    "qualityFailed": "Could not check {{name}}. Check the IFC and processing limits and retry.",
+    "qualityStale": "BEP rules changed. Reload and check again.",
     "decisionStale": "Decision changed. Reload this report before saving.",
     "ifcDuplicate": "Issue #{{number}} already tracks this pair. Reload the report.",
     "ifcWatching": "These files and settings are already monitored.",

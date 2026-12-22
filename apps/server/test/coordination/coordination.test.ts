@@ -231,6 +231,40 @@ describe("model coordination", () => {
     await jobs.drain();
   });
 
+  it("applies the project quality gate to the pinned IFC in both preview and start", async () => {
+    const root = `/projects/${projectId}`;
+    const apiPath = root + "/model-quality";
+    const config = await admin.get(apiPath);
+    expect(config.status).toBe(200);
+    expect(config.body.rules.minimum).toBe(0);
+    const body = { revision: 0, rules: { ...config.body.rules, minimum: 100,
+      requirements: ["IFCWALL:Pset_WallCommon.FireRating"] } };
+    expect((await semih.put(apiPath,body)).status).toBe(403);
+    expect((await admin.put(apiPath,{...body,rules:{...body.rules,requirements:["invalid"]}})).status).toBe(400);
+    expect((await admin.put(apiPath,body)).status).toBe(200);
+    expect((await admin.put(apiPath,body)).status).toBe(409);
+    const run = apiPath + "/" + version.arch;
+    expect((await osman.post(run)).status).toBe(404);
+    expect((await semih.post(apiPath + "/" + version.ids)).status).toBe(400);
+    const report = await semih.post(run);
+    expect(report.status,JSON.stringify(report.body)).toBe(200);
+    expect(report.body.versionId).toBe(version.arch);
+    expect(report.body.score).toBeLessThan(100);
+    expect(report.body.checks.property).toEqual({total:2,failed:1});
+    const template = await admin.post(root+"/workflow-templates", { name:"Quality",
+      steps:[{name:"BIM",assignees:[{type:"role",id:"project_admin"}],rule:"any",days:0,outcomes:["approved"]}] });
+    const start = {name:"QA",templateId:template.body.id,versionIds:[version.arch]};
+    const preview = await admin.post(root+"/reviews/preview",start);
+    expect(preview.body.ok,JSON.stringify(preview.body)).toBe(false);
+    expect(preview.body.problems.join(" ")).toContain("ARC-Model.ifc");
+    expect((await admin.post(root+"/reviews",start)).status).toBe(400);
+    expect((await admin.post(root+"/reviews/preview",{...start,versionIds:[version.ids]})).body.ok).toBe(true);
+    expect((await admin.put(apiPath,{revision:1,rules:{...config.body.rules,minimum:100}})).status).toBe(200);
+    expect((await admin.post(run)).body.score).toBe(100);
+    expect((await admin.post(root+"/reviews/preview",start)).body.ok).toBe(true);
+    expect((await admin.put(apiPath,{revision:2,rules:config.body.rules})).status).toBe(200);
+  });
+
   it("scans pinned IFC files across disciplines, excludes self clashes and protects results", async () => {
     const path = `/projects/${projectId}/ifc-scans`;
     const models = [{ versionId: version.arch, discipline: "A" }, { versionId: version.mep, discipline: "MEP" }];

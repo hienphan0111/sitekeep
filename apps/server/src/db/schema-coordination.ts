@@ -2,7 +2,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
-  IfcScanModel, IfcScanPair,
+  IfcScanModel, IfcScanPair, QualityRules,
   ClashGroupBy,
   ClashRunStats,
   ClashRunStatus,
@@ -118,3 +118,9 @@ export const ifcDecisions = pgTable("nni_ifc_decisions", {
   authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
   createdAt: createdAt(),
 }, t => [uniqueIndex("nni_ifc_decision_revision").on(t.scanId, t.pairIndex, t.revision)]);
+
+export const qualityPolicies = pgTable("nni_quality_policies", {
+  projectId: uuid("project_id").primaryKey().references(() => projects.id, { onDelete: "cascade" }),
+  revision: integer("revision").notNull(),
+  rules: jsonb("rules").$type<QualityRules>().notNull(),
+});

@@ -25,6 +25,7 @@ import {
 import { StandardCache, folderPath, nextReviewCounter, peekReviewCounter } from "./chain-service.js";
 import { notifyStepAssignees } from "./review-engine.js";
 import { enterStepDelegates } from "./delegation.js";
+import { qualityProblems } from "../coordination/quality.js";
 import { planReviewTransition } from "../cde/review-transition.js";
 import type { ReviewCdePlanDto } from "@sitekeep/shared";
 import { SUBJECT_REVIEW, type ReviewCtx } from "./review-types.js";
@@ -153,6 +154,7 @@ export async function prepareReview(ctx: ReviewCtx, a: ProjectAccess, input: Sta
     lang,
   });
   problems.push(...transition.problems);
+  if (!problems.length) problems.push(...await qualityProblems(ctx, a.project.id, tree, rows));
 
   const snapshot: TemplateSnapshot = {
     templateId: template.id,

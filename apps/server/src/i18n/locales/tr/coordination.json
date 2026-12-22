@@ -15,6 +15,9 @@
     "selectionSet": "Seçim kümesi"
   },
   "errors": {
+    "qualityBelow": "{{name}} puanı {{score}}/100, gereken {{minimum}}. Koordinasyon → Model kalitesi bölümüne bakın.",
+    "qualityFailed": "{{name}} denetlenemedi. IFC dosyasını ve işlem sınırlarını kontrol edip yeniden deneyin.",
+    "qualityStale": "BEP kuralları değişti. Yeniden yükleyip denetleyin.",
     "decisionStale": "Karar değişti. Kaydetmeden önce raporu yenileyin.",
     "ifcDuplicate": "Bu çift için #{{number}} zaten var. Raporu yenileyin.",
     "ifcWatching": "Bu dosyalar ve ayarlar zaten izleniyor.",

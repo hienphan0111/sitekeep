@@ -134,6 +134,10 @@ export class JobQueue {
     this.limits = { ...conversionLimits(), ...opts.conversion };
   }
 
+  withLocalCopy<T>(key: string, fn: (path: string) => Promise<T>) {
+    return this.storage.withLocalCopy(key, fn);
+  }
+
   private freeMemoryMb(): Promise<number> {
     return (this.opts.availableMemoryMb ?? availableMemoryMb)();
   }
