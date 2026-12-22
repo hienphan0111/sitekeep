@@ -1,7 +1,8 @@
 /** Model coordination (Sprint E): model sets, saved views and IDS reports. Clash tests are the Coordinate module's. */
 import { sql } from "drizzle-orm";
-import { primaryKey, boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, primaryKey, boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
+  BoqRate, BoqRule, BoqOverride, BoqLink,
   DesignProposal, DesignEvent, DesignVerification, DesignStatus,
   IfcRoute, IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
   ClashGroupBy,
@@ -193,3 +194,28 @@ export const designEvents = pgTable("nni_design_events", {
   revision: integer("revision").notNull(),
   event: jsonb("event").$type<DesignEvent>().notNull(),
 },t=>[primaryKey({columns:[t.changeId,t.revision]})]);
+
+// The catalogue and reader list belong to the project. Budgets and manual
+// assignments belong to one IFC file, even if another file uses the same IDs.
+export const boqBooks = pgTable("nni_boq_books", {
+  projectId: uuid("project_id").primaryKey().references(()=>projects.id,{onDelete:"cascade"}),
+  revision: integer("revision").notNull(),
+  rates: jsonb("rates").$type<BoqRate[]>().notNull(),
+  rules: jsonb("rules").$type<BoqRule[]>().notNull(),
+  readers: jsonb("readers").$type<string[]>().notNull(),
+});
+
+export const boqModels = pgTable("nni_boq_models", {
+  fileId: uuid("file_id").primaryKey().references(()=>files.id,{onDelete:"cascade"}),
+  projectId: uuid("project_id").notNull().references(()=>projects.id,{onDelete:"cascade"}),
+  overrides: jsonb("overrides").$type<BoqOverride[]>().notNull(),
+  budget: bigint("budget",{mode:"number"}),
+},t=>[index("nni_boq_project").on(t.projectId)]);
+
+export const boqLinks = pgTable("nni_boq_links", {
+  id: id(),
+  changeId: uuid("change_id").notNull().references(()=>designChanges.id,{onDelete:"cascade"}),
+  revision: integer("revision").notNull(),
+  snapshot: jsonb("snapshot").$type<Omit<BoqLink,"id"|"changeId"|"revision"|"createdAt">>().notNull(),
+  createdAt: createdAt(),
+},t=>[uniqueIndex("nni_boq_link_revision").on(t.changeId,t.revision)]);

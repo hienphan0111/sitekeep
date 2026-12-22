@@ -1,4 +1,12 @@
 {
+  "boq": {
+    "stale": "The price book or change scope has changed. Refresh before saving.",
+    "mapping": "Check work codes, duplicate rules and codes in use by other models.",
+    "scope": "Use the IFC versions specified in the request.",
+    "incomplete": "Complete the quantities, rates and mappings for both versions before linking.",
+    "duplicate": "This price revision is already linked to the request.",
+    "access": "Ask the administrator for project cost and IFC file access."
+  },
   "design": {
     "stale": "The request, policy or version has changed. Refresh and retry.",
     "self": "A requester cannot approve their own change.",

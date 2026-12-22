@@ -45,6 +45,7 @@ export * from "./schedule/schedule.js";
 export * from "./schedule/sim.js";
 export * from "./coordination/coordination.js";
 export * from "./coordination/design-change.js";
+export * from "./coordination/boq.js";
 export * from "./documents/docintel.js";
 export * from "./documents/doc-compare.js";
 export * from "./documents/version-compare.js";

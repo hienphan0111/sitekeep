@@ -825,7 +825,7 @@ describe("model coordination", () => {
       drawingVersionIds:[drawing],ownerId:id("Murat"),dueDate:"2099-01-01",costVnd:12500000,days:-2,
       impact:"Kiểm tra vị trí lỗ xuyên tường",guids:[WALL1,WALL2,newWall],
     };
-    return {base,approverIds,id,body,publish,revised,drawing,drawingName,newWall,grant,drawings,models};
+    return {root,base,approverIds,id,body,publish,revised,drawing,drawingName,newWall,grant,drawings,models};
   }
 
   it("design change requests validate the policy and pinned scope, preserve rejected and withdrawn history", async () => {
@@ -959,6 +959,185 @@ describe("model coordination", () => {
     expect((await semih.get(base)).body).toHaveLength(0);
     expect((await semih.get(url)).status).toBe(404);
     expect((await murat.get(url)).status).toBe(200);
+  });
+
+  async function boqProject(code:string) {
+    const dc = await designProject(code);
+    const root = dc.root;
+    const from = dc.body.to;
+    // V2 → V3 changes two different work items. Only the wall change belongs to the DCR.
+    const to = await dc.publish(dc.revised.replace("5.,0.2);","6.,0.2);").replace("17.,4.);","18.,4.);"));
+    await jobs.drain();
+    const versions = await admin.get(root+"/models?all=1");
+    const fileId:string = versions.body.find((v:{id:string})=>v.id===to).fileId;
+    const walls = {code:"KT-01",name:"Tường ngăn cháy",unit:"volume",price:1_000_000,source:"Báo giá nội bộ"};
+    const slab = {code:"KC-01",name:"Sàn bê tông",unit:"volume",price:2_000_000,source:"Bảng giá mẫu"};
+    const config = {
+      revision:0, rates:[walls,slab], rules:[
+        {ifcClass:"IfcWall",type:"",material:"",code:walls.code},
+        {ifcClass:"IfcSlab",type:"",material:"",code:slab.code},
+      ],
+      overrides:[],budget:42_000_000,readers:[dc.id("Semih")],
+    };
+    const base = root+"/boq";
+    const settings=base+"/settings/"+fileId;
+    const report=base+"/report?to="+to;
+    const compare=report+"&from="+from;
+    return {dc,from,to,fileId,walls,slab,config,base,settings,report,compare};
+  }
+
+  it("BIM 5D validates the price book and calculates single-version costs and same-file changes", async () => {
+    const {dc,from,to,walls,slab,config,settings,report,compare}=await boqProject("BIM51");
+    const initial=await admin.get(settings);
+    expect(initial.status,JSON.stringify(initial.body)).toBe(200);
+    expect(initial.body).toMatchObject({admin:true,revision:0,rates:[],budget:null});
+    expect((await semih.get(settings)).status).toBe(403);
+    expect((await semih.put(settings,config)).status).toBe(403);
+    for (const invalid of [
+      {rates:[walls,{...slab,code:"kt-01"}]}, {rates:[{...walls,price:-1},slab]},
+      {rates:[{...walls,price:2.75},slab]}, {rates:[{...walls,price:1e12+1},slab]},
+      {rules:[{...config.rules[0],code:"UNKNOWN"}]}, {overrides:[{guid:WALL1,code:"UNKNOWN"}]},
+      {readers:[crypto.randomUUID()]}, {budget:-1},
+    ]) {
+      const response=await admin.put(settings,{...config,...invalid});
+      expect(response.status,JSON.stringify(invalid)).toBe(400);
+    }
+    // Only one submission may win a concurrent edit of the same revision.
+    const race=await Promise.all([admin.put(settings,config),admin.put(settings,config)]);
+    expect(race.map(r=>r.status).sort()).toEqual([200,409]);
+    const reader=await semih.get(settings);
+    expect(reader.body).toMatchObject({admin:false,revision:1,readers:[],members:[],budget:42_000_000});
+    expect((await murat.get(compare)).status).toBe(403); // can view the model but not the rates
+    const single=await semih.get(report);
+    expect(single.status,JSON.stringify(single.body)).toBe(200);
+    expect(single.body).toMatchObject({revision:1,from:null,to:{id:to},before:null,delta:null,
+      after:{incomplete:false,total:42_600_000,pricedCount:3}});
+    expect(single.body.after.lines).toEqual(expect.arrayContaining([
+      expect.objectContaining({code:walls.code,count:2,quantity:6.6,amount:6_600_000}),
+      expect.objectContaining({code:slab.code,count:1,quantity:18,amount:36_000_000}),
+    ]));
+    const pair=await admin.get(compare);
+    expect(pair.body).toMatchObject({from:{id:from},to:{id:to},before:{total:40_000_000},
+      after:{total:42_600_000},delta:2_600_000,change:null,budget:42_000_000});
+    expect((await admin.get(report+"&from="+to)).status).toBe(400);
+    expect((await admin.get(dc.root+"/boq/report?to="+from+"&from="+to)).status).toBe(400);
+    const other=await dc.publish(dc.revised,"Other.ifc");
+    await jobs.drain();
+    expect((await admin.get(report+"&from="+other)).status).toBe(400);
+
+    const manual={...walls,code:"MAN",unit:"count",price:100_000};
+    const updated=await admin.put(settings,{...config,revision:1,rates:[walls,slab,manual],
+      overrides:[{guid:WALL1,code:manual.code}]});
+    expect(updated.body.revision).toBe(2);
+    const mapped=(await semih.get(compare)).body;
+    expect(mapped.after.elements).toContainEqual(expect.objectContaining({guid:WALL1,manual:true,code:"MAN",quantity:1}));
+    expect(mapped).toMatchObject({after:{total:39_100_000},delta:2_000_000});
+    // This second file shares GlobalIds. Its budget and manual mapping must remain independent.
+    const second=(await admin.get(dc.root+"/boq/report?to="+other)).body;
+    expect(second).toMatchObject({budget:null,after:{total:40_000_000}});
+    expect(second.after.elements).toContainEqual(expect.objectContaining({guid:WALL1,manual:false,code:walls.code}));
+    const otherSettings=dc.root+"/boq/settings/"+second.to.fileId;
+    expect((await admin.put(otherSettings,{...config,revision:2})).status).toBe(400); // would orphan MAN
+    await dc.grant(dc.models,[dc.id("Semih")],"none");
+    expect([403,404]).toContain((await semih.get(settings)).status);
+    expect([403,404]).toContain((await semih.get(report)).status);
+  });
+
+  it("BIM 5D revokes price access when a member leaves and is added again", async () => {
+    const {dc,config,settings,report}=await boqProject("BIM54");
+    const book={...config,readers:dc.approverIds};
+    expect((await admin.put(settings,book)).body.revision).toBe(1);
+    expect((await semih.get(report)).status).toBe(200);
+    expect((await admin.del(dc.root+"/members/"+dc.id("Osman"))).status).toBe(200);
+    expect((await admin.get(settings)).body.revision).toBe(1); // removing a non-reader leaves the book unchanged
+
+    expect((await admin.del(dc.root+"/members/"+dc.id("Semih"))).status).toBe(200);
+    expect((await semih.get(report)).status).toBe(404);
+    expect((await admin.post(dc.root+"/members",{email:"semih@7d.test"})).status).toBe(200);
+    await dc.grant(dc.models,dc.approverIds);
+    expect((await semih.get(report)).status).toBe(403);
+    expect((await semih.get(settings)).status).toBe(403);
+    expect((await murat.get(report)).status).toBe(200);
+    expect((await admin.get(settings)).body).toMatchObject({revision:2,readers:[dc.id("Murat")]});
+    expect((await admin.put(settings,{...book,revision:1})).status).toBe(409);
+    expect((await admin.put(settings,{...book,revision:2})).body.revision).toBe(3);
+    expect((await semih.get(report)).status).toBe(200);
+  });
+
+  it("BIM 5D fixes a cost snapshot to DCR targets and respects the drawing and price permissions", async () => {
+    const {dc,base,from,to,walls,slab,config,settings,compare}=await boqProject("BIM52");
+    expect((await admin.put(dc.base+"/policy",{revision:0,approverIds:dc.approverIds})).status).toBe(200);
+    const proposal={...dc.body,from,to,guids:[WALL1]};
+    const created=await admin.post(dc.base,proposal);
+    expect(created.status,JSON.stringify(created.body)).toBe(200);
+    const id:string=created.body.id;
+    const scope=compare+"&changeId="+id;
+    const link=base+"/changes/"+id+"/link";
+    const links=link+"s";
+    expect((await admin.put(settings,{...config,rates:[{...walls,price:null},slab]})).body.revision).toBe(1);
+    const incomplete=(await admin.get(scope)).body;
+    expect(incomplete).toMatchObject({after:{total:null,elements:[{guid:WALL1,issue:"unpriced"}]},delta:null});
+    expect((await admin.post(link,{revision:1})).status).toBe(409);
+    expect((await admin.get(links)).body).toEqual([]);
+    expect((await admin.put(settings,{...config,revision:1})).body.revision).toBe(2);
+    expect((await admin.get(base+"/report?to="+to+"&from="+dc.body.from+"&changeId="+id)).status).toBe(400);
+    const scoped=(await admin.get(scope)).body;
+    expect(scoped).toMatchObject({change:{id,canLink:true,costVnd:proposal.costVnd},budget:null,
+      before:{total:3_000_000},after:{total:3_600_000},delta:600_000});
+    expect(scoped.after.elements.map((e:{guid:string})=>e.guid)).toEqual([WALL1]);
+    expect((await semih.get(scope)).body.change.canLink).toBe(false);
+    expect((await semih.post(link,{revision:2})).status).toBe(403);
+    expect((await admin.post(link,{revision:1})).status).toBe(409);
+    const saved=await admin.post(link,{revision:2});
+    expect(saved.status,JSON.stringify(saved.body)).toBe(200);
+    expect(saved.body).toMatchObject({changeId:id,revision:2,before:3_000_000,after:3_600_000,delta:600_000});
+    expect(saved.body.lines).toHaveLength(1);
+    expect(saved.body.lines[0]).toMatchObject({code:walls.code,price:walls.price,source:walls.source,
+      beforeQuantity:3,afterQuantity:3.6,before:3_000_000,after:3_600_000,delta:600_000});
+    expect((await admin.post(link,{revision:2})).status).toBe(409);
+    expect((await murat.get(links)).status).toBe(403); // DCR owner alone cannot read BOQ
+    expect((await admin.put(settings,{...config,revision:2,rates:[{...walls,price:1_500_000},slab]})).body.revision).toBe(3);
+    expect((await admin.post(link,{revision:3})).body.delta).toBe(900_000);
+    expect((await semih.get(links)).body).toMatchObject([{revision:3,delta:900_000},saved.body]);
+    const unchanged=(await admin.get(dc.base+"/"+id)).body;
+    expect(unchanged.costVnd).toBe(proposal.costVnd);
+    expect(unchanged.status).toBe("review");
+    await dc.grant(dc.drawings,[dc.id("Semih")],"none");
+    expect((await semih.get(compare)).status).toBe(200);
+    expect((await semih.get(scope)).status).toBe(404);
+    expect((await semih.get(links)).status).toBe(404);
+    expect((await admin.post(dc.base+"/"+id+"/action",{revision:unchanged.revision,action:"withdraw",note:"Rút đề nghị"})).status).toBe(200);
+    expect((await admin.put(settings,{...config,revision:3})).body.revision).toBe(4);
+    expect((await admin.post(link,{revision:4})).status).toBe(409);
+    expect((await admin.get(links)).body).toHaveLength(2);
+  });
+
+  it("BIM 5D previews anonymous quantities and invalidates CLI confirmation when price revision changes", async () => {
+    const {dc,base,from,to,fileId,config,settings,walls,slab}=await boqProject("BIM53");
+    expect((await admin.put(settings,config)).body.revision).toBe(1);
+    const review=base+"/review/"+to+"/"+from+"/all/analyze";
+    const send=vi.spyOn(cli,"cliAnswer").mockResolvedValue("Kiểm tra khối lượng [1]");
+    vi.stubEnv("HOST","127.0.0.1");
+    vi.stubEnv("NNI_CLI_EMAIL","admin@7d.test");
+    try {
+      expect((await murat.post(review,{provider:"codex"})).status).toBe(403);
+      expect((await semih.post(review,{provider:"codex"})).body.state).toBe("blocked");
+      const first=(await admin.post(review,{provider:"codex"})).body;
+      expect(first.state).toBe("preview");
+      const privateData=[to,from,fileId,WALL1,dc.newWall,SLAB,"DA01-TK","Duvar-01","Zemin Kat",
+        ...config.rates.flatMap(r=>[r.code,r.name,r.source,String(r.price)]),String(config.budget),"42600000"];
+      for (const token of privateData) expect(JSON.stringify(first.preview)).not.toContain(token);
+      const reuse={provider:"codex",confirmation:first.confirmation};
+      expect((await admin.post(review,{...reuse,provider:"claude"})).body.state).toBe("preview");
+      expect((await admin.post(review.replace(from,"single"),reuse)).body.state).toBe("preview");
+      expect((await admin.put(settings,{...config,revision:1,rates:[{...walls,price:1_500_000},slab]})).body.revision).toBe(2);
+      const fresh=(await admin.post(review,reuse)).body;
+      expect(fresh.state).toBe("preview");
+      expect(send).not.toHaveBeenCalled();
+      expect((await admin.post(review,{provider:"codex",confirmation:fresh.confirmation})).body.state).toBe("answered");
+      expect(send).toHaveBeenCalledTimes(1);
+      for (const token of [...privateData,"1500000"]) expect(JSON.stringify(send.mock.calls[0])).not.toContain(token);
+    } finally {send.mockRestore();vi.unstubAllEnvs();}
   });
 
   it("routes open IFC pairs once, follows discipline ownership and verifies current geometry", async () => {

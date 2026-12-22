@@ -1,4 +1,12 @@
 {
+  "boq": {
+    "stale": "Fiyat listesi veya talep kapsamı değişti. Kaydetmeden önce yenileyin.",
+    "mapping": "İş kodlarını, yinelenen kuralları ve diğer modellerde kullanılan kodları kontrol edin.",
+    "scope": "Talepte belirtilen IFC sürümlerini kullanın.",
+    "incomplete": "Bağlamadan önce her iki sürümün miktar, fiyat ve eşlemelerini tamamlayın.",
+    "duplicate": "Bu fiyat revizyonu talebe zaten bağlanmış.",
+    "access": "Yöneticiden proje maliyeti ve IFC dosyası erişimi isteyin."
+  },
   "design": {
     "stale": "Talep, süreç veya sürüm değişti. Yenileyin.",
     "self": "Talep sahibi kendi değişikliğini onaylayamaz.",

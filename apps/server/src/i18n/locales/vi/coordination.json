@@ -1,4 +1,12 @@
 {
+  "boq": {
+    "stale": "Bảng giá hoặc phạm vi phiếu đã thay đổi. Hãy tải lại trước khi lưu.",
+    "mapping": "Kiểm tra mã công tác, quy tắc trùng và các mã đã gán cho mô hình khác.",
+    "scope": "Hãy chọn đúng các phiên bản IFC đã ghi trên phiếu.",
+    "incomplete": "Cần đủ khối lượng, đơn giá và mã hợp lệ cho cả hai phiên bản trước khi lưu vào phiếu.",
+    "duplicate": "Phiếu đã có kết quả của lần cập nhật bảng giá này.",
+    "access": "Cần quản trị viên cấp quyền xem chi phí dự án và quyền xem tệp IFC."
+  },
   "design": {
     "stale": "Phiếu, quy trình hoặc phiên bản đã thay đổi. Hãy tải lại.",
     "self": "Người đề nghị không thể duyệt phiếu của chính mình.",
