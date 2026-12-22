@@ -11,6 +11,7 @@ import {
   type ModelSetItem,
 } from "@sitekeep/shared";
 import { DesignRequests } from "../components/DesignRequests";
+import { BoqPage } from "../components/BoqPage";
 import { ModelChanges } from "../components/ModelChanges";
 import { ModelQualityPage } from "../components/ModelQualityPage";
 import { IfcScans } from "../components/IfcScans";
@@ -45,6 +46,7 @@ export function CoordinationPage() {
           <NavLink to={`/projects/${project.id}/coordination/quality`}>{t("quality.tab")}</NavLink>
           <NavLink to={`/projects/${project.id}/coordination/changes`}>{t("impact.tab")}</NavLink>
           <NavLink to={`/projects/${project.id}/coordination/requests`}>{t("design.tab")}</NavLink>
+          <NavLink to={`/projects/${project.id}/coordination/boq`}>{t("boq.tab")}</NavLink>
           {clash && <NavLink to={`/projects/${project.id}/coordination/tests`}>{t("page.tabs.tests")}</NavLink>}
           <NavLink to={`/projects/${project.id}/coordination/ids`}>{t("page.tabs.ids")}</NavLink>
         </nav>
@@ -55,6 +57,7 @@ export function CoordinationPage() {
       {section === "quality" && <ModelQualityPage key={project.id} />}
       {section === "changes" && <ModelChanges key={project.id} />}
       {section === "requests" && <DesignRequests id={id} key={project.id + (id ?? "")} />}
+      {section === "boq" && <BoqPage key={project.id} />}
       {section === "scans" && <IfcScans key={project.id + (id ?? "")} id={id} />}
       {section === "tests" && clash && !id && <clash.ClashTests />}
       {section === "tests" && clash && id && <clash.ClashResults testId={id} />}

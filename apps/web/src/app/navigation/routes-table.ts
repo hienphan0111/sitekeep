@@ -145,6 +145,7 @@ export const LEGACY_URLS: { url: string; place: NavPlace; redirect?: string; mod
   { url: "coordination/quality", place: { nav: "model", modelTab: "coordination" } },
   { url: "coordination/changes", place: { nav: "model", modelTab: "coordination" } },
   { url: "coordination/requests", place: { nav: "model", modelTab: "coordination" } },
+  { url: "coordination/boq", place: { nav: "model", modelTab: "coordination" } },
   { url: "coordination/ids", place: { nav: "model", modelTab: "coordination" } },
   { url: "schedule", place: { nav: "model", modelTab: "schedule" }, module: "planning" },
   { url: "schedule?s=x&a=y", place: { nav: "model", modelTab: "schedule" }, module: "planning" },

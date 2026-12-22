@@ -8,6 +8,7 @@ import { formatDate } from "../../../shared/api/api";
 import { get, post } from "../../../shared/api/client";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { code, person, checkState } from "../change-register";
+import { ChangeCosts } from "./BoqLinks";
 import { DesignExport } from "./DesignExport";
 import { viewerLink } from "../model-impact";
 
@@ -100,6 +101,7 @@ export function DesignRecord({url}:{url:string}) {
         </section>
       </div>
       <aside className="design-main">
+        <ChangeCosts item={d}/>
         {(d.status==="approved" || d.status==="closed") && <section className="card design-check">
           <h2>{t("design.check")}</h2>
           {d.verification && <>

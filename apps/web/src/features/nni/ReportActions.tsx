@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { ReviewSummaryDto, ReviewDetailDto, WorkDetailDto } from "@sitekeep/shared";
@@ -8,19 +8,23 @@ import { label } from "../../i18n";
 import { sheetFor, type ReportSection } from "./report";
 import "./report.css";
 
-type Props = ReportSection & {info?: string; wide?: boolean; compact?: boolean; sections?:ReportSection[]};
-export function Report({title,headers,rows,info,wide,compact,printRows,widths,sections=[]}: Props) {
+type Props = ReportSection & {info?: string; wide?: boolean; compact?: boolean; paperClassName?:string; sections?:ReportSection[] | (()=>ReportSection[])};
+export function Report({title,headers,rows,info,wide,compact,printRows,widths,paperClassName,sections=[]}: Props) {
   const {t}=useTranslation("works",{keyPrefix:"nni"});
   const project=useProject();
   const [open,setOpen]=useState(false);
   const [error,setError]=useState(false);
   const [saving,setSaving]=useState(false);
   const stamp=project.code+" · "+project.name;
+  // Large IFC exports can contain two rows of measurements per element.
+  // Allocate the extra sheets only when exporting or opening the print preview.
+  const resolveSections=()=>typeof sections==="function" ? sections() : sections;
+  const printing=useMemo(()=>open ? resolveSections() : [],[open,sections]);
   async function excel() {
     setSaving(true);
     setError(false);
     try {
-      const bytes=await sheetFor(title,[stamp,info].filter(Boolean).join(" · "),headers,rows,sections);
+      const bytes=await sheetFor(title,[stamp,info].filter(Boolean).join(" · "),headers,rows,resolveSections());
       const link=document.createElement("a");
       link.href=URL.createObjectURL(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
       link.download="NNI-CDE-"+project.code+"-"+new Date().toISOString().slice(0,10)+".xlsx";
@@ -35,7 +39,7 @@ export function Report({title,headers,rows,info,wide,compact,printRows,widths,se
     {error && <span role="alert">{t("exportError")}</span>}
     {open && createPortal(<div className="nni-print" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={e=>{if(e.key==="Escape")setOpen(false);}}>
-      <div className={compact ? "nni-paper nni-compact" : "nni-paper"}>
+      <div className={["nni-paper",compact && "nni-compact",paperClassName].filter(Boolean).join(" ")}>
         <div className="row nni-print-controls">
           <button autoFocus className="primary" onClick={()=>window.print()}>{t("print")}</button>
           <button onClick={()=>setOpen(false)}>{t("cancelCli")}</button>
@@ -43,7 +47,7 @@ export function Report({title,headers,rows,info,wide,compact,printRows,widths,se
         <header><strong>NNI-CDE</strong> · {stamp}</header>
         <h2>{title}</h2>
         {info && <p>{info}</p>}
-        {[{title,headers,rows,printRows,widths},...sections].map(({title,headers,rows,printRows,widths},idx)=>
+        {[{title,headers,rows,printRows,widths},...printing].map(({title,headers,rows,printRows,widths},idx)=>
           <section key={idx}>
             {idx>0 && <h2>{title}</h2>}
             <table className={wide?"nni-wide":""}>
