@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { type IfcScanReport, type IfcScanSummary, type IfcScanPair, type IssueDto } from "@sitekeep/shared";
+import { type MemberDto, type IfcScanReport, type IfcScanSummary, type IfcScanPair, type IssueDto } from "@sitekeep/shared";
 import { useLoad, useProject } from "../../../app/context/project";
 import { useLabel } from "../../../i18n";
 import { api, formatDate } from "../../../shared/api/api";
@@ -10,7 +10,8 @@ import { Report as Export } from "../../nni/ReportActions";
 import { NewIssueDialog } from "./NewIssueDialog";
 import { PairReview } from "./CenterActions";
 import { pairLimit } from "@sitekeep/shared";
-import { designQuality, compatibleScans, compareScans, groupPairs, issueKey, pairViewpoint, summarizeRows, type PairState } from "../ifc-scan";
+import { ClashRouting, VerifyClash } from "./ClashRouting";
+import { clashGroups, designQuality, compatibleScans, compareScans, groupPairs, issueKey, pairViewpoint, summarizeRows, type PairState } from "../ifc-scan";
 
 function versions(r: IfcScanSummary) {
   return r.models.map((m, i) => "[" + (i + 1) + "] " + m.fileName + " V" + m.version).join(" × ");
@@ -32,6 +33,7 @@ export function ScanLifecycle({ report, reloadReport }: { report: IfcScanReport;
     try {
       const updated = await api.watchIfcScan(project.id, report.id, !watching);
       setWatching(updated.enabled);
+      reloadReport();
     } catch (e) { setError((e as Error).message); }
     finally { setSaving(false); }
   }
@@ -69,7 +71,7 @@ function Comparison({ report, base, reloadReport }: { report: IfcScanReport; bas
   const issues = useLoad(() => api.issues(project.id), [project.id]);
   if (error || issues.error) return <p className="error" role="alert">{error || issues.error}</p>;
   if (!data || !issues.data) return <LoadingIndicator />;
-  return <Dashboard report={report} previous={data.previous} issues={issues.data} reload={() => { issues.reload(); reloadReport(); }}
+  return <Dashboard report={report} people={data.members} previous={data.previous} issues={issues.data} reload={() => { issues.reload(); reloadReport(); }}
     files={new Map(data.versions.map(v => [v.id, v.fileId]))}
     units={new Map(data.companies.map(c => [c.id, c.name]))}
     members={new Map(data.members.map(m => [m.userId, m.companyName]))} />;
@@ -82,10 +84,11 @@ type Props = {
   reload(): void;
   files: Map<string, string>;
   units: Map<string, string>;
+  people: MemberDto[];
   members: Map<string, string | null>;
 };
 
-function Dashboard({ report, previous, issues, files, units, members, reload }: Props) {
+function Dashboard({ report, previous, issues, files, units, people, members, reload }: Props) {
   const { t, i18n } = useTranslation("coordination");
   const label = useLabel();
   const project = useProject();
@@ -96,6 +99,10 @@ function Dashboard({ report, previous, issues, files, units, members, reload }: 
   const [creating, setCreating] = useState<number | null>(null);
   const [review, setReview] = useState<number | null>(null);
   const [decisionFilter, setDecisionFilter] = useState("");
+  const [checking,setChecking]=useState<string>();
+  const [cluster,setCluster]=useState("");
+  const clusters=useMemo(()=>clashGroups(report.models,report.pairs),[report.models,report.pairs]);
+  const chosen=cluster ? new Set(clusters[Number(cluster)]?.indices) : null;
   const [showMinutes, setShowMinutes] = useState(false);
   const [date, setDate] = useState(() => new Date().toLocaleDateString("sv-SE"));
   const [attendees, setAttendees] = useState("");
@@ -133,7 +140,8 @@ function Dashboard({ report, previous, issues, files, units, members, reload }: 
   const decisions = (["open", "accepted", "excluded"] as const).map(status => ({
     status, label: t(`scan.${status}`) + " · " + rows.filter(r => r.status === status).length,
   }));
-  const filtered = rows.filter(r => (!decisionFilter || r.status === decisionFilter) && (filter === "all" || r.state === filter) && (!discipline || discipline === r.discipline) && (!unit || unit === r.unit));
+  const filtered = rows.filter(r => (!chosen || (r.state!=="resolved" && chosen.has(r.index))) &&
+    (!decisionFilter || r.status === decisionFilter) && (filter === "all" || r.state === filter) && (!discipline || discipline === r.discipline) && (!unit || unit === r.unit));
   const linked = rows.filter(r => r.issue);
   const closed = linked.filter(r => r.issue?.status === "closed").length;
   const current = creating === null ? null : rows[creating];
@@ -246,11 +254,19 @@ function Dashboard({ report, previous, issues, files, units, members, reload }: 
         <option value="">{t("scan.all")}</option>
         {decisions.map(d => <option key={d.status} value={d.status}>{d.label}</option>)}
       </select></label>
+      {!!clusters.length && <label className="route-cluster">{t("routing.group")} <select value={cluster}
+        onChange={e=>{setCluster(e.target.value);setLimit(40);}}>
+        <option value="">{t("scan.all")}</option>
+        {clusters.map((g,i)=><option key={i} value={i}>{t("routing.cluster",{n:i+1,key:g.key,pairs:g.indices.length,parts:g.elements})}</option>)}
+      </select></label>}
       <strong>{t("scan.details")} · {filtered.length} / {rows.length}</strong>
-      {(filter !== "all" || unit || discipline || decisionFilter) && <button className="small" onClick={() => {
-        setDecisionFilter(""); setFilter("all"); setUnit(""); setDiscipline(""); setLimit(40);
+      {(filter !== "all" || unit || discipline || decisionFilter || cluster) && <button className="small" onClick={() => {
+        setCluster(""); setDecisionFilter(""); setFilter("all"); setUnit(""); setDiscipline(""); setLimit(40);
       }}>{t("scan.all")}</button>}
     </div>
+    <ClashRouting report={report} people={people} reload={reload}
+      indices={filtered.filter(r=>r.status==="open" && !r.issue).map(r=>r.index)}/>
+    {checking && <VerifyClash id={checking} close={()=>setChecking(undefined)}/>}
     {!filtered.length && <p>{t(rows.length ? "scan.noMatch" : "scan.none")}</p>}
     {filtered.slice(0, limit).map(({ id, index, state, report: source, pair, issue, decision, status }) => {
       const view = pairViewpoint(source.models, pair);
@@ -269,6 +285,7 @@ function Dashboard({ report, previous, issues, files, units, members, reload }: 
         <div className="row wrap">
           {state !== "resolved" && <button className="pair-review" onClick={() => setReview(index)}>{t("scan.review")}</button>}
           <Link className="btn" to={`/projects/${project.id}/viewer?${params}`}>{t(state === "resolved" ? "scan.reference" : "scan.open3d")}</Link>
+          {issue && <button className="verify-clash" onClick={()=>setChecking(issue.id)}>{t("routing.check")}</button>}
           {issue ? <Link className="btn" to={`/projects/${project.id}/issues/${issue.id}`}>{issueLabel(issue)} {issue.assigneeName}</Link>
             : status === "open" && <button className="primary" onClick={() => setCreating(id)}>{t("scan.issue")}</button>}
         </div>
@@ -281,7 +298,7 @@ function Dashboard({ report, previous, issues, files, units, members, reload }: 
       initialTitle={`[IFC] ${name(current.pair.a)} × ${name(current.pair.b)}`.slice(0, 300)}
       scan={{
         description: [measure(current.pair), detail(report,current.pair.a), detail(report,current.pair.b), position(current.pair)].join("\n").slice(0, 10000),
-        viewpoint: pairViewpoint(report.models, current.pair),
+        viewpoint: {...pairViewpoint(report.models, current.pair),ifcScanId:report.id},
         labels: ["NNI-IFC", [current.pair.a, current.pair.b].map(s => report.models[s.model]!.discipline).sort().join("-")],
       }}
       onClose={() => setCreating(null)}

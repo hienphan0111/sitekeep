@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IfcScanModel, IfcScanPair } from "@sitekeep/shared";
-import { designQuality, compareScans, compatibleScans, issueKey, summarizeRows, disciplineFor, groupPairs, pairViewpoint, matchKey } from "../../src/features/coordination/ifc-scan";
+import { clashGroups, designQuality, compareScans, compatibleScans, issueKey, summarizeRows, disciplineFor, groupPairs, pairViewpoint, matchKey } from "../../src/features/coordination/ifc-scan";
 
 const models: IfcScanModel[] = ["MEP", "A", "S"].map((discipline, i) => ({
   discipline: discipline as IfcScanModel["discipline"], fileId: "f" + i, versionId: "v" + i, version: 1, fileName: i + ".ifc",
@@ -86,4 +86,15 @@ it("does not award a perfect KPI to a team outside the enabled pairs", () => {
   const quality = designQuality({ models: list, toleranceMm: 10, matrix, pairs: [hit] }, new Map());
   expect([...quality.keys()].sort()).toEqual(["A", "MEP"]);
   expect(quality.get("MEP")?.percent).toBe(66.7);
+});
+
+it("groups shared elements transitively within one discipline pair and keeps file-scoped IDs",()=>{
+  const item=(model:number,globalId:string)=>({...side(model),globalId});
+  const edge=(a:string,b:string,model=1)=>({...hit,a:item(0,a),b:item(model,b)});
+  const groups=clashGroups(models,[edge("p","wall"),edge("q","slab"),edge("wall","p"),edge("p","slab"),edge("p","wall",2)]);
+  expect(groups).toEqual([
+    {key:"A/MEP",indices:[0,1,3],elements:4},
+    {key:"A/MEP",indices:[2],elements:2},
+    {key:"S/MEP",indices:[4],elements:2},
+  ]);
 });

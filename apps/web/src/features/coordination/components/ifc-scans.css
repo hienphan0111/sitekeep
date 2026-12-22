@@ -73,3 +73,18 @@
 .center-review select { max-width: 100%; }
 .ifc-scans .scan-heading .badge { margin: 6px 6px 0 0; }
 .ifc-scans .scan-tools :is(button,select) { white-space: normal; max-width: 100%; }
+
+.clash-routing { margin: 14px 0; padding: 16px; }
+.clash-routing .route-item { border-top: 1px solid var(--border); padding: 10px 0; gap: 8px; }
+.clash-routing .route-item :is(button,.badge) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.clash-routing .route-notice { color: var(--primary); margin: 6px 0; }
+.route-dialog { overflow-wrap: anywhere; }
+.route-dialog label { display: block; margin: 12px 0; }
+.route-dialog :is(select,input) { display: block; width: 100%; margin-top: 5px; min-width: 0; }
+.route-dialog .route-preview { padding: 0 10px; overflow: auto; max-height: 145px; background: color-mix(in srgb,var(--primary) 5%,transparent); }
+.route-dialog .route-preview p { margin: 10px 0; }
+.route-dialog [data-check-state=present] { color: #c35029; }
+.route-dialog [data-check-state=clear] { color: #108169; }
+.ifc-scans .scan-tools .route-cluster { max-width: 100%; }
+.ifc-scans .route-cluster select { min-width: 0; }
+.ifc-scans .scan-pair button { white-space: normal; }

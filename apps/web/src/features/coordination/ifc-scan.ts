@@ -21,18 +21,7 @@ export function groupPairs(models: IfcScanModel[], pairs: IfcScanPair[]) {
   return [...groups.values()];
 }
 
-export function pairViewpoint(models: IfcScanModel[], { a, b, point: [x, y, z] }: IfcScanPair): IssueViewpoint {
-  const selection = [a.globalId, b.globalId];
-  return {
-    camera: { position: [x + 3, z + 2, -y + 3], target: [x, z, -y], projection: "perspective", fov: 45 },
-    sceneOffset: [0, 0, 0],
-    fileVersionIds: [models[a.model]!.versionId, models[b.model]!.versionId],
-    selection, visibility: { defaultVisible: false, exceptions: [...new Set(selection)] },
-    coloring: a.globalId === b.globalId ? undefined : [
-      { color: "DB4848", guids: [a.globalId] }, { color: "1683C8", guids: [b.globalId] },
-    ],
-  };
-}
+export { pairViewpoint } from "@sitekeep/shared";
 
 // Preserve which IFC owns each ID even when the order of the two models changes.
 export function matchKey(view: IssueViewpoint) {
@@ -116,4 +105,40 @@ export function designQuality(
     total: g.missing ? null : g.total, pending: g.pending.size, affected: g.affected.size,
     percent: g.missing || !g.total ? null : Math.round(1000 * (g.total - g.affected.size) / g.total) / 10,
   }]));
+}
+
+/** Connected components, scoped to one discipline pair. Never join equal IDs from different files. */
+export function clashGroups(models:IfcScanModel[],pairs:IfcScanPair[]) {
+  const groups:{key:string;indices:number[];elements:number}[]=[];
+  for (const {disciplines,indices} of groupPairs(models,pairs)) {
+    const key=disciplines.join("/");
+    const parent=new Map<string,string>();
+    const id=(s:IfcScanPair["a"])=>models[s.model]!.fileId+"/"+s.globalId;
+    function root(s:string) {
+      let top=s;
+      while (parent.has(top)) top=parent.get(top)!;
+      while (s!==top) {
+        const next=parent.get(s)!;
+        parent.set(s,top);
+        s=next;
+      }
+      return top;
+    }
+    for (const index of indices) {
+      const pair=pairs[index]!;
+      const a=root(id(pair.a)),b=root(id(pair.b));
+      if (a!==b) parent.set(b,a);
+    }
+    const parts=new Map<string,{indices:number[];elements:Set<string>}>();
+    for (const index of indices) {
+      const pair=pairs[index]!;
+      const part=root(id(pair.a));
+      if (!parts.has(part)) parts.set(part,{indices:[],elements:new Set()});
+      const group=parts.get(part)!;
+      group.indices.push(index);
+      group.elements.add(id(pair.a)).add(id(pair.b));
+    }
+    for (const part of parts.values()) groups.push({key,indices:part.indices,elements:part.elements.size});
+  }
+  return groups.sort((a,b)=>b.indices.length-a.indices.length || a.indices[0]!-b.indices[0]!);
 }
