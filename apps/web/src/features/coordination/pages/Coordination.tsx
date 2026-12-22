@@ -10,6 +10,7 @@ import {
   type ModelSetDto,
   type ModelSetItem,
 } from "@sitekeep/shared";
+import { IfcScans } from "../components/IfcScans";
 import { NoPreviewBadge } from "../components/NoPreviewBadge";
 import { api, formatDate, dataLocale, intlLocale, type ModelVersion } from "../../../shared/api/api";
 import { documentsApi } from "../../documents/api";
@@ -37,6 +38,7 @@ export function CoordinationPage() {
       <div className="row wrap" style={{ borderBottom: "1px solid var(--border)", marginBottom: 14 }}>
         <nav className="tabs">
           <NavLink to={`/projects/${project.id}/coordination/sets`}>{t("page.tabs.sets")}</NavLink>
+          <NavLink to={`/projects/${project.id}/coordination/scans`}>{t("scan.tab")}</NavLink>
           {clash && <NavLink to={`/projects/${project.id}/coordination/tests`}>{t("page.tabs.tests")}</NavLink>}
           <NavLink to={`/projects/${project.id}/coordination/ids`}>{t("page.tabs.ids")}</NavLink>
         </nav>
@@ -44,6 +46,7 @@ export function CoordinationPage() {
         <ReportShortcut module="coordination" small />
       </div>
       {section === "sets" && <ModelSets />}
+      {section === "scans" && <IfcScans key={project.id + (id ?? "")} id={id} />}
       {section === "tests" && clash && !id && <clash.ClashTests />}
       {section === "tests" && clash && id && <clash.ClashResults testId={id} />}
       {section === "ids" && !id && <IdsChecks />}

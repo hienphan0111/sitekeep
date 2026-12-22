@@ -1,7 +1,7 @@
 /**
- * New issue without a model: title, description, type, priority, assignee, due date and optional
+ * New issue from the register or a pinned IFC scan pair: title, description, type, priority, assignee, due date and optional
  * documents (file versions, linked as "version" issue links). For projects that work with documents
- * only; issues with a viewpoint are still created in the model viewer.
+ * only, no model selection is required.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -68,6 +68,7 @@ export function NewIssueDialog({
   onCreated,
   initialPhotos,
   initialTitle = "",
+  scan,
   onBack,
 }: {
   onClose(): void;
@@ -76,6 +77,7 @@ export function NewIssueDialog({
   initialPhotos?: string[];
   /** "+ Yeni": the title read from the typed sentence. */
   initialTitle?: string;
+  scan?: { description: string; viewpoint: NonNullable<IssueDto["viewpoint"]>; labels: string[] };
   /** "+ Yeni": back to the record type choice. */
   onBack?(): void;
 }) {
@@ -84,7 +86,7 @@ export function NewIssueDialog({
   const project = useProject();
   const { data: members } = useLoad(() => api.members(project.id), [project.id]);
   const [title, setTitle] = useState(initialTitle);
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState(scan?.description ?? "");
   const [type, setType] = useState(useDefaultIssueType());
   const [priority, setPriority] = useState<IssuePriority>("normal");
   const [assignee, setAssignee] = useState("");
@@ -115,6 +117,7 @@ export function NewIssueDialog({
     setBusy(true);
     try {
       const issue = await api.createIssue(project.id, {
+        ...(scan && { viewpoint: scan.viewpoint, labels: scan.labels }),
         title: title.trim(),
         description: description.trim() || null,
         type,
@@ -152,10 +155,11 @@ export function NewIssueDialog({
           if (title.trim() && !busy) void submit();
         }}
       >
+        {scan && <p className="muted small">{t("scan.shared")}</p>}
         <label htmlFor="new-issue-title">{t("common:fields.title")}</label>
         <input id="new-issue-title" autoFocus maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} />
         <label htmlFor="new-issue-description">{t("common:fields.description")}</label>
-        <textarea id="new-issue-description" maxLength={10000} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <textarea rows={scan ? 5 : undefined} id="new-issue-description" maxLength={10000} value={description} onChange={(e) => setDescription(e.target.value)} />
         <div className="row wrap">
           <div style={{ flex: "1 1 160px", minWidth: 0 }}>
             <label htmlFor="new-issue-type">{t("common:fields.type")}</label>
@@ -177,7 +181,7 @@ export function NewIssueDialog({
             <FieldLabel htmlFor="new-issue-assignee" text={t("common:fields.assignee")} hint={t("issues.hints.assignee")} />
             <select id="new-issue-assignee" aria-describedby={hintId("new-issue-assignee")} value={assignee} onChange={(e) => setAssignee(e.target.value)}>
               <option value="">—</option>
-              {members?.map((m) => (
+              {members?.filter(m => !scan || !m.pending).map((m) => (
                 <option key={m.userId} value={m.userId}>
                   {m.name} {m.companyName ? `(${m.companyName})` : ""}
                 </option>
@@ -233,7 +237,7 @@ export function NewIssueDialog({
             {t("issues.form.addDocument")}
           </button>
         </div>
-        <p className="muted small">{t("issues.form.hint")}</p>
+        {!scan && <p className="muted small">{t("issues.form.hint")}</p>}
         {error && <p className="error">{error}</p>}
         <div className="dialog-actions">
           {onBack && (

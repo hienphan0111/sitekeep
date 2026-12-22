@@ -1,4 +1,5 @@
 import type {
+  IfcScanInput, IfcScanSummary, IfcScanReport,
   TemplateIssueField,
   PhotoListDto,
   BcfImportMapping,
@@ -875,6 +876,9 @@ export const api = {
   // Model coordination
   modelSets: (pid: string) => get<ModelSetDto[]>(`/projects/${pid}/model-sets`),
   modelSetFolders: (pid: string) => get<{ id: string; path: string }[]>(`/projects/${pid}/model-set-folders`),
+  ifcScans: (pid: string) => get<IfcScanSummary[]>(`/projects/${pid}/ifc-scans`),
+  ifcScan: (pid: string, id: string) => get<IfcScanReport>(`/projects/${pid}/ifc-scans/${id}`),
+  runIfcScan: (pid: string, body: IfcScanInput) => post<IfcScanSummary>(`/projects/${pid}/ifc-scans`, body),
   modelSet: (pid: string, sid: string) => get<ModelSetDto>(`/projects/${pid}/model-sets/${sid}`),
   createModelSet: (pid: string, s: { name: string; description?: string | null; items: ModelSetItem[]; folderIds?: string[] }) =>
     post<ModelSetDto>(`/projects/${pid}/model-sets`, s),

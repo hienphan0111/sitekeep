@@ -399,7 +399,8 @@ button.topbar-link { border: 0; background: transparent; color: var(--topbar-mut
   }
   .topbar-search:focus-within input::placeholder { color: #8f9aa7; }
   .topbar-search:focus-within .menu-search { left: 0; right: 0; width: auto; min-width: 0; }
-  .topbar-switcher { max-width: min(170px, 46vw); }
+  .topbar-popover:has(> .topbar-switcher) { min-width: 0; }
+  .topbar-switcher { max-width: min(170px, 100%); }
 }
 @media (max-width: 900px) {
   .topbar .menu, .topbar .bell-menu {

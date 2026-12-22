@@ -140,7 +140,9 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
   const viewParam = params.get("view");
   const clashParam = params.get("clash");
   const ctParam = params.get("ct");
-  const coordMode = !!setParam || !!clashParam;
+  const scanId = params.get("scan");
+  const pairIndex = params.get("pair");
+  const coordMode = !!setParam || !!clashParam || !!scanId;
   const [modelSet, setModelSet] = useState<ModelSetDto | null>(null);
   const [savingView, setSavingView] = useState(false);
   // Clash mode is the Coordinate module's; without it ?clash= is ignored.
@@ -407,6 +409,22 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
   // Clash: load both versions, isolate and colour the pair.
   useEffect(() => {
     setClash(null);
+    if (scanId) {
+      let alive = true;
+      api.ifcScan(project.id, scanId).then(report => {
+        if (!alive) return;
+        const pair = pairIndex && /^\d+$/.test(pairIndex) ? report.pairs[Number(pairIndex)] : null;
+        if (!pair) { setError(t("scan.missing")); return; }
+        const a = report.models[pair.a.model]!;
+        const b = report.models[pair.b.model]!;
+        setClash({
+          a: { versionId: a.versionId, globalId: pair.a.globalId },
+          b: { versionId: b.versionId, globalId: pair.b.globalId },
+          point: pair.point, scanNames: [pair.a.name || pair.a.ifcClass, pair.b.name || pair.b.ifcClass],
+        });
+      }, (e: Error) => { if (alive) setError(e.message); });
+      return () => { alive = false; };
+    }
     if (!clashParam || !ctParam || !viewerClash) return;
     viewerClash.load(project.id, ctParam, clashParam).then(
       (c) => {
@@ -419,7 +437,7 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
       },
       (e: Error) => setError(e.message),
     );
-  }, [clashParam, ctParam, project.id, clashTick, setParams]);
+  }, [clashParam, ctParam, project.id, clashTick, setParams, scanId, pairIndex]);
 
   useEffect(() => {
     if (!engine) return;
@@ -912,7 +930,21 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
               onClose={() => setClashList(false)}
             />
           )}
-          {clash && viewerClash && (
+          {scanId && clash && Array.isArray(clash.scanNames) && (
+            <section className="card" data-testid="ifc-scan-preview" style={{ overflowWrap: "anywhere" }}>
+              <strong>{t("scan.pair")} #{Number(pairIndex) + 1}</strong>
+              <p>{clash.scanNames.join(" × ")}</p>
+              <label className="row">
+                <input type="checkbox" checked={isolated} onChange={e => {
+                  setIsolated(e.target.checked);
+                  if (!e.target.checked) void engine?.showAll();
+                }} />
+                {t("clash.options.isolatePair")}
+              </label>
+              <Link to={`/projects/${project.id}/coordination/scans/${scanId}`}>← {t("scan.return")}</Link>
+            </section>
+          )}
+          {clash && !scanId && viewerClash && (
             <viewerClash.ClashPanel
               projectId={project.id}
               clash={clash}

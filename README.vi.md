@@ -123,7 +123,7 @@ Mở thông tin tệp PDF có quyền tải xuống, chọn **Ký số PDF**, ch
 
 ### NNI-CDE Publisher cho Revit
 
-Tab **NNI-CDE** có bảy lệnh để kết nối, xuất RVT hoặc IFC4, xuất hàng loạt PDF và DWG, kiểm tra mã ISO 19650, cập nhật phiên bản từ máy lên CDE, gửi xét duyệt và mở trợ lý hồ sơ. Xem [hướng dẫn Publisher](tools/revit-nni/README.vi.md) để chọn bản dựng, thiết lập khóa và kiểm tra trước khi gửi.
+Tab **NNI-CDE** có mười lệnh để kết nối, xuất RVT hoặc IFC4, xuất hàng loạt PDF và DWG, kiểm tra mã ISO 19650, cập nhật phiên bản từ máy lên CDE, gửi xét duyệt, theo dõi phiếu, tạo và xử lý vấn đề BCF và mở trợ lý hồ sơ. Xem [hướng dẫn Publisher](tools/revit-nni/README.vi.md) để chọn bản dựng, thiết lập khóa và kiểm tra trước khi gửi.
 
 Đóng Revit rồi chạy `.\tools\revit-nni\Install.ps1` để dựng và đăng ký cho các phiên bản đã cài trong nhóm 2022, 2024, 2025, 2026 và 2027. Dùng `-Years 2026` để chỉ chọn bản 2026. Dùng `-PrepareOnly` nếu chỉ cần dựng. Bản thử nghiệm chưa ký số. Không dùng chung khóa giữa người dùng.
 
@@ -155,6 +155,8 @@ Ma trận mô tả quyền cấp qua đơn vị khi đã gán đủ bốn bên. 
 Cả bốn mẫu kế thừa bộ mã mục đích sử dụng và lần sửa đổi `iso_uk_na`. Các mốc chuyển giao tính từ ngày bắt đầu dự án chỉ dùng để minh họa. Điều chỉnh theo yêu cầu trao đổi thông tin (EIR), kế hoạch thực hiện BIM (BEP), hợp đồng và phân quyền của dự án. Đây là bản thử nghiệm hỗ trợ quy trình ISO 19650, chưa có đánh giá tuân thủ độc lập.
 
 ## Thử IFC, BCF và kế hoạch chuyển giao
+
+- Vào **Phối hợp → Va chạm IFC** để kiểm tra giao cắt và khoảng hở giữa các bộ môn, mở cặp cấu kiện trong 3D và giao vấn đề. Xem [hướng dẫn kiểm tra va chạm](docs/features/NNI_IFC_SCAN.vi.md).
 
 - Tải tệp IFC hợp lệ vào thư mục WIP. Đợi chuyển đổi rồi mở **Trình xem mô hình**. Chọn mô hình, ghim vấn đề, lưu góc nhìn và giao người xử lý.
 - Trong **Vấn đề**, thử **Xuất BCF** rồi **Nhập BCF** bằng tệp .bcfzip. Đối chiếu GUID, người phụ trách, ảnh và góc nhìn trên đúng mô hình. Các tính năng phụ thuộc mô-đun thương mại vẫn tuân theo giấy phép gốc.
