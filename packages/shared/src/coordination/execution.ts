@@ -32,7 +32,26 @@ const key=(s:string)=>s.normalize("NFC").trim().toLowerCase().replace(/\s+/g," "
 const safe=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const validDate=(s:string)=>/^(19|20|21)\d\d-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 const qty=(n:number)=>Number.isFinite(n)&&Math.abs(n)<=1e12&&n!==0&&Number(n.toFixed(6))===n;
-const add=(a:number,b:number)=>Number((a+b).toFixed(6));
+// Add the stored decimal quantities without forcing imported contract rows to six places.
+// Number.toString() also emits scientific notation for small residuals.
+function decimal(n:number){
+  const [base="0",power="0"]=String(n).split("e");
+  const [whole="0",fraction=""]=base.split(".");
+  return {units:BigInt(whole+fraction),exponent:Number(power)-fraction.length};
+}
+export function addFieldQuantity(a:number,b:number){
+  if(!a||!b||Number.isInteger(a)&&Number.isInteger(b))return a+b;
+  const x=decimal(a),y=decimal(b);
+  const exponent=Math.min(x.exponent,y.exponent);
+  const units=x.units*10n**BigInt(x.exponent-exponent)+y.units*10n**BigInt(y.exponent-exponent);
+  return Number(String(units)+"e"+exponent);
+}
+export function remainingFieldQuantity(line:FieldLine){
+  return addFieldQuantity(line.quantity,-line.accepted);
+}
+function afterClaim(line:FieldLine,delta:number){
+  return delta===remainingFieldQuantity(line)?line.quantity:addFieldQuantity(line.accepted,delta);
+}
 const invalid=(error:FieldIssue)=>({error});
 const baseLine=(l:CostLine):FieldLine=>({...l,accepted:0,original:l.quantity});
 
@@ -47,7 +66,7 @@ export function fieldView(contract:CostRecord,revision:number,data:FieldData,adm
       revised+=e.value!;
       for(const c of e.changes){
         const l=byId.get(c.id)!;
-        l.quantity=add(l.quantity,c.quantity);
+        l.quantity=addFieldQuantity(l.quantity,c.quantity);
       }
       for(const a of e.additions){
         const l={...baseLine(a),original:0};
@@ -57,7 +76,7 @@ export function fieldView(contract:CostRecord,revision:number,data:FieldData,adm
       certified+=e.value!;
       for(const c of e.quantities){
         const l=byId.get(c.id)!;
-        l.accepted=add(l.accepted,c.quantity);
+        l.accepted=afterClaim(l,c.quantity);
       }
     }else paid+=e.amount;
   }
@@ -68,8 +87,11 @@ function content(v:ExecutionView,lines:FieldLine[],accepted:boolean):CostContent
   return {...v.contract.content,adjustment:0,lines:lines.map(({id,group,code,name,unit,rate,quantity,accepted:done})=>
     ({id,group,code,name,unit,rate,quantity:accepted?done:quantity}))};
 }
-function gross(v:ExecutionView,lines:FieldLine[],accepted:boolean){
-  return ledgerTotals(content(v,lines,accepted))?.subtotal;
+// Scope charges are linear in the quantities. Price the increment and outstanding work
+// directly so that neither whole-dong rounding nor subtracting large subtotals loses a claim.
+function weight(v:ExecutionView,quantity:(line:FieldLine)=>number){
+  const lines=v.lines.map(line=>({...line,quantity:quantity(line)}));
+  return ledgerTotals(content(v,lines,false))?.groups.reduce((sum,g)=>sum+g.total,0);
 }
 export function certifiedContent(v:ExecutionView):CostContent|null{
   if(!v.entries.some(e=>e.kind==="certificate"&&e.status==="approved"))return null;
@@ -108,12 +130,20 @@ export function previewField(v:ExecutionView,p:FieldPayload,id?:string):FieldPre
   for(const l of lines){
     if(!changes.has(l.id))continue;
     const delta=changes.get(l.id)!;
-    if(!qty(delta))return invalid("quantity");
     changes.delete(l.id);
     if(p.kind==="certificate"){
-      if(delta<=0)return invalid("quantity");
-      l.accepted=add(l.accepted,delta);
-    }else l.quantity=add(l.quantity,delta);
+      const left=remainingFieldQuantity(l);
+      // A final residual may have the original contract precision, ordinary claims cannot.
+      if(!(delta>0)||delta>left||(!qty(delta)&&delta!==left))return invalid("quantity");
+      const next=afterClaim(l,delta);
+      if(next<=l.accepted||(delta<left&&next>=l.quantity))return invalid("quantity");
+      l.accepted=next;
+    }else{
+      if(!qty(delta))return invalid("quantity");
+      const next=addFieldQuantity(l.quantity,delta);
+      if(next===l.quantity)return invalid("quantity");
+      l.quantity=next;
+    }
     if(l.quantity>1e12||l.quantity<l.accepted)return invalid("quantity");
   }
   if(changes.size)return invalid("notFound");
@@ -130,19 +160,22 @@ export function previewField(v:ExecutionView,p:FieldPayload,id?:string):FieldPre
       ids.add(l.id);codes.add(code);
       lines.push({...baseLine(l),original:0});
     }
-    const total=gross(v,lines,false);
+    const total=ledgerTotals(content(v,lines,false))?.subtotal;
     if(total===undefined)return invalid("limit");
     const adjusted=total+v.contract.content.adjustment;
     if(!safe(adjusted)||adjusted<certified)return invalid("negative");
-    if(adjusted>certified&&gross(v,lines,true)===total)return invalid("conflict");
+    if(adjusted>certified&&lines.every(line=>line.quantity===line.accepted))return invalid("conflict");
     return {value:adjusted-revised,revised:adjusted,certified,paid};
   }
-  const prior=gross(v,v.lines,true),current=gross(v,lines,true),total=gross(v,lines,false);
-  if(prior===undefined||current===undefined||total===undefined||current<prior||current>total)return invalid("limit");
-  // Spread any remaining signed adjustment over the outstanding gross work.
-  // A variation never restates paid/approved periods. Last certificate clears rounding.
+  const quantities=new Map(p.quantities.map(q=>[q.id,q.quantity]));
+  const period=weight(v,line=>quantities.get(line.id)??0);
+  const outstanding=weight(v,remainingFieldQuantity);
+  if(period===undefined||outstanding===undefined||period>outstanding)return invalid("limit");
+  // Distribute the remaining signed adjustment without restating approved periods.
+  // Where all work is unpriced, release a fixed adjustment only at full acceptance.
   const remaining=revised-certified;
-  const value=total===current?remaining:roundDong(remaining*((current-prior)/(total-prior)));
+  const complete=lines.every(line=>line.accepted===line.quantity);
+  const value=complete?remaining:outstanding===0?0:roundDong(remaining*(period/outstanding));
   if(!safe(value)||value>remaining)return invalid("limit");
   return {value,certified:certified+value,revised,paid};
 }

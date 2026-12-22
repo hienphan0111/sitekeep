@@ -1192,7 +1192,13 @@ describe("model coordination", () => {
       expect.objectContaining({code:walls.code,count:2,quantity:6.6,amount:6_600_000}),
       expect.objectContaining({code:slab.code,count:1,quantity:18,amount:36_000_000}),
     ]));
-    const pair=await admin.get(compare);
+    let pair=await admin.get(compare);
+    // Reading an older model version can enqueue a separate measurement index job.
+    if(pair.status===409&&pair.body.error==="preparing"){
+      await jobs.drain();
+      pair=await admin.get(compare);
+    }
+    expect(pair.status,JSON.stringify(pair.body)).toBe(200);
     expect(pair.body).toMatchObject({from:{id:from},to:{id:to},before:{total:40_000_000},
       after:{total:42_600_000},delta:2_600_000,change:null,budget:42_000_000});
     expect((await admin.get(report+"&from="+to)).status).toBe(400);

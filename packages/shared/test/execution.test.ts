@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import type {CostRecord} from "../src/coordination/estimates.js";
-import {fieldView,previewField,changeField,certifiedContent,type ExecutionView,type FieldCommand,type FieldPayload} from "../src/coordination/execution.js";
+import {remainingFieldQuantity,fieldView,previewField,changeField,certifiedContent,type ExecutionView,type FieldCommand,type FieldPayload} from "../src/coordination/execution.js";
 import {ledgerTotals} from "../src/coordination/costing.js";
 
 const now="2026-02-12T10:00:00Z";
@@ -81,5 +81,49 @@ describe("field cost controls",()=>{
     expect(previewField(v,{...variation,additions:[line]})).toEqual({error:"duplicate"});
     expect(previewField(v,{...variation,date:"2026-01-03"})).toEqual({error:"date"});
     expect(previewField(v,{...variation,changes:[{id:"a",quantity:-6}],additions:[]})).toEqual({error:"negative"});
+  });
+});
+
+describe("field quantities and currency precision",()=>{
+  function start(quantity:number,rate:number,adjustment:number){
+    const content={...contract.content,lines:[{...line,quantity,rate}],scopes:[{...scope,vat:0}],adjustment};
+    const total=ledgerTotals(content)!.total;
+    return fieldView({...contract,total,content},0,{entries:[],budgets:[]},true);
+  }
+  const first=(quantity:number)=>({...cert,quantities:[{id:"a",quantity}]});
+  const last=(quantity:number)=>({...first(quantity),code:"Q2",start:"2026-02-01",end:"2026-02-28",date:"2026-02-28"});
+  it("apportions a positive adjustment before rounding a sub-dong contract basis",()=>{
+    const partial=post(start(100,0.004,100000),first(1));
+    expect(partial.certified).toBe(1000);
+    const revised=post(partial,{...variation,changes:[{id:"a",quantity:10}],additions:[]});
+    expect(revised.revised).toBe(100000);
+    expect(post(revised,last(109)).certified).toBe(100000);
+  });
+  it("holds a fixed payment without a priced basis until all quantities are accepted",()=>{
+    const partial=post(start(10,0,1200),first(2));
+    expect(partial.certified).toBe(0);
+    expect(post(partial,last(8)).certified).toBe(1200);
+  });
+  it("preserves fine source quantities across variations and certifies only an exact fine residual",()=>{
+    const original=start(0.333333333,1e9,0);
+    const adjusted=post(original,{...variation,changes:[{id:"a",quantity:0.1}],additions:[]});
+    expect(adjusted.lines[0].quantity).toBe(0.433333333);
+    expect(adjusted.revised).toBe(433333333);
+    const partial=post(adjusted,first(0.4));
+    const remainder=remainingFieldQuantity(partial.lines[0]);
+    expect(remainder).toBe(0.033333333);
+    expect(previewField(partial,last(0.033333332))).toEqual({error:"quantity"});
+    expect(previewField(partial,last(0.033334))).toEqual({error:"quantity"});
+    const full=post(partial,last(remainder));
+    expect(full.certified).toBe(433333333);
+    expect(full.lines[0].accepted).toBe(full.lines[0].quantity);
+    expect(remainingFieldQuantity(full.lines[0])).toBe(0);
+  });
+  it("retains scientific notation sources and handles decimal additions without residue",()=>{
+    const v=post(start(1e-8,1e10,0),first(1e-8));
+    expect(v.certified).toBe(100);
+    const b=post(start(0.3,1e9,0),first(0.1));
+    expect(remainingFieldQuantity(b.lines[0])).toBe(0.2);
+    expect(post(b,last(0.2)).lines[0].accepted).toBe(0.3);
   });
 });
