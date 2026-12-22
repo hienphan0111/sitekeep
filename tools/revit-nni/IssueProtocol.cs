@@ -52,6 +52,12 @@ internal sealed class Issue {
     [DataMember] public string? updatedAt {get;set;}
     [DataMember] public int number {get;set;}
     [DataMember] public string[]? labels {get;set;}
+    public bool IsClash=>labels?.Contains("NNI-IFC")==true;
+    public HashSet<(string Key,string? Instance)> ClashTargets() {
+        if(!IsClash || viewpoint?.selection?.Length!=2)return new();
+        var ids=IfcKeys.Collect(viewpoint.selection);
+        return ids.Count==2 ? new(ids.Select(id=>(id,(string?)null))) : new();
+    }
     public bool IsQuality=>labels?.Contains("NNI-QA")==true;
     [DataMember] public int extraViewpointCount {get;set;}
     [DataMember] public IssueView? viewpoint {get;set;}
@@ -76,7 +82,7 @@ internal sealed class Issue {
     }
     public bool Matches(string query,int filter) =>
         (filter==0 || StateIndex==filter-1) && (Title.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0 ||
-            (IsQuality && ((description??"").IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0 ||
+            ((IsQuality || IsClash) && ((description??"").IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0 ||
             (viewpoint?.selection??[]).Any(id=>id.IndexOf(query.Trim(),StringComparison.Ordinal)>=0))));
 
     public IssueChange Change(string next) {
@@ -119,6 +125,44 @@ internal sealed class IssueView {
     [DataMember] public string[]? selection {get;set;}
     [DataMember] public string? globalId {get;set;}
     [DataMember] public IssueVisibility? visibility {get;set;}
+}
+
+[DataContract]
+internal sealed class CheckedModel {
+    [DataMember] public string? fileName {get;set;}
+    [DataMember] public int version {get;set;}
+    [DataMember] public string? globalId {get;set;}
+}
+
+[DataContract]
+internal sealed class ClashCheck {
+    [DataMember] public string? state {get;set;}
+    [DataMember] public string? type {get;set;}
+    [DataMember] public double? toleranceMm {get;set;}
+    [DataMember] public double? distanceMm {get;set;}
+    [DataMember] public CheckedModel[]? models {get;set;}
+    public string Verdict=>state switch {
+        "present"=>"Vẫn còn va chạm theo quy tắc đã chọn.",
+        "clear"=>"Không còn va chạm theo quy tắc đã chọn.",
+        "pending"=>"Chưa có kết quả quét đủ các phiên bản hiện hành với cùng quy tắc.",
+        _=>"Cần xác minh. Thiếu dữ liệu quét, mã IFC không duy nhất hoặc cấu kiện đã thay đổi."
+    };
+    public string Summary {
+        get {
+            var mode=type=="hard"?"Giao cắt":"Khoảng hở";
+            var text=Verdict;
+            if(toleranceMm.HasValue)text+=$"\n{mode} · Ngưỡng {toleranceMm:0.###} mm";
+            if(distanceMm.HasValue)text+=$" · Khoảng cách có dấu {distanceMm:0.##} mm";
+            foreach(var m in models??[])text+=$"\n{m.fileName} · V{m.version} · {m.globalId}";
+            return text;
+        }
+    }
+    public static string Intersection(double? volumeFt3) {
+        if(!volumeFt3.HasValue || double.IsNaN(volumeFt3.Value) || double.IsInfinity(volumeFt3.Value))
+            return "Cần xác minh. Không đủ hai khối đặc hợp lệ hoặc phép giao khối thất bại.";
+        return volumeFt3.Value>0 ? "Có giao thể tích giữa hai cấu kiện." :
+            "Không phát hiện giao thể tích giữa hai cấu kiện.";
+    }
 }
 
 [DataContract]

@@ -63,6 +63,14 @@ Với lỗi do NNI-CDE tạo từ kiểm tra IFC, bật **Chỉ hiện lỗi ch�
 5. Lệnh đọc mã IFC từ điểm ghim, vùng chọn BCF hoặc góc nhìn chỉ cô lập một cấu kiện. Khi không có mã vị trí, chỉ mã IFC khớp duy nhất trong các mô hình đã nạp mới được chọn. Nếu thiếu liên kết, mã trùng hoặc vị trí đã thay đổi định danh, kiểm tra **Manage Links** và phiên bản mô hình. Nếu nút bị khóa, kiểm tra xem vấn đề có lưu mã cấu kiện hay chỉ chứa ảnh và camera.
 6. Chọn **Phản hồi**, nhập nội dung rồi bấm **Gửi phản hồi**. Để cập nhật tiến độ, chọn **Đổi trạng thái**, chọn trạng thái mới rồi **Xác nhận thay đổi**. Các thao tác này được gửi riêng và có thể thông báo đến người theo dõi. Kiểm tra nội dung đã lưu trước khi thử lại nếu mất kết nối.
 
+### Xác minh va chạm trong Revit
+
+Trong **Vấn đề BCF**, bật **Chỉ hiện va chạm IFC** để lọc nhãn `NNI-IFC`. Có thể kết hợp với **Chỉ xem việc của tôi** và tìm theo số vấn đề hoặc GlobalId. Mở **Xem chi tiết → Xác minh va chạm**. Lệnh chỉ đọc, không sửa mô hình hoặc tự đóng vấn đề.
+
+- **Mô hình Revit đang mở** tìm hai mã IFC khác nhau, mỗi mã khớp duy nhất trong mô hình chính và liên kết. Publisher đưa các khối đặc về hệ tọa độ mô hình chính, kể cả các biến đổi của liên kết và family, rồi kiểm tra giao thể tích. Trường hợp thiếu liên kết, trùng mã, hình học lưới, không đọc được khối, vượt 64 khối mỗi cấu kiện hoặc 256 cặp khối cần kiểm tra, hay phép giao thất bại đều cần xác minh thêm.
+- **Kết quả quét IFC hiện hành trên CDE** đối chiếu các phiên bản hiện tại với quy tắc của lần quét gốc, bao gồm khoảng hở và dung sai. Mã truy cập chỉ đọc dùng được nếu tài khoản có quyền xem vấn đề và các tệp. Phiếu cũ thiếu liên kết tới lần quét gốc có thể hiện **Cần xác minh**.
+- Nếu Revit đã hết giao khối, hai cấu kiện vẫn có thể chưa đủ khoảng hở. Xuất lại đúng tệp, chờ CDE quét xong và mở lại hộp thoại. Đối chiếu số phiên bản và GlobalId, ghi phản hồi rồi quyết định trạng thái.
+
 Khóa chỉ đọc dùng được để xem và định vị. Gửi phản hồi hoặc đổi trạng thái cần khóa ghi và quyền tương ứng trên dự án. Nếu có người cập nhật trước, máy chủ có thể báo HTTP 409. Đọc lại thông tin mới rồi quyết định có cần thay đổi nữa hay không.
 
 ## Giao diện trên màn hình có độ phóng đại cao
@@ -73,7 +81,7 @@ Khi tên dự án, quy trình hoặc tệp dài hơn ô chọn, xem nội dung �
 
 Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ chọn tệp của Windows, thông báo bảo mật và cảnh báo mô hình của Revit vẫn do hệ thống tương ứng quản lý.
 
-Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 37 tình huống ở 3 kích thước vùng làm việc, tổng cộng 555 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 39 tình huống ở 3 kích thước vùng làm việc, tổng cộng 585 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
 
 ## Nếu không kết nối được
 

@@ -6,7 +6,8 @@ using F=System.Windows.Forms;
 namespace NniCde;
 
 internal static class IssueWorkflow {
-    public static void Run(Session s,Action<HashSet<(string Key,string? Instance)>> locate) {
+    public static void Run(Session s,Action<HashSet<(string Key,string? Instance)>> locate,
+        Func<HashSet<(string Key,string? Instance)>,string> check) {
         var project=s.Origin.Authority+"  /  "+s.Project.name;
         using var board=new IssueListDialog(project);
         bool mine=false;
@@ -17,11 +18,12 @@ internal static class IssueWorkflow {
             if(action==F.DialogResult.Yes) {mine=!mine;continue;}
             if(action==F.DialogResult.Retry)continue;
             if(action!=F.DialogResult.OK || board.Selected==null)return;
-            if(Detail(s,project,board.Selected.Path(s.Project.Id),locate))return;
+            if(Detail(s,project,board.Selected.Path(s.Project.Id),locate,check))return;
         }
     }
 
-    private static bool Detail(Session s,string project,string path,Action<HashSet<(string Key,string? Instance)>> locate) {
+    private static bool Detail(Session s,string project,string path,Action<HashSet<(string Key,string? Instance)>> locate,
+        Func<HashSet<(string Key,string? Instance)>,string> check) {
         while(true) {
             var issue=s.Api<Issue>(path);
             if(issue.Path(s.Project.Id)!=path)throw new InvalidDataException("Máy chủ trả về vấn đề khác.");
@@ -33,6 +35,18 @@ internal static class IssueWorkflow {
             if(action==F.DialogResult.OK && keys.Count>0) {
                 locate(keys);
                 return true;
+            }
+            if(action==F.DialogResult.Retry && issue.IsClash) {
+                var local=check(issue.ClashTargets());
+                string latest;
+                try {latest=s.Api<ClashCheck>(path+"/ifc-check").Summary;}
+                catch(OperationCanceledException) {continue;}
+                catch(Exception e) when(e is InvalidDataException or HttpRequestException) {
+                    latest="Chưa đọc được kết quả từ CDE. Kiểm tra kết nối, quyền truy cập và phiên bản máy chủ.";
+                }
+                using var result=new ClashCheckDialog(issue,local,latest);
+                result.ShowDialog();
+                continue;
             }
             if(action==F.DialogResult.Ignore) {
                 var url=new Uri(s.Origin,"/projects/"+s.Project.Id+path);

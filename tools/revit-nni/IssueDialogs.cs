@@ -4,7 +4,7 @@ namespace NniCde;
 
 internal sealed class IssueListDialog : Dialog {
     public readonly F.ComboBox Filter;
-    public readonly F.CheckBox Quality;
+    public readonly F.CheckBox Quality,Clashes;
     public readonly F.TextBox Query;
     private readonly F.ListBox rows;
     private readonly F.Label info;
@@ -15,14 +15,16 @@ internal sealed class IssueListDialog : Dialog {
         ((F.Button)CancelButton!).Text="Đóng";
         Filter=Choice(new[]{"Tất cả trạng thái"}.Concat(Issue.Labels).ToArray(),"Trạng thái");
         Quality=Options("Chỉ hiện lỗi chất lượng mô hình")[0];
-        Query=Field("Tìm theo số, tiêu đề, tham số hoặc GlobalId của lỗi chất lượng","");
+        Clashes=Options("Chỉ hiện va chạm IFC")[0];
+        Query=Field("Tìm theo số, tiêu đề, tham số hoặc GlobalId","");
         rows=ListArea(new F.ListBox(),"Danh sách vấn đề",7);
         info=Label("");
         var actions=Actions("Giao cho tôi","Làm mới");
         mine=actions[0];
         mine.DialogResult=F.DialogResult.Yes;
         actions[1].DialogResult=F.DialogResult.Retry;
-        Quality.CheckedChanged+=(_,_)=>Apply();
+        Quality.CheckedChanged+=(_,_)=>{if(Quality.Checked)Clashes.Checked=false; Apply();};
+        Clashes.CheckedChanged+=(_,_)=>{if(Clashes.Checked)Quality.Checked=false; Apply();};
         Filter.SelectedIndexChanged+=(_,_)=>Apply();
         Query.TextChanged+=(_,_)=>Apply();
         rows.SelectedIndexChanged+=(_,_)=>Describe();
@@ -37,7 +39,7 @@ internal sealed class IssueListDialog : Dialog {
     }
     private void Apply() {
         var keep=Selected?.id;
-        var result=issues.Where(i=>(!Quality.Checked || i.IsQuality) && i.Matches(Query.Text,Filter.SelectedIndex)).ToArray();
+        var result=issues.Where(i=>(!Quality.Checked || i.IsQuality) && (!Clashes.Checked || i.IsClash) && i.Matches(Query.Text,Filter.SelectedIndex)).ToArray();
         rows.BeginUpdate();
         try {
             rows.Items.Clear();
@@ -69,9 +71,22 @@ internal sealed class IssueDetailDialog : Dialog {
         actions[1].DialogResult=F.DialogResult.No;
         actions[1].Enabled=issue.StateIndex>=0;
         actions[2].DialogResult=F.DialogResult.Ignore;
+        if(issue.IsClash)Actions("Xác minh va chạm")[0].DialogResult=F.DialogResult.Retry;
         Next.Enabled=count>0;
         Label(count==0?"Không có mã IFC hợp lệ để định vị. Xem góc nhìn trên web.":
             $"Có {count} cấu kiện cần định vị theo mã IFC trong mô hình chính và Revit Link đã nạp.");
+    }
+}
+
+internal sealed class ClashCheckDialog : Dialog {
+    public ClashCheckDialog(Issue issue,string local,string cde)
+        :base("Xác minh va chạm",issue.Title,"Quay lại",singleAction:true) {
+        Label("Mô hình Revit đang mở");
+        Label(local);
+        Label("Kiểm tra khối đặc chỉ xét giao thể tích. Cần kiểm tra khoảng hở và dung sai trên IFC.");
+        TextArea("Kết quả quét IFC hiện hành trên CDE",cde,6,true);
+        Label("Đối chiếu phiên bản sau khi xuất lại IFC. Kết quả này không tự đóng vấn đề.");
+        ActiveControl=Next;
     }
 }
 

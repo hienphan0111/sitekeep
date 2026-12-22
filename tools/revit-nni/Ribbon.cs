@@ -92,7 +92,7 @@ public abstract class Command : IExternalCommand {
 [Transaction(TransactionMode.Manual)]
 public sealed class Issues:Command {
     protected override void Run(Document doc) =>
-        Session.InProject("Xem vấn đề",s=>IssueWorkflow.Run(s,keys=>IssueLocator.Show(doc,keys)));
+        Session.InProject("Xem vấn đề",s=>IssueWorkflow.Run(s,keys=>IssueLocator.Show(doc,keys),keys=>IssueLocator.CheckClash(doc,keys)));
 }
 [Transaction(TransactionMode.Manual)] public sealed class CreateIssue:Command {protected override void Run(Document doc)=>IssueCapture.Run(doc);}
 [Transaction(TransactionMode.Manual)] public sealed class Assistant:Command {protected override void Run(Document doc)=>Workflows.Assistant(Session.Current());}

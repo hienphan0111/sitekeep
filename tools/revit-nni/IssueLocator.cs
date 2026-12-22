@@ -28,8 +28,7 @@ internal static class IssueLocator {
     }
 
     // Each linked document is scanned once, even when placed multiple times.
-    public static void Show(Document doc,HashSet<(string Key,string? Instance)> targets) {
-        if(targets.Count==0)return;
+    private static ComponentMatches<Hit> Find(Document doc,HashSet<(string Key,string? Instance)> targets,out int unloaded) {
         var keys=new HashSet<string>(targets.Select(t=>t.Key),StringComparer.Ordinal);
         var scopes=new HashSet<string?>(targets.Select(t=>t.Instance),StringComparer.Ordinal);
         var matches=new ComponentMatches<Hit>(targets);
@@ -47,11 +46,59 @@ internal static class IssueLocator {
         using var collector=new FilteredElementCollector(doc);
         var links=collector.OfClass(typeof(RevitLinkInstance)).Cast<RevitLinkInstance>()
             .Where(l=>scopes.Contains(null)||scopes.Contains(l.UniqueId)).ToArray();
-        int unloaded=0;
+        unloaded=0;
         foreach(var group in links.GroupBy(l=>l.GetLinkDocument())) {
             if(group.Key==null) {unloaded+=group.Count();continue;}
             Scan(group.Key,group.ToArray());
         }
+        return matches;
+    }
+
+    // Read solids in the active Revit document's coordinates, including nested family geometry.
+    // This checks physical intersections only. Clearance and the BEP threshold come from the IFC scan.
+    public static string CheckClash(Document doc,HashSet<(string Key,string? Instance)> targets) {
+        if(targets.Count!=2)return "Cần xác minh hai GlobalId khác nhau.";
+        var matches=Find(doc,targets,out var unloaded);
+        var found=matches.Found;
+        if(found.Count!=2 || unloaded>0)
+            return $"Cần xác minh. Khớp {found.Count}/2 cấu kiện, trùng {matches.Ambiguous} mã, {unloaded} liên kết chưa nạp.";
+        var left=new List<Solid>();
+        var right=new List<Solid>();
+        try {
+            using var options=new Options{DetailLevel=ViewDetailLevel.Fine};
+            bool Collect(GeometryElement? geometry,Transform transform,List<Solid> output,int depth=0) {
+                if(geometry==null || depth>12)return false;
+                foreach(var obj in geometry) {
+                    if(obj is GeometryInstance instance) {
+                        if(!Collect(instance.GetSymbolGeometry(),transform.Multiply(instance.Transform),output,depth+1))return false;
+                    } else if(obj is Solid solid && solid.Faces.Size>0) {
+                        if(output.Count>=64 || Math.Abs(solid.Volume)<=0)return false;
+                        output.Add(SolidUtils.CreateTransformed(solid,transform));
+                    } else if(obj is Mesh) return false;
+                }
+                return true;
+            }
+            bool Read(Hit h,List<Solid> output)=>Collect(h.Element.get_Geometry(options),
+                h.Link?.GetTotalTransform()??Transform.Identity,output) && output.Count>0;
+            if(!Read(found[0],left) || !Read(found[1],right) || left.Count*right.Count>256)
+                return ClashCheck.Intersection(null);
+            foreach(var a in left)foreach(var b in right) {
+                using var overlap=BooleanOperationsUtils.ExecuteBooleanOperation(a,b,BooleanOperationsType.Intersect);
+                var volume=Math.Abs(overlap.Volume);
+                if(volume!=0)return ClashCheck.Intersection(volume);
+            }
+            return ClashCheck.Intersection(0);
+        } catch(Exception ex) when(ex is Autodesk.Revit.Exceptions.InvalidOperationException or
+            Autodesk.Revit.Exceptions.ArgumentException or System.InvalidOperationException or System.ArgumentException) {
+            return ClashCheck.Intersection(null);
+        } finally {
+            foreach(var solid in left.Concat(right))solid.Dispose();
+        }
+    }
+
+    public static void Show(Document doc,HashSet<(string Key,string? Instance)> targets) {
+        if(targets.Count==0)return;
+        var matches=Find(doc,targets,out var unloaded);
         var found=matches.Found;
         string report=$"Tìm thấy {found.Count} cấu kiện. Không khớp {matches.Unmatched} mã, trùng {matches.Ambiguous} mã.";
         if(unloaded>0)report+=$"\n{unloaded} liên kết chưa nạp. Kiểm tra Manage Links.";

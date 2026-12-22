@@ -114,7 +114,7 @@ internal static class Program {
                             board.Filter.SelectedIndex=4;
                             if(board.Next.Enabled)throw new Exception("Wrong status");
                         }
-                        if(form is IssueDetailDialog issueView && issueView.Next.Enabled!=(id=="issue-detail" || id=="qa-detail"))
+                        if(form is IssueDetailDialog issueView && issueView.Next.Enabled!=(id=="issue-detail" || id=="qa-detail" || id=="clash-detail"))
                             throw new Exception("Wrong IFC action");
                         if(form is ReplyDialog replyForm) {
                             replyForm.Body.Text="   ";
@@ -222,6 +222,19 @@ internal static class Program {
                 var quality=new Issue{number=24,status="open",priority="high",labels=["NNI-QA"],title="[BIM QA] · Thuộc tính · FireRating",
                     description="DA01-TK-ZZ-01-M3-A-0002.ifc · V1\r\nIFCWALL · #117 · 3vB2YO$MX4xv5uCqZZG0A2\r\nPset_WallCommon.FireRating"};
                 Verify("qa-detail",new IssueDetailDialog(project,quality,[],1));
+                var clash=new Issue{number=25,status="open",priority="high",labels=["NNI-IFC","NNI-MEP"],
+                    title="[IFC] A/MEP · Vách ngăn × Ống gió",description="Bộ môn xử lý · MEP",assigneeName="Nguyễn Minh An",dueDate="2027-02-09"};
+                using(var board=new IssueListDialog(project)) {
+                    board.LoadRows([quality,clash],false);
+                    board.Quality.Checked=true;
+                    board.Clashes.Checked=true;
+                    if(board.Quality.Checked || board.Selected!=clash)throw new Exception("Incorrect clash filter");
+                }
+                Verify("clash-detail",new IssueDetailDialog(project,clash,[],2));
+                var result=new ClashCheck{state="clear",type="clearance",toleranceMm=50,models=[
+                    new CheckedModel{fileName="DA01-TK-ZZ-01-M3-A-0002.ifc",version=1,globalId="3vB2YO$MX4xv5uCqZZG0A1"},
+                    new CheckedModel{fileName="DA01-TK-ZZ-01-M3-M-0002.ifc",version=3,globalId="2DuctAaaaaaaaaaaaaaaB1"}]};
+                Verify("clash-check",new ClashCheckDialog(clash,ClashCheck.Intersection(0),result.Summary));
                 Verify("issue-empty",new IssueDetailDialog(project,new Issue{title=path,status="closed"},[],0));
                 var reply=new ReplyDialog(issue);
                 reply.Body.Text="Đã điều chỉnh cao độ ống gió tại trục A. Vui lòng kiểm tra lại.";

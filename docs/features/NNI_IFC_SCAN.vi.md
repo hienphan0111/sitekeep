@@ -32,7 +32,7 @@ Ngưỡng nhập bằng mm, tối đa 10.000 mm. Khoảng hở yêu cầu phải
 | --- | --- |
 | Mới phát sinh | Chỉ có ở lần hiện tại. |
 | Còn tồn tại | Có ở cả hai lần, kể cả khi độ xuyên hoặc khoảng hở thay đổi. |
-| Không còn va chạm | Chỉ có ở mốc cũ. **Xem 3D bản cũ** mở lại hai phiên bản trước. Cần xác minh trước khi đóng vấn đề. |
+| Không thấy ở lần quét này | Chỉ có ở mốc cũ. **Xem 3D bản cũ** mở lại hai phiên bản trước. Cần xác minh trước khi đóng vấn đề. |
 | Mốc ban đầu | Đang xem riêng một lần kiểm tra. |
 
 **Tiến độ xử lý** tính trên toàn bộ các cặp trong hai lần kiểm tra, mỗi cặp khớp chỉ tính một lần. Đơn vị lấy từ đơn vị được giao, sau đó từ đơn vị của người phụ trách. Quá hạn gồm vấn đề chưa đóng có hạn trước ngày hiện tại trên máy người xem. Việc biến mất khỏi mô hình không tự đóng vấn đề. Khi vấn đề đã đóng nhưng va chạm quay lại, hãy mở vấn đề cũ để quyết định xử lý tiếp.
@@ -62,8 +62,37 @@ Ví dụ, chọn **Khoảng hở**, nhập 10 mm ở ngưỡng chung và 50 mm c
 
 Chọn **Biên bản họp phối hợp BIM**, kiểm tra ngày, nhập thành phần và kết luận. Bản dự thảo tự tổng hợp phiên bản, dung sai, KPI, các cặp, quyết định và lý do, vấn đề liên kết, người phụ trách và hạn xử lý. Chọn **Xuất Excel** hoặc **In / Lưu PDF** bên trong khung biên bản. Biên bản bao gồm tất cả các nhóm dù đang lọc. Các trường nhập cho cuộc họp chỉ giữ trên trang. Hãy xuất trước khi đổi mốc so sánh hoặc rời trang. Muốn lưu hành, tải bản đã rà soát lên **Hồ sơ** và trình duyệt theo quy trình dự án.
 
+## Phân công và xác minh va chạm
+
+### Giao ngay theo cụm
+
+1. Chạy kiểm tra trên **phiên bản hiện hành** của từng tệp. Mở **Cụm theo cấu kiện** để xem các cặp nối với nhau qua một hoặc nhiều cấu kiện chung trong cùng cặp bộ môn. Ví dụ, một ống và một máng cáp cùng vướng một tường tạo thành một cụm gồm 2 cặp và 3 cấu kiện. GlobalId được đối chiếu riêng theo tệp. Số thứ tự cụm chỉ dùng trong báo cáo hiện tại.
+2. Quản trị viên dự án chọn **Giao nhóm** ở dòng bộ môn cần xử lý. Danh sách xem trước lấy tối đa 50 cặp đang cần xử lý, chưa có vấn đề và thỏa bộ lọc. Chọn bên chịu trách nhiệm trong cặp bộ môn, thành viên đang hoạt động, ưu tiên và thời hạn từ 1 đến 365 ngày. Kiểm tra thông tin trước khi xác nhận. Thành viên dự án có thể xem nội dung vấn đề, người nhận có thể nhận thông báo.
+3. Mỗi cặp tạo một vấn đề để giữ đúng hai mã cấu kiện và phiên bản nguồn. Ví dụ nhãn `NNI-MEP` chỉ bộ môn chịu trách nhiệm, còn đơn vị thống kê lấy theo thông tin giao việc. Máy chủ bỏ qua cặp đã có vấn đề, đã chấp thuận hoặc loại trừ trong lần quét này, thiếu mã duy nhất hoặc thiếu dữ liệu hình học. Dùng **Làm mới** sau khi người khác cập nhật báo cáo. Có thể tiếp tục giao các cặp còn lại.
+
+### Tự giao khi tải lên phiên bản mới
+
+- Bật **Tự quét khi có phiên bản mới** ở báo cáo gốc, chọn **Tự giao cặp mới** bên cạnh từng cặp bộ môn rồi **Lưu thiết lập**. Có thể đặt quy tắc cả khi chưa phát sinh va chạm. Mặc định chưa có quy tắc tự giao. Bộ lọc hiển thị chỉ giới hạn thao tác giao thủ công.
+- Máy chủ theo dõi phiên bản tiếp theo của **cùng tệp**. Tệp mới có mã riêng cần được thêm vào lần quét mới. Khi lập chỉ mục xong, máy chủ dùng ma trận, phương pháp và ngưỡng đã lưu để kiểm tra phiên bản hiện hành của cả nhóm.
+- Máy chủ chỉ tự giao cặp mới so với lần quét thành công trước của cấu hình theo dõi, tối đa 50 cặp trên toàn lần quét. Các cặp còn tồn tại vẫn giữ liên kết cũ. Vấn đề đã đóng cũng được giữ để người phụ trách xem lại. Quyết định chấp thuận hoặc loại trừ chỉ áp dụng cho từng lần quét.
+- Để đổi quy tắc, vào **Cấu hình theo dõi → Sửa quy tắc**. **Tắt tự giao** dừng giao cho cặp đó. **Dừng tự quét** xóa mọi quy tắc giao của báo cáo gốc, vẫn giữ lịch sử và vấn đề. Nếu thay đổi quy tắc trong lúc đang quét, chỉ quy tắc không thay đổi từ lúc xếp hàng mới được thực hiện.
+- Nếu tự giao chưa hoàn tất, kiểm tra quyền quản trị, quyền xem tệp, mô-đun vấn đề, tư cách thành viên và các trường bắt buộc. Kết quả hình học vẫn được giữ. Giao thủ công phần còn thiếu sau khi rà soát.
+
+### Xác minh sau khi sửa
+
+Chọn **Xác minh va chạm** trên dòng đã có vấn đề. Máy chủ tra lần quét thành công sử dụng các phiên bản hiện hành của cùng bộ tệp, cùng phương pháp và dung sai. Kết quả xác minh luôn dựa trên phiên bản hiện hành kể cả khi mở từ một báo cáo cũ. Hãy đối chiếu số phiên bản trong hộp thoại.
+
+| Kết quả | Việc cần làm |
+| --- | --- |
+| Vẫn còn va chạm | Kiểm tra ngưỡng và khoảng cách. Giá trị âm biểu thị độ xuyên ước tính. |
+| Không còn va chạm theo quy tắc đã quét | Cả hai cấu kiện vẫn có hình học, GlobalId duy nhất và lớp IFC phù hợp. Kỹ sư xem lại trước khi đóng vấn đề. |
+| Chưa có kết quả | Chờ lập chỉ mục và quét xong hoặc chạy lại đúng bộ tệp và ma trận. |
+| Cần xác minh | Kiểm tra GlobalId, lớp IFC và hình học bị thiếu hoặc trùng. Vấn đề cũ thiếu tham chiếu tới lần quét gốc cần được kiểm tra thủ công. |
+
+Trong **NNI-CDE → Phối hợp → Vấn đề BCF** của Revit, bật **Chỉ hiện va chạm IFC** rồi chọn **Xem chi tiết → Xác minh va chạm**. Phần trên kiểm tra giao khối trên mô hình đang mở và các liên kết đã nạp. Phần dưới là kết quả IFC của CDE. Có thể thấy hai kết quả khác nhau khi chưa xuất lại IFC, liên kết chưa cập nhật hoặc dự án có yêu cầu khoảng hở. Xuất lại cùng tệp, chờ quét rồi đối chiếu trước khi đổi trạng thái. Xem thêm [hướng dẫn Publisher](../../tools/revit-nni/README.vi.md).
+
 ## Phạm vi và vận hành
 
 - Tính năng đọc IFC có hình học và GlobalId. Chưa kiểm tra va chạm trong cùng một tệp, chưa tự ghép mô hình khác gốc bằng IfcMapConversion. Nên xuất cùng hệ tọa độ từ Revit. Tệp RVT cần xuất IFC trước.
 - Mỗi lần quét giới hạn 100.000 cấu kiện, 5 triệu tam giác, 500.000 cặp cần tính chi tiết, 5.000 kết quả và 5 phút cho bộ tính. Khi vượt giới hạn, chia theo khu vực, tầng hoặc bộ môn rồi chạy lại. Lịch sử xét 100 lần kiểm tra gần nhất của dự án cùng các báo cáo gốc đang theo dõi và chỉ hiển thị báo cáo khi người dùng còn quyền xem toàn bộ tệp nguồn.
-- Cập nhật cả máy chủ, thư viện dùng chung và web. Sao lưu cơ sở dữ liệu trước khi nâng cấp. Chạy `npm run build` và khởi động lại bằng `.\tools\start-vi.ps1` trên Windows. Lần khởi động đầu áp dụng migration `0087_nni_ifc_scans`, `0088_ifc_lifecycle` và `0089_ifc_center` nếu chưa có. Việc theo dõi tự động mặc định tắt. Dùng cùng thư mục dữ liệu đã cấu hình cho máy chủ. Không cần cài lại Publisher.
+- Cập nhật cả máy chủ, thư viện dùng chung và web. Sao lưu cơ sở dữ liệu trước khi nâng cấp. Chạy `npm run build` và khởi động lại bằng `.\tools\start-vi.ps1` trên Windows. Lần khởi động đầu áp dụng migration `0087_nni_ifc_scans`, `0088_ifc_lifecycle`, `0089_ifc_center` và `0092_ifc_routing` nếu chưa có. Lần quét sau nâng cấp lưu lớp IFC theo mã cấu kiện có hình học của từng phiên bản để phục vụ xác minh. Việc theo dõi tự động mặc định tắt. Dùng cùng thư mục dữ liệu đã cấu hình cho máy chủ. Cập nhật Publisher để dùng lệnh xác minh ngay trong Revit.

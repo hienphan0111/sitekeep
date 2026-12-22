@@ -96,6 +96,37 @@ if (args.Length == 2 && args[0]=="--check-local") {
 
 var exportGuid=Guid.Parse("00112233-4455-6677-8899-aabbccddeeff");
 const string ifc="004I8pH5LcTuYPghlCtUx$";
+// Local integration fixture only. Keep the read token on stdin.
+if (args.Length==5 && args[0]=="--clash-check") {
+    var origin=Transfer.Server(args[1]);
+    Check(origin.IsLoopback);
+    using var http=Transfer.Client();
+    using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(20));
+    var root="/"+Guid.Parse(args[2])+"/issues/"+Guid.Parse(args[3]);
+    var key=Console.ReadLine()!;
+    var topic=await Transfer.Api<Issue>(http,origin,key,root,timeout.Token);
+    Check(topic.IsClash && topic.ClashTargets().Count==2);
+    var result=await Transfer.Api<ClashCheck>(http,origin,key,root+"/ifc-check",timeout.Token);
+    Check(result.state==args[4] && result.type=="clearance" && result.toleranceMm==50);
+    Check(result.models?.Length==2 && result.models.All(m=>m.version>=1));
+    Check(result.models!.Select(m=>m.globalId).All(id=>topic.ClashTargets().Contains((id!,null))));
+    Console.WriteLine("Publisher IFC check "+result.state+" · two pinned elements · "+result.toleranceMm+" mm.");
+    return;
+}
+var clashTopic=Json.Read<Issue>("""{"labels":["NNI-IFC","NNI-MEP"],"viewpoint":{"selection":["004I8pH5LcTuYPghlCtUx$","3vB2YO$MX4xv5uCqZZG0A1"]}}""");
+Check(clashTopic.IsClash && !clashTopic.IsQuality && clashTopic.ClashTargets().Count==2);
+Check(clashTopic.Matches("3vB2YO$MX4xv5uCqZZG0A1",0));
+clashTopic.viewpoint!.selection=[ifc,ifc];
+Check(clashTopic.ClashTargets().Count==0);
+Check(new ClashCheck{state="pending"}.Verdict.Contains("Chưa"));
+Check(new ClashCheck{state="unknown"}.Verdict.Contains("xác minh"));
+Check(new ClashCheck{state="clear"}.Verdict.Contains("Không còn"));
+Check(new ClashCheck{state="unexpected"}.Verdict.Contains("xác minh"));
+Check(ClashCheck.Intersection(0).Contains("Không phát hiện"));
+Check(ClashCheck.Intersection(0.2).Contains("Có giao"));
+Check(ClashCheck.Intersection(null).Contains("xác minh"));
+Console.WriteLine("Clash identity, inconclusive data and separate native/IFC results passed.");
+
 Check(IfcKeys.FromGuid(exportGuid)==ifc);
 Check(IfcKeys.FromGuid(Guid.Parse("ffffffff-ffff-ffff-ffff-ffffffffffff"))=="3"+new string('$',21));
 var keys=IfcKeys.Collect([ifc,ifc.ToLowerInvariant(),"bad","9"+new string('A',21),exportGuid.ToString(),ifc]);
