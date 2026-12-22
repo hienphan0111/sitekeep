@@ -31,6 +31,8 @@ Kiểm tra số cấu kiện đo được ở **cả hai phiên bản**. Nếu c
 
 **Xuất Excel** lưu hai trang tính gồm danh sách thay đổi và tổng khối lượng, kể cả các dòng đang ẩn do bộ lọc. Chọn **In / Lưu PDF**, kiểm tra bản xem trước, bấm in rồi chọn **Lưu dưới dạng PDF**.
 
+Khi bản mới đang là phiên bản hiện hành, chọn **Đề nghị thay đổi thiết kế** để gắn các cấu kiện cần duyệt với bản vẽ, chi phí và tiến độ. Xem [quy trình lập và đóng phiếu](NNI_DESIGN_CHANGES.vi.md).
+
 ## Định vị trong Revit
 
 1. Mở mô hình RVT dùng để xuất phiên bản IFC mới. Vào **NNI-CDE → Phối hợp → So sánh IFC**, chọn tệp, hai phiên bản rồi bấm **So sánh**.
