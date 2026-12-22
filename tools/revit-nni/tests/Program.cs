@@ -11,6 +11,32 @@ foreach (var invalid in new[] { "http://cde.example" + path, "file:///C:/project
     try { Transfer.Endpoint(invalid); throw new Exception("Invalid URL accepted"); }
     catch (ArgumentException) {}
 }
+// Read-only diagnostic for a local fixture. Never print the token or project details.
+if (args.Length == 2 && args[0]=="--check-local") {
+    var origin = Transfer.Server(args[1]);
+    Check(origin.IsLoopback);
+    using var http = Transfer.Client();
+    try {
+        var key = Console.ReadLine() ?? "";
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        Check(await Transfer.CheckServer(http, origin, timeout.Token));
+        var projects = await Transfer.Api<Item[]>(http, origin, key, "", timeout.Token);
+        Check(projects.Length > 0);
+        var p = projects.First();
+        var root = await Transfer.Api<Item>(http, origin, key,
+            "/"+p.Id+"/folders/"+Guid.Parse(p.rootFolderId!)+"/contents", timeout.Token);
+        Check(root.folder != null);
+        Console.WriteLine($"Connected to {origin.Authority}. Project and root folder read.");
+    } catch (InvalidDataException e) {
+        Console.WriteLine(e.Message);
+        Environment.ExitCode = 1;
+    } catch (Exception e) {
+        Console.WriteLine(e.GetType().Name+" / "+e.GetBaseException().GetType().Name);
+        Environment.ExitCode = 1;
+    }
+    return;
+}
+
 var target = Transfer.Endpoint("https://cde.example" + path);
 Check(target.AbsolutePath.StartsWith("/api/v1/projects/") && target.AbsolutePath.EndsWith("/files"));
 Check(Transfer.Server("http://127.0.0.1:8787").Port == 8787);
@@ -62,6 +88,30 @@ try {
     Console.WriteLine("Snapshot of a model held open for writing passed.");
 } finally { tempDir.Delete(true); }
 
+foreach (var product in new[]{"NNI-CDE","unknown"}) {
+    using var probe = new HttpClient(new ServerProbe(product));
+    try {
+        Check(await Transfer.CheckServer(probe, new Uri("http://127.0.0.1:18787"), default));
+        Check(product=="NNI-CDE");
+    } catch (InvalidDataException) when (product=="unknown") {}
+}
+foreach (var scenario in new[]{"refused","tls","timeout","unauthorized","forbidden","cancel"}) {
+    using var probe = new HttpClient(new Unavailable(scenario));
+    try {
+        await Transfer.Api<Item[]>(probe,new Uri("http://127.0.0.1:8787"),"sample-key","",
+            scenario=="cancel" ? new CancellationToken(true) : default);
+        throw new Exception("Expected a connection error");
+    } catch (OperationCanceledException) when (scenario=="cancel") {
+    } catch (InvalidDataException e) {
+        var expected = scenario switch {
+            "refused"=>"8787", "tls"=>"HTTPS", "timeout"=>"hết thời gian",
+            "unauthorized"=>"401", "forbidden"=>"403", _=>throw new Exception("Incorrect error")
+        };
+        Check(e.Message.Contains(expected,StringComparison.OrdinalIgnoreCase));
+        Check(!e.Message.Contains("sample-key"));
+    }
+}
+Console.WriteLine("Network and access errors distinguished.");
 var handler = new Capture();
 using var client = new HttpClient(handler);
 using var file = new MemoryStream(Encoding.UTF8.GetBytes("ISO-10303-21;"));
@@ -122,6 +172,29 @@ if (args.Length == 3 && args[0]=="--fixture") {
     Check((await Transfer.Api<Item>(http,origin,key,root+"/reviews/preview",default,review)).ok);
     Check((await Transfer.Api<Item>(http,origin,key,root+"/reviews",default,review)).Id.Length==36);
     Console.WriteLine("Projects, WIP, preflight, V1, V2, stale refusal, RFI preview and creation passed.");
+}
+
+sealed class ServerProbe(string product) : HttpMessageHandler {
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct) {
+        if (r.Headers.Authorization!=null || r.Method!=HttpMethod.Get || r.RequestUri?.AbsolutePath!="/api/v1/app-info")
+            throw new Exception("Server check must be anonymous");
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) {
+            Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(new { product, version=(string?)null }))
+        });
+    }
+}
+
+sealed class Unavailable(string scenario) : HttpMessageHandler {
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct) {
+        ct.ThrowIfCancellationRequested();
+        if (scenario=="timeout") throw new TaskCanceledException("sample-key");
+        if (scenario=="tls") throw new HttpRequestException("sample-key",new System.Security.Authentication.AuthenticationException());
+        if (scenario=="refused") throw new HttpRequestException("sample-key",
+            new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.ConnectionRefused));
+        return Task.FromResult(new HttpResponseMessage(scenario=="unauthorized"?HttpStatusCode.Unauthorized:HttpStatusCode.Forbidden) {
+            Content = new StringContent("""{"message":"sample-key"}""")
+        });
+    }
 }
 
 sealed class Capture : HttpMessageHandler {

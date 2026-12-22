@@ -30,19 +30,71 @@ internal static class Transfer {
     public static HttpClient Client() => new(new HttpClientHandler { AllowAutoRedirect=false, UseCookies=false })
         { Timeout=TimeSpan.FromMinutes(15) };
 
-    private static async Task<T> Request<T>(HttpClient http, Uri url, string key, HttpContent? content, CancellationToken ct) {
+    // Anonymous reachability check. Never send credentials to a discovered or redirected address.
+    public static async Task<bool> CheckServer(HttpClient http, Uri origin, CancellationToken ct) {
+        var info = await Request<ServerInfo>(http,new Uri(origin,"/api/v1/app-info"),null,null,ct).ConfigureAwait(false);
+        if (info.product != "NNI-CDE") throw new InvalidDataException("Máy chủ không nhận diện là NNI-CDE. Kiểm tra lại địa chỉ.");
+        return true;
+    }
+
+    private static string NetworkError(Uri origin, Exception error) {
+        var address = origin.GetLeftPart(UriPartial.Authority);
+        for (Exception? cause = error; cause != null; cause = cause.InnerException) {
+            if (cause is System.Security.Authentication.AuthenticationException ||
+                cause is System.Net.WebException { Status: System.Net.WebExceptionStatus.TrustFailure or System.Net.WebExceptionStatus.SecureChannelFailure })
+                return $"Không thiết lập được HTTPS với {address}. Kiểm tra giao thức, tên miền và chứng chỉ máy chủ.";
+            if (cause is System.Net.Sockets.SocketException socket) {
+                switch (socket.SocketErrorCode) {
+                    case System.Net.Sockets.SocketError.ConnectionRefused:
+                        return $"Máy chủ từ chối kết nối tại {address}. Kiểm tra cổng {origin.Port} và dịch vụ NNI-CDE đã chạy chưa.";
+                    case System.Net.Sockets.SocketError.HostNotFound:
+                        return $"Không tìm thấy máy chủ {address}. Kiểm tra tên miền và DNS.";
+                    case System.Net.Sockets.SocketError.TimedOut:
+                        return $"Hết thời gian kết nối tới {address}. Kiểm tra máy chủ và mạng.";
+                }
+            }
+        }
+        return $"Không kết nối được tới {address}. Kiểm tra địa chỉ, cổng, giao thức và trạng thái máy chủ.";
+    }
+
+    private static async Task<T> Request<T>(HttpClient http, Uri url, string? key, HttpContent? content, CancellationToken ct) {
+        try {
+            return await Execute<T>(http,url,key,content,ct).ConfigureAwait(false);
+        } catch (OperationCanceledException) when (!ct.IsCancellationRequested) {
+            throw new InvalidDataException($"Hết thời gian chờ {url.GetLeftPart(UriPartial.Authority)}. Kiểm tra lại kết nối.");
+        } catch (HttpRequestException e) {
+            ct.ThrowIfCancellationRequested();
+            var hint = content is MultipartFormDataContent ? " Kiểm tra phiên bản trên CDE trước khi gửi lại." : "";
+            throw new InvalidDataException(NetworkError(url,e)+hint);
+        } catch (System.Runtime.Serialization.SerializationException) {
+            throw new InvalidDataException("Phản hồi không đúng định dạng NNI-CDE. Kiểm tra địa chỉ máy chủ và phiên bản.");
+        }
+    }
+
+    private static async Task<T> Execute<T>(HttpClient http, Uri url, string? key, HttpContent? content, CancellationToken ct) {
         using var req = new HttpRequestMessage(content==null ? HttpMethod.Get : HttpMethod.Post, url) { Content=content };
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key.Trim());
+        if (key != null) {
+            var token = key.Trim();
+            if (token.Length == 0 || token.Any(c=>c < 33 || c > 126))
+                throw new InvalidDataException("Khóa API có ký tự không hợp lệ. Chỉ dán chuỗi khóa, không thêm tiền tố hoặc đường dẫn.");
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
         req.Headers.AcceptLanguage.ParseAdd("vi");
         using var response = await http.SendAsync(req,ct).ConfigureAwait(false);
         var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
         if (!response.IsSuccessStatusCode) {
+            if (key==null)
+                throw new InvalidDataException($"Kiểm tra máy chủ thất bại (HTTP {(int)response.StatusCode}). Kiểm tra địa chỉ gốc NNI-CDE.");
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                throw new InvalidDataException("HTTP 401 · Máy chủ không chấp nhận khóa API. Kiểm tra khóa đúng máy chủ, còn hạn và chưa bị thu hồi.");
+            if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                throw new InvalidDataException("HTTP 403 · Truy cập bị từ chối. Kiểm tra quyền tài khoản, phạm vi dự án và quyền đọc hoặc ghi của khóa.");
             var reason = "Kiểm tra đăng nhập, quyền truy cập và cấu hình dự án.";
             try {
                 var error = Json.Read<Item>(text);
                 reason = error.results?.FirstOrDefault()?.errors?.FirstOrDefault() ?? error.message ?? reason;
             } catch (System.Runtime.Serialization.SerializationException) { }
-            throw new InvalidDataException($"NNI-CDE · HTTP {(int)response.StatusCode} · {reason}");
+            throw new InvalidDataException($"NNI-CDE · HTTP {(int)response.StatusCode} · {reason.Replace(key.Trim(), "***")}");
         }
         return Json.Read<T>(text);
     }

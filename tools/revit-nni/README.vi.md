@@ -5,8 +5,16 @@
 1. Chạy máy chủ từ thư mục mã nguồn NNI-CDE đã dựng bằng `.\tools\start-vi.ps1`. Nếu dùng trợ lý Codex hoặc Claude, thêm `-Cli`. Giữ cửa sổ máy chủ mở.
 2. Mở [NNI-CDE trên máy](http://127.0.0.1:8787) và đăng nhập. Vào **Tài khoản → Mã thông báo truy cập API**. Tạo khóa cá nhân **Đọc + viết**, giới hạn theo dự án và thời hạn. Cần quản trị viên cho phép tạo khóa có quyền ghi. Chỉ khóa này dùng để kết nối Revit với CDE.
 3. Mở Revit và một dự án. Bản thử nghiệm chưa ký số. Nếu Revit hỏi về **NNI-CDE Publisher**, kiểm tra nguồn và đường dẫn DLL. Chỉ chọn **Load Once** nếu bạn tin cậy bản dựng và muốn nạp cho lần chạy này.
-4. Vào tab **NNI-CDE → Kết nối**, nhập địa chỉ gốc của máy chủ và khóa. Xác nhận đúng máy chủ, chọn dự án, nhấp đúp vào thư mục WIP của nhóm rồi chọn **Dùng thư mục này**. Với máy chủ từ xa, dùng HTTPS. Đổi dự án hoặc thư mục qua **Kết nối → Đổi thư mục**. Kiểm tra lại đích khi chuyển mô hình trong cùng phiên Revit.
+4. Vào tab **NNI-CDE → Kết nối**, nhập địa chỉ gốc đang chạy rồi bấm **Kiểm tra máy chủ**. Bước này không gửi khóa. Khi đã xác nhận đúng địa chỉ, dán riêng chuỗi khóa và bấm **Chọn dự án**. Xác nhận đúng máy chủ, chọn dự án, nhấp đúp vào thư mục WIP của nhóm rồi chọn **Dùng thư mục này**. Với máy chủ từ xa, dùng HTTPS. Đổi dự án hoặc thư mục qua **Kết nối → Đổi thư mục**. Kiểm tra lại đích khi chuyển mô hình trong cùng phiên Revit.
 5. Chọn **ISO 19650**. Nhập mã hồ sơ không có đuôi tệp. Ví dụ mô hình `DA01-TK-ZZ-01-M3-A-0002`, bản vẽ `DA01-TK-ZZ-01-DR-A-0001`. Đối chiếu với mã dự án và quy tắc thật. Trạng thái lấy từ thư mục. Ví dụ WIP trong mẫu NNI thường dùng S0 và P01.01. Kiểm tra lại từng lần phát hành.
+
+## Nếu không kết nối được
+
+1. Dùng đúng địa chỉ trên cửa sổ máy chủ. Ví dụ, nếu cổng là 18787 thì nhập `http://127.0.0.1:18787`. Ô địa chỉ mặc định dùng cổng 8787. Không thêm đường dẫn dự án hoặc `/api/v1`.
+2. Dùng **Kiểm tra máy chủ**. Có thể tự mở địa chỉ máy chủ kèm `/api/v1/app-info` trong trình duyệt. Kết quả phải có `"product":"NNI-CDE"`. Publisher cũng kiểm tra bước này trước khi gửi khóa và không tự đổi địa chỉ.
+3. Khi báo từ chối kết nối, kiểm tra tiến trình máy chủ và cổng. Khi báo HTTPS, kiểm tra đúng giao thức và chứng chỉ của máy chủ. Không bỏ qua cảnh báo chứng chỉ.
+4. HTTP 401 cho biết máy chủ không chấp nhận khóa. Kiểm tra đúng môi trường, thời hạn và trạng thái thu hồi. HTTP 403 yêu cầu kiểm tra quyền của tài khoản và phạm vi khóa. Khóa dùng cho máy chủ thử tạm sẽ không dùng được với cơ sở dữ liệu khác.
+5. Nếu báo hết thời gian khi gửi tệp, mở danh sách phiên bản trong CDE trước khi thử lại. Khi báo lỗi cho hỗ trợ, chỉ cung cấp địa chỉ máy chủ, mã lỗi và phiên bản Revit. Giữ kín khóa API.
 
 ## Các lệnh trên Ribbon
 

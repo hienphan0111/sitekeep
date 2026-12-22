@@ -39,6 +39,11 @@ internal static class SavedFile {
 
 // Small projections of the REST responses. Use the platform serializer on both CLR generations.
 [DataContract]
+internal sealed class ServerInfo {
+    [DataMember] public string? product { get; set; }
+}
+
+[DataContract]
 internal sealed class Item {
     [DataMember] public string? id { get; set; }
     [DataMember] public string? name { get; set; }

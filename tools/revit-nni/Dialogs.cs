@@ -97,7 +97,18 @@ internal sealed class Session : IDisposable {
     public static Session Current()=>active??Connect();
     public static Session Connect() {
         using var form=new Dialog("Kết nối dự án","Dùng khóa API cá nhân của NNI-CDE. Khóa chỉ dùng trong phiên Revit này. Cần quyền ghi để tải lên hoặc tạo phiếu.","Chọn dự án");
-        var host=form.Field("Máy chủ NNI-CDE",server,20,98,650);
+        var host=form.Field("Máy chủ NNI-CDE · nhập đúng giao thức và cổng",server,20,98,440);
+        var probe=form.Button("Kiểm tra máy chủ",470,118,200);
+        probe.Click+=(_,_)=>{
+            try {
+                var address=Transfer.Server(host.Text);
+                using var client=Transfer.Client();
+                client.Timeout=TimeSpan.FromSeconds(10);
+                Dialog.Wait("Kiểm tra máy chủ",ct=>Transfer.CheckServer(client,address,ct));
+                Dialog.Tell("NNI-CDE đang hoạt động tại "+address.GetLeftPart(UriPartial.Authority)+". Chưa gửi khóa API.");
+            } catch(OperationCanceledException) { }
+            catch(Exception e) when(e is ArgumentException or InvalidDataException) { Dialog.Tell(e.Message); }
+        };
         var token=form.Field("Khóa API cá nhân","",20,164,650);
         token.UseSystemPasswordChar=true;
         if(active!=null) {
@@ -128,7 +139,12 @@ internal sealed class Session : IDisposable {
     public Item Listing()=>Api<Item>("/folders/"+Folder.Id+"/contents");
 
     private void SelectProject() {
-        var projects=Dialog.Wait("Nạp dự án",ct=>Transfer.Api<Item[]>(http,Origin,key,"",ct));
+        var projects=Dialog.Wait("Nạp dự án",async ct=>{
+            using var client=Transfer.Client();
+            client.Timeout=TimeSpan.FromSeconds(15);
+            await Transfer.CheckServer(client,Origin,ct).ConfigureAwait(false);
+            return await Transfer.Api<Item[]>(client,Origin,key,"",ct).ConfigureAwait(false);
+        });
         if(projects.Length==0) throw new InvalidDataException("Không có dự án trong phạm vi khóa.");
         using var pick=new Dialog("Chọn dự án",Origin.Authority+" · Chỉ hiển thị dự án được cấp quyền.","Chọn thư mục",230);
         var list=pick.Choice(projects,20,95,650);
