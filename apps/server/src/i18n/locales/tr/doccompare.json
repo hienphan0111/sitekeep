@@ -3,6 +3,7 @@
     "comparison": "Karşılaştırma"
   },
   "errors": {
+    "impactVersions": "Aynı IFC dosyasının iki sürümünü eskiden yeniye doğru seçin.",
     "versionIdsRequired": "from ve to versiyon kimlikleri gerekli.",
     "sameVersion": "Aynı versiyon kendisiyle karşılaştırılamaz.",
     "textNotReady": "Metin karşılaştırması henüz bitmedi.",
@@ -147,6 +148,7 @@
   },
   "versionDiff": {
     "errors": {
+    "impactVersions": "Aynı IFC dosyasının iki sürümünü eskiden yeniye doğru seçin.",
       "timeout": "Çizim karşılaştırması çok uzun sürdü ve durduruldu.",
       "binaryDxf": "İkili (binary) DXF dosyaları karşılaştırılamaz; çizimi ASCII DXF ya da DWG olarak kaydedin.",
       "workerExit": "Çizim karşılaştırması beklenmedik biçimde durdu (kod {{code}}).",

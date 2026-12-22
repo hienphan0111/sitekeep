@@ -20,6 +20,7 @@ import { ensureIndexJob } from "../../model/service.js";
 import { DEFAULT_LANGUAGE, intlLocale, labelFor, requestLanguage, tFor } from "../../i18n/index.js";
 import { aiBlockedText } from "../../core/security/security-classes.js";
 import { abortOnClose, compareOf, loadComparePair } from "../../model/compare.js";
+import { impactRoutes } from "./impact.js";
 import { errorText } from "../service.js";
 
 export { ensureIndexJob };
@@ -27,6 +28,7 @@ export { diffIndexes } from "../../model/compare.js";
 
 export async function compareRoutes(api: FastifyInstance, deps: AppDeps) {
   const { db } = deps;
+  impactRoutes(api,deps);
 
   api.get<{ Params: { pid: string }; Querystring: { from?: string; to?: string; rebuild?: string } }>(
     "/projects/:pid/compare",

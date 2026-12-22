@@ -332,7 +332,8 @@ async function buildIndex(path: string, meshes: "measure" | "external" = "measur
       return types.get(typeId);
     };
 
-    const elements: Record<string, [string, string | null, string]> = {};
+    const elements: Record<string, [string, string | null, string]> = Object.create(null);
+    const ambiguousGuids=new Set<string>();
     let elementCount = 0;
     for (const t of api.GetAllTypesOfModel(modelId)) {
       if (!api.IsIfcElement(t.typeID) || NOT_ELEMENTS.has(t.typeName.toUpperCase())) continue;
@@ -342,6 +343,7 @@ async function buildIndex(path: string, meshes: "measure" | "external" = "measur
         const line = api.GetLine(modelId, eid);
         const guid = primitive(line?.GlobalId);
         if (typeof guid !== "string" || !guid) continue;
+        if (Object.hasOwn(elements,guid)) ambiguousGuids.add(guid);
         const placementId = ref(line.ObjectPlacement);
         const typeId = typeOf.get(eid);
         const content = {
@@ -431,6 +433,7 @@ async function buildIndex(path: string, meshes: "measure" | "external" = "measur
       JSON.stringify({
         v: 2,
         elements,
+        ambiguousGuids: [...ambiguousGuids],
         storeys: storeyList.map((st) => ({ name: st.name, elevation: st.elevation })),
         keys,
         vals,

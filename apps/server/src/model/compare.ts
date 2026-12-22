@@ -46,7 +46,12 @@ export function compareOf(p: ComparePair): VersionCompareDto {
   const key = `${p.a.version.id}|${p.b.version.id}`;
   let hit = diffCache.get(key);
   if (!hit || hit.oldIdx !== p.oldIdx || hit.newIdx !== p.newIdx) {
-    const base = diffIndexes(p.oldIdx.file.elements, p.newIdx.file.elements, shapesOf(p.oldIdx, p.newIdx));
+    // Spatial containment and material relations are stored outside the property hash.
+    const relationsChanged = p.oldIdx.detailed && p.newIdx.detailed ? (guid:string) => {
+      const a=p.oldIdx.element(guid), b=p.newIdx.element(guid);
+      return a?.storey!==b?.storey || a?.material!==b?.material;
+    } : undefined;
+    const base = diffIndexes(p.oldIdx.file.elements, p.newIdx.file.elements, shapesOf(p.oldIdx, p.newIdx),relationsChanged);
     const d = detailDiff(p.oldIdx, p.newIdx, base);
     const result: Omit<VersionCompareDto, "from" | "to"> = { ...base, detailed: d.detailed, storeys: d.storeys, groups: d.groups };
     if (d.detailed) result.changes = d.changes;
@@ -84,6 +89,7 @@ export function diffIndexes(
   oldIdx: ElementIndex,
   newIdx: ElementIndex,
   shapes?: { old: Record<string, string>; new: Record<string, string> },
+  relationsChanged?: (guid:string)=>boolean,
 ): Omit<VersionCompareDto, "from" | "to"> {
   const added: string[] = [];
   const removed: string[] = [];
@@ -99,7 +105,7 @@ export function diffIndexes(
     const old = oldIdx[guid];
     if (!old) {
       added.push(guid); elements[guid] = [cls, name]; bump(cls, "added");
-    } else if (old[2] !== hash || old[0] !== cls || (shapes && (shapes.old[guid] ?? null) !== (shapes.new[guid] ?? null))) {
+    } else if (old[2] !== hash || old[0] !== cls || relationsChanged?.(guid) || (shapes && (shapes.old[guid] ?? null) !== (shapes.new[guid] ?? null))) {
       changed.push(guid); elements[guid] = [cls, name]; bump(cls, "changed");
     } else {
       unchanged++; bump(cls, "unchanged");

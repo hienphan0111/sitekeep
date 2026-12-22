@@ -713,6 +713,74 @@ describe("model coordination", () => {
     } finally {send.mockRestore();vi.unstubAllEnvs();}
   });
 
+  it("compares one IFC by revision, measures impacts and confirms only a redacted CLI preview", async()=>{
+    const root="/projects/"+projectId;
+    const sample=fixture("coord-arch.ifc").toString();
+    const name="DA01-TK-ZZ-01-M3-A-0007.ifc";
+    const a=await upload(name,sample);
+    const revised=sample.replace("5.,0.2);","6.,0.2);").replace("'REI60'","'REI90'")
+      .replace("2.5,0.1,0.","3.5,0.1,0.").replace(WALL2,"3vB2YO$MX4xv5uCqZZG0A3");
+    const b=await upload(name,revised);
+    const next=await upload(name,revised.replace("Zemin Kat","Level 01"));
+    await jobs.drain();
+    const path=root+"/compare/impact";
+    const url=path+"?from="+a.versionId+"&to="+b.versionId;
+    const r=await semih.get(url);
+    expect(r.status,JSON.stringify(r.body).slice(0,300)).toBe(200);
+    const result=r.body;
+    expect(result.from.versionId).toBe(a.versionId);
+    expect(result.to.versionId).toBe(b.versionId);
+    expect(result.rows.map((x:any)=>x.kind).sort()).toEqual(["added","changed","removed"]);
+    const wall=result.rows.find((x:any)=>x.guid===WALL1);
+    expect(wall).toMatchObject({geometry:true,placement:true,properties:true,ambiguous:false,discipline:"A"});
+    expect(wall.after.volume-wall.before.volume).toBeCloseTo(0.6,3);
+    expect(result.totals[0]).toMatchObject({discipline:"A",storey:"Zemin Kat",before:{count:3,volumeCount:3},after:{count:3,volumeCount:3}});
+    expect((await admin.get(url+"&discipline=S")).body.totals[0].discipline).toBe("S");
+    expect((await admin.get(url+"&discipline=BAD")).status).toBe(400);
+    expect((await osman.get(url)).status).toBe(404);
+    for (const [from,to] of [[a.versionId,a.versionId],[b.versionId,a.versionId],[version.arch,b.versionId]]) {
+      expect((await admin.get(path+"?from="+from+"&to="+to)).status).toBe(400);
+    }
+    const move="?from="+b.versionId+"&to="+next.versionId;
+    expect((await semih.get(root+"/compare"+move)).body.changed).toHaveLength(3);
+    const moved=(await semih.get(path+move)).body;
+    expect(moved.rows).toHaveLength(3);
+    expect(moved.totals).toHaveLength(2);
+    const material=revised.replace("Zemin Kat","Level 01").replace("#140=",
+      "#301=IFCMATERIAL('Concrete',$,$);\n#302=IFCRELASSOCIATESMATERIAL('0dQs4Pmf1EBhmnvQ1EJsB9',#5,$,$,(#107),#301);\n#140=");
+    const mat=await upload(name,material);
+    await jobs.drain();
+    const rel=(await semih.get(path+"?from="+next.versionId+"&to="+mat.versionId)).body;
+    expect(rel.rows).toHaveLength(1);
+    expect(rel.rows[0]).toMatchObject({guid:WALL1,geometry:false,placement:false,properties:true});
+    const ana=path+"/"+a.versionId+"/"+b.versionId+"/auto/analyze";
+    const send=vi.spyOn(cli,"cliAnswer").mockResolvedValue("Review the changed opening [1]");
+    vi.stubEnv("HOST","127.0.0.1");
+    vi.stubEnv("NNI_CLI_EMAIL","admin@7d.test");
+    try {
+      expect((await osman.post(ana,{provider:"codex"})).status).toBe(404);
+      expect((await semih.post(ana,{provider:"claude"})).body.state).toBe("blocked");
+      const first=(await admin.post(ana,{provider:"codex"})).body;
+      expect(first.state).toBe("preview");
+      const evidence=JSON.stringify(first.preview);
+      expect(evidence).toContain("FireRating");
+      for(const secret of [WALL1,WALL2,name,a.versionId,b.versionId])expect(evidence).not.toContain(secret);
+      const other=(await admin.post(ana,{provider:"claude",confirmation:first.confirmation})).body;
+      expect(other.state).toBe("preview");
+      expect((await admin.post(ana.replace("/auto/","/S/"),{provider:"codex",confirmation:first.confirmation})).body.state).toBe("preview");
+      expect(send).not.toHaveBeenCalled();
+      for(const [provider,confirmation] of [["codex",first.confirmation],["claude",other.confirmation]]) {
+        expect((await admin.post(ana,{provider,confirmation})).body.state).toBe("answered");
+      }
+      expect(send).toHaveBeenCalledTimes(2);
+    } finally {send.mockRestore();vi.unstubAllEnvs();}
+    const bad=await upload(name,sample.replace(WALL2,WALL1));
+    await jobs.drain();
+    const duplicate=(await admin.get(path+"?from="+a.versionId+"&to="+bad.versionId)).body;
+    expect(duplicate.excludedIds).toBeGreaterThan(0);
+    expect(duplicate.rows.every((x:any)=>x.guid!==WALL1||x.ambiguous)).toBe(true);
+  });
+
   it("routes open IFC pairs once, follows discipline ownership and verifies current geometry", async () => {
     const root = `/projects/${projectId}`;
     const path = root+"/ifc-scans";

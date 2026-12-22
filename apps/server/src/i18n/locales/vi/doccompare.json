@@ -3,6 +3,7 @@
     "comparison": "So sánh"
   },
   "errors": {
+    "impactVersions": "Chọn hai phiên bản của cùng tệp IFC theo thứ tự từ cũ đến mới.",
     "versionIdsRequired": "từ và đến ID phiên bản được yêu cầu.",
     "sameVersion": "Một phiên bản không thể được so sánh với chính nó.",
     "textNotReady": "Việc so sánh văn bản vẫn chưa hoàn tất.",
@@ -147,6 +148,7 @@
   },
   "versionDiff": {
     "errors": {
+    "impactVersions": "Chọn hai phiên bản của cùng tệp IFC theo thứ tự từ cũ đến mới.",
       "timeout": "Việc so sánh bản vẽ mất quá nhiều thời gian và đã bị dừng lại.",
       "binaryDxf": "Không thể so sánh các tệp DXF nhị phân; lưu bản vẽ dưới dạng ASCII DXF hoặc DWG.",
       "workerExit": "Việc so sánh bản vẽ dừng đột ngột (mã {{code}}).",

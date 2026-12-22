@@ -33,6 +33,8 @@ export async function saveVersionIndex(
 export interface IndexFile {
   v: number;
   elements: ElementIndex;
+  /** Repeated GlobalIds are unsafe for direct selection and quantity comparisons. */
+  ambiguousGuids?: string[];
   storeys?: { name: string; elevation: number | null }[];
   keys?: string[];
   vals?: (string | number | boolean)[];

@@ -3,6 +3,7 @@
     "comparison": "Comparison"
   },
   "errors": {
+    "impactVersions": "Select two revisions of the same IFC file, earlier version first.",
     "versionIdsRequired": "from and to version IDs are required.",
     "sameVersion": "A version cannot be compared with itself.",
     "textNotReady": "The text comparison has not finished yet.",
@@ -147,6 +148,7 @@
   },
   "versionDiff": {
     "errors": {
+    "impactVersions": "Select two revisions of the same IFC file, earlier version first.",
       "timeout": "The drawing comparison took too long and was stopped.",
       "binaryDxf": "Binary DXF files cannot be compared; save the drawing as an ASCII DXF or DWG.",
       "workerExit": "The drawing comparison stopped unexpectedly (code {{code}}).",

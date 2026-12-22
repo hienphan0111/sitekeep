@@ -1,4 +1,6 @@
 /** PDF markups, issue links and IFC version comparison (Sprint B / E). */
+import type { IfcDiscipline } from "../coordination/coordination.js";
+import type { ComparePropChange } from "../coordination/model-query.js";
 import type { IssuePriority, IssueStatus } from "../core/types.js";
 
 /** A point in PDF user space (points, origin bottom-left), so markups do not depend on zoom. */
@@ -188,4 +190,60 @@ export interface VersionCompareDto {
   changes?: Record<string, import("../coordination/model-query.js").ComparePropChange[]>;
   /** Changes grouped by kind, storey, class (and property), most significant first (detailed only). */
   groups?: import("../coordination/model-query.js").CompareGroupDto[];
+}
+
+/** Geometry measurements in m³, m² (one side) and m, with missing measurements kept as null. */
+export interface ImpactSide {
+  storey: string | null;
+  discipline: IfcDiscipline;
+  volume: number | null;
+  area: number | null;
+  length: number | null;
+}
+
+/** Missing values do not contribute. Check the corresponding coverage count before comparing sums. */
+export interface ImpactSum {
+  count: number;
+  volume: number;
+  area: number;
+  length: number;
+  volumeCount: number;
+  areaCount: number;
+  lengthCount: number;
+}
+
+export interface ModelImpactTotal {
+  storey: string | null;
+  discipline: IfcDiscipline;
+  before: ImpactSum;
+  after: ImpactSum;
+}
+
+export interface ModelImpactRow {
+  guid: string;
+  kind: "added" | "removed" | "changed";
+  name: string | null;
+  ifcClass: string;
+  storey: string | null;
+  discipline: IfcDiscipline;
+  geometry: boolean;
+  placement: boolean;
+  properties: boolean;
+  /** Invalid or duplicate GlobalId. Do not use for navigation or measured deltas. */
+  ambiguous: boolean;
+  before: ImpactSide | null;
+  after: ImpactSide | null;
+  changes: ComparePropChange[];
+}
+
+export interface ModelImpactDto {
+  from: VersionCompareDto["from"];
+  to: VersionCompareDto["to"];
+  rows: ModelImpactRow[];
+  totals: ModelImpactTotal[];
+  geometryAvailable: boolean;
+  detailed: boolean;
+  unchanged: number;
+  /** Number of distinct invalid or duplicate IDs excluded from both sets of quantity totals. */
+  excludedIds: number;
 }
