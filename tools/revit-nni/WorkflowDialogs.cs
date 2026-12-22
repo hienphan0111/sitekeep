@@ -82,3 +82,61 @@ internal sealed class PublishPreviewDialog : Dialog {
             "Kiểm tra máy chủ, thư mục và phiên bản trước khi gửi. Tệp trùng tên sẽ tạo phiên bản mới. Mỗi tệp được ghi riêng.");
     }
 }
+
+internal sealed class TrackingDialog : Dialog {
+    public readonly F.ComboBox Filter;
+    public readonly F.TextBox Query;
+    public readonly F.ListBox Records;
+    private readonly F.Label summary;
+    private ReviewStatus[] records=[];
+    public ReviewStatus? Selected => Records.SelectedItem as ReviewStatus;
+
+    public TrackingDialog(string project) : base("Theo dõi phiếu",project,"Xem chi tiết") {
+        ((F.Button)CancelButton!).Text="Đóng";
+        Filter=Choice(new[]{"Tất cả","Đến lượt tôi","Quá hạn","Đang duyệt","Đã hoàn tất","Đã hủy"},"Trạng thái");
+        Query=Field("Tìm theo số, mã hoặc tên phiếu","");
+        Records=ListArea(new F.ListBox(),"Phiếu trong dự án",6);
+        summary=Label("");
+        Actions("Làm mới")[0].DialogResult=F.DialogResult.Retry;
+        Records.SelectedIndexChanged+=(_,_)=>Describe();
+        Records.DoubleClick+=(_,_)=>{if(Selected!=null)DialogResult=F.DialogResult.OK;};
+        Filter.SelectedIndexChanged+=(_,_)=>Apply();
+        Query.TextChanged+=(_,_)=>Apply();
+        Describe();
+    }
+
+    public void UpdateRecords(ReviewStatus[] items) {
+        records=items;
+        Apply();
+    }
+
+    private void Apply() {
+        var keep=Selected?.id;
+        var matches=records.Where(r=>r.Matches(Query.Text,(ReviewFilter)Filter.SelectedIndex)).ToArray();
+        Records.BeginUpdate();
+        try {
+            Records.Items.Clear();
+            Records.Items.AddRange(matches);
+            if(matches.Length>0)Records.SelectedIndex=Math.Max(0,Array.FindIndex(matches,r=>r.id==keep));
+        } finally { Records.EndUpdate(); }
+        Describe();
+    }
+
+    private void Describe() {
+        Next.Enabled=Selected!=null;
+        summary.Text=Selected?.Summary ?? (records.Length==0
+            ? "Chưa có phiếu nào bạn được phép xem trong dự án."
+            : "Không có phiếu phù hợp. Hãy đổi bộ lọc hoặc từ khóa.");
+    }
+}
+
+internal sealed class DecisionDialog : Dialog {
+    public DecisionDialog(string project,ReviewStatus review) : base("Chi tiết phiếu",project,"Mở phiếu trên web") {
+        ((F.Button)CancelButton!).Text="Quay lại";
+        Label(review.Title+"\n"+review.Summary);
+        Label($"Quy trình   ·   {review.templateName}\nNgười gửi   ·   {review.startedByName??"—"}"+
+            (string.IsNullOrEmpty(review.targetFolderPath)?"":"\nThư mục nhận   ·   "+review.targetFolderPath));
+        ListArea(new F.ListBox(),"Kết quả theo phiên bản").Items.AddRange(review.files??[]);
+        Label("Mở phiếu trên NNI-CDE để xem ý kiến và xử lý theo quyền của bạn.");
+    }
+}

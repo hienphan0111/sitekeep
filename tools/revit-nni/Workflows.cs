@@ -68,6 +68,29 @@ internal static class Workflows {
         }
     }
 
+    public static void Track(Session s) {
+        var project=s.Origin.Authority+"  /  "+s.Project.name;
+        using var list=new TrackingDialog(project);
+        list.UpdateRecords(s.Api<ReviewStatus[]>("/reviews"));
+        while(true) {
+            var action=list.ShowDialog();
+            if(action==F.DialogResult.Retry) {
+                list.UpdateRecords(s.Api<ReviewStatus[]>("/reviews"));
+                continue;
+            }
+            if(action!=F.DialogResult.OK || list.Selected==null)return;
+            var id=list.Selected.Id;
+            var review=s.Api<ReviewStatus>("/reviews/"+id);
+            if(review.Id!=id || review.files==null)
+                throw new InvalidDataException("Máy chủ không trả đúng chi tiết phiếu đã chọn.");
+            var link=review.WebLink(s.Origin,s.Project.Id);
+            using var detail=new DecisionDialog(project,review);
+            if(detail.ShowDialog()!=F.DialogResult.OK)continue;
+            Process.Start(new ProcessStartInfo(link.AbsoluteUri){UseShellExecute=true});
+            return;
+        }
+    }
+
     public static void Assistant(Session s) {
         using var form=new AssistantDialog(s.Project.name??"Dự án");
         form.Ask();

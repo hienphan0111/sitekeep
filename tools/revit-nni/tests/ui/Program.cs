@@ -22,6 +22,14 @@ internal static class Program {
         var versions=files.Select(f=>f.name+" · V"+f.currentVersion).ToArray();
         var path=Destination+" / "+new string('M',130);
         var address="http://127.0.0.1:18787";
+        var pending=new ReviewStatus {id=Guid.NewGuid().ToString(),number=18,name="Kiểm tra hệ thống thông gió",code="DA01-RFI-018",
+            status="running",stepName="Kiểm tra nhóm",stepIndex=0,stepCount=2,myTurn=true,overdue=true,
+            fileCount=2,stepDueAt="2026-12-21T10:00:00Z"};
+        var completed=new ReviewStatus {id=Guid.NewGuid().ToString(),number=17,name="Kiểm tra hồ sơ thiết kế",status="completed",
+            templateName="Kiểm tra nhóm",targetFolderPath="02-SHARED / Thiết kế",startedByName="Nguyễn Văn An",fileCount=2,
+            files=[new Decision{fileName=Code+".ifc",version=1,finalStatus="approved",copiedVersionId=Guid.NewGuid().ToString()},
+                new Decision{fileName="DA01-TK-ZZ-01-DR-A-0003.pdf",version=1,finalStatus="revise_resubmit"}]};
+        const string project="127.0.0.1:8787  /  DA01 · Trung tâm kỹ thuật NNI";
         int scenarios=0;
         foreach(int dpi in new[]{96,120,144,168,192}) {
             foreach(var bounds in new[]{new Rectangle(0,0,2560,1440),new Rectangle(0,0,1280,720),new Rectangle(0,0,1024,768)}) {
@@ -55,6 +63,24 @@ internal static class Program {
                         if(form is ReceiptDialog receipt && (receipt.Next.Enabled!=(id=="receipt") ||
                             receipt.Next.Focused || ((Button)receipt.CancelButton!).DialogResult!=DialogResult.Cancel))
                             throw new Exception("Unsafe review action");
+                        if(form is TrackingDialog tracker) {
+                            if(id=="track-empty") {
+                                if(tracker.Next.Enabled || tracker.Selected!=null)throw new Exception("Empty list enabled");
+                            } else {
+                                if(tracker.Selected!=pending)throw new Exception("Missing initial selection");
+                                tracker.Filter.SelectedIndex=(int)ReviewFilter.MyTurn;
+                                if(tracker.Records.Items.Count!=1)throw new Exception("Incorrect turn filter");
+                                tracker.Query.Text="thiết kế";
+                                if(tracker.Next.Enabled || tracker.Selected!=null)throw new Exception("Stale selection");
+                                tracker.Filter.SelectedIndex=0;
+                                if(tracker.Selected!=completed || !tracker.Next.Enabled)throw new Exception("Search failed");
+                                tracker.Query.Clear();
+                                tracker.UpdateRecords([pending,completed]);
+                                if(tracker.Selected!=completed)throw new Exception("Lost selection on refresh");
+                                tracker.UpdateRecords([]);
+                                if(tracker.Next.Enabled)throw new Exception("Stale after refresh");
+                            }
+                        }
                         if(form is ReviewDialog review) {
                             if(id=="batch") {
                                 if(!review.Selection.SequenceEqual(batch) || !review.Next.Enabled)throw new Exception("Lost batch");
@@ -99,6 +125,11 @@ internal static class Program {
                 direct.Subject.Text="Xác nhận cao độ ống gió";
                 Verify("batch",direct);
                 Verify("review-preview",new ReviewPreviewDialog(Destination,"Xác nhận cao độ ống gió","[RFI] Yêu cầu thông tin","Theo quy trình",batch));
+                var tracker=new TrackingDialog(project);
+                tracker.UpdateRecords([pending,completed]);
+                Verify("track",tracker);
+                Verify("track-empty",new TrackingDialog(project));
+                Verify("track-detail",new DecisionDialog(project,completed));
                 Verify("assistant",new AssistantDialog("DA01 · Dự án mẫu"));
                 Verify("publish",new PublishPreviewDialog(Destination,versions,false));
                 Verify("verified",new PublishPreviewDialog(path,versions,true));

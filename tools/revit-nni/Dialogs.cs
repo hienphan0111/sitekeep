@@ -21,7 +21,16 @@ internal sealed class Session : IDisposable {
     public static void Disconnect(){active?.Dispose();active=null;}
     public void Dispose()=>http.Dispose();
     public static Session Current()=>active??Connect();
-    public static Session Connect() {
+    public static Session Connect() => Connect(false);
+
+    public static void TrackReviews() {
+        // Reviewers need no writable folder. A standalone read session lives only
+        // until the dialog closes and cannot become the active upload destination.
+        using var temporary=active==null ? Connect(true) : null;
+        Workflows.Track(active??temporary!);
+    }
+
+    private static Session Connect(bool trackingOnly) {
         using var form=new ConnectionDialog(server,active?.Destination);
         var host=form.Host;
         var token=form.Token;
@@ -45,8 +54,9 @@ internal sealed class Session : IDisposable {
             throw new OperationCanceledException();
         var next=new Session(origin,token.Text.Trim());
         token.Clear();
-        try {next.SelectProject();}
+        try {next.SelectProject(trackingOnly);}
         catch {next.Dispose();throw;}
+        if(trackingOnly)return next;
         Disconnect();
         server=origin.GetLeftPart(UriPartial.Authority);
         return active=next;
@@ -55,7 +65,7 @@ internal sealed class Session : IDisposable {
         Transfer.Api<T>(http,Origin,key,Prefix+path,ct,body));
     public Item Listing()=>Api<Item>("/folders/"+Folder.Id+"/contents");
 
-    private void SelectProject() {
+    private void SelectProject(bool trackingOnly=false) {
         var projects=Dialog.Wait("Nạp dự án",async ct=>{
             using var client=Transfer.Client();
             client.Timeout=TimeSpan.FromSeconds(15);
@@ -64,8 +74,10 @@ internal sealed class Session : IDisposable {
         });
         if(projects.Length==0) throw new InvalidDataException("Không có dự án trong phạm vi khóa.");
         using var pick=new ProjectDialog(Origin.Authority,projects);
+        if(trackingOnly)pick.Next.Text="Xem danh sách phiếu";
         pick.Ask();
         var project=(Item)pick.Projects.SelectedItem!;
+        if(trackingOnly) { Project=project; return; }
         var folder=Browse(project);
         Project=project;
         Folder=folder.item;

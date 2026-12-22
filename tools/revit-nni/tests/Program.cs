@@ -37,6 +37,30 @@ if (args.Length == 2 && args[0]=="--check-local") {
     return;
 }
 
+var projectId=Guid.NewGuid().ToString();
+var ticketId=Guid.NewGuid().ToString();
+var ticket=Json.Read<ReviewStatus>(System.Text.Json.JsonSerializer.Serialize(new {
+    id=ticketId, projectId, number=17, name="Kiểm tra bản vẽ", code="NNI-017", status="running",
+    myTurn=true, overdue=true, stepName="Kiểm tra nhóm", stepIndex=0, stepCount=2, stepDueAt="2026-12-01T10:00:00Z",
+    files=new[]{new {fileName="DA01.pdf",version=2,finalStatus="revise_resubmit"}}
+}));
+Check(ticket.Matches(" nni-017 ",ReviewFilter.MyTurn) && ticket.Matches("bản vẽ",ReviewFilter.Overdue));
+Check(ticket.Matches("#17",ReviewFilter.Running) && !ticket.Matches("DA02",ReviewFilter.All));
+Check(ticket.Summary.Contains("1/2") && ticket.Summary.Contains("Quá hạn"));
+Check(ticket.files!.Single().ToString().Contains("V2") && ticket.files!.Single().ToString().Contains("trình lại"));
+Check(ticket.WebLink(new Uri("https://cde.example"),projectId).AbsoluteUri==$"https://cde.example/projects/{projectId}/reviews/{ticketId}");
+foreach(var wrong in new[]{Guid.NewGuid().ToString(),"../bad"}) {
+    try { ticket.WebLink(new Uri("https://cde.example"),wrong); throw new Exception("Cross project link"); }
+    catch (InvalidDataException) {}
+}
+ticket.status="completed";
+Check(!ticket.Matches("",ReviewFilter.MyTurn) && !ticket.Matches("",ReviewFilter.Overdue));
+Check(ticket.Matches("",ReviewFilter.Completed) && !ticket.Summary.Contains("Quá hạn"));
+ticket.status="cancelled";
+Check(ticket.Matches("",ReviewFilter.Cancelled) && !ticket.Matches("",ReviewFilter.Completed));
+Check(new Decision{version=1,finalStatus="approved",copyError="error"}.ToString().Contains("Lỗi sao chép"));
+Console.WriteLine("Review filters, deadlines, outcomes and project links passed.");
+
 var target = Transfer.Endpoint("https://cde.example" + path);
 Check(target.AbsolutePath.StartsWith("/api/v1/projects/") && target.AbsolutePath.EndsWith("/files"));
 Check(Transfer.Server("http://127.0.0.1:8787").Port == 8787);
@@ -63,12 +87,12 @@ if(args.Length==1 && args[0]=="--artifacts") {
         Check(refs.Length==2 && refs.All(a=>a.Version.Major==year-2000));
         var types=md.TypeDefinitions.Select(md.GetTypeDefinition)
             .Where(t=>md.GetString(t.Namespace)=="NniCde").ToDictionary(t=>md.GetString(t.Name));
-        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","Submit","Assistant"}) {
+        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","Submit","Track","Assistant"}) {
             var t=types[name];
             Check(t.Attributes.HasFlag(System.Reflection.TypeAttributes.Public));
             if(name!="Publisher") Check(md.GetString(md.GetTypeDefinition((TypeDefinitionHandle)t.BaseType).Name)=="Command");
         }
-        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + seven commands");
+        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + eight commands");
     }
 }
 // Revit keeps an open write handle even when the project was saved.
@@ -198,6 +222,13 @@ if (args.Length >= 3 && args[0]=="--fixture") {
     var detail = await Transfer.Api<Item>(http,origin,key,root+"/reviews/"+created.Id,default);
     Check(detail.files!.Length==batch.Count && detail.files.All(f=>f.version==1));
     Check(review.versionIds.ToHashSet().SetEquals(detail.files!.Select(f=>f.fileVersionId!)));
+    var tracking=await Transfer.Api<ReviewStatus[]>(http,origin,key,root+"/reviews",default);
+    var found=tracking.Single(x=>x.id==created.Id);
+    Check(found.Matches("cao độ",ReviewFilter.Running) && found.fileCount==batch.Count);
+    var tracked=await Transfer.Api<ReviewStatus>(http,origin,key,root+"/reviews/"+found.Id,default);
+    Check(tracked.WebLink(origin,project.Id).AbsolutePath=="/projects"+root+"/reviews/"+created.Id);
+    Check(tracked.files!.Length==batch.Count && tracked.files.All(file=>file.version==1 && file.fileName!=null));
+    Console.WriteLine("Review list, exact detail and project link passed.");
     Console.WriteLine($"Verified {batch.Count} V1 pins on the saved RFI after V2 uploads and stale refusal.");
 }
 

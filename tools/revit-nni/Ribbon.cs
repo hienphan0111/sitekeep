@@ -35,6 +35,8 @@ public sealed class Publisher : IExternalApplication {
             "M5,14 A11,11 0 0 1 26,11 L26,5 M26,11 L20,11 M27,18 A11,11 0 0 1 6,21 L6,27 M6,21 L12,21");
         Add<Submit>(review,"Gửi xét duyệt","Xem trước và tạo phiếu theo quy trình của dự án.",
             "M3,14 L29,4 20,29 14,18 Z M14,18 L29,4 M14,18 L12,26 17,23");
+        Add<Track>(review,"Theo dõi phiếu","Xem tiến độ, hạn xử lý và kết quả theo phiên bản trong dự án.",
+            "M5,4 L21,4 21,10 M5,4 L5,27 12,27 M10,10 L16,10 M10,15 L13,15 M29,21 A8,8 0 1 1 13,21 A8,8 0 1 1 29,21 M21,16 L21,21 25,23");
         Add<Assistant>(review,"Trợ lý AI","Tra cứu hồ sơ bằng Codex CLI, Claude Code, Ollama hoặc từ khóa.",
             "M4,5 L28,5 28,23 16,23 9,29 9,23 4,23 Z M9,12 L23,12 M9,17 L18,17");
         return Result.Succeeded;
@@ -82,4 +84,5 @@ public abstract class Command : IExternalCommand {
 [Transaction(TransactionMode.Manual)] public sealed class Check:Command {protected override void Run(Document doc)=>Publish.Model(Session.Current(),doc,true);}
 [Transaction(TransactionMode.Manual)] public sealed class Sync:Command {protected override void Run(Document doc)=>Workflows.Sync(Session.Current());}
 [Transaction(TransactionMode.Manual)] public sealed class Submit:Command {protected override void Run(Document doc)=>Workflows.Submit(Session.Current());}
+[Transaction(TransactionMode.Manual)] public sealed class Track:Command {protected override void Run(Document doc)=>Session.TrackReviews();}
 [Transaction(TransactionMode.Manual)] public sealed class Assistant:Command {protected override void Run(Document doc)=>Workflows.Assistant(Session.Current());}

@@ -5,5 +5,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-  <ItemGroup><Compile Remove="ui/**/*.cs" /><Compile Include="../Transfer.cs" Link="Transfer.cs" /><Compile Include="../Protocol.cs" Link="Protocol.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Remove="ui/**/*.cs" />
+    <Compile Include="../Transfer.cs" Link="Transfer.cs" />
+    <Compile Include="../ReviewTracking.cs" Link="ReviewTracking.cs" />
+    <Compile Include="../Protocol.cs" Link="Protocol.cs" />
+  </ItemGroup>
 </Project>

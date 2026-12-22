@@ -17,6 +17,14 @@
 
 Publisher dùng mã `versionId` máy chủ trả về cho từng tệp và đối chiếu lại khi xem trước và khi tạo phiếu. Nếu máy chủ cũ thiếu mã hoặc trả mã trùng, nút **Trình duyệt ngay** bị khóa. Nếu chỉ một phần lô được tải lên, kiểm tra kết quả trong **Hồ sơ**. Lệnh **Gửi xét duyệt** trên Ribbon đọc các phiên bản hiện tại của thư mục, vì vậy hãy đối chiếu số phiên bản khi dùng lệnh này sau đó.
 
+## Theo dõi phiếu trong Revit
+
+1. Khi đang mở dự án Revit, vào **NNI-CDE → Phối hợp → Theo dõi phiếu**. Kiểm tra máy chủ và tên dự án hiển thị. Danh sách gồm các phiếu bạn được phép xem trong toàn dự án, kể cả phiếu do thành viên khác tạo.
+2. Nếu đã kết nối, lệnh dùng dự án hiện tại. Nếu chưa kết nối, bạn có thể dùng khóa **chỉ đọc** và chọn dự án mà không cần chọn thư mục. Phiên tạm này kết thúc khi đóng cửa sổ theo dõi.
+3. Tìm theo số, mã hoặc tên phiếu. Chọn **Đến lượt tôi** để xem việc đang chờ bạn hoặc **Quá hạn** để xem các bước đã trễ hạn. Hạn xử lý hiển thị theo giờ trên máy. **Làm mới** tải lại dữ liệu và giữ bộ lọc.
+4. Nhấp đúp hoặc chọn **Xem chi tiết** để kiểm tra quy trình, người gửi, thư mục nhận và kết quả từng phiên bản. Một phiếu đã hoàn tất vẫn có thể gồm tệp phải sửa và trình lại. Nếu báo **Lỗi sao chép**, kiểm tra thư mục nhận trên CDE trước khi phát hành.
+5. Chọn **Mở phiếu trên web** để xem ý kiến hoặc xử lý theo quyền của bạn. Trình duyệt dùng phiên đăng nhập riêng. Đường dẫn chỉ chứa địa chỉ máy chủ, mã dự án và mã phiếu. Khóa API không được đưa vào đường dẫn.
+
 ## Giao diện trên màn hình có độ phóng đại cao
 
 Hộp thoại tự đo chữ và xuống dòng theo chiều rộng màn hình. Khi chiều cao bị giới hạn, cuộn phần nội dung phía trên thanh nút để xem đầy đủ. Nút chính và nút Hủy vẫn hiển thị. Khi thay đổi màn hình, có thể đóng rồi mở lại lệnh để Revit nhận DPI của màn hình mới.
@@ -25,7 +33,7 @@ Khi tên dự án, quy trình hoặc tệp dài hơn ô chọn, xem nội dung �
 
 Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ chọn tệp của Windows, thông báo bảo mật và cảnh báo mô hình của Revit vẫn do hệ thống tương ứng quản lý.
 
-Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 23 tình huống ở 3 kích thước vùng làm việc, tổng cộng 345 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 26 tình huống ở 3 kích thước vùng làm việc, tổng cộng 390 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
 
 ## Nếu không kết nối được
 
@@ -45,6 +53,7 @@ Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ
 | ISO 19650 | Kiểm tra tên theo quy tắc đã cấu hình, trạng thái thư mục, Suitability và Revision. Nếu chưa cấu hình tiêu chuẩn đặt tên, phần tên chỉ được kiểm tra ký tự cơ bản. Máy chủ còn kiểm tra mã trùng, khóa tệp và thuộc tính bắt buộc khi nhận tệp. |
 | Đồng bộ | Chọn phiên bản hiện tại và một tệp cùng tên trên máy. So sánh SHA-256. Nếu khác, xác nhận để tạo phiên bản mới từ máy lên CDE. Lệnh không tải xuống, ghi đè RVT trên máy hoặc đồng bộ với Revit Central. |
 | Gửi xét duyệt | Chọn quy trình, nhập tên phiếu, chọn các phiên bản. Nếu luồng yêu cầu, chọn thư mục đích và mã mục đích sử dụng. Xem trước rồi xác nhận. Ví dụ từ WIP chọn quy trình kiểm tra nhóm, đích Shared và S2 nếu dự án cho phép. |
+| Theo dõi phiếu | Lọc phiếu theo trạng thái, xem bước hiện tại, hạn xử lý và kết quả từng phiên bản. Mở đúng phiếu trên web để xử lý. |
 | Trợ lý AI | Chọn Codex CLI, Claude Code, Ollama hoặc Từ khóa. Mở màn hình Tra cứu hồ sơ của cùng dự án trong trình duyệt. Không kèm khóa, câu hỏi hoặc mô hình. Với CLI, cần máy chủ cá nhân đã chạy với `-Cli`, đúng tài khoản quản trị dự án và xác nhận riêng cho từng lượt gửi. |
 
 **Khi gửi nhiều tệp**, add-in chuẩn bị cả lô trước rồi gửi từng tệp. Nếu có sự cố, các phiên bản đã được máy chủ xác nhận vẫn còn. Kiểm tra **Hồ sơ** trước khi thử lại. Nếu CDE đã có phiên bản khác với lúc xem trước, tải lại danh sách trước khi gửi. Việc tải tệp lên WIP không tự chuyển sang trạng thái Published.
