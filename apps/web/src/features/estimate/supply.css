@@ -1,0 +1,12 @@
+.sp-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.sp-board .ce-text {overflow-wrap:anywhere;white-space:normal}
+.sp-board .sp-flags {min-width:128px;white-space:normal}
+.sp-flags span {display:block}
+.sp-switch {display:flex;flex-wrap:wrap;gap:4px}
+.sp-switch button[aria-pressed=true] {background:var(--primary-soft);color:var(--primary);border-color:currentColor}
+.sp-board .ce-scroll td.ce-number {font-variant-numeric:tabular-nums}
+@media print {
+  .nni-paper.sp-report td {vertical-align:top}
+  .nni-paper.sp-report h2 {break-after:avoid}
+  .nni-paper.sp-report>section:nth-of-type(9) {break-before:page}
+}

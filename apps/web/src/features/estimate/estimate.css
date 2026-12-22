@@ -148,3 +148,10 @@ dialog.ce-modal[open],.ce-modal > form { display:flex; flex-direction:column; mi
   .ce-modal > header,.ce-modal footer,.ce-modal .ce-body { padding:8px 12px; }
   .ce-body .ce-scroll,.ce-body:has(.ce-tip .ce-check) .ce-scroll { max-height:none; }
 }
+@container estimate (min-width:1100px) {
+  .ce-tabs a {padding-inline:7px}
+}
+@container estimate (min-width:740px) and (max-width:1099px) {
+  .ce-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .ce-tabs a {padding-inline:4px;text-align:center}
+}

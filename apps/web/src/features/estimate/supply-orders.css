@@ -1,0 +1,22 @@
+.so-register .ce-number {white-space:normal}
+.so-register .ce-scroll td {overflow-wrap:anywhere}
+.so-paper>section:first-of-type :is(td,th):nth-child(n+4) {text-align:right;font-variant-numeric:tabular-nums}
+.so-paper footer {padding-bottom:4em}
+@media print {
+  .nni-paper.so-paper {page:supplyOrder}
+  @page supplyOrder {size:A4 landscape;margin:14mm}
+}
+.so-facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;padding:12px;
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2)}
+.so-facts dt {color:var(--text-2);font-size:12px}
+.so-facts dd {font-weight:600;margin:4px 0 0}
+.so-text {white-space:pre-line}
+.so-source,.so-offers {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.so-pair {display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:end}
+.so-offers tr.so-picked {background:var(--primary-soft)}
+.so-offers label.ce-check {cursor:pointer}
+.so-offers label.ce-check input[type=radio] {width:16px;height:16px;flex:none;margin:0}
+.so-offers .ce-scroll {max-height:340px}
+@container estimate (max-width:620px) {
+  .so-pair {grid-template-columns:minmax(0,1fr)}
+}
