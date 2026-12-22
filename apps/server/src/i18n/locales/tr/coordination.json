@@ -4,6 +4,7 @@
     "occupied": "Teklif klasörü kullanılamıyor. Yönetici klasörün adını, konumunu ve izinlerini denetlemelidir."
   },
   "estimates": {
+    "usedSupply": "Bu malzemenin onaylı satın alma talebi var. Kod, tür, birim veya kodsuz malzeme adını değiştirmek için yeni bir fiyat satırı ekleyin.",
     "invalid": "Ölçüleri, tarihleri, yinelenen kodları ve kaynakları denetleyin."
   },
   "boq": {

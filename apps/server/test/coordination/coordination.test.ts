@@ -986,6 +986,66 @@ describe("model coordination", () => {
     return {dc,from,to,fileId,walls,slab,config,base,settings,report,compare};
   }
 
+  it("NNI supply checks estimate and IFC revisions, purchase and stock authority and per-project balances",async()=>{
+    const {dc,settings,config,report,to,walls}=await boqProject("NNISUPPLY");
+    const path=dc.root+"/estimates",url=path+"/supply";
+    expect((await semih.get(url)).status).toBe(403);
+    expect((await admin.get(url)).body).toMatchObject({admin:true,entries:[],revision:0,bookRevision:0});
+    const price={id:crypto.randomUUID(),code:"A",name:"Block",unit:"pcs",kind:"material",price:100,freight:5,
+      supplier:"Vendor",source:"manual",versionId:null,date:"",note:"",sheet:"",row:0};
+    const group={id:crypto.randomUUID(),name:"Main",overhead:0,other:0,profit:0,vat:10,temporary:0,reference:null,versionId:null};
+    const work={id:crypto.randomUUID(),code:"L",name:"Wall",group:group.id,unit:"m",quantity:100,row:0,
+      parts:[{input:price.id,usage:10,factor:1}],extra:{material:0,equipment:0,labor:0,machine:0}};
+    const book={revision:0,editors:[dc.id("Semih")],prices:[price],groups:[group],works:[work]};
+    expect((await admin.put(path,book)).status).toBe(200);
+    expect((await admin.put(settings,config)).status).toBe(200);
+    const line=(await semih.get(report)).body.after.lines.find((l:{code:string})=>l.code===walls.code);
+    const date="2026-04-01",common={date,note:"Checked"};
+    const source={versionId:to,revision:1,code:line.code,quantity:line.quantity,usage:10};
+    const request={...common,kind:"request",code:"PR",inputId:price.id,quantity:Number((source.quantity*10).toFixed(6)),source,needBy:date};
+    const save=(revision:number,payload:unknown)=>semih.post(url,{action:"save",revision,bookRevision:1,payload});
+    const approve=(revision:number,id:string)=>({action:"approve",revision,bookRevision:1,id});
+    expect((await save(0,{...request,snapshot:{}})).status).toBe(400);
+    expect((await save(0,{...request,source:{...source,revision:0}})).status).toBe(400);
+    expect((await save(0,{...request,quantity:50,source:{...source,quantity:5}})).status).toBe(400);
+    const draft=await save(0,request);
+    expect(draft.status,JSON.stringify(draft.body.details)).toBe(200);
+    const requestId=draft.body.entries[0].id;
+    expect((await semih.post(url,approve(1,requestId))).status).toBe(403);
+    const race=await Promise.all([admin.post(url,approve(1,requestId)),admin.post(url,approve(1,requestId))]);
+    expect(race.map(r=>r.status).sort()).toEqual([200,409]);
+    const po={...common,kind:"order",code:"PO",requestId,quantity:10,price:100,freight:5,
+      offerId:price.id,supplier:price.supplier,delivery:date,terms:""};
+    expect((await save(2,{...po,price:1})).status).toBe(400);
+    const orderId=(await save(2,po)).body.entries.at(-1).id;
+    const order=await admin.post(url,approve(3,orderId));
+    expect(order.body.entries.at(-1).snapshot).toMatchObject({value:1050,offer:{id:price.id}});
+    const receipt={...common,kind:"receipt",code:"IN",orderId,warehouse:"A",quantity:7};
+    const received=(await save(4,receipt)).body.entries.at(-1);
+    expect((await admin.post(url,approve(5,received.id))).status).toBe(200);
+    const linked={...receipt,code:"OUT",kind:"issue",zone:"East",quantity:4,link:{versionId:to,guid:WALL1},
+      storey:(await admin.get(dc.root+"/timeline/"+to)).body.elements.find((x:{guid:string})=>x.guid===WALL1).storey||"L1"};
+    expect((await save(6,{...linked,quantity:8})).status).toBe(400);
+    expect((await save(6,{...linked,link:{versionId:to,guid:"1"+"Z".repeat(21)}})).status).toBe(400);
+    const issue=await save(6,linked);
+    expect(issue.status,JSON.stringify(issue.body.details)).toBe(200);
+    expect((await admin.post(url,approve(7,issue.body.entries.at(-1).id))).status).toBe(200);
+    const other=(await boqProject("NNISUPPLY2")).dc.root+"/estimates/supply";
+    expect((await admin.get(other)).body.entries).toEqual([]);
+    expect((await admin.post(other,{action:"save",revision:0,bookRevision:0,payload:receipt})).status).toBe(400);
+    const payment={...common,kind:"payment",code:"PAY",orderId,amount:1051};
+    expect((await save(8,payment)).status).toBe(400);
+    expect((await admin.put(settings,{...config,revision:1,readers:[]})).status).toBe(200);
+    expect((await semih.get(url)).body.entries[0].source).toBeNull();
+    expect((await admin.get(url)).body.entries[0].source).toMatchObject({versionId:to,revision:1});
+    expect((await admin.put(path,{...book,revision:1,works:[],prices:[{...price,unit:"m"}]})).status).toBe(400);
+    expect((await admin.put(path,{...book,revision:1})).status).toBe(200);
+    expect((await save(8,{...payment,amount:1050})).status).toBe(409);
+    expect((await admin.put(path,{...book,revision:2,editors:[]})).status).toBe(200);
+    expect((await semih.get(url)).status).toBe(403);
+    expect((await semih.post(url,approve(8,orderId))).status).toBe(403);
+  });
+
   it("NNI construction requires a finalized contract, serializes certificates and guards contractor payments",async()=>{
     const {dc}=await boqProject("NNIFIELD");
     const path=dc.root+"/estimates",ledger=path+"/ledger";

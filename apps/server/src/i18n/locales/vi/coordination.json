@@ -4,6 +4,7 @@
     "occupied": "Không thể dùng thư mục Dự toán → Báo giá. Quản trị viên cần kiểm tra tên, vị trí và quyền thư mục hiện có."
   },
   "estimates": {
+    "usedSupply": "Vật tư đã được duyệt mua. Hãy tạo dòng giá mới để đổi mã, loại, đơn vị hoặc tên vật tư chưa có mã.",
     "invalid": "Kiểm tra số liệu, ngày, mã trùng và liên kết với nguồn."
   },
   "boq": {

@@ -4,6 +4,7 @@
     "occupied": "The quotation folder is unavailable. Ask the administrator to check its name, location and permissions."
   },
   "estimates": {
+    "usedSupply": "This item has an approved purchase request. Use a new price row to change its code, category, unit or uncoded name.",
     "invalid": "Check measurements, dates, duplicate codes and source links."
   },
   "boq": {

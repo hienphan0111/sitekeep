@@ -1,4 +1,5 @@
-import {machineAmount} from "@sitekeep/shared";
+import {machineAmount,sameSupplySpec} from "@sitekeep/shared";
+import {supplyRoutes} from "./supply.js";
 import {costControlRoutes,recordPriceChanges} from "./cost-control.js";
 import {eq} from "drizzle-orm";
 import type {FastifyInstance} from "fastify";
@@ -9,7 +10,7 @@ import type {AuthUser} from "../../core/security/access.js";
 import {requireProjectAdmin} from "../../core/security/access.js";
 import {badRequest,forbidden} from "../../core/platform/http.js";
 import {audit} from "../../core/platform/audit.js";
-import {estimateBooks,modelTimelines,projects} from "../../db/schema.js";
+import {estimateBooks,modelTimelines,projects,supplyBooks} from "../../db/schema.js";
 import {msg} from "../../i18n/index.js";
 import {consultCli} from "../../modules/documents/cli-access.js";
 import {ifcVersion,versionModelIndex} from "../../model/service.js";
@@ -73,6 +74,7 @@ export async function estimateRoutes(api:FastifyInstance,deps:AppDeps){
   const {db}=deps;
   const path="/projects/:pid/estimates";
   await costControlRoutes(api,deps,path,date);
+  await supplyRoutes(api,deps,path+"/supply");
   type Project={Params:{pid:string}};
   async function access(pid:string,user:AuthUser){
     const ctx=await context(db,pid,user);
@@ -120,6 +122,17 @@ export async function estimateRoutes(api:FastifyInstance,deps:AppDeps){
         const was=previous.get(p.id);
         return was&&referenced.has(p.id)&&(was.kind!==p.kind||unitKey(was.unit)!==unitKey(p.unit));
       }))throw invalid();
+      // Never reinterpret a historical purchase in another unit or product.
+      // Removing an unused price is fine. Its ID cannot be recycled later.
+      const [supply]=await tx.select({entries:supplyBooks.entries}).from(supplyBooks).where(eq(supplyBooks.projectId,pid));
+      if(supply){
+        const byId=new Map(prices.map(p=>[p.id,p]));
+        for(const entry of supply.entries){
+          if(entry.kind!=="request"||entry.status!=="approved")continue;
+          const next=byId.get(entry.inputId);
+          if(next&&!sameSupplySpec(entry.snapshot.input,next))throw badRequest(msg("coordination:estimates.usedSupply"));
+        }
+      }
       const data={prices,groups,works,norms};
       const prev=old && sourceIds(old.data);
       await requireQuoteVersions(tx,ctx,[...sourceIds(data)].filter(id=>!prev?.has(id)));
