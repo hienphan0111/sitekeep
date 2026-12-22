@@ -318,3 +318,33 @@ export function pairLimit(scan: Pick<IfcScanInput, "matrix" | "toleranceMm">, a:
   const value = scan.matrix?.[disciplinePair(a, b)];
   return value === undefined ? scan.toleranceMm : value;
 }
+
+/** BEP checks use model-space metres and counterclockwise degrees from local X. */
+export interface QualityRules {
+  requirements: string[];
+  classification: boolean;
+  grids: string[];
+  elevations: number[];
+  origin: number[] | null;
+  angle: number | null;
+  toleranceMm: number;
+  minimum: number;
+}
+export const qualityCodes = ["naming","identity","property","classification","duplicate","frame","level","grid"] as const;
+export type QualityCode = typeof qualityCodes[number];
+export interface QualityResult {
+  elements: number;
+  checks: Record<QualityCode, { total: number; failed: number }>;
+  issues: { code: QualityCode; expressId: number; guid: string; kind: string; detail: string }[];
+  frame: { origin: number[]; angle: number } | null;
+  elevations: number[];
+  grids: string[];
+}
+export interface ModelQuality extends QualityResult {
+  versionId: string;
+  fileName: string;
+  version: number;
+  score: number;
+  standard: string | null;
+  rules: QualityRules;
+}
