@@ -986,6 +986,46 @@ describe("model coordination", () => {
     return {dc,from,to,fileId,walls,slab,config,base,settings,report,compare};
   }
 
+  it("NNI estimates work without pricing an IFC, isolate suppliers and prevent stale edits", async()=>{
+    const {dc,to}=await boqProject("NNIINPUT");
+    const path=dc.root+"/estimates";
+    const editor=dc.id("Semih");
+    const blank={prices:[],groups:[],works:[],editors:[editor],revision:0};
+    expect((await semih.get(path)).status).toBe(403);
+    expect((await admin.get(path)).body).toMatchObject({admin:true,revision:0,prices:[]});
+    expect((await admin.put(path,blank)).body).toMatchObject({revision:1});
+    expect((await admin.put(path,blank)).status).toBe(409);
+    expect((await semih.get(path)).body).toMatchObject({admin:false,revision:1,editors:[],members:[]});
+    const price={id:crypto.randomUUID(),kind:"machine",code:"CA",name:"Test",unit:"ca",price:1500.25,
+      freight:0,source:"norm",supplier:"",date:"",sheet:"",row:0,note:"",versionId:null};
+    const input={...blank,revision:1,editors:[],prices:[price]};
+    expect((await semih.put(path,{...input,editors:[editor]})).status).toBe(403);
+    expect((await semih.put(path,{...input,prices:[price,price]})).status).toBe(400);
+    expect((await semih.put(path,{...input,prices:[{...price,versionId:to}]})).status).not.toBe(200);
+    expect((await semih.put(path,input)).body).toMatchObject({revision:2});
+    expect((await admin.get(path)).body).toMatchObject({editors:[editor],prices:[price]});
+    expect((await admin.put(path,{...input,revision:2})).status).toBe(200);
+    expect((await semih.get(path)).status).toBe(403);
+  });
+
+  it("NNI timeline pins tasks to IFC versions, validates dates and rejects duplicate allocation",async()=>{
+    const {dc,to,from}=await boqProject("NNI4D");
+    const path=dc.root+"/timeline/"+to;
+    const t={code:"A",name:"Wall",progress:25,start:"2027-01-01",finish:"2027-01-31",
+      actualStart:"2027-01-03",actualFinish:null,guids:[WALL1]};
+    const input={revision:0,asOf:"2027-01-15",tasks:[t]};
+    expect((await admin.get(path)).body).toMatchObject({admin:true,revision:0,tasks:[]});
+    expect((await semih.put(path,input)).status).toBe(403);
+    for(const tasks of [[{...t,start:"2026-02-30"}],[{...t,finish:"2026-12-30"}],[{...t,guids:[DUCT]}],
+      [t,{...t,code:"B"}],[{...t,actualFinish:"2027-01-14"}],[{...t,progress:101}]]){
+      expect((await admin.put(path,{...input,tasks})).status).toBe(400);
+    }
+    expect((await admin.put(path,input)).body).toMatchObject({revision:1});
+    expect((await admin.put(path,input)).status).toBe(409);
+    expect((await semih.get(path)).body).toMatchObject({...input,admin:false,revision:1});
+    expect((await admin.get(dc.root+"/timeline/"+from)).body).toMatchObject({revision:0,tasks:[]});
+  });
+
   it("BIM 5D validates the price book and calculates single-version costs and same-file changes", async () => {
     const {dc,from,to,walls,slab,config,settings,report,compare}=await boqProject("BIM51");
     const initial=await admin.get(settings);

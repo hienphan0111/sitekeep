@@ -1,4 +1,11 @@
 {
+  "quotes": {
+    "invalid": "En fazla 25 MB boyutunda tek bir PDF, XLS veya XLSX dosyası yükleyin.",
+    "occupied": "Teklif klasörü kullanılamıyor. Yönetici klasörün adını, konumunu ve izinlerini denetlemelidir."
+  },
+  "estimates": {
+    "invalid": "Ölçüleri, tarihleri, yinelenen kodları ve kaynakları denetleyin."
+  },
   "boq": {
     "stale": "Fiyat listesi veya talep kapsamı değişti. Kaydetmeden önce yenileyin.",
     "mapping": "İş kodlarını, yinelenen kuralları ve diğer modellerde kullanılan kodları kontrol edin.",

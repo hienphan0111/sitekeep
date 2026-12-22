@@ -39,6 +39,7 @@
     "@sitekeep/shared": "0.1.0",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/tur": "1.0.0",
+    "@tesseract.js-data/vie": "1.0.0",
     "@thatopen/fragments": "3.6.2",
     "@xmldom/xmldom": "^0.8.15",
     "drizzle-orm": "^0.45.4",

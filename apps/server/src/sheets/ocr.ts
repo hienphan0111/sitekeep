@@ -5,8 +5,8 @@
  * - Only the title block is read: the project's title-block rectangle for the paper orientation,
  *   else the bottom-right quarter of the page, rendered at SITEKEEP_SHEETS_OCR_DPI (300) and capped
  *   at OCR_MAX_PIXELS (lower resolution for very large rectangles).
- * - The language data (English and Turkish, tessdata "best_int") ships in npm packages installed
- *   with the server (@tesseract.js-data/eng, @tesseract.js-data/tur); the engine never downloads
+ * - The language data (English, Turkish and Vietnamese, tessdata "best_int") ships in npm packages installed
+ *   with the server (@tesseract.js-data/eng, @tesseract.js-data/tur, @tesseract.js-data/vie); the engine never downloads
  *   anything: langPath is a local folder and the cache is off. No outbound connection is made
  *   (privacy/outbound.ts lists none for OCR).
  * - Runs inside the sheets job (job queue): rendering in a worker thread with a heap limit, OCR in
@@ -87,7 +87,7 @@ let langDir: string | null = null;
 function languageDir(): string {
   if (langDir && existsSync(langDir)) return langDir;
   const dir = mkdtempSync(path.join(os.tmpdir(), "sitekeep-ocr-"));
-  for (const lang of OCR_LANGUAGES) {
+  for (const lang of [...OCR_LANGUAGES,"vie"]) {
     const pkg = path.dirname(require.resolve(`@tesseract.js-data/${lang}/package.json`));
     const src = path.join(pkg, "4.0.0_best_int", `${lang}.traineddata.gz`);
     const dest = path.join(dir, `${lang}.traineddata.gz`);
@@ -214,7 +214,7 @@ export async function ocrPdfPages(
    * Search OCR (#191 B8): its own page limit, a deadline for the whole file (epoch ms; the page
    * being read when it passes is left out) and `onStop` told why reading stopped early.
    */
-  opts: { maxPages?: number; deadline?: number; onStop?: (reason: "deadline" | "error" | "unavailable") => void } = {},
+  opts: { quotation?: boolean; maxPages?: number; deadline?: number; onStop?: (reason: "deadline" | "error" | "unavailable") => void } = {},
 ): Promise<Map<number, OcrPage>> {
   const result = new Map<number, OcrPage>();
   const pages: RenderRequest[] = requests.slice(0, opts.maxPages ?? OCR_MAX_PAGES).map((r) => ({ n: r.n, box: r.box }));
@@ -224,7 +224,7 @@ export async function ocrPdfPages(
   let worker: Tesseract.Worker;
   try {
     const { default: Tesseract } = await import("tesseract.js");
-    worker = await Tesseract.createWorker([...OCR_LANGUAGES].join("+"), Tesseract.OEM.LSTM_ONLY, {
+    worker = await Tesseract.createWorker(opts.quotation ? "vie+eng" : OCR_LANGUAGES.join("+"), Tesseract.OEM.LSTM_ONLY, {
       langPath: languageDir(),
       cacheMethod: "none",
       gzip: true,

@@ -1,4 +1,11 @@
 {
+  "quotes": {
+    "invalid": "Chỉ tải lên một tệp PDF, XLS hoặc XLSX hợp lệ, tối đa 25 MB.",
+    "occupied": "Không thể dùng thư mục Dự toán → Báo giá. Quản trị viên cần kiểm tra tên, vị trí và quyền thư mục hiện có."
+  },
+  "estimates": {
+    "invalid": "Kiểm tra số liệu, ngày, mã trùng và liên kết với nguồn."
+  },
   "boq": {
     "stale": "Bảng giá hoặc phạm vi phiếu đã thay đổi. Hãy tải lại trước khi lưu.",
     "mapping": "Kiểm tra mã công tác, quy tắc trùng và các mã đã gán cho mô hình khác.",

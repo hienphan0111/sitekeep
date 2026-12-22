@@ -19,7 +19,7 @@ import {
   type Principal,
 } from "@sitekeep/shared";
 import type { Db } from "../../db/index.js";
-import { folderGrants, folders, memberRoles, projectCdeSettings, projectMembers, projectRoles, projects, users } from "../../db/schema.js";
+import { estimateBooks, folderGrants, folders, memberRoles, projectCdeSettings, projectMembers, projectRoles, projects, users } from "../../db/schema.js";
 import { forbidden, notFound } from "../platform/http.js";
 import { currentLanguage, msg } from "../../i18n/index.js";
 import { loadSecurityClasses } from "./security-classes.js";
@@ -124,6 +124,11 @@ export interface WipRule {
   adminSeesWip: boolean;
 }
 
+/** Private managed archives take precedence over grants inherited from the project root. */
+interface ProjectFolderPolicy extends WipRule {
+  quotations?: { folderId: string; editors: string[] };
+}
+
 /** A folder governed by the WIP team-only rule: the owning team and the folder that names it. */
 export interface WipTeamScope {
   teamId: string;
@@ -141,6 +146,7 @@ export function inTeam(principal: Principal, teamId: string): boolean {
 /** All live folders and grants of a project, for permission maths in memory. */
 export class FolderTree {
   readonly classes: SecurityClass[];
+  private readonly quotationFolders = new Set<string>();
   readonly byId = new Map<string, FolderRow>();
   readonly children = new Map<string | null, FolderRow[]>();
 
@@ -148,7 +154,7 @@ export class FolderTree {
     rows: FolderRow[],
     readonly grants: Grant[],
     /** The project's WIP visibility rule; omitted = folder grants only (no team rule). */
-    readonly wip: WipRule = GRANTS_RULE,
+    readonly wip: ProjectFolderPolicy = GRANTS_RULE,
     /** The project's security classes (#279); omitted = the default list. */
     classes: readonly SecurityClass[] = DEFAULT_SECURITY_CLASSES,
   ) {
@@ -160,6 +166,11 @@ export class FolderTree {
       this.children.set(f.parentId, list);
     }
     for (const list of this.children.values()) list.sort((a, b) => a.name.localeCompare(b.name, "tr"));
+    const archive = wip.quotations;
+    if (archive) {
+      this.quotationFolders.add(archive.folderId);
+      for (const id of this.descendants(archive.folderId)) this.quotationFolders.add(id);
+    }
   }
 
   static async load(db: Db, projectId: string): Promise<FolderTree> {
@@ -222,6 +233,13 @@ export class FolderTree {
   private grantPermission(principal: Principal, folderId: string): EffectivePermission {
     const chain = this.ancestry(folderId);
     const scope = this.wipTeamScope(folderId);
+    const archive = this.wip.quotations;
+    if (archive && this.isQuotation(folderId) && !principal.projectAdmin) {
+      // Editors can read sources and add versions, but cannot move the files out or change grants.
+      if (!archive.editors.includes(principal.userId) || (scope && !inTeam(principal, scope.teamId)))
+        return { level: "none", canUpload: false };
+      return { level: "view_download", canUpload: true };
+    }
     if (!scope || inTeam(principal, scope.teamId)) return effectivePermission(principal, chain, this.grants);
     if (principal.projectAdmin && this.wip.adminSeesWip) return { level: "manage", canUpload: true };
     const below = chain.slice(chain.indexOf(scope.ownedFolderId));
@@ -284,8 +302,13 @@ export class FolderTree {
     return file.securityClass || (this.byId.has(file.folderId) ? this.folderClassCode(file.folderId) : baseSecurityClass(this.classes).code);
   }
 
+  isQuotation(folderId: string): boolean {
+    return this.quotationFolders.has(folderId);
+  }
+
   fileClass(file: ClassifiedFile): SecurityClass {
-    return this.securityClass(this.fileClassCode(file));
+    const cls = this.securityClass(this.fileClassCode(file));
+    return this.isQuotation(file.folderId) ? { ...cls, restrictShare: true, restrictOutbound: true } : cls;
   }
 
   /**
@@ -301,6 +324,10 @@ export class FolderTree {
 
   /** True when the file's class holds the principal back by the rule (always false for allowed roles). */
   fileRestricted(principal: Principal, file: ClassifiedFile, rule: SecurityRestriction): boolean {
+    if (this.isQuotation(file.folderId)) {
+      if (rule === "restrictShare" || rule === "restrictOutbound") return true;
+      if (!principal.projectAdmin && !this.wip.quotations?.editors.includes(principal.userId)) return true;
+    }
     const cls = this.fileClass(file);
     return cls[rule] && !securityClassAllows(cls, principal);
   }
@@ -370,17 +397,21 @@ export function namingModeOf(f: Pick<FolderRow, "namingMode" | "namingStandardId
  * left out or its name withheld. False without a principal or for a folder outside the rule.
  */
 export function hiddenByWipRule(tree: FolderTree, principal: Principal | undefined, folderId: string): boolean {
-  if (!principal || !tree.byId.has(folderId) || !tree.wipTeamScope(folderId)) return false;
+  if (!principal || !tree.byId.has(folderId) || (!tree.wipTeamScope(folderId) && !tree.isQuotation(folderId))) return false;
   return tree.permission(principal, folderId).level === "none";
 }
 
 /** The project's WIP rule; the defaults (folder grants only) when the project has no settings row. */
-export async function loadWipRule(db: Db, projectId: string): Promise<WipRule> {
+export async function loadWipRule(db: Db, projectId: string): Promise<ProjectFolderPolicy> {
   const [row] = await db
-    .select({ policy: projectCdeSettings.wipPolicy, adminSeesWip: projectCdeSettings.adminSeesWip })
-    .from(projectCdeSettings)
-    .where(eq(projectCdeSettings.projectId, projectId));
-  return row ?? GRANTS_RULE;
+    .select({ policy: projectCdeSettings.wipPolicy, adminSeesWip: projectCdeSettings.adminSeesWip,
+      folderId: estimateBooks.quoteFolderId, editors: estimateBooks.editors })
+    .from(projects)
+    .leftJoin(projectCdeSettings, eq(projectCdeSettings.projectId, projects.id))
+    .leftJoin(estimateBooks, eq(estimateBooks.projectId, projects.id))
+    .where(eq(projects.id, projectId));
+  return { policy: row?.policy ?? GRANTS_RULE.policy, adminSeesWip: row?.adminSeesWip ?? GRANTS_RULE.adminSeesWip,
+    ...(row?.folderId && { quotations: { folderId: row.folderId, editors: row.editors ?? [] } }) };
 }
 
 export function requireAction(

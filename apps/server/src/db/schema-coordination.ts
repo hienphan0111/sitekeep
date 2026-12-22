@@ -2,7 +2,7 @@
 import { sql } from "drizzle-orm";
 import { bigint, primaryKey, boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
-  BoqRate, BoqRule, BoqOverride, BoqLink,
+  EstimateData, TimelineTask, BoqRate, BoqRule, BoqOverride, BoqLink,
   DesignProposal, DesignEvent, DesignVerification, DesignStatus,
   IfcRoute, IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
   ClashGroupBy,
@@ -16,7 +16,7 @@ import type {
   ModelSetItem,
   ModelSetViewState,
 } from "@sitekeep/shared";
-import { companies, files, fileVersions, issues, projects, users } from "./schema.js";
+import { companies, files, folders, fileVersions, issues, projects, users } from "./schema.js";
 
 const id = () => uuid("id").primaryKey().default(sql`gen_random_uuid()`);
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -219,3 +219,18 @@ export const boqLinks = pgTable("nni_boq_links", {
   snapshot: jsonb("snapshot").$type<Omit<BoqLink,"id"|"changeId"|"revision"|"createdAt">>().notNull(),
   createdAt: createdAt(),
 },t=>[uniqueIndex("nni_boq_link_revision").on(t.changeId,t.revision)]);
+
+export const estimateBooks = pgTable("nni_estimate_books", {
+  projectId: uuid("project_id").primaryKey().references(()=>projects.id,{onDelete:"cascade"}),
+  revision: integer("revision").notNull().default(0),
+  editors: jsonb("editors").$type<string[]>().notNull().default([]),
+  quoteFolderId: uuid("quote_folder_id").references(()=>folders.id,{onDelete:"set null"}),
+  data: jsonb("data").$type<EstimateData>().notNull().default({prices:[],groups:[],works:[]}),
+});
+
+export const modelTimelines = pgTable("nni_model_timelines", {
+  versionId: uuid("version_id").primaryKey().references(()=>fileVersions.id,{onDelete:"cascade"}),
+  revision: integer("revision").notNull(),
+  asOf: text("as_of").notNull(),
+  tasks: jsonb("tasks").$type<TimelineTask[]>().notNull(),
+});

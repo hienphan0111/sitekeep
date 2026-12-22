@@ -1,4 +1,11 @@
 {
+  "quotes": {
+    "invalid": "Upload a single valid PDF, XLS or XLSX file up to 25 MB.",
+    "occupied": "The quotation folder is unavailable. Ask the administrator to check its name, location and permissions."
+  },
+  "estimates": {
+    "invalid": "Check measurements, dates, duplicate codes and source links."
+  },
   "boq": {
     "stale": "The price book or change scope has changed. Refresh before saving.",
     "mapping": "Check work codes, duplicate rules and codes in use by other models.",

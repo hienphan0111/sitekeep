@@ -56,6 +56,8 @@ import { templateRoutes } from "../templates/routes.js";
 import { worksRoutes } from "../works/routes/works.js";
 import { AskBridge } from "../core/platform/ask-bridge.js";
 import { coordinationRoutes } from "../coordination/routes/coordination.js";
+import { estimateRoutes } from "../coordination/routes/estimates.js";
+import { quotationRoutes } from "../coordination/routes/quotations.js";
 import { boqRoutes } from "../coordination/routes/boq.js";
 import { designChangeRoutes } from "../coordination/routes/design-changes.js";
 import { modelQualityRoutes } from "../coordination/routes/model-quality.js";
@@ -283,6 +285,8 @@ export async function buildApp(input: AppDeps): Promise<FastifyInstance> {
       await modelQualityRoutes(api, deps);
       await designChangeRoutes(api, deps);
       await boqRoutes(api, deps);
+      await estimateRoutes(api, deps);
+      await quotationRoutes(api, deps);
       await docIntelRoutes(api, deps);
       await sheetRoutes(api, deps);
       await docCompareRoutes(api, deps);
