@@ -1,0 +1,13 @@
+.ce-field { display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0; }
+.fe-contract { display:flex;flex-wrap:wrap;align-items:end;gap:12px 28px; }
+.fe-contract label { flex:1 1 320px;max-width:720px; }
+.fe-contract label select { width:100%; }
+.fe-contract strong { display:block;font-size:18px;line-height:32px; }
+.fe-nav { display:flex;flex-wrap:wrap;gap:6px; }
+.fe-nav button { background:var(--surface-2);border-color:transparent; }
+.fe-nav button[aria-pressed=true] { color:var(--primary);border-color:currentColor;background:var(--primary-soft);font-weight:600; }
+@container estimate (max-width:560px){
+  .fe-nav { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fe-nav > :first-child { grid-column:1/-1; }
+  .fe-contract label { flex-basis:100%; }
+}

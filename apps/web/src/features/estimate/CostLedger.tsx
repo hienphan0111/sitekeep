@@ -1,3 +1,5 @@
+import {Link,useSearchParams} from "react-router-dom";
+import {useTranslation} from "react-i18next";
 import {useState} from "react";
 import {ledgerTotals,type CostRecord,type CostSummary,type CostStage,type CostContent} from "@sitekeep/shared";
 import {useLoad} from "../../app/context/project";
@@ -23,13 +25,14 @@ const dateString=()=>{
 export function CostLedger({tools:{id,book,report}}:{tools:Tools}){
   const url="/projects/"+id+"/estimates/ledger";
   const {data,error,reload}=useLoad(()=>get<CostSummary[]>(url),[url]);
-  const [active,select]=useState<string>();
+  const [params]=useSearchParams();
+  const [active,select]=useState<string|undefined>(params.get("record")??undefined);
   const [panel,show]=useState<Panel>();
   const [page,go]=useState(0);
   const [version,refresh]=useState(0);
   if(error)return <p className="ce-warning" role="alert">{error} <button onClick={reload}>{tr("refresh")}</button></p>;
   if(!data)return <p>{tr("loading")}</p>;
-  const selected=active??data[0]?.id;
+  const selected=data.find(r=>r.id===active)?.id??data[0]?.id;
   return <section className="card ce-panel">
     <div className="row wrap ce-tools">
       <h2 className="spacer">{t("ledger")} · {data.length}</h2>
@@ -52,14 +55,15 @@ export function CostLedger({tools:{id,book,report}}:{tools:Tools}){
             </button>)}
           <Pager total={data.length} page={page} set={go} size={10}/>
         </div>
-        {selected&&<Details key={selected+"-"+version} url={url+"/"+selected} entries={data} admin={book.admin} show={show}/>}
+        {selected&&<Details id={id} key={selected+"-"+version} url={url+"/"+selected} entries={data} admin={book.admin} show={show}/>}
       </div>}
     {panel&&<RecordEditor revision={book.revision} url={url} panel={panel} close={()=>show(undefined)}
       saved={r=>{select(r.id);refresh(v=>v+1);if(panel.mode==="new")go(0);reload();}}/>}
   </section>;
 }
 
-function Details({url,entries,admin,show}:{url:string;entries:CostSummary[];admin:boolean;show:(p:Panel)=>void}){
+function Details({id,url,entries,admin,show}:{id:string;url:string;entries:CostSummary[];admin:boolean;show:(p:Panel)=>void}){
+  const {t:ft}=useTranslation("coordination",{keyPrefix:"execution"});
   const {data:r,error,reload}=useLoad(()=>get<CostRecord>(url),[url]);
   if(error)return <p role="alert">{error} <button onClick={reload}>{tr("retry")}</button></p>;
   if(!r)return <p>{tr("loading")}</p>;
@@ -67,7 +71,7 @@ function Details({url,entries,admin,show}:{url:string;entries:CostSummary[];admi
   const groups=new Map(c.scopes.map(g=>[g.id,g.name]));
   if(!totals)return <div className="ce-warning">{t("invalid")}</div>;
   const caption=[state(r),t("record")+" · R"+r.revision,formatDay(c.date),c.party,t("baseRevision")+" #"+r.bookRevision,
-    parent&&t("parent")+" #"+parent.number,r.finalizedBy,r.finalizedAt&&formatDate(r.finalizedAt)].filter(Boolean).join(" · ");
+    parent&&t("parent")+" #"+parent.number,c.executionRevision&&ft("source")+" "+c.executionRevision,r.finalizedBy,r.finalizedAt&&formatDate(r.finalizedAt)].filter(Boolean).join(" · ");
   return <div className="ce-detail" data-testid="ledger-detail">
     <h3>{title(r)}</h3>
     <p className="muted">{caption}</p>
@@ -80,6 +84,8 @@ function Details({url,entries,admin,show}:{url:string;entries:CostSummary[];admi
     <div className="row wrap ce-tools">
       {!r.finalizedAt&&<button data-testid="ledger-edit" onClick={()=>show({mode:"edit",record:r})}>{t("edit")}</button>}
       {!r.finalizedAt&&admin&&<button className="primary" data-testid="ledger-lock" onClick={()=>show({mode:"lock",record:r})}>{t("finish")}</button>}
+      {r.stage==="contract"&&r.finalizedAt&&<Link data-testid="ledger-field" className="btn small"
+        to={"/projects/"+id+"/bim5d/field?contract="+r.id}>{ft("open")}</Link>}
       {r.finalizedAt&&next(r)&&<button className="primary" data-testid="ledger-next" onClick={()=>show({mode:"new",from:r})}>{t("newStage")} · {t(next(r)!)}</button>}
       <Report wide compact title={title(r)} info={caption+" · "+money(r.total)+" đ · "+c.note} headers={columns()}
         rows={c.lines.map(l=>[groups.get(l.group)??"",l.code,l.name,l.unit,l.quantity,l.rate,l.quantity*l.rate])}

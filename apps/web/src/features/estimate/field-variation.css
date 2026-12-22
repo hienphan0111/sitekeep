@@ -1,0 +1,34 @@
+.fv-summary,.fv-entry,.fv-picker,.fv-change,.fv-addition {display:grid;gap:12px;min-width:0;align-items:center}
+.fv-summary,.fv-change,.fv-addition {padding:14px;border-radius:var(--radius-sm);background:var(--surface-2)}
+.fv-summary {grid-template-columns:repeat(3,minmax(0,1fr))}
+.fv-summary > div,.fv-margin,.fv-entries,.fv-amount {display:grid;min-width:0;gap:4px}
+.fv-summary > div > span,.fv-change small {display:block;font-size:12px;color:var(--text-2)}
+.fv-summary strong {font-size:15px;line-height:1.4}
+.fv-util {display:flex;align-items:center;gap:9px;min-width:0;font-size:12px}
+.fv-util progress {min-width:0;flex:1;height:10px;accent-color:var(--primary)}
+.fv-margin.ce-warn progress {accent-color:var(--warn)}
+.fv-entry {grid-template-columns:minmax(0,1fr) minmax(130px,auto) auto;gap:18px;border-top:1px solid var(--border);padding:12px 0}
+.fv-entry > div,.fv-change > div,.fv-picker > * {min-width:0}
+.fv-entry .row {gap:6px;justify-content:flex-end}
+.fv-amount {justify-items:end}
+.fv-status {font-size:12px;color:var(--text-2)}
+.fv-status.draft {color:var(--primary)}
+.fv-status.rejected {color:var(--warn)}
+.fv-picker {grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:end}
+.fv-change {grid-template-columns:minmax(0,1fr) minmax(150px,20%) minmax(150px,20%) auto}
+.fv-text {white-space:pre-wrap;overflow-wrap:anywhere}
+.ce .fv details tbody tr:last-child {background:inherit;font-weight:400;color:inherit}
+@container estimate (max-width:830px) {
+  .fv-entry,.fv-change {grid-template-columns:minmax(0,1fr) minmax(120px,auto);gap:8px}
+  .fv-entry .row,.fv-picker > label:nth-child(2) {grid-column:1 / -1}
+  .fv-entry .row {justify-content:flex-start}
+  .fv-picker {grid-template-columns:minmax(0,1fr) auto}
+  .fv-picker button {grid-column:2;grid-row:1}
+}
+@container estimate (max-width:600px) {
+  .fv-summary,.fv-change,.fv-entry,.fv-picker {grid-template-columns:minmax(0,1fr)}
+  .fv-summary,.fv-change,.fv-addition {padding:10px}
+  .fv-entry .row button {flex:1 1 auto}
+  .fv-amount {display:flex;justify-content:space-between;flex-wrap:wrap}
+  .fv-picker button {grid-column:auto;grid-row:auto}
+}

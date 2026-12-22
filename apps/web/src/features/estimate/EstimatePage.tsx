@@ -3,6 +3,7 @@ import {useTranslation} from "react-i18next";
 import {NormLibrary} from "./NormLibrary";
 import {SupplierPanel} from "./SupplierPanel";
 import {FormulaExport} from "./FormulaExport";
+import {FieldPage} from "./FieldPage";
 import {CostLedger} from "./CostLedger";
 import {tr,costLabel} from "./labels";
 import {useMemo,useState} from "react";
@@ -22,8 +23,8 @@ import "./estimate.css";
 type Panel={tab:"upload";q?:Quote}|{tab:"price";price?:InputPrice;kind?:CostKind}|{tab:"work";work?:EstimateWork;group?:string}|{tab:"group";group?:EstimateGroup}|{tab:"editors"};
 
 export function EstimatePage(){
-  useTranslation("coordination");
-  const tabs={prices:tr("inputs"),quotes:tr("quotes"),suppliers:costLabel("vendors"),norms:costLabel("norms"),rates:tr("unitRates"),resources:tr("resources"),budget:tr("sectionEstimates"),ledger:costLabel("ledger"),boq:tr("ifcQuantities")};
+  const {t}=useTranslation("coordination",{keyPrefix:"execution"});
+  const tabs={prices:tr("inputs"),quotes:tr("quotes"),suppliers:costLabel("vendors"),norms:costLabel("norms"),rates:tr("unitRates"),resources:tr("resources"),budget:tr("sectionEstimates"),ledger:costLabel("ledger"),field:t("field"),boq:tr("ifcQuantities")};
   const {id}=useProject();
   const {section="prices"}=useParams();
   const root="/projects/"+id+"/bim5d";
@@ -34,7 +35,7 @@ export function EstimatePage(){
     <nav className="ce-tabs" aria-label={tr("estimate")}>
       {Object.entries(tabs).map(([k,label])=><NavLink key={k} end to={k==="prices"?root:root+"/"+k}>{label}</NavLink>)}
     </nav>
-    {section==="boq"?<BoqPage key={id}/>:<ProjectCosts section={section} key={id}/>}
+    {section==="field"?<FieldPage id={id} key={id}/>:section==="boq"?<BoqPage key={id}/>:<ProjectCosts section={section} key={id}/>}
   </div>;
 }
 

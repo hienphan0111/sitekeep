@@ -13,6 +13,7 @@ Mở **BIM 5D** trên thanh bên của dự án. Người quản trị dự án 
 | Tổng hợp vật tư | Kiểm tra tổng lượng tài nguyên và giá hiện trường. |
 | Dự toán hạng mục | Kiểm tra chi phí trực tiếp, hệ số và thuế. Dùng [Excel có công thức](NNI_LINKED_EXCEL.vi.md) để thử phương án ngoài phần mềm. |
 | Hồ sơ chi phí | Lưu số liệu tại thời điểm lập, so sánh với hồ sơ trước, xuất Excel hoặc in từng hồ sơ. |
+| [Thi công](NNI_EXECUTION.vi.md) | Theo dõi hợp đồng đã chốt, phát sinh, nghiệm thu, thanh toán, ngân sách và đối chiếu 4D–5D. |
 | [Khối lượng IFC](NNI_BOQ.vi.md) | Chọn **Đơn giá và ánh xạ IFC → Lấy từ dự toán → Gợi ý mã theo cấu kiện Revit / IFC**. Kiểm tra đơn vị và xác nhận mã cho từng GlobalId trước khi lưu. Cần IFC đã lập chỉ mục. |
 
 ## Tính giá ca máy
@@ -42,7 +43,7 @@ Với Excel tương thích, phần mềm đối chiếu liên kết từ **Giá 
 
 Ví dụ minh họa, hai công tác cùng mã có thể thuộc hai hạng mục khác nhau. Khi sửa giá, đối chiếu cả tên hạng mục và đơn vị. Thay nhà cung cấp chỉ cập nhật các dòng đã chọn trong bảng dự toán, không sửa hồ sơ đã lưu hoặc đơn giá đã chuyển sang IFC.
 
-Hồ sơ theo dõi giá trị trong phạm vi các dòng của dự toán gốc. Để bổ sung công tác mới hoặc thay hệ số, cần lập phương án dự toán mới. Chốt lưu người thực hiện và thời điểm trong ứng dụng. Chức năng này chưa có ký số, phụ lục phát sinh hoặc theo dõi thanh toán theo đợt.
+Hồ sơ theo dõi giá trị trong phạm vi các dòng của dự toán gốc. Để bổ sung công tác mới hoặc thay hệ số, cần lập phương án dự toán mới. Chốt lưu người thực hiện và thời điểm trong ứng dụng. Vào [Thi công](NNI_EXECUTION.vi.md) để ghi nhận phát sinh, nghiệm thu và thanh toán theo đợt. Chức năng chốt chưa bao gồm ký số.
 
 ## Nâng cấp nội bộ
 
