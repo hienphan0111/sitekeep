@@ -346,6 +346,11 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
         expect(preview.preview.evidence).toEqual([{ref:1,snippet:"Beam height 3500 mm"}]);
         const confirmed = { ...input, confirmation: preview.confirmation };
         expect((await admin.post(url, {...confirmed,provider:"claude"})).body.state).toBe("preview");
+        const draft = {...confirmed,task:"report",keywords:"Beam; height",previous:["Context user@example.org"]};
+        const renewed = (await admin.post(url,draft)).body;
+        expect(renewed.state).toBe("preview");
+        expect(renewed.preview.previous.join("")).not.toContain("user@example.org");
+        expect((await admin.post(url,{...draft,previous:["Changed"],confirmation:renewed.confirmation})).body.state).toBe("preview");
         expect((await admin.post(url, {...confirmed,question:"Beam"})).body.state).toBe("preview");
         expect((await designer.post(url, confirmed)).body.state).toBe("blocked");
         await admin.post(url, {...confirmed,provider:"keyword"});
@@ -417,6 +422,24 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
       expect(detail.status).toBe("completed");
       expect(JSON.stringify(detail)).toContain("Cao độ +3.600");
       expect(detail.files[0].fileVersionId).toBe(versionId);
+      for (const code of ["MA","MS","IR"]) {
+        const created = await contractor.post(P()+"/reviews", {
+          templateId: select(code).id, versionIds:[versionId], name: code+" · DA01", note:"Tầng 03",
+        });
+        expect(created.status, JSON.stringify(created.body)).toBe(200);
+        const route = P()+"/reviews/"+created.body.id;
+        const submit = (actor:Api) => actor.post(route+"/submit", {
+          files:[{reviewFileId:created.body.files[0].id, outcome:"approved", comment:code+" OK"}],
+        });
+        expect((await submit(client)).status).toBeGreaterThanOrEqual(400);
+        expect((await submit(consultant)).status).toBe(200);
+        expect((await submit(designer)).status).toBeGreaterThanOrEqual(400);
+        expect((await submit(client)).status).toBe(200);
+        const saved = (await contractor.get(route)).body;
+        expect(saved).toMatchObject({status:"completed",note:"Tầng 03"});
+        expect(saved.files[0].fileVersionId).toBe(versionId);
+        expect(saved.marks).toHaveLength(2);
+      }
     });
   }
 

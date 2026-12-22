@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, not, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { getAiMode, getProjectAiPolicy } from "../../ai/settings.js";
+import { tasks, searchClauses } from "./synthesis.js";
 import { consultCli, personalCli, providerStatus } from "./cli-access.js";
 import { localAnswer, questionTerms } from "./assistant.js";
 import type { FastifyInstance } from "fastify";
@@ -126,22 +127,30 @@ export async function searchRoutes(api: FastifyInstance, { db, jobs }: AppDeps) 
 
   api.post<{ Params: { pid: string } }>("/projects/:pid/document-assistant", async (req, reply) => {
     const access = await projectAccess(db, req.params.pid, req.user!);
-    const { question, provider, confirmation } = z.object({
+    const { question, provider, confirmation, task, keywords, previous } = z.object({
+      task: z.enum(tasks).optional(),
+      keywords: z.string().trim().max(120).optional(),
+      previous: z.array(z.string().trim().min(2).max(160)).max(2).default([]),
       question: z.string().trim().min(2).max(160),
       provider: z.enum(["keyword", "ollama", "codex", "claude"]).optional(),
       confirmation: z.string().max(96).optional(),
     }).parse(req.body);
-    const q = questionTerms(question);
+    const context = task && (provider==="codex" || provider==="claude") ? { task, previous } : undefined;
+    const clauses = context ? searchClauses(keywords || question) : [questionTerms(question)].filter(Boolean);
     reply.header("Cache-Control", "private, no-store");
-    if (!q) return { answer: null, sources: [], truncated: false };
-    const hits = await runDocSearch(db, access, { q, limit: 6, content: true });
+    if (!clauses.length) return { answer: null, sources: [], truncated: false };
+    // Interleave hits so a broad first query cannot crowd out BEP/EIR excerpts.
+    const groups = await Promise.all(clauses.map(q=>runDocSearch(db, access, {q, limit:6, content:true})));
+    const ranked = Array.from({length:6},(_,i)=>groups.flatMap(g=>g.results[i] ? [g.results[i]!] : [])).flat();
+    const unique = ranked.filter((h,i)=>ranked.findIndex(x=>x.id===h.id && x.snippet===h.snippet)===i);
+    const hits = {results:unique.slice(0,6),truncated:unique.length>6 || groups.some(g=>g.truncated)};
     const sources = hits.results.map(hit => ({
       id: hit.id, name: hit.name, version: hit.currentVersion, folder: hit.folderPath, page: hit.page, snippet: hit.snippet,
     }));
     const result = { answer: null, sources, truncated: hits.truncated };
     if (provider === "keyword") return result;
     if (provider === "codex" || provider === "claude") {
-      return { ...result, ...await consultCli(db, req, access, provider, question, hits.results, confirmation) };
+      return { ...result, ...await consultCli(db, req, access, provider, question, hits.results, confirmation, context) };
     }
     const model = process.env.NNI_OLLAMA_MODEL?.trim();
     const enabled = model && sources.length && await getAiMode(db) !== "off" && (await getProjectAiPolicy(db, access.project.id)).enabled;

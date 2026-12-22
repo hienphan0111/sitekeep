@@ -10,6 +10,7 @@ import { outboundCall } from "../../privacy/outbound.js";
 import { projectPeople } from "../../privacy/people.js";
 import { Redactor } from "../../privacy/redact.js";
 import { connectionDisabled, loadPrivacyState, privacyState } from "../../privacy/settings.js";
+import type { Context } from "./synthesis.js";
 import { cliAnswer, cliStatus, cliProviders, type Cli } from "./cli.js";
 
 const previewKey = randomBytes(32);
@@ -37,12 +38,13 @@ export async function providerStatus(provider: Cli, allowed: boolean) {
 }
 
 export async function consultCli(db: Db, req: FastifyRequest, access: ProjectAccess, provider: Cli,
-  question: string, hits: SearchHitDto[], confirmation?: string) {
+  question: string, hits: SearchHitDto[], confirmation?: string, options?: Context) {
   if (!await personalCli(db, req, access) || connectionDisabled(connection(provider))) return { state: "blocked" };
   const projectId = access.project.id;
   const tree = await FolderTree.load(db, projectId);
   const mask = new Redactor(privacyState().settings.redactNames ? await projectPeople(db, projectId) : []);
   const prompt = mask.redact(question);
+  const context = options && { task: options.task, previous: options.previous.map(q=>mask.redact(q)) };
   const evidence = hits.flatMap((hit, i) => {
     const { folderId, snippet } = hit;
     if (!snippet?.trim() || !tree.byId.has(folderId) ||
@@ -52,17 +54,17 @@ export async function consultCli(db: Db, req: FastifyRequest, access: ProjectAcc
   if (!evidence.length) return { state: "noEvidence" };
   // Recompute against current access, contents and redactions on every request.
   const sign = (time: number) => time + "." + createHmac("sha256", previewKey)
-    .update(JSON.stringify([time, projectId, access.user.token?.id, provider, question, prompt, evidence])).digest("hex");
+    .update(JSON.stringify([time, projectId, access.user.token?.id, provider, question, prompt, evidence, context, hits.map(h=>[h.id,h.currentVersion])])).digest("hex");
   const time = Number(confirmation?.split(".")[0]);
   const now = Date.now();
   if (!time || time > now || now - time > 600000 || confirmation !== sign(time)) {
-    return { state: "preview", confirmation: sign(now), preview: { question: prompt, evidence } };
+    return { state: "preview", confirmation: sign(now), preview: { question: prompt, evidence, previous:context?.previous } };
   }
   try {
     const answer = await outboundCall("yapay_zeka:nni-" + provider, cliProviders[provider].url, {
       connection: `ai:${cliProviders[provider].id}`, external: true, projectId, userId: access.user.id,
       details: { provider, excerpts: evidence.length, redactions: mask.counts },
-    }, () => cliAnswer(provider, prompt, evidence));
+    }, () => context ? cliAnswer(provider,prompt,evidence,context) : cliAnswer(provider, prompt, evidence));
     return { state: answer ? "answered" : "noMatch", answer };
   } catch {
     return { state: "failed" };

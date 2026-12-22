@@ -1,3 +1,4 @@
+import { compose, synthesis, pointSchema, type Context } from "./synthesis.js";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -124,7 +125,7 @@ async function checkStatus(cli: Cli): Promise<CliStatus> {
 }
 
 let inUse = false;
-export async function cliAnswer(cli: Cli, question: string, evidence: Evidence[]) {
+export async function cliAnswer(cli: Cli, question: string, evidence: Evidence[], context?: Context) {
   const bin = executable(cli);
   if (!bin || !evidence.length || inUse) throw new Error("cli_unavailable");
   inUse = true;
@@ -132,11 +133,12 @@ export async function cliAnswer(cli: Cli, question: string, evidence: Evidence[]
     return await isolated(async cwd => {
       if (!(await authenticated(cli, bin, cwd))) throw new Error("cli_login");
       if (cli === "codex") {
-        const schema = {type:"object",properties:{ref:{type:"integer"}},required:["ref"],additionalProperties:false};
+        const schema = context ? pointSchema : {type:"object",properties:{ref:{type:"integer"}},required:["ref"],additionalProperties:false};
         await writeFile(join(cwd, "answer.json"), JSON.stringify(schema));
       }
-      const text = await run(bin, cwd, cliArgs(cli), buildPrompt(question, evidence));
-      const answer = parseAnswer(text, evidence);
+      const prompt = context ? compose(context.task,question,evidence,context.previous) : buildPrompt(question,evidence);
+      const text = await run(bin, cwd, cliArgs(cli), prompt);
+      const answer = context ? synthesis(text,evidence) : parseAnswer(text,evidence);
       if (answer === undefined) throw new Error("cli_response");
       return answer;
     });
