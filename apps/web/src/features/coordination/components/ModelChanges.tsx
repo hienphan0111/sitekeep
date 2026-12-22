@@ -10,6 +10,7 @@ import { api, type ModelVersion } from "../../../shared/api/api";
 import { ApiError, get } from "../../../shared/api/client";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { Report } from "../../nni/ReportActions";
+import { CreateDesignRequest } from "./DesignRequests";
 import { Analysis } from "./CenterActions";
 import { coverage, kinds, measurements, matchesChange, metrics, modelPairs, reasons, viewerLink, type Metric } from "../model-impact";
 import "./model-changes.css";
@@ -169,7 +170,8 @@ function Results({data,path}:{data:ModelImpactDto;path:string}) {
   return <>
     <div className="row wrap impact-toolbar">
       <div className="spacer"><h2>{stamp}</h2><span className="muted">{from.fileName} · {t("impact.unchanged")} {data.unchanged}</span></div>
-      <Link className="btn primary" to={link()!} data-testid="impact-3d">{t("impact.overlay")}</Link>
+      {rows.some(r=>!r.ambiguous) && <CreateDesignRequest data={data}/>}
+      <Link className="btn" to={link()!} data-testid="impact-3d">{t("impact.overlay")}</Link>
       <button aria-expanded={ai} onClick={()=>setAi(!ai)}>{t("impact.ai")}</button>
       <Report title={title} wide compact
         info={[from.fileName+" · "+t("impact.unchanged")+" "+data.unchanged,t("impact.basis"),warning].filter(Boolean).join("\n")}

@@ -35,7 +35,7 @@ export function matchesChange(r:ModelImpactRow,kind:typeof kinds[number],reason:
   return !term || [r.name,r.ifcClass,r.guid,...r.changes.map(c=>c.prop)].some(s=>s?.toLowerCase().includes(term));
 }
 
-export function viewerLink(pid:string,from:string,to:string,row?:ModelImpactRow) {
+export function viewerLink(pid:string,from:string,to:string,row?:Pick<ModelImpactRow,"guid"|"kind"> & {ambiguous?:boolean}) {
   if (row?.ambiguous) return null;
   const query=new URLSearchParams({v:to+","+from,cmp:from+","+to,ghost:"1"});
   if (row) {
