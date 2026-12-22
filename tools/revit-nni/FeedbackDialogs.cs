@@ -23,9 +23,16 @@ internal sealed class NoticeDialog : Dialog {
 }
 
 internal sealed class ReceiptDialog : Dialog {
-    public ReceiptDialog(string destination,string[] files)
-        :base($"Đã gửi {files.Length} tệp",destination,"Đóng",singleAction:true) {
+    public ReceiptDialog(string destination,ReviewFile[] files)
+        :base($"Đã gửi {files.Length} tệp",destination,"Trình duyệt ngay") {
         ListArea(new F.ListBox(),"Phiên bản đã nhận",9).Items.AddRange(files);
+        Next.Enabled=ReviewFile.Confirmed(files);
+        Label(Next.Enabled
+            ? "Bạn có thể lập phiếu cho các phiên bản trên. Phiếu chỉ được gửi sau khi bạn xác nhận."
+            : "Thiếu hoặc trùng mã phiên bản. Hãy kiểm tra hồ sơ trên CDE và cập nhật máy chủ trước lần xuất tiếp theo.");
+        var close=(F.Button)CancelButton!;
+        close.Text="Đóng";
+        ActiveControl=close;
     }
 }
 

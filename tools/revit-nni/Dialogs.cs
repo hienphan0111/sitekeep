@@ -90,7 +90,7 @@ internal sealed class Session : IDisposable {
         }
     }
 
-    public int Upload(string file,string name,Codes codes,string expected) {
+    public ReviewFile Upload(string file,string name,Codes codes,string expected) {
         var url=new Uri(Origin,"/api/v1/projects"+Prefix+"/folders/"+Folder.Id+"/files");
         return Dialog.Wait("Đang gửi tệp",async ct=>{
             using var stream=File.OpenRead(file);

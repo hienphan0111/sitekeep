@@ -13,8 +13,12 @@ internal static class Program {
         var workflows=new[]{new Item{name="[RFI] Yêu cầu thông tin"}};
         var files=Enumerable.Range(1,35).Select(n=>new Item{
             name=$"DA01-TK-ZZ-01-M3-A-{n:0000}.ifc",currentVersion=n,
-            latest=new Item{version=n,suitabilityCode="S0",revisionCode="P01.01",sha256=new string('a',64)}
+            latest=new Item{id=Guid.NewGuid().ToString(),version=n,suitabilityCode="S0",revisionCode="P01.01",sha256=new string('a',64)}
         }).ToArray();
+        var listed=files.Select(ReviewFile.Listed).ToArray();
+        var codes=new Codes("S0","P01.01");
+        var batch=new[]{"M3-A-0001.ifc","M3-A-0001.rvt","DR-A-0003.pdf","DR-S-0004.dwg"}
+            .Select(ext=>ReviewFile.Uploaded(new Item{name="DA01-TK-ZZ-01-"+ext,version=1,versionId=Guid.NewGuid().ToString()},codes)).ToArray();
         var versions=files.Select(f=>f.name+" · V"+f.currentVersion).ToArray();
         var path=Destination+" / "+new string('M',130);
         var address="http://127.0.0.1:18787";
@@ -48,7 +52,18 @@ internal static class Program {
                             sync.Fit(bounds,dpi);
                             Inspect(form);
                         }
+                        if(form is ReceiptDialog receipt && (receipt.Next.Enabled!=(id=="receipt") ||
+                            receipt.Next.Focused || ((Button)receipt.CancelButton!).DialogResult!=DialogResult.Cancel))
+                            throw new Exception("Unsafe review action");
                         if(form is ReviewDialog review) {
+                            if(id=="batch") {
+                                if(!review.Selection.SequenceEqual(batch) || !review.Next.Enabled)throw new Exception("Lost batch");
+                                review.Files.SetItemChecked(1,false);
+                                if(!ReviewFile.Ids(review.Selection).SequenceEqual(ReviewFile.Ids([batch[0],batch[2],batch[3]])))
+                                    throw new Exception("Incorrect subset");
+                                review.Subject.Clear();
+                                if(review.Next.Enabled)throw new Exception("Missing subject");
+                            }
                             if(review.Status.Enabled) throw new Exception("Unexpected destination");
                             review.Target.Checked=true;
                             if(!review.Status.Enabled) throw new Exception("Missing destination");
@@ -75,23 +90,40 @@ internal static class Program {
                 Verify("folder",folder);
                 Verify("sync",new SyncDialog(Destination,files));
                 Verify("revision",new RevisionDialog(2,"D:\\DA01\\"+Code+".ifc","S0","P01.02"));
-                var review=new ReviewDialog(Destination,workflows,files);
+                var review=new ReviewDialog(Destination,workflows,listed);
+                if(review.Selection.Length!=0)throw new Exception("Manual review preselected");
                 review.Subject.Text="Xác nhận cao độ ống gió";
                 review.Files.SetItemChecked(0,true);
                 Verify("review",review);
-                Verify("review-preview",new ReviewPreviewDialog(Destination,"Xác nhận cao độ ống gió","[RFI] Yêu cầu thông tin","Theo quy trình",files.Take(2).ToArray()));
+                var direct=new ReviewDialog(Destination,workflows,batch,true);
+                direct.Subject.Text="Xác nhận cao độ ống gió";
+                Verify("batch",direct);
+                Verify("review-preview",new ReviewPreviewDialog(Destination,"Xác nhận cao độ ống gió","[RFI] Yêu cầu thông tin","Theo quy trình",batch));
                 Verify("assistant",new AssistantDialog("DA01 · Dự án mẫu"));
                 Verify("publish",new PublishPreviewDialog(Destination,versions,false));
                 Verify("verified",new PublishPreviewDialog(path,versions,true));
                 Verify("notice",new NoticeDialog("Đã tạo phiếu xét duyệt.",false));
                 Verify("error",new NoticeDialog("Máy chủ từ chối kết nối tại http://127.0.0.1:8787. Kiểm tra cổng 8787 và dịch vụ NNI-CDE đã chạy chưa.",true));
                 Verify("multiline",new NoticeDialog(string.Join("\n",versions),true));
-                Verify("receipt",new ReceiptDialog(Destination,versions));
+                Verify("receipt",new ReceiptDialog(Destination,batch));
+                Verify("legacy",new ReceiptDialog(Destination,[ReviewFile.Uploaded(new Item{name=Code+".ifc",version=1},codes)]));
                 Verify("progress",new ProgressDialog("Đang gửi tệp",Code+".rvt"));
                 Verify("waiting",new ProgressDialog("Nạp thư mục"));
                 Console.WriteLine($"{dpi} DPI / {bounds.Size} · {scenarios} checks");
             }
         }
+        var many=Enumerable.Range(1,501).Select(n=>ReviewFile.Uploaded(new Item{
+            name=$"Sheet-{n}.pdf",version=1,versionId=Guid.NewGuid().ToString()},codes)).ToArray();
+        using var large=new ReviewDialog(Destination,workflows,many,true);
+        large.Subject.Text="Thử giới hạn";
+        if(large.Selection.Length!=0 || large.Next.Enabled)throw new Exception("Large batch must require a selection");
+        for(int i=0;i<500;i++)large.Files.SetItemChecked(i,true);
+        if(!large.Next.Enabled || ReviewFile.Ids(large.Selection).Length!=500)throw new Exception("Rejected 500 files");
+        large.Files.SetItemChecked(500,true);
+        if(large.Next.Enabled)throw new Exception("Accepted 501 files");
+        large.Files.SetItemChecked(0,false);
+        if(!large.Next.Enabled)throw new Exception("Failed to update selection");
+        Console.WriteLine("Review selection limit passed.");
         TestProgress();
     }
 

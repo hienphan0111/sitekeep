@@ -33,12 +33,22 @@ internal sealed class ReviewDialog : Dialog {
     public readonly F.CheckedListBox Files;
     public readonly F.CheckBox Target;
 
-    public ReviewDialog(string destination,Item[] flows,Item[] files)
-        :base("Gửi xét duyệt",destination,"Xem trước phiếu") {
+    public ReviewFile[] Selection => Files.CheckedItems.Cast<ReviewFile>().ToArray();
+
+    public ReviewDialog(string destination,Item[] flows,ReviewFile[] files,bool fromUpload=false)
+        :base(fromUpload?"Trình duyệt ngay":"Gửi xét duyệt",destination,"Xem trước phiếu") {
         Flow=Choice(flows,"Quy trình");
         Subject=Field("Tên phiếu","");
-        Files=ListArea(new F.CheckedListBox{CheckOnClick=true},"Tệp xét duyệt");
-        Files.Items.AddRange(files);
+        var caption=fromUpload ? "Phiên bản vừa gửi · Bỏ chọn tệp không cần duyệt" : "Tệp xét duyệt";
+        if(files.Length>500)caption=fromUpload ? "Phiên bản vừa gửi · Chọn tối đa 500 tệp" : "Chọn tối đa 500 tệp";
+        Files=ListArea(new F.CheckedListBox{CheckOnClick=true},caption);
+        foreach(var file in files)Files.Items.Add(file,fromUpload && files.Length<=500);
+        void ValidateSelection(int count) =>
+            Next.Enabled=count is >0 and <=500 && !string.IsNullOrWhiteSpace(Subject.Text);
+        Subject.TextChanged+=(_,_)=>ValidateSelection(Files.CheckedItems.Count);
+        Files.ItemCheck+=(_,e)=>ValidateSelection(Files.CheckedItems.Count+
+            (e.NewValue==F.CheckState.Checked?1:0)-(e.CurrentValue==F.CheckState.Checked?1:0));
+        ValidateSelection(Files.CheckedItems.Count);
         Target=Options("Chọn thư mục nhận sau khi duyệt")[0];
         Status=Field("Mục đích sử dụng ở đích","");
         Status.Enabled=false;
@@ -47,10 +57,10 @@ internal sealed class ReviewDialog : Dialog {
 }
 
 internal sealed class ReviewPreviewDialog : Dialog {
-    public ReviewPreviewDialog(string destination,string subject,string flow,string target,Item[] chosen)
+    public ReviewPreviewDialog(string destination,string subject,string flow,string target,ReviewFile[] chosen)
         :base("Xác nhận gửi xét duyệt",destination,"Gửi xét duyệt") {
         Label(flow+" · "+subject+"\nThư mục nhận · "+target);
-        ListArea(new F.ListBox(),"Phiên bản xét duyệt").Items.AddRange(chosen);
+        ListArea(new F.ListBox(),$"Phiên bản xét duyệt · {chosen.Length} tệp").Items.AddRange(chosen);
     }
 }
 

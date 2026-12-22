@@ -115,7 +115,7 @@ internal static class Publish {
         preview.Ask();
         if(checkOnly)return;
         var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"nni-publish-"+Guid.NewGuid().ToString("N")));
-        var completed=new List<string>();
+        var completed=new List<ReviewFile>();
         bool sending=false;
         string current="";
         try {
@@ -130,8 +130,7 @@ internal static class Publish {
                 current=item.Name;
                 if(pinned?.latest?.sha256!=null && SavedFile.Digest(item.Prepared!)==pinned.latest.sha256.ToLowerInvariant())
                     throw new InvalidDataException("Nội dung trùng phiên bản hiện tại. Không tạo phiên bản mới.");
-                var v=s.Upload(item.Prepared!,item.Name,codes,item.Expected);
-                completed.Add(item.Name+"  ·  V"+v);
+                completed.Add(s.Upload(item.Prepared!,item.Name,codes,item.Expected));
             }
         } catch(Exception ex) {
             var detail=ex is OperationCanceledException ?
@@ -144,7 +143,16 @@ internal static class Publish {
             try {dir.Delete(true);}
             catch(Exception e) when(e is IOException or UnauthorizedAccessException){Dialog.Error("Cần dọn thư mục tạm · "+dir.FullName);}
         }
-        using var receipt=new ReceiptDialog(s.Destination,completed.ToArray());
-        receipt.ShowDialog();
+        var batch=completed.ToArray();
+        using var receipt=new ReceiptDialog(s.Destination,batch);
+        if(receipt.ShowDialog()!=F.DialogResult.OK || !ReviewFile.Confirmed(batch))return;
+        try {
+            Workflows.SubmitUploaded(s,batch);
+        } catch(OperationCanceledException) {
+            // The upload succeeded. Cancelling the optional review leaves it intact.
+        } catch(Exception ex) {
+            var detail=ex is InvalidDataException or ArgumentException ? ex.Message : "Kiểm tra kết nối và quyền xét duyệt.";
+            Dialog.Error($"Đã lưu {batch.Length} tệp trên CDE. Không cần tải lại.\n{detail}");
+        }
     }
 }

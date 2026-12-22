@@ -51,6 +51,8 @@ internal sealed class Item {
     [DataMember] public string? state { get; set; }
     [DataMember] public string? code { get; set; }
     [DataMember] public string? standard { get; set; }
+    [DataMember] public string? versionId { get; set; }
+    [DataMember] public string? fileVersionId { get; set; }
     [DataMember] public string? sha256 { get; set; }
     [DataMember] public string? revisionCode { get; set; }
     [DataMember] public string? suitabilityCode { get; set; }
@@ -92,10 +94,53 @@ internal sealed class Validation {
     [DataMember] public Codes codes = null!;
 }
 
+// A snapshot for both preview and submission. Never resolve the folder's latest
+// version again after the user has picked a file or received an upload receipt.
+internal sealed class ReviewFile {
+    public readonly int Version;
+    private readonly string label;
+    private readonly Guid versionId;
+
+    private ReviewFile(string? name,int version,string? id,string? revision,string? status) {
+        Version=version;
+        label=$"{name}   ·   V{version}   {revision}   {status}".TrimEnd();
+        Guid.TryParseExact(id,"D",out versionId);
+    }
+
+    public static ReviewFile Listed(Item file) => new(file.name,file.currentVersion,
+        file.latest?.id,file.latest?.revisionCode,file.latest?.suitabilityCode);
+
+    public static ReviewFile Uploaded(Item result,Codes? codes) => new(result.name,result.version,
+        result.versionId,codes?.revisionCode,codes?.suitabilityCode);
+
+    public static bool Confirmed(ReviewFile[] files) => files.Length>0 &&
+        files.All(f=>f.versionId!=Guid.Empty && f.Version>0) &&
+        files.Select(f=>f.versionId).Distinct().Count()==files.Length;
+
+    public static string[] Ids(ReviewFile[] files) {
+        if(files.Length>500 || !Confirmed(files))
+            throw new InvalidDataException("Chọn từ 1 đến 500 phiên bản có mã định danh riêng.");
+        return files.Select(f=>f.versionId.ToString("D")).ToArray();
+    }
+
+    public override string ToString() => label;
+}
+
 [DataContract]
 internal sealed class Review {
     [DataMember] public string templateId = "", name = "";
     [DataMember] public string[] versionIds = [];
+
+    // The preview and the saved review expose the same IDs under different keys.
+    public bool Matches(Item result,bool preview) {
+        if(result.files==null || result.files.Length!=versionIds.Length)return false;
+        var expected=new HashSet<string>(versionIds,StringComparer.OrdinalIgnoreCase);
+        foreach(var row in result.files) {
+            var id=preview ? row.versionId : row.fileVersionId;
+            if(id==null || !expected.Remove(id))return false;
+        }
+        return expected.Count==0;
+    }
     [DataMember(EmitDefaultValue=false)] public string? targetFolderId { get; set; }
     [DataMember(EmitDefaultValue=false)] public string? targetSuitability { get; set; }
 }

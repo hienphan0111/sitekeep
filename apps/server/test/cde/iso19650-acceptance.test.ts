@@ -246,6 +246,7 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
     expect(ok.status, JSON.stringify(ok.body)).toBe(200);
     doc1 = ok.body.results[0].fileId;
     const { file, version } = await latest(doc1);
+    expect(ok.body.results[0]).toMatchObject({ versionId: version.id, version: version.version });
     expect(version).toMatchObject({ suitabilityCode: "S0", revisionCode: "P01.01" });
     expect(file.documentCode).toBe("ACC-TSR-ZZ-01-DR-A-0001");
   });

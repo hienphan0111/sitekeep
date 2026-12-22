@@ -103,7 +103,7 @@ internal static class Transfer {
         Request<T>(http,new Uri(server,"/api/v1/projects"+path),key,
             body == null ? null : new StringContent(Json.Write(body),Encoding.UTF8,"application/json"),ct);
 
-    public static async Task<int> Send(HttpClient http, Uri target, string key, string name, Stream file,
+    public static async Task<ReviewFile> Send(HttpClient http, Uri target, string key, string name, Stream file,
         CancellationToken token=default, Codes? codes=null, string? expected=null) {
         using var data = new MultipartFormDataContent();
         data.Add(new StringContent("NNI-CDE · Revit Publisher"),"comment");
@@ -115,8 +115,8 @@ internal static class Transfer {
         data.Add(new StreamContent(file),"file",name);
         var response = await Request<Item>(http,target,key,data,token).ConfigureAwait(false);
         var saved = response.results?.SingleOrDefault();
-        if (saved == null || !saved.ok || saved.version<1)
+        if (saved == null || !saved.ok || saved.name!=name || saved.version<1)
             throw new InvalidDataException("NNI-CDE không xác nhận phiên bản. Kiểm tra trên máy chủ trước khi gửi lại.");
-        return saved.version;
+        return ReviewFile.Uploaded(saved,codes);
     }
 }

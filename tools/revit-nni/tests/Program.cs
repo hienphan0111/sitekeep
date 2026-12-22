@@ -115,9 +115,25 @@ Console.WriteLine("Network and access errors distinguished.");
 var handler = new Capture();
 using var client = new HttpClient(handler);
 using var file = new MemoryStream(Encoding.UTF8.GetBytes("ISO-10303-21;"));
-Check(await Transfer.Send(client, target, "test-key", "A.ifc", file) == 3);
+var legacy = await Transfer.Send(client, target, "test-key", "A.ifc", file);
+Check(legacy.Version == 3 && !ReviewFile.Confirmed([legacy]));
+var pin = Guid.NewGuid().ToString();
+handler.VersionId = pin;
 handler.Codes = true;
-Check(await Transfer.Send(client,target,"test-key","A.ifc",new MemoryStream([1]),default,new Codes("S0","P01.01"),"new") == 3);
+var uploaded = await Transfer.Send(client,target,"test-key","A.ifc",new MemoryStream([1]),default,new Codes("S0","P01.01"),"new");
+Check(uploaded.Version==3 && ReviewFile.Ids([uploaded]).Single()==pin);
+Check(!ReviewFile.Confirmed([uploaded,legacy]) && !ReviewFile.Confirmed([uploaded,uploaded]));
+foreach(var bad in new[]{"bad",Guid.Empty.ToString()}) {
+    handler.VersionId=bad;
+    var invalid=await Transfer.Send(client,target,"test-key","A.ifc",new MemoryStream([1]),default,new Codes("S0","P01.01"),"new");
+    try { ReviewFile.Ids([uploaded,invalid]); throw new Exception("Invalid version accepted"); }
+    catch (InvalidDataException) {}
+}
+var checkReview = new Review {versionIds=[pin]};
+Check(checkReview.Matches(new Item{files=[new Item{versionId=pin}]},preview:true));
+Check(!checkReview.Matches(new Item{files=[new Item{versionId=Guid.NewGuid().ToString()}]},preview:true));
+Check(!checkReview.Matches(new Item{files=[]},preview:false));
+Check(!checkReview.Matches(new Item{files=[new Item{fileVersionId=pin},new Item{fileVersionId=pin}]},preview:false));
 handler.Codes = false;
 handler.Ok = false;
 try {
@@ -129,11 +145,11 @@ if (args.Length == 2) {
     var key = Console.ReadLine() ?? throw new Exception();
     using var http = Transfer.Client();
     using var model = File.OpenRead(args[1]);
-    Console.WriteLine("Uploaded V" + await Transfer.Send(http, Transfer.Endpoint(args[0]), key, Path.GetFileName(args[1]), model));
+    Console.WriteLine("Uploaded " + await Transfer.Send(http, Transfer.Endpoint(args[0]), key, Path.GetFileName(args[1]), model));
 }
 
 // Run only against a disposable fixture project. The token is supplied on stdin.
-if (args.Length == 3 && args[0]=="--fixture") {
+if (args.Length >= 3 && args[0]=="--fixture") {
     var uri = new Uri(args[1]);
     Check(uri.IsLoopback);
     var origin = Transfer.Server(uri.GetLeftPart(UriPartial.Authority));
@@ -146,32 +162,43 @@ if (args.Length == 3 && args[0]=="--fixture") {
     var listing = root + "/folders/" + folder + "/contents";
     var before = await Transfer.Api<Item>(http,origin,key,listing,default);
     Check(before.folder!.canUpload && Guid.TryParse(project.rootFolderId,out _));
-    var name = Path.GetFileName(args[2]);
-    var input = new Validation { folderId=folder, names=[name], codes=new Codes("S0","P01.01") };
-    var valid = await Transfer.Api<Item>(http,origin,key,root+"/naming/validate",default,input);
-    Plan.Check(valid,input.names);
-    Check(valid.preflight!.state=="wip");
-    async Task<int> Push(string expected) {
-        var staging = Directory.CreateTempSubdirectory("nni-test-upload-");
-        try {
-            var copy = Path.Combine(staging.FullName, name);
-            SavedFile.CopyVerified(args[2], copy);
-            using var bytes = File.OpenRead(copy);
-            return await Transfer.Send(http,endpoint,key,name,bytes,default,input.codes,expected);
-        } finally { staging.Delete(true); }
+    var batch = new List<ReviewFile>();
+    foreach (var sample in args.Skip(2)) {
+        var name = Path.GetFileName(sample);
+        var input = new Validation { folderId=folder, names=[name], codes=new Codes("S0","P01.01") };
+        var valid = await Transfer.Api<Item>(http,origin,key,root+"/naming/validate",default,input);
+        Plan.Check(valid,input.names);
+        Check(valid.preflight!.state=="wip");
+        async Task<ReviewFile> Push(string expected) {
+            var staging = Directory.CreateTempSubdirectory("nni-test-upload-");
+            try {
+                var copy = Path.Combine(staging.FullName, name);
+                SavedFile.CopyVerified(sample, copy);
+                using var bytes = File.OpenRead(copy);
+                return await Transfer.Send(http,endpoint,key,name,bytes,default,input.codes,expected);
+            } finally { staging.Delete(true); }
+        }
+        var receipt = await Push("new");
+        batch.Add(receipt);
+        var first = (await Transfer.Api<Item>(http,origin,key,listing,default)).files!;
+        var id = Plan.Expected(first,name);
+        Check(receipt.Version==1 && ReviewFile.Ids([receipt]).Single()==id);
+        var second = await Push(id);
+        Check(second.Version==2 && ReviewFile.Ids([second]).Single()!=id);
+        try { await Push(id); throw new Exception("Stale upload accepted"); } catch (InvalidDataException) {}
+        var last = (await Transfer.Api<Item>(http,origin,key,listing,default)).files!.Single(f=>f.name==name);
+        Check(last.currentVersion==2 && last.latest!.revisionCode=="P01.01");
     }
-    Check(await Push("new")==1);
-    var first = (await Transfer.Api<Item>(http,origin,key,listing,default)).files!;
-    var id = Plan.Expected(first,name);
-    Check(await Push(id)==2);
-    try { await Push(id); throw new Exception("Stale upload accepted"); } catch (InvalidDataException) {}
-    var last = (await Transfer.Api<Item>(http,origin,key,listing,default)).files!.Single(f=>f.name==name);
-    Check(last.currentVersion==2 && last.latest!.revisionCode=="P01.01");
     var flow = (await Transfer.Api<Item[]>(http,origin,key,root+"/workflow-templates?kind=review",default)).First(x=>x.name!.StartsWith("[RFI]"));
-    var review = new Review {name="Xác nhận cao độ ống gió tại trục A",templateId=flow.Id,versionIds=[last.latest!.Id]};
-    Check((await Transfer.Api<Item>(http,origin,key,root+"/reviews/preview",default,review)).ok);
-    Check((await Transfer.Api<Item>(http,origin,key,root+"/reviews",default,review)).Id.Length==36);
-    Console.WriteLine("Projects, WIP, preflight, V1, V2, stale refusal, RFI preview and creation passed.");
+    var review = new Review {name="Xác nhận cao độ ống gió tại trục A",templateId=flow.Id,versionIds=ReviewFile.Ids(batch.ToArray())};
+    var preview = await Transfer.Api<Item>(http,origin,key,root+"/reviews/preview",default,review);
+    Check(preview.ok && review.Matches(preview,preview:true));
+    var created = await Transfer.Api<Item>(http,origin,key,root+"/reviews",default,review);
+    Check(review.Matches(created,preview:false));
+    var detail = await Transfer.Api<Item>(http,origin,key,root+"/reviews/"+created.Id,default);
+    Check(detail.files!.Length==batch.Count && detail.files.All(f=>f.version==1));
+    Check(review.versionIds.ToHashSet().SetEquals(detail.files!.Select(f=>f.fileVersionId!)));
+    Console.WriteLine($"Verified {batch.Count} V1 pins on the saved RFI after V2 uploads and stale refusal.");
 }
 
 sealed class ServerProbe(string product) : HttpMessageHandler {
@@ -199,13 +226,14 @@ sealed class Unavailable(string scenario) : HttpMessageHandler {
 
 sealed class Capture : HttpMessageHandler {
     public bool Ok = true, Codes;
+    public string? VersionId;
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct) {
         if (r.Method != HttpMethod.Post || r.Headers.Authorization?.ToString() != "Bearer test-key"
             || r.Content is not MultipartFormDataContent form || !(await form.ReadAsStringAsync(ct)).Contains("A.ifc"))
             throw new Exception("Bad upload");
         if (Codes && (!new[]{"expectedVersionId","new","revisionCode","P01.01","suitabilityCode","S0"}.All((await form.ReadAsStringAsync(ct)).Contains)))
             throw new Exception("Missing upload metadata");
-        var result = Ok ? """{"results":[{"ok":true,"version":3}]}""" : """{"results":[{"ok":false,"errors":["Rejected"]}]}""";
+        var result = Ok ? System.Text.Json.JsonSerializer.Serialize(new {results=new[]{new {ok=true,name="A.ifc",version=3,versionId=VersionId}}}) : """{"results":[{"ok":false,"errors":["Rejected"]}]}""";
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(result) };
     }
 }

@@ -30,32 +30,41 @@ internal static class Workflows {
         Publish.Run(s,null,[new Output(name,local:picker.FileName)],new Codes(change.Status.Text,change.Revision.Text),false,selected);
     }
 
-    public static void Submit(Session s) {
-        var files=s.Listing().files??[];
+    public static void Submit(Session s) =>
+        Submit(s,(s.Listing().files??[]).Select(ReviewFile.Listed).ToArray(),false);
+
+    public static void SubmitUploaded(Session s,ReviewFile[] batch) => Submit(s,batch,true);
+
+    private static void Submit(Session s,ReviewFile[] files,bool fromUpload) {
         if(files.Length==0)throw new InvalidDataException("Không có tệp trong thư mục đang chọn.");
         var flows=s.Api<Item[]>("/workflow-templates?kind=review");
         if(flows.Length==0)throw new InvalidDataException("Dự án chưa có quy trình xét duyệt.");
-        using var form=new ReviewDialog(s.Destination,flows,files);
+        using var form=new ReviewDialog(s.Destination,flows,files,fromUpload);
         form.Ask();
-        var chosen=form.Files.CheckedItems.Cast<Item>().ToArray();
+        var chosen=form.Selection;
         if(chosen.Length is 0 or >500 || string.IsNullOrWhiteSpace(form.Subject.Text))
             throw new ArgumentException("Điền tên phiếu và chọn 1–500 tệp.");
         var body=new Review {name=form.Subject.Text.Trim(),templateId=((Item)form.Flow.SelectedItem!).Id,
-            versionIds=chosen.Select(f=>f.latest!.Id).ToArray()};
+            versionIds=ReviewFile.Ids(chosen)};
         if(form.Target.Checked) {
             body.targetFolderId=s.Browse(s.Project).item.Id;
             if(!string.IsNullOrWhiteSpace(form.Status.Text))body.targetSuitability=form.Status.Text.Trim().ToUpperInvariant();
         }
         var preview=s.Api<Item>("/reviews/preview",body);
         if(!preview.ok)throw new InvalidDataException("Không thể tạo phiếu.\n"+string.Join("\n",preview.problems??[]));
+        if(!body.Matches(preview,preview:true))
+            throw new InvalidDataException("Các phiên bản trong bản xem trước không khớp với lựa chọn. Chưa gửi phiếu.");
         using var confirm=new ReviewPreviewDialog(s.Destination,body.name,form.Flow.SelectedItem!.ToString()!,
             (preview.targetFolderPath??"Theo quy trình")+"  "+body.targetSuitability,chosen);
         confirm.Ask();
         try {
             var review=s.Api<Item>("/reviews",body);
-            Dialog.Tell("Đã tạo phiếu: "+(review.name??review.Id));
-        } catch(Exception ex) when(ex is not InvalidDataException) {
-            throw new InvalidDataException("Chưa xác nhận được kết quả. Kiểm tra danh sách phiếu trước khi gửi lại.");
+            if(!body.Matches(review,preview:false))
+                throw new InvalidDataException("Máy chủ đã phản hồi nhưng chưa đối chiếu được các phiên bản trong phiếu.");
+            Dialog.Tell($"Đã tạo phiếu cho {chosen.Length} tệp · "+(review.name??review.Id));
+        } catch(Exception ex) {
+            var detail=ex is InvalidDataException ? ex.Message+" " : "";
+            throw new InvalidDataException(detail+"Kiểm tra danh sách phiếu trước khi gửi lại.");
         }
     }
 

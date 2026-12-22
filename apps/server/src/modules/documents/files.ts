@@ -68,6 +68,7 @@ export async function fileRoutes(api: FastifyInstance, deps: AppDeps) {
       ok: boolean;
       errors: string[];
       fileId?: string;
+      versionId?: string;
       version?: number;
       conflict?: unknown;
       /** ISO-3: the document code is held by another document (enforcement off). */
@@ -157,6 +158,7 @@ export async function fileRoutes(api: FastifyInstance, deps: AppDeps) {
           ok: true,
           errors: [],
           fileId: r.file.id,
+          versionId: r.version.id,
           version: r.version.version,
           ...(warning ? { warning } : {}),
           ...(warnings.length ? { warnings } : {}),
