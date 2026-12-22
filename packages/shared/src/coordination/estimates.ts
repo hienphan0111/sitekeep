@@ -1,6 +1,7 @@
 export type CostKind="material"|"equipment"|"labor"|"machine";
 
 export interface InputPrice {
+  machine?:MachineShift;
   id:string;
   code:string;
   name:string;
@@ -41,7 +42,7 @@ export interface EstimateWork {
   row:number;
 }
 
-export type EstimateData={prices:InputPrice[]; groups:EstimateGroup[]; works:EstimateWork[]};
+export type EstimateData={norms?:EstimateNorm[];prices:InputPrice[]; groups:EstimateGroup[]; works:EstimateWork[]};
 export interface EstimateBook extends EstimateData {
   revision:number;
   admin:boolean;
@@ -59,3 +60,48 @@ export interface TimelineTask {
   progress:number;
   guids:string[];
 }
+
+export interface MachineShift {
+  cost:number; shifts:number; salvageThreshold:number; salvage:number;
+  depreciation:number; repair:number; other:number;
+  fuel:string; fuelUnit:string; usage:number; fuelPrice:number; factor:number; operators:number; wage:number;
+}
+export interface EstimateNorm {
+  id:string;
+  discipline:"building"|"mep";
+  code:string;
+  name:string;
+  unit:string;
+  reference:string;
+  ifcClasses:string[];
+  parts:EstimateWork["parts"];
+  extra:EstimateWork["extra"];
+}
+export type PriceEvent={revision:number;changedAt:string;event:"added"|"updated"|"removed";price:InputPrice};
+export type CostStage="estimate"|"tender"|"contract"|"settlement";
+export type CostLine={id:string;group:string;code:string;name:string;unit:string;quantity:number;rate:number};
+export type CostScope={id:string;name:string;overhead:number;other:number;profit:number;vat:number;temporary:number};
+export interface CostContent {
+  lines:CostLine[];
+  scopes:CostScope[];
+  adjustment:number;
+  note:string;
+  party:string;
+  date:string;
+}
+export interface CostRecord {
+  id:string;
+  stage:CostStage;
+  number:number;
+  parentId:string|null;
+  bookRevision:number;
+  revision:number;
+  total:number;
+  title:string;
+  content:CostContent;
+  updatedAt:string;
+  updatedBy:string;
+  finalizedAt:string|null;
+  finalizedBy:string|null;
+}
+export type CostSummary=Omit<CostRecord,"content">&{party:string;date:string};

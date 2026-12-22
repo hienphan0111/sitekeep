@@ -21,6 +21,7 @@ const byName=(a:string,b:string)=>a.localeCompare(b,"vi",{numeric:true});
 
 export function BoqEditor({settings,elements,fileName,onClose,onSave}:Props) {
   const {t}=useTranslation("coordination",{keyPrefix:"boqEdit"});
+  const {t:library}=useTranslation("coordination",{keyPrefix:"estimatesNorm"});
   const {t:picker}=useTranslation("coordination",{keyPrefix:"ifcPicker"});
   const {t:c}=useTranslation("common");
   const [book,setBook]=useState(()=>editBook(settings));
@@ -126,11 +127,11 @@ export function BoqEditor({settings,elements,fileName,onClose,onSave}:Props) {
               change({rates:[...book.rates,{id:nextId(book),code:"",name:"",unit:"count",price:"",source:""}]});
             }}>+ {t("addRate")}</button>
           </div>
-          {estimating && <IfcRatePicker book={book} onApply={({draft,rate,index,previous})=>{
+          {estimating && <IfcRatePicker book={book} elements={elements} onApply={({draft,rate,index,previous,guid})=>{
             move("rates",Math.floor(index/pageSize));
             setBook(draft);
             setEstimating(false);
-            setNotice(rate.code+" · "+picker(previous ? "updated" : "added"));
+            setNotice(guid ? library("applied",{code:rate.code,guid}) : rate.code+" · "+picker(previous ? "updated" : "added"));
           }}/>}
           {pasting && <div className="bqe-paste">
             <label>{t("pasteHint")}<b>{t("pasteFormat")}</b>

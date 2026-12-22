@@ -1,4 +1,4 @@
-import {tr} from "./labels";
+import {tr,costLabel} from "./labels";
 import {useState} from "react";
 import type {CostKind,EstimateGroup,EstimateWork,InputPrice} from "@sitekeep/shared";
 import {post} from "../../shared/api/client";
@@ -6,6 +6,7 @@ import {documentsApi} from "../documents/api";
 import {kinds,typeNames,uuid,money,value} from "./calculate";
 import {Category,Editor,Grid,Modal,Num,Pager,source,type Quote,type Tools} from "./Controls";
 import {readQuotation,type QuoteMapping} from "./import-quote";
+import {attachShifts} from "./machine-import";
 import {readEstimate} from "./template";
 
 type Bundle={groups:EstimateGroup[];works:EstimateWork[]};
@@ -39,13 +40,14 @@ export function QuoteImport({tools,previous}:{tools:Tools;previous?:Quote}){
         archive(q);setStored(q);
       }
       const {rows,warnings}=await readQuotation(f,mapping,pages=>post("/projects/"+id+"/estimates/quotes/"+q.versionId+"/ocr",{pages}));
-      const prices=rows.map(row=>({...row,id:uuid(),versionId:q.versionId,freight:0,supplier:"",date:"",source:"quote" as const}));
+      const prices:InputPrice[]=rows.map(row=>({...row,id:uuid(),versionId:q.versionId,freight:row.freight ?? 0,supplier:row.supplier ?? "",date:row.date ?? "",source:"quote" as const}));
       // The source row is a page index for PDFs. Several items can share the same page.
       const position=(p:InputPrice)=>JSON.stringify([p.sheet,p.row,...(p.sheet==="PDF"?[p.code,p.name,p.unit]:[])]);
       const existing=new Set(book.prices.filter(p=>p.versionId===q.versionId).map(position));
       const fresh=prices.filter(p=>!existing.has(position(p)));
       if(fresh.length!==prices.length)warnings.unshift(tr("skipped")+" "+(prices.length-fresh.length)+" "+tr("alreadyImported"));
       let bundle:Bundle|null=null;
+      if(!manual)await attachShifts(f,fresh);
       if(!manual && !existing.size && fresh.some(p=>p.sheet==="Giá tháng")){
         try{bundle=await readEstimate(f,fresh,q.versionId);}
         catch(e){warnings.unshift(tr("pricesOnly")+" "+(e as Error).message);}
@@ -95,11 +97,11 @@ function Preview({data,tools,back}:{data:Candidate;tools:Tools;back:()=>void}){
   const [filter,select]=useState("");
   const list=rows.filter(p=>(!filter||p.kind===filter) && (p.code+" "+p.name).toLowerCase().includes(search.trim().toLowerCase()));
   const selected=bundle?rows:rows.filter(p=>chosen.has(p.id));
-  const change=(p:InputPrice,d:Partial<InputPrice>)=>setRows(rows.map(x=>x===p?{...x,...d}:x));
+  const change=(p:InputPrice,d:Partial<InputPrice>)=>setRows(rows.map(x=>x===p?{...x,...d,machine:("kind" in d||"price" in d||"unit" in d)?undefined:x.machine}:x));
   const {warnings,quote,bundle:plan}=data;
   const untouched=rows===data.prices;
   async function accept(){
-    const prices=selected.map(p=>({...p,source:origin,supplier,date}));
+    const prices=selected.map(p=>({...p,source:origin,supplier:supplier || p.supplier,date:date || p.date}));
     if(!prices.length || prices.some(p=>!p.name.trim()||!p.unit.trim()))throw new Error(tr("checkFields"));
     if(book.prices.length+prices.length>10000)throw new Error(tr("tooManyPrices"));
     await save({prices:[...book.prices,...prices],...(bundle&&plan?{
@@ -108,6 +110,7 @@ function Preview({data,tools,back}:{data:Candidate;tools:Tools;back:()=>void}){
   return <Editor title={tr("reviewInputs")} close={close} onSave={accept} wide disabled={!selected.length}
     action={tr("saveRows")+" "+selected.length+" "+tr("priceRows")+(bundle?" "+tr("andEstimate"):"")}>
     <div className="row wrap"><b>{source(id,quote)}</b><span className="muted">{tr("currencyHint")}</span></div>
+    {selected.some(p=>p.machine)&&<div className="ce-tip">{selected.filter(p=>p.machine).length} {costLabel("shiftLinked")}</div>}
     {plan && <div className="ce-tip">
       <label className="ce-check"><input type="checkbox" data-testid="with-estimate" checked={bundle} disabled={!untouched}
         onChange={e=>loadBundle(e.target.checked)}/>
@@ -131,7 +134,7 @@ function Preview({data,tools,back}:{data:Candidate;tools:Tools;back:()=>void}){
       <button type="button" disabled={bundle} onClick={()=>choose(new Set())}>{tr("clearSelection")}</button>
       <select disabled={bundle} value="" aria-label={tr("assignCategory")} onChange={e=>{
         const kind=e.target.value as CostKind;
-        if(kind)setRows(rows.map(p=>chosen.has(p.id)?{...p,kind}:p));
+        if(kind)setRows(rows.map(p=>chosen.has(p.id)?{...p,kind,machine:kind===p.kind?p.machine:undefined}:p));
       }}><option value="">{tr("assignSelected")}</option>{kinds.map(k=><option key={k} value={k}>{typeNames[k]}</option>)}</select>
       <b>{selected.length}/{rows.length}</b>
     </div>
@@ -142,6 +145,7 @@ function Preview({data,tools,back}:{data:Candidate;tools:Tools;back:()=>void}){
         <td>{bundle?typeNames[p.kind]:<Category value={p.kind} set={kind=>change(p,{kind})}/>}</td>
         <td><input disabled={bundle} aria-label={tr("code")} value={p.code} onChange={e=>change(p,{code:e.target.value})}/></td>
         <td className="ce-text">{bundle?p.name:<textarea aria-label={tr("name")} rows={2} value={p.name} onChange={e=>change(p,{name:e.target.value})}/>}
+          {p.freight>0 && <small className="muted">{tr("freightVnd")} · {value(p.freight)}</small>}
           {p.note && <small className="muted">{p.note}</small>}</td>
         <td><input disabled={bundle} aria-label={tr("unit")} value={p.unit} onChange={e=>change(p,{unit:e.target.value})}/></td>
         <td>{bundle?value(p.price):<Num label={tr("unitPrice")} value={p.price} optional set={price=>change(p,{price})}/>}</td>

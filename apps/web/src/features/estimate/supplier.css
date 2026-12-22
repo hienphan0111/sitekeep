@@ -1,0 +1,37 @@
+.supplier-select,.supplier-pair {
+  display:grid; grid-template-columns:minmax(164px,1fr) minmax(0,3fr); gap:12px;
+}
+.supplier-pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.supplier-pair > div {
+  background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
+  display:grid; align-content:start; gap:4px; padding:12px;
+}
+.supplier-tag { color:var(--primary); font-weight:600; }
+.supplier-month { min-width:92px; font-weight:600; }
+.supplier-month small { font-weight:400; }
+.supplier-bar { display:flex; gap:14px; justify-content:flex-end; align-items:center; min-width:220px; }
+.supplier-bar > span { flex:1; min-width:88px; border-radius:3px; background:var(--border); }
+.supplier-bar i { display:block; border-radius:3px; height:10px; background:var(--muted); }
+.supplier-bar i.current { background:var(--primary); }
+.supplier-bar strong { min-width:92px; }
+@container estimate (max-width:600px) {
+  .supplier-select,.supplier-pair { grid-template-columns:minmax(0,1fr); }
+  .supplier-bar { min-width:120px; align-items:stretch; flex-direction:column-reverse; gap:5px; }
+}
+@container estimate (max-width:740px) {
+  :is(.supplier-comparison,.supplier-trend,.supplier-work) .ce-scroll {
+    table,tbody { display:block; }
+    thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; gap:8px; }
+    tr + tr { border-top:1px solid var(--border); }
+    td { min-width:0; max-width:none; padding:0; border:0; overflow-wrap:anywhere; grid-column:1/-1; }
+    td[data-label] { grid-column:auto; text-align:left; white-space:normal; }
+    td[data-label]::before { display:block; content:attr(data-label); font-size:12px; color:var(--text-2); }
+    td:empty { display:none; }
+    td > button { white-space:normal; }
+    td > button + button { margin-inline-start:6px; }
+    td.ce-text { min-width:0; }
+  }
+  .supplier-comparison td:first-child,.supplier-work td:first-child { font-weight:600; }
+  .supplier-trend td:last-child { grid-column:auto; text-align:right; }
+}

@@ -1,3 +1,5 @@
+import {machineAmount} from "@sitekeep/shared";
+import {costControlRoutes,recordPriceChanges} from "./cost-control.js";
 import {eq} from "drizzle-orm";
 import type {FastifyInstance} from "fastify";
 import {z} from "zod";
@@ -17,7 +19,7 @@ import {roster} from "../design-changes.js";
 import {estimateAccess,requireQuoteVersions} from "../quotation-access.js";
 import {context,fileVisible} from "./coordination.js";
 
-const id=z.string().uuid();
+const id=z.string().uuid().toLowerCase();
 const date=z.string().regex(/^(19|20|21)\d\d-\d\d-\d\d$/).refine(s=>{
   const ms=Date.parse(s+"T00:00:00Z");
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10)===s;
@@ -27,12 +29,19 @@ const positive=z.number().finite().min(0).max(1e12);
 const percent=positive.max(1000);
 const row=z.number().int().min(0).max(1048576);
 const kinds=["material","equipment","labor","machine"] as const;
+const machine=z.object({
+  cost:positive,shifts:positive.positive(),salvageThreshold:positive,salvage:percent.max(100),
+  depreciation:percent,repair:percent,other:percent,fuel:z.string().max(150),fuelUnit:z.string().max(50),
+  usage:positive,fuelPrice:positive,factor:positive,operators:positive,wage:positive,
+}).strict();
 const price=z.object({
+  machine:machine.optional(),
   id,code:z.string().trim().max(100),name:label(600),kind:z.enum(kinds),unit:label(50),
   price:positive.nullable(),freight:positive,source:z.enum(["quote","norm","manual"]),
   supplier:z.string().max(250),date:z.union([date,z.literal("")]),note:z.string().max(1500),
   versionId:id.nullable(),sheet:z.string().max(150),row,
-}).strict().refine(p=>p.source!=="quote"||p.versionId!==null);
+}).strict().refine(p=>p.source!=="quote"||p.versionId!==null)
+  .refine(p=>!p.machine || (p.kind==="machine"&&p.unit.toLowerCase()==="ca"&&p.price!==null&&p.price===machineAmount(p.machine)));
 const group=z.object({
   id,name:label(300),overhead:percent,other:percent,profit:percent,vat:percent,temporary:percent,
   reference:z.number().finite().min(0).max(Number.MAX_SAFE_INTEGER).nullable(),versionId:id.nullable(),
@@ -42,18 +51,28 @@ const work=z.object({
   parts:z.array(z.object({input:id,usage:positive,factor:positive}).strict()).max(500),
   extra:z.object({material:percent,equipment:percent,labor:percent,machine:percent}).strict(),
 }).strict();
-const estimate=z.object({revision,editors:z.array(id).max(200),prices:z.array(price).max(10000),
+const ifcClasses=z.array(label(100).regex(/^[A-Za-z][A-Za-z0-9_]*$/i)).max(16).refine(tags=>{
+  const classes=new Set(tags.map(tag=>tag.toLowerCase().replace(/^ifc/,"")));
+  return !classes.has("")&&classes.size===tags.length;
+});
+const norm=z.object({
+  id,discipline:z.enum(["building","mep"]),code:work.shape.code,name:work.shape.name,unit:work.shape.unit,
+  reference:z.string().trim().max(500),ifcClasses,parts:work.shape.parts.min(1),extra:work.shape.extra,
+}).strict();
+const estimate=z.object({revision,norms:z.array(norm).max(5000).optional(),editors:z.array(id).max(200),prices:z.array(price).max(10000),
   groups:z.array(group).max(500),works:z.array(work).max(5000)}).strict();
 const timeline=z.object({revision,asOf:date,tasks:z.array(z.object({
   code:label(80),name:label(250),start:date,finish:date,actualStart:date.nullable(),actualFinish:date.nullable(),
   progress:positive.max(100),guids:z.array(z.string().max(22)).max(100000),
 }).strict()).max(2000)}).strict();
 const invalid=()=>badRequest(msg("coordination:estimates.invalid"));
+const unitKey=(s:string)=>s.trim().toLowerCase().normalize("NFC").replace(/\s+/g," ").replace(/²/g,"2").replace(/³/g,"3");
 const sourceIds=(d:EstimateData)=>new Set([...d.prices,...d.groups].flatMap(p=>p.versionId ? [p.versionId] : []));
 
 export async function estimateRoutes(api:FastifyInstance,deps:AppDeps){
   const {db}=deps;
   const path="/projects/:pid/estimates";
+  await costControlRoutes(api,deps,path,date);
   type Project={Params:{pid:string}};
   async function access(pid:string,user:AuthUser){
     const ctx=await context(db,pid,user);
@@ -75,7 +94,6 @@ export async function estimateRoutes(api:FastifyInstance,deps:AppDeps){
     const ctx=await access(pid,req.user!);
     const input=estimate.parse(req.body);
     const {prices,groups,works}=input;
-    const data={prices,groups,works};
     const resources=new Set(prices.map(p=>p.id));
     const sections=new Set(groups.map(g=>g.id));
     if(resources.size!==prices.length || sections.size!==groups.length || new Set(works.map(w=>w.id)).size!==works.length ||
@@ -91,12 +109,25 @@ export async function estimateRoutes(api:FastifyInstance,deps:AppDeps){
         const people=await roster(tx,ctx);
         if(new Set(editors).size!==editors.length || editors.some(id=>!people.has(id))) throw invalid();
       }
+      const norms=input.norms ?? old?.data.norms ?? [];
+      if(new Set(norms.map(n=>n.id)).size!==norms.length ||
+        norms.some(n=>n.parts.some(p=>!resources.has(p.input))))throw invalid();
+      // A resource cannot silently change the unit or category of existing consumption.
+      const previous=new Map(old?.data.prices.map(p=>[p.id,p]));
+      const referenced=new Set<string>();
+      for(const w of [...works,...norms])for(const part of w.parts)referenced.add(part.input);
+      if(prices.some(p=>{
+        const was=previous.get(p.id);
+        return was&&referenced.has(p.id)&&(was.kind!==p.kind||unitKey(was.unit)!==unitKey(p.unit));
+      }))throw invalid();
+      const data={prices,groups,works,norms};
       const prev=old && sourceIds(old.data);
       await requireQuoteVersions(tx,ctx,[...sourceIds(data)].filter(id=>!prev?.has(id)));
       const values={revision:input.revision+1,editors,data};
       await tx.insert(estimateBooks).values({projectId:pid,...values}).onConflictDoUpdate({target:estimateBooks.projectId,set:values});
+      await recordPriceChanges(tx,pid,values.revision,old?.data.prices ?? [],prices);
       await audit(tx,{projectId:pid,userId:ctx.a.user.id,action:"estimate.updated",targetType:"project",targetId:pid,
-        details:{revision:values.revision,prices:prices.length,works:works.length,groups:groups.length,editors}});
+        details:{revision:values.revision,prices:prices.length,works:works.length,groups:groups.length,norms:norms.length,editors}});
       return {revision:values.revision};
     });
   });

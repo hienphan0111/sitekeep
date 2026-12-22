@@ -1,5 +1,10 @@
+import {roundDong} from "@sitekeep/shared";
 import {useTranslation} from "react-i18next";
-import {tr} from "./labels";
+import {NormLibrary} from "./NormLibrary";
+import {SupplierPanel} from "./SupplierPanel";
+import {FormulaExport} from "./FormulaExport";
+import {CostLedger} from "./CostLedger";
+import {tr,costLabel} from "./labels";
 import {useMemo,useState} from "react";
 import {Link,NavLink,useParams} from "react-router-dom";
 import type {CostKind,EstimateBook,EstimateGroup,EstimateWork,InputPrice} from "@sitekeep/shared";
@@ -18,7 +23,7 @@ type Panel={tab:"upload";q?:Quote}|{tab:"price";price?:InputPrice;kind?:CostKind
 
 export function EstimatePage(){
   useTranslation("coordination");
-  const tabs={prices:tr("inputs"),quotes:tr("quotes"),rates:tr("unitRates"),resources:tr("resources"),budget:tr("sectionEstimates"),boq:tr("ifcQuantities")};
+  const tabs={prices:tr("inputs"),quotes:tr("quotes"),suppliers:costLabel("vendors"),norms:costLabel("norms"),rates:tr("unitRates"),resources:tr("resources"),budget:tr("sectionEstimates"),ledger:costLabel("ledger"),boq:tr("ifcQuantities")};
   const {id}=useProject();
   const {section="prices"}=useParams();
   const root="/projects/"+id+"/bim5d";
@@ -38,6 +43,7 @@ function ProjectCosts({section}:{section:string}){
   const path="/projects/"+id+"/estimates";
   const [panel,open]=useState<Panel>();
   const [notice,say]=useState("");
+  const [refresh,bump]=useState(0);
   const {data,error,reload,setData}=useLoad(async()=>{
     try{
       const [book,quotes]=await Promise.all([get<EstimateBook>(path),get<Quote[]>(path+"/quotes")]);
@@ -55,7 +61,7 @@ function ProjectCosts({section}:{section:string}){
   const tools:Tools={id,book,report,quotes,close,archive:q=>setData(old=>old&&({...old,quotes:[q,...old.quotes.filter(r=>r.versionId!==q.versionId)]})),
     save:async updates=>{
       const {revision,prices,groups,works,editors}=book;
-      const next={prices,groups,works,editors,...updates};
+      const next={prices,groups,works,editors,norms:book.norms??[],...updates};
       try{
         const result=await put<{revision:number}>(path,{revision,...next});
         setData(old=>old&&({...old,book:{...book,...next,revision:result.revision}}));
@@ -70,18 +76,20 @@ function ProjectCosts({section}:{section:string}){
   return <>
     <div className="row wrap ce-tools">
       <span className="spacer muted small" role="status">{notice||tr("revision")+" "+book.revision}</span>
-      <button className="small" onClick={()=>{say("");reload();}}>{tr("refresh")}</button>
+      <button className="small" onClick={()=>{say("");bump(n=>n+1);reload();}}>{tr("refresh")}</button>
       {book.admin&&<button className="small" data-testid="estimate-access" onClick={()=>open({tab:"editors"})}>{tr("permissions")}</button>}
-      {!!book.prices.length&&<EstimateReport tools={tools}/>}
-      <button className="primary" onClick={upload} data-testid="estimate-upload">{tr("importFile")}</button>
+      {section!=="ledger"&&!!book.prices.length&&<><EstimateReport tools={tools}/><FormulaExport tools={tools}/></>}
+      {section!=="ledger"&&<button className="primary" onClick={upload} data-testid="estimate-upload">{tr("importFile")}</button>}
     </div>
-    <div className="ce-stats">
+    {section!=="ledger"&&<div className="ce-stats">
       <div><span>{tr("inputs")}</span><strong>{book.prices.length}</strong><small className={missing?"ce-warn":""}>{missing} {tr("missingRates")}</small></div>
       <div><span>{tr("quotes")}</span><strong>{new Set(quotes.map(q=>q.fileId)).size}</strong><small>{quotes.length} {tr("versions")}</small></div>
       <div><span>{tr("workItems")}</span><strong>{book.works.length}</strong><small>{book.groups.length} {tr("sectionCount")}</small></div>
       <div><span>{tr("estimatedTotal")}</span><strong data-testid="estimate-total">{money(report.total)}</strong><small>{report.total===null?tr("incomplete"):tr("includesTax")}</small></div>
-    </div>
-    {section==="quotes"?<Archive tools={tools} open={open}/>:section==="budget"?<Budget tools={tools} open={open}/>:
+    </div>}
+    {section==="ledger"?<CostLedger tools={tools} key={book.revision+"-"+refresh}/>:
+      section==="norms"?<NormLibrary tools={tools}/>:section==="suppliers"?<SupplierPanel tools={tools}/>:
+      section==="quotes"?<Archive tools={tools} open={open}/>:section==="budget"?<Budget tools={tools} open={open}/>:
       section==="rates"?<Rates tools={tools} open={open}/>:<Prices key={section} tools={tools} open={open} resources={section==="resources"}/>}
     {panel?.tab==="upload"&&<QuoteImport tools={tools} previous={panel.q}/>}
     {panel?.tab==="editors"&&<AccessEditor tools={tools}/>}
@@ -118,7 +126,7 @@ function Prices({tools:{book,report,id,quotes},open,resources}:Props&{resources:
     <Grid label={tr("inputs")} headers={[tr("category"),tr("code"),tr("specification"),tr("unitShort"),...(resources?[tr("consumption")]:[]),tr("unitPrice"),tr("freight"),tr("sitePrice"),...(resources?[tr("amount")]:[]),tr("source"),""]}>
       {list.slice(page*30,page*30+30).map(p=>{
         const rate=p.price===null?null:p.price+p.freight,qty=report.consumption.get(p.id)??null;
-        return <tr key={p.id}><td>{typeNames[p.kind]}</td><td>{p.code}</td><td className="ce-text">{p.name}</td><td>{p.unit}</td>
+        return <tr key={p.id}><td>{typeNames[p.kind]}{p.machine&&<small className="muted" title={costLabel("shift")}>{costLabel("formula")}</small>}</td><td>{p.code}</td><td className="ce-text">{p.name}</td><td>{p.unit}</td>
           {resources&&<td className="ce-number">{value(qty)}</td>}<td className="ce-number">{value(p.price)}</td><td className="ce-number">{value(p.freight)}</td>
           <td className="ce-number"><b>{value(rate)}</b></td>{resources&&<td className="ce-number">{money(qty===null||rate===null?null:qty*rate)}</td>}
           <td className="ce-text"><Source id={id} p={p} quotes={quotes}/></td>
@@ -178,7 +186,7 @@ function breakdown(r:Calculated["groups"][number]):[string,string,number|null][]
     [tr("overhead"),pct(g.overhead),r.overhead],[tr("unmeasuredWork"),pct(g.other),r.other],
     [tr("profit"),pct(g.profit),r.profit],[tr("beforeTax"),"",r.preTax],[tr("vat"),pct(g.vat),r.vat],
     [tr("temporaryAfterTax"),pct(g.temporary),r.temporary],[tr("grandTotal"),"",r.amount],
-    ...(g.reference===null?[]:[[tr("importedTotal"),"",g.reference],[tr("variance"),"",Math.round(r.amount!)-g.reference]] as [string,string,number][])];
+    ...(g.reference===null?[]:[[tr("importedTotal"),"",g.reference],[tr("variance"),"",roundDong(r.amount!)-g.reference]] as [string,string,number][])];
 }
 
 function EstimateReport({tools:{report,quotes,book}}:{tools:Tools}){

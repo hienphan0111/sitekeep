@@ -2,7 +2,7 @@
 import { sql } from "drizzle-orm";
 import { bigint, primaryKey, boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
-  EstimateData, TimelineTask, BoqRate, BoqRule, BoqOverride, BoqLink,
+  CostStage, CostContent, PriceEvent, EstimateData, TimelineTask, BoqRate, BoqRule, BoqOverride, BoqLink,
   DesignProposal, DesignEvent, DesignVerification, DesignStatus,
   IfcRoute, IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
   ClashGroupBy,
@@ -234,3 +234,29 @@ export const modelTimelines = pgTable("nni_model_timelines", {
   asOf: text("as_of").notNull(),
   tasks: jsonb("tasks").$type<TimelineTask[]>().notNull(),
 });
+
+export const priceEvents = pgTable("nni_price_events", {
+  projectId:uuid("project_id").notNull().references(()=>projects.id,{onDelete:"cascade"}),
+  revision:integer("revision").notNull(),
+  priceId:uuid("price_id").notNull(),
+  event:text("event").$type<PriceEvent["event"]>().notNull(),
+  price:jsonb("price").$type<PriceEvent["price"]>().notNull(),
+  changedAt:timestamp("changed_at",{withTimezone:true}).notNull().defaultNow(),
+},t=>[primaryKey({columns:[t.projectId,t.revision,t.priceId]})]);
+
+export const costRecords = pgTable("nni_cost_records", {
+  id:id(),
+  projectId:uuid("project_id").notNull().references(()=>projects.id,{onDelete:"cascade"}),
+  number:integer("number").notNull(),
+  parentId:uuid("parent_id"),
+  bookRevision:integer("book_revision").notNull(),
+  revision:integer("revision").notNull(),
+  stage:text("stage").$type<CostStage>().notNull(),
+  title:text("title").notNull(),
+  total:bigint("total",{mode:"number"}).notNull(),
+  content:jsonb("content").$type<CostContent>().notNull(),
+  updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
+  updatedBy:text("updated_by").notNull(),
+  finalizedAt:timestamp("finalized_at",{withTimezone:true}),
+  finalizedBy:text("finalized_by"),
+},t=>[uniqueIndex("nni_cost_number").on(t.projectId,t.number)]);

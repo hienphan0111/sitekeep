@@ -3,7 +3,7 @@
 export type QuoteKind = "material" | "equipment" | "labor" | "machine";
 export type QuoteRow = {
   code:string; name:string; unit:string; price:number|null; kind:QuoteKind;
-  sheet:string; row:number; note:string;
+  sheet:string; row:number; note:string; freight?:number; supplier?:string; date?:string;
 };
 export interface QuoteResult {rows:QuoteRow[]; warnings:string[]}
 export interface QuoteMapping {
@@ -20,7 +20,7 @@ export interface QuoteMapping {
 export interface QuoteTable {sheet:string; data:unknown[][]}
 export interface Columns {
   code:number; name:number; unit:number; price:number; note:number; kind?:QuoteKind;
-  monthly?:boolean; machineCost?:boolean; foreign?:boolean; category?:number;
+  monthly?:boolean; linked?:boolean; machineCost?:boolean; foreign?:boolean; category?:number;
 }
 
 const text=(v:unknown)=>typeof v==="string" || typeof v==="number"
@@ -75,7 +75,9 @@ export function columnsFor(sheet:string,cells:unknown[],warnings:Set<string>):Co
   const base={name,unit,code,note,category};
   // Recognize the project's estimate workbook by headers too, never the file name alone.
   if (norm(sheet)==="gia thang" && headers[5]?.startsWith("gia thang") && name===2 && code===1 && unit===3) {
-    return {...base,price:5,monthly:true};
+    const linked=headers[4]==="cuoc" && headers[6]==="gia hien truong" && headers[7]==="nhom" &&
+      headers[8]==="nha cung cap" && headers[9]==="ngay gia";
+    return {...base,price:5,monthly:true,...linked && {linked,note:11}};
   }
   if (norm(sheet)==="nhan cong" && headers[19]?.startsWith("don gia nhan cong")) {
     return {...base,price:19,kind:"labor"};
@@ -117,7 +119,8 @@ export function readLine(sheet:string,row:number,cells:unknown[],columns:Columns
   const name=text(cells[columns.name]);
   const unit=text(cells[columns.unit]);
   const label=norm(name);
-  if (!name || total.test(label) || (unitHeader.test(norm(unit)) && (nameHeader.test(label) || cells[columns.price]==null)) || (!unit && cells[columns.price]==null)) return null;
+  const header=unitHeader.test(norm(unit)) && (nameHeader.test(label) || cells[columns.price]==null);
+  if (!name || (!columns.linked && (total.test(label) || header)) || (!unit && cells[columns.price]==null)) return null;
   if (columns.machineCost && (!code || norm(unit)!=="ca")) return null;
   const kind=columns.category!=null && columns.category>=0 ? kindOf(norm(cells[columns.category])) : undefined;
   const guess=norm(unit)==="ca" ? "machine" : norm(unit)==="cong" ? "labor" : undefined;
@@ -125,7 +128,14 @@ export function readLine(sheet:string,row:number,cells:unknown[],columns:Columns
   const value=cells[columns.price];
   const price=columns.foreign ? null : parseQuotePrice(value);
   if (columns.foreign || (price===null && foreignCurrency(text(value)))) warnings.add(sheet+" · Kiểm tra tiền tệ hoặc hệ số quy đổi. Hãy nhập đơn giá bằng VND.");
-  return {code,name,unit,kind:kind ?? section ?? columns.kind ?? guess ?? "material",price,sheet,row,note};
+  const item:QuoteRow={code,name,unit,kind:kind ?? section ?? columns.kind ?? guess ?? "material",price,sheet,row,note};
+  if(!columns.linked)return item;
+  const freight=parseQuotePrice(cells[4]);
+  if(freight===null)warnings.add("Kiểm tra cước vận chuyển tại Giá tháng, dòng "+row+".");
+  const rawDate=text(cells[9]),ms=Date.parse(rawDate);
+  const date=Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10)===rawDate ? rawDate : "";
+  if(rawDate && !date)warnings.add("Ngày giá không hợp lệ tại dòng "+row+". Kiểm tra định dạng YYYY-MM-DD.");
+  return {...item,price:freight===null?null:price,freight:freight ?? 0,supplier:text(cells[8]),date};
 }
 
 export function finish(rows:QuoteRow[],warnings:Set<string>):QuoteResult {

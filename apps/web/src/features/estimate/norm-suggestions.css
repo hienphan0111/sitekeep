@@ -1,0 +1,8 @@
+.boq-editor .norm-suggestions {
+  min-width:0; padding:10px 12px; border-radius:var(--radius-sm);
+  background:var(--surface); border:1px solid var(--border);
+}
+.norm-suggestions summary { color:var(--primary); font-weight:600; cursor:pointer; }
+.norm-suggestions[open] > * + * { margin-top:10px; }
+.norm-suggestions .ifc-rate-fields > label { min-width:0; }
+.norm-suggestions button { scroll-margin-block-end:calc(104px + 6vh); }

@@ -986,6 +986,82 @@ describe("model coordination", () => {
     return {dc,from,to,fileId,walls,slab,config,base,settings,report,compare};
   }
 
+  it("NNI cost control validates prices and norms, isolates history and freezes successive stages",async()=>{
+    const {dc}=await boqProject("NNICOST");
+    const path=dc.root+"/estimates",ledger=path+"/ledger",history=path+"/price-history";
+    const meta={title:"Package",party:"Supplier",date:"2026-01-31",note:""};
+    expect((await semih.get(history)).status).toBe(403);
+    expect((await semih.get(ledger)).status).toBe(403);
+    const machine={cost:100000,shifts:100,salvageThreshold:200000,salvage:10,depreciation:20,repair:4,other:1,
+      fuel:"",fuelUnit:"",usage:0,fuelPrice:0,factor:1,operators:1,wage:300};
+    const price={id:crypto.randomUUID(),kind:"machine",code:"CA",name:"Test",unit:"ca",price:550,machine,
+      freight:0,source:"norm",supplier:"",date:"",sheet:"",row:0,note:"",versionId:null};
+    const group={id:crypto.randomUUID(),name:"Main",overhead:0,other:0,profit:0,vat:10,temporary:0,reference:null,versionId:null};
+    const norm={id:crypto.randomUUID(),name:"Line",code:"N",unit:"m",parts:[{input:price.id,usage:1,factor:1}],
+      extra:{material:0,equipment:0,labor:0,machine:0}};
+    const recipe={...norm,discipline:"mep",reference:"test",ifcClasses:["IfcDuctSegment"]};
+    const book={revision:0,editors:[dc.id("Semih")],prices:[price],groups:[group],norms:[recipe],
+      works:[{...norm,group:group.id,row:0,quantity:2}]};
+    expect((await admin.put(path,{...book,prices:[{...price,price:1}]})).status).toBe(400);
+    expect((await admin.put(path,{...book,norms:[recipe,recipe]})).status).toBe(400);
+    expect((await admin.put(path,{...book,norms:[{...recipe,ifcClasses:["Wall","IfcWall"]}]})).status).toBe(400);
+    expect((await admin.put(path,{...book,prices:[],works:[]})).status).toBe(400);
+    expect((await admin.put(path,book)).status).toBe(200);
+    expect((await semih.get(path)).body.norms).toEqual([recipe]);
+    expect((await semih.post(ledger,{...meta,bookRevision:0})).status).toBe(409);
+    const first=(await semih.post(ledger,{...meta,bookRevision:1})).body;
+    expect(first).toMatchObject({revision:1,stage:"estimate",number:1,total:1210,finalizedAt:null});
+    const {norms:_,...legacy}=book;
+    const changedKind={...price,kind:"labor",machine:undefined};
+    expect((await admin.put(path,{...legacy,revision:1,works:[],prices:[changedKind]})).status).toBe(400);
+    expect((await admin.put(path,{...legacy,revision:1,prices:[{...price,machine:undefined,unit:"hour"}]})).status).toBe(400);
+    expect((await admin.put(path,{...legacy,revision:1})).status).toBe(200);
+    expect((await admin.get(path)).body.norms).toHaveLength(1);
+    const changed={...price,machine:{...machine,wage:400},price:650};
+    expect((await admin.put(path,{...book,revision:2,prices:[changed]})).status).toBe(200);
+    expect((await admin.put(path,{...book,revision:3,prices:[],works:[],norms:[]})).status).toBe(200);
+    expect((await semih.get(history)).body).toMatchObject({revision:4,events:[
+      {revision:1,price,event:"added"},{revision:3,price:changed,event:"updated"},{revision:4,price:changed,event:"removed"}]});
+    const page=(await semih.get(history+"?limit=1")).body;
+    expect(page.events).toHaveLength(1);
+    expect(page.next).toEqual({after:1,priceId:price.id});
+    expect((await semih.get(history+"?after=1&priceId="+price.id)).body.events.map((e:{revision:number})=>e.revision)).toEqual([3,4]);
+    expect((await semih.get(history+"?after=1")).status).toBe(400);
+    expect((await semih.get(ledger+"/"+first.id)).body.total).toBe(1210);
+    const patch={...meta,revision:1,lines:[{id:norm.id,quantity:3,rate:600}],adjustment:-10,note:"Discount"};
+    expect((await semih.put(ledger+"/"+first.id,patch)).status).toBe(400);
+    expect((await semih.post(ledger,{...meta,parentId:first.id})).status).toBe(400);
+    expect((await semih.post(ledger+"/"+first.id+"/finalize",{revision:1})).status).toBe(403);
+    const other=(await boqProject("NNICOSTB")).dc.root+"/estimates/ledger";
+    expect((await admin.get(other+"/"+first.id)).status).toBe(404);
+    let current=first;
+    for(const stage of ["tender","contract","settlement","end"]){
+      const item=ledger+"/"+current.id;
+      expect((await admin.post(item+"/finalize",{revision:current.revision})).body.finalizedAt).toBeTruthy();
+      expect((await admin.put(item,{...patch,revision:current.revision+1})).status).toBe(409);
+      const input={...meta,parentId:current.id};
+      expect((await admin.post(other,input)).status).toBe(404);
+      const next=await semih.post(ledger,input);
+      if(stage==="end"){expect(next.status).toBe(400);break;}
+      expect(next.body).toMatchObject({stage,total:current.total,parentId:current.id});
+      current=next.body;
+      if(stage==="tender"){
+        const id=ledger+"/"+current.id;
+        expect((await semih.put(id,{...patch,lines:[]})).status).toBe(400);
+        expect((await semih.put(id,{...patch,note:""})).status).toBe(400);
+        current=(await semih.put(id,patch)).body;
+        expect(current).toMatchObject({revision:2,total:1970});
+        expect((await admin.put(id,patch)).status).toBe(409);
+      }
+    }
+    const list=(await admin.get(ledger)).body;
+    expect(list).toHaveLength(4);
+    expect(list[0]).not.toHaveProperty("content");
+    expect((await admin.put(path,{...book,revision:4,editors:[]})).status).toBe(200);
+    expect((await semih.get(ledger+"/"+first.id)).status).toBe(403);
+    expect((await semih.get(history)).status).toBe(403);
+  });
+
   it("NNI estimates work without pricing an IFC, isolate suppliers and prevent stale edits", async()=>{
     const {dc,to}=await boqProject("NNIINPUT");
     const path=dc.root+"/estimates";

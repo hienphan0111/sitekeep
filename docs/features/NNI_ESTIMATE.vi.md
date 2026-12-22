@@ -46,6 +46,10 @@ Trong [Khối lượng IFC](NNI_BOQ.vi.md), quản trị viên mở **Đơn giá
 
 [BIM 4D](NNI_TIMELINE.vi.md) dùng bảng giá của mô hình và phiên bản IFC tương ứng để phân bổ chi phí theo công việc. Tổng hạng mục gồm thuế và các khoản gián tiếp có thể khác tổng trực tiếp của các cấu kiện đã ánh xạ.
 
+## Từ báo giá đến quyết toán
+
+[Xem quy trình BIM 5D mở rộng](NNI_COST_CONTROL.vi.md) để tính giá ca máy, lập thư viện định mức, so sánh giá theo tháng, xuất bảng tính liên kết và chốt hồ sơ chi phí.
+
 ## Cập nhật máy chủ
 
-Dừng máy chủ, sao lưu cơ sở dữ liệu và kho tệp trước khi cập nhật. Cài các phụ thuộc theo tệp khóa để có dữ liệu tiếng Việt phục vụ nhận dạng. Máy chủ áp dụng migration `0095_estimates` khi khởi động. Thử trên bản sao trước khi dùng dữ liệu dự án.
+Dừng máy chủ, sao lưu cơ sở dữ liệu và kho tệp trước khi cập nhật. Cài các phụ thuộc theo tệp khóa để có dữ liệu tiếng Việt phục vụ nhận dạng. Máy chủ áp dụng các migration `0095_estimates` và `0096_cost_control` khi khởi động. Thử trên bản sao trước khi dùng dữ liệu dự án.

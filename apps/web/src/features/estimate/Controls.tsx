@@ -35,7 +35,7 @@ export function Editor({title,children,close,onSave,wide,disabled=false,action=t
       fail("");wait(true);
       try{await onSave();close();}catch(e){fail((e as Error).message);}finally{wait(false);}
     }}>
-      <fieldset disabled={busy} className="ce-body">{children}</fieldset>
+      <div className="ce-body"><fieldset disabled={busy} className="ce-fields">{children}</fieldset></div>
       <footer className="row wrap">{error && <div role="alert" className="error">{error}</div>}
         <span className="spacer"/><button type="button" disabled={busy} onClick={close}>{tr("cancel")}</button>
         <button type="submit" data-testid="estimate-save" className="primary" disabled={busy||disabled}>{busy?tr("saving"):action}</button>

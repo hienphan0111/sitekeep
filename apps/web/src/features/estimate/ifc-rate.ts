@@ -1,3 +1,4 @@
+import {roundDong} from "@sitekeep/shared";
 import type { EstimateBook } from "@sitekeep/shared";
 import { nextId, unitOf, type Book } from "../coordination/boq-editor";
 import { calculateEstimate } from "./calculate";
@@ -54,7 +55,7 @@ export function planRate(book:Book,item:Option,requested:string):PlannedRate|{er
   const basis=unitScale(item.unit);
   if (!basis) return {error:"unsupported"};
   if (item.price===null) return {error:"missing"};
-  const price=Math.round(item.price/basis.scale);
+  const price=roundDong(item.price/basis.scale);
   if (!Number.isSafeInteger(price) || price<0 || price>1e12 || (price===0 && item.price!==0))
     return {error:"range"};
   const code=requested.trim().toUpperCase();

@@ -1,3 +1,4 @@
+import {roundDong} from "@sitekeep/shared";
 import type {WorkSheet} from "xlsx";
 import type {CostKind,EstimateGroup,EstimateWork,InputPrice} from "@sitekeep/shared";
 import {calculateEstimate,uuid,zero} from "./calculate";
@@ -23,6 +24,7 @@ export async function readEstimate(file:File,prices:InputPrice[],versionId:strin
   const book=x.read(await file.arrayBuffer(),{type:"array",sheets:names,sheetRows:30001,cellHTML:false});
   const [q,d,h,r]=names.map(k=>book.Sheets[k]);
   if(!q || !d || !h || !r) return null;
+  const linked=text(q,"M4")==="Đơn giá thiết bị";
   const resources=new Map(prices.filter(p=>p.sheet==="Giá tháng").map(p=>[p.row,p]));
   if(!resources.size)return null;
   const groups:EstimateGroup[]=[],works:EstimateWork[]=[];
@@ -40,6 +42,7 @@ export async function readEstimate(file:File,prices:InputPrice[],versionId:strin
       const w:EstimateWork={id:uuid(),group:g.id,name:text(q,"C"+j),code:text(q,"B"+j),unit:text(q,"D"+j),
         row:j,quantity:number(q,"E"+j),extra:zero(),parts:[]};
       const components:[string,CostKind][]=[["F","material"],["G","labor"],["H","machine"]];
+      if(linked)components.push(["M","equipment"]);
       for(const [col,kind] of components){
         const header=ref(q,col+j,"Đơn giá chi tiết","H");
         if(!header){
@@ -48,10 +51,10 @@ export async function readEstimate(file:File,prices:InputPrice[],versionId:strin
         }
         for(let k=header+1;k<=Math.min(header+501,30000);k++){
           const inputRow=ref(d,"B"+k,"Giá tháng","B");
-          if(text(d,"D"+k)==="%"){w.extra[kind]+=number(d,"E"+k);continue;}
+          if(text(d,"D"+k)==="%" && (!linked || (!inputRow && !text(d,"B"+k)))){w.extra[kind]+=number(d,"E"+k);continue;}
           if(!inputRow)break;
           const p=resources.get(inputRow);
-          if(!p || p.price===null || !matches(p.price+p.freight,number(d,"F"+k)))
+          if(!p || (linked && p.kind!==kind) || p.price===null || !matches(p.price+p.freight,number(d,"F"+k)))
             throw new Error("Đơn giá chi tiết dòng "+k+" cần đối chiếu giá hiện trường và cước vận chuyển.");
           w.parts.push({input:p.id,usage:number(d,"E"+k),factor:number(d,"G"+k)});
         }
@@ -68,7 +71,7 @@ export async function readEstimate(file:File,prices:InputPrice[],versionId:strin
   }
   for(const [idx,section] of report.groups.entries()){
     if(section.direct===null || section.amount===null || !matches(section.direct,number(h,"H"+(idx*25+7))) ||
-      Math.round(section.amount)!==section.group.reference)throw new Error("Chưa khớp tổng chi phí hạng mục "+(idx+1)+".");
+      roundDong(section.amount)!==section.group.reference)throw new Error("Chưa khớp tổng chi phí hạng mục "+(idx+1)+".");
   }
   return {groups,works};
 }

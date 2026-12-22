@@ -1,17 +1,19 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { EstimateBook } from "@sitekeep/shared";
+import type { BoqElement, EstimateBook } from "@sitekeep/shared";
 import { useLoad, useProject } from "../../app/context/project";
 import { ApiError, get } from "../../shared/api/client";
 import type { Book } from "../coordination/boq-editor";
 import { unitLabel } from "../coordination/boq-report";
 import { norm } from "./calculate";
 import { estimateOptions, planRate, type PlannedRate } from "./ifc-rate";
+import { NormSuggestions } from "./NormSuggestions";
+import { normOptions } from "./norm-suggestions";
 import "./ifc-rate.css";
 
-type Props={book:Book;onApply:(plan:PlannedRate)=>void};
+type Props={book:Book;elements:BoqElement[];onApply:(plan:PlannedRate & {guid?:string})=>void};
 
-export function IfcRatePicker({book,onApply}:Props) {
+export function IfcRatePicker({book,elements,onApply}:Props) {
   const {id}=useProject();
   const {t,i18n}=useTranslation("coordination",{keyPrefix:"ifcPicker"});
   const {t:boq}=useTranslation("coordination",{keyPrefix:"boqEdit"});
@@ -24,7 +26,9 @@ export function IfcRatePicker({book,onApply}:Props) {
       throw e;
     }
   },[id]);
-  const options=useMemo(()=>data ? estimateOptions(data,key=>t(key)) : [],[data,t]);
+  const {t:library}=useTranslation("coordination",{keyPrefix:"estimatesNorm"});
+  const options=useMemo(()=>data ? [...estimateOptions(data,key=>t(key)),
+    ...normOptions(data,d=>library("rate")+" · "+library(d))] : [],[data,t,library]);
   const [query,setQuery]=useState("");
   const [scope,setScope]=useState("");
   const [selected,setSelected]=useState("");
@@ -47,12 +51,15 @@ export function IfcRatePicker({book,onApply}:Props) {
   return <section className="bqe-paste ifc-rate" aria-label={t("title")} onKeyDown={e=>{
     if(e.key==="Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
   }}>
+    {elements.length>0 && options.some(o=>!o.id.startsWith("price:")) &&
+      <NormSuggestions elements={elements} rows={options} book={book} onApply={onApply}/>}
     <div className="ifc-rate-fields">
       <label>{t("source")}
         <select value={scope} onChange={e=>{setScope(e.target.value);choose("");}}>
           <option value="">{t("all")}</option>
           <option value="work:">{t("works")}</option>
           <option value="price:">{t("prices")}</option>
+          <option value="norm:">{library("title")}</option>
         </select>
       </label>
       <label>{t("search")}
@@ -76,7 +83,7 @@ export function IfcRatePicker({book,onApply}:Props) {
         </label>
         {"error" in plan ? <div role="alert" className="error">{t(plan.error)}</div> :
           <div role="status">
-            <small>{t(item.id.startsWith("work:") ? "direct" : "delivered")}</small>
+            <small>{t(item.id.startsWith("price:") ? "delivered" : "direct")}</small>
             {value(item.price)} VND / {item.unit}{" → "}
             <strong>{value(Number(plan.rate.price))} VND / {unitLabel(plan.rate.unit,boq("count"))}</strong>
           </div>}

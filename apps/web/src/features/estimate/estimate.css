@@ -82,21 +82,22 @@
 dialog.ce-modal {
   width:min(740px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 32px);
   padding:0; margin:auto; border:1px solid var(--border); border-radius:12px;
-  background:var(--surface); color:var(--text); box-shadow:var(--shadow-pop); overflow:hidden;
+  background:var(--surface); color:var(--text); box-shadow:var(--shadow-pop); overflow:clip;
 }
 dialog.ce-wide { width:min(1260px,calc(100vw - 32px)); }
 dialog.ce-modal::backdrop { background:rgb(10 25 48 / .48); }
 dialog.ce-modal[open],.ce-modal > form { display:flex; flex-direction:column; min-height:0; min-width:0; }
-.ce-modal > form { margin:0; }
+.ce-modal > form { margin:0; overflow:clip; }
 .ce-modal > header,.ce-modal footer {
   flex:none; padding:14px 20px; background:var(--surface); border-bottom:1px solid var(--border);
 }
 .ce-modal > header button { font-size:21px; width:32px; height:32px; padding:0; flex:none; }
 .ce-modal footer { background:var(--surface-2); border-bottom:0; border-top:1px solid var(--border); }
 .ce-modal footer .error { flex:1 1 220px; max-height:20dvh; overflow:auto; }
-.ce-modal .ce-body { overflow:auto; min-height:0; min-width:0; border:0; padding:18px 20px; margin:0; }
-.ce-modal .ce-body > * + * { margin-top:14px; }
-.ce-modal .ce-body > * + label.ce-check { margin-top:14px; }
+.ce-modal .ce-fields { min-width:0; margin:0; border:0; padding:0; }
+.ce-modal .ce-body { overflow:auto; overscroll-behavior:contain; min-height:0; min-width:0; border:0; padding:18px 20px; margin:0; }
+.ce-modal :is(.ce-body,.ce-fields) > * + *,
+.ce-modal :is(.ce-body,.ce-fields) > * + label.ce-check { margin-top:14px; }
 .ce-body .ce-scroll { max-height:clamp(230px,100dvh - 452px,54dvh); }
 .ce-body:has(.ce-tip .ce-check) .ce-scroll { max-height:clamp(230px,100dvh - 545px,52dvh); }
 .ce-body .ce-drop {
