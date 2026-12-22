@@ -51,6 +51,8 @@ internal sealed class Issue {
     [DataMember] public string? status {get;set;}
     [DataMember] public string? updatedAt {get;set;}
     [DataMember] public int number {get;set;}
+    [DataMember] public string[]? labels {get;set;}
+    public bool IsQuality=>labels?.Contains("NNI-QA")==true;
     [DataMember] public int extraViewpointCount {get;set;}
     [DataMember] public IssueView? viewpoint {get;set;}
     [DataMember] public IssueView? pin {get;set;}
@@ -73,7 +75,9 @@ internal sealed class Issue {
         return "/issues/"+key;
     }
     public bool Matches(string query,int filter) =>
-        (filter==0 || StateIndex==filter-1) && Title.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0;
+        (filter==0 || StateIndex==filter-1) && (Title.IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0 ||
+            (IsQuality && ((description??"").IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0 ||
+            (viewpoint?.selection??[]).Any(id=>id.IndexOf(query.Trim(),StringComparison.Ordinal)>=0))));
 
     public IssueChange Change(string next) {
         if(!States.Contains(next) || next==status)throw new ArgumentException("Chọn trạng thái khác.");

@@ -4,6 +4,7 @@ namespace NniCde;
 
 internal sealed class IssueListDialog : Dialog {
     public readonly F.ComboBox Filter;
+    public readonly F.CheckBox Quality;
     public readonly F.TextBox Query;
     private readonly F.ListBox rows;
     private readonly F.Label info;
@@ -13,13 +14,15 @@ internal sealed class IssueListDialog : Dialog {
     public IssueListDialog(string project):base("Vấn đề IFC / BCF",project,"Xem chi tiết") {
         ((F.Button)CancelButton!).Text="Đóng";
         Filter=Choice(new[]{"Tất cả trạng thái"}.Concat(Issue.Labels).ToArray(),"Trạng thái");
-        Query=Field("Tìm theo số hoặc tiêu đề","");
+        Quality=Options("Chỉ hiện lỗi chất lượng mô hình")[0];
+        Query=Field("Tìm theo số, tiêu đề, tham số hoặc GlobalId của lỗi chất lượng","");
         rows=ListArea(new F.ListBox(),"Danh sách vấn đề",7);
         info=Label("");
         var actions=Actions("Giao cho tôi","Làm mới");
         mine=actions[0];
         mine.DialogResult=F.DialogResult.Yes;
         actions[1].DialogResult=F.DialogResult.Retry;
+        Quality.CheckedChanged+=(_,_)=>Apply();
         Filter.SelectedIndexChanged+=(_,_)=>Apply();
         Query.TextChanged+=(_,_)=>Apply();
         rows.SelectedIndexChanged+=(_,_)=>Describe();
@@ -34,7 +37,7 @@ internal sealed class IssueListDialog : Dialog {
     }
     private void Apply() {
         var keep=Selected?.id;
-        var result=issues.Where(i=>i.Matches(Query.Text,Filter.SelectedIndex)).ToArray();
+        var result=issues.Where(i=>(!Quality.Checked || i.IsQuality) && i.Matches(Query.Text,Filter.SelectedIndex)).ToArray();
         rows.BeginUpdate();
         try {
             rows.Items.Clear();
@@ -55,6 +58,7 @@ internal sealed class IssueDetailDialog : Dialog {
         :base("Chi tiết vấn đề",project+"\n"+issue.Title,"Định vị trong Revit") {
         ((F.Button)CancelButton!).Text="Quay lại";
         Label($"{issue.State}   ·   Ưu tiên {issue.Priority.ToLowerInvariant()}   ·   Hạn {issue.Due}\nNgười xử lý   ·   {issue.assigneeName??"—"}");
+        if(issue.IsQuality)Label("Lỗi chất lượng IFC · Kiểm tra đúng phiên bản nguồn. Sau khi sửa, xuất lại IFC để xác minh.");
         if(!string.IsNullOrWhiteSpace(issue.description))TextArea("Mô tả",issue.description!,3,true);
         if(comments.Length>0)
             TextArea($"Trao đổi · {comments.Length} phản hồi, mới nhất ở trên",string.Join("\r\n\r\n",Enumerable.Reverse(comments).Select(c=>c.ToString())),5,true);

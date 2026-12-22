@@ -479,7 +479,8 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
     if (!engine || !issueParam) return;
     void (async () => {
       const list = vpParam ? await api.issueViewpoints(project.id, issueParam) : null;
-      const vp = list?.find((v) => v.guid === vpParam)?.viewpoint ?? (await api.issue(project.id, issueParam)).viewpoint;
+      const issue = await api.issue(project.id, issueParam);
+      const vp = list?.find((v) => v.guid === vpParam)?.viewpoint ?? issue.viewpoint;
       if (!vp) return;
       const missing = vp.fileVersionIds.filter((v) => !requested.includes(v));
       if (missing.length) {
@@ -489,7 +490,13 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
         });
         return;
       }
-      if (vp.fileVersionIds.every((v) => loaded.includes(v))) await engine.applyViewpoint(vp);
+      if (!vp.fileVersionIds.every((v) => loaded.includes(v))) return;
+      if (!vpParam && issue.labels?.includes("NNI-QA") && vp.selection?.length && vp.snapshotOnly) {
+        const n = loaded.length===1 && vp.fileVersionIds.includes(loaded[0]!)
+          ? await engine.selectGuids(vp.selection)
+          : await engine.showMatches(vp.fileVersionIds.map(modelId=>({ modelId, guids:vp.selection! })),{zoom:true});
+        if (!n) setError(t("viewer.errors.selectMissing"));
+      } else await engine.applyViewpoint(vp);
     })().catch((e: Error) => setError(t("viewer.errors.view", { error: e.message })));
   }, [engine, issueParam, vpParam, loaded, project.id, requested, setParams]);
 
@@ -724,6 +731,8 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
               onClick={() => {
                 setModelsOpen(false);
                 setParams((p) => {
+                  p.delete("vp");
+                  p.delete("select");
                   p.set("issue", i.id);
                   return p;
                 });

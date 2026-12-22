@@ -12,6 +12,31 @@ Check(!qa.CheckReferences(["A","B"],[0,3.6]).Any());
 Check(qa.Fields("IfcWall").SequenceEqual(new[]{"FireRating","Code"}));
 Check(qa.Fields("IfcDoor").SequenceEqual(new[]{"Code"}));
 Check(!new NativeRules().CheckReferences([],[]).Any());
+// Read both the initial assignment and the automatic one from a disposable two-version project.
+if(args.Length==5 && args[0]=="--quality-issues") {
+    var origin=Transfer.Server(args[1]);
+    Check(origin.IsLoopback);
+    var project=Guid.Parse(args[2]).ToString();
+    var root="/"+project;
+    var key=Console.ReadLine()!;
+    using var http=Transfer.Client();
+    using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(20));
+    var rows=await Transfer.Api<Issue[]>(http,origin,key,root+"/issues?assignedToMe=1",timeout.Token);
+    Check(rows.Length==8 && rows.All(row=>row.IsQuality && row.priority=="high" && row.dueDate!=null));
+    foreach(var (field,version,guid) in new[]{
+        ("FireRating",args[3],"3vB2YO$MX4xv5uCqZZG0A2"),
+        ("Name",args[4],"3vB2YO$MX4xv5uCqZZG0A1")
+    }) {
+        var item=rows.Single(row=>row.Matches(field,1));
+        var detail=await Transfer.Api<Issue>(http,origin,key,root+item.Path(project),timeout.Token);
+        Check(detail.IsQuality && detail.id==item.id && detail.Matches(guid,1));
+        Check(detail.viewpoint?.fileVersionIds?.Single()==version && detail.Targets([]).SetEquals([(guid,null)]));
+    }
+    Check(rows.Where(row=>row.viewpoint==null).Count(row=>row.Targets([]).Count==0)==3);
+    Console.WriteLine("Publisher read 8 assigned QA issues, original V1 and automatic V2 targets and 3 unlocated issues.");
+    return;
+}
+
 // Disposable loopback project only. V1 lacks a BEP property and V2 corrects it.
 if(args.Length==6 && args[0]=="--quality-fixture") {
     var origin=Transfer.Server(args[1]);
@@ -84,6 +109,10 @@ unique.Add(3,ifc);
 Check(unique.Found.Single()==7 && unique.Ambiguous==1);
 Check(IfcKeys.Collect(["123","",Guid.Empty.ToString(),new string('0',22)]).Count==0);
 var issue=Json.Read<Issue>("""{"number":7,"title":"Giao cắt ống gió","status":"open","updatedAt":"2026-12-21T10:10:10.000Z","pin":{"globalId":"004I8pH5LcTuYPghlCtUx$"},"viewpoint":{"selection":["004I8pH5LcTuYPghlCtUx$"]}}""");
+var qualityIssue=Json.Read<Issue>("""{"labels":["NNI-QA","property"],"number":8,"title":"BIM QA","description":"V2 · FireRating","viewpoint":{"selection":["004I8pH5LcTuYPghlCtUx$"]}}""");
+Check(qualityIssue.IsQuality && !issue.IsQuality);
+Check(qualityIssue.Matches("FireRating",0) && qualityIssue.Matches(ifc,0));
+Check(qualityIssue.Targets([]).SetEquals([(ifc,null)]));
 Check(issue.Matches("ỐNG",0) && issue.Matches("#7",1) && !issue.Matches("",2));
 Check(issue.Components([]).Count==1);
 var isolated=Json.Read<Issue>("""{"dueDate":"2026-12-25","viewpoint":{"visibility":{"defaultVisible":false,"exceptions":["32HeOfyn55zOiSkf6rlfHs"]}}}""");

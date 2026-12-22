@@ -114,7 +114,7 @@ internal static class Program {
                             board.Filter.SelectedIndex=4;
                             if(board.Next.Enabled)throw new Exception("Wrong status");
                         }
-                        if(form is IssueDetailDialog issueView && issueView.Next.Enabled!=(id=="issue-detail"))
+                        if(form is IssueDetailDialog issueView && issueView.Next.Enabled!=(id=="issue-detail" || id=="qa-detail"))
                             throw new Exception("Wrong IFC action");
                         if(form is ReplyDialog replyForm) {
                             replyForm.Body.Text="   ";
@@ -214,8 +214,14 @@ internal static class Program {
                 Verify("new-issue-preview",new IssuePreviewDialog(project,issue.title!,"Ưu tiên cao   ·   Nguyễn Minh An   ·   03/02/2027\n2 cấu kiện   ·   "+Code+".ifc   ·   V1",issue.description!,picture));
                 var issues=new IssueListDialog(project);
                 issues.LoadRows([issue],false);
+                issues.Quality.Checked=true;
+                if(issues.Selected!=null)throw new Exception("Incorrect quality filter");
+                issues.Quality.Checked=false;
                 Verify("issues",issues);
                 Verify("issue-detail",new IssueDetailDialog(project,issue,replies,1));
+                var quality=new Issue{number=24,status="open",priority="high",labels=["NNI-QA"],title="[BIM QA] · Thuộc tính · FireRating",
+                    description="DA01-TK-ZZ-01-M3-A-0002.ifc · V1\r\nIFCWALL · #117 · 3vB2YO$MX4xv5uCqZZG0A2\r\nPset_WallCommon.FireRating"};
+                Verify("qa-detail",new IssueDetailDialog(project,quality,[],1));
                 Verify("issue-empty",new IssueDetailDialog(project,new Issue{title=path,status="closed"},[],0));
                 var reply=new ReplyDialog(issue);
                 reply.Body.Text="Đã điều chỉnh cao độ ống gió tại trục A. Vui lòng kiểm tra lại.";

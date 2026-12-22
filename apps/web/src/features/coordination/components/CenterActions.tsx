@@ -15,7 +15,7 @@ type Answer = {
   confirmation?: string;
 };
 
-function Analysis({ path }: { path: string }) {
+export function Analysis({ path }: { path: string }) {
   const { t } = useTranslation("works", { keyPrefix: "nni" });
   const { t: scan } = useTranslation("coordination");
   const { id } = useProject();

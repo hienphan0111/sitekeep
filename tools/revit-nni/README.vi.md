@@ -54,6 +54,8 @@ Publisher dùng mã `versionId` máy chủ trả về cho từng tệp và đố
 
 ## Xử lý vấn đề IFC và BCF trong Revit
 
+Với lỗi do NNI-CDE tạo từ kiểm tra IFC, bật **Chỉ hiện lỗi chất lượng mô hình** để lọc nhãn `NNI-QA`. Tìm theo số vấn đề, tên tham số như `FireRating` hoặc GlobalId. Đối chiếu tên tệp và phiên bản trong mô tả trước khi định vị. Sau khi sửa, xuất phiên bản mới của cùng tệp IFC rồi đối chiếu trên web ở **Phối hợp → Chất lượng mô hình → Theo dõi khắc phục**. Khi kiểm tra tự động chưa bật, chọn phiên bản mới và bấm **Kiểm tra mô hình**. Người kiểm tra xác nhận kết quả và cập nhật trạng thái vấn đề.
+
 1. Mở mô hình nguồn rồi chọn **NNI-CDE → Phối hợp → Vấn đề BCF**. Nếu đang kết nối, lệnh mở dự án CDE hiện tại. Nếu chưa kết nối, có thể chọn dự án tạm mà không cần chọn thư mục tải lên.
 2. Các vấn đề tạo trên CDE và các chủ đề BCF đã nhập vào dự án dùng chung danh sách. Để nhận tệp BCF từ bên ngoài, nhập tệp trên NNI-CDE web trước, sau đó chọn **Làm mới** trong Revit. Dùng **Chỉ xem việc của tôi**, bộ lọc trạng thái hoặc tìm theo số và tiêu đề.
 3. Mở **Xem chi tiết** để đọc mô tả, thời hạn, người xử lý và trao đổi gần nhất. Dùng **Mở trên web** để xem ảnh và góc nhìn gốc. Trình duyệt sử dụng phiên đăng nhập riêng.
@@ -71,7 +73,7 @@ Khi tên dự án, quy trình hoặc tệp dài hơn ô chọn, xem nội dung �
 
 Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ chọn tệp của Windows, thông báo bảo mật và cảnh báo mô hình của Revit vẫn do hệ thống tương ứng quản lý.
 
-Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 36 tình huống ở 3 kích thước vùng làm việc, tổng cộng 540 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 37 tình huống ở 3 kích thước vùng làm việc, tổng cộng 555 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
 
 ## Nếu không kết nối được
 

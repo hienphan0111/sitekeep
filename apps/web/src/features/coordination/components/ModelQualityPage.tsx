@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { qualityCodes, type ModelQuality, type QualityRules } from "@sitekeep/shared";
+import { qualityCodes, type QualityRun, type QualityRules } from "@sitekeep/shared";
 import { useLoad, useProject } from "../../../app/context/project";
 import { api } from "../../../shared/api/api";
 import { get, post, put } from "../../../shared/api/client";
 import { LoadingIndicator } from "../../../shared/ui/LoadingIndicator";
 import { Report } from "../../nni/ReportActions";
 import { editRules, parseRules } from "../quality-form";
+import { QualityTimeline } from "./QualityTimeline";
+import { FollowupTools, QualityActionDialog, FindingActions, type QualityAction } from "./QualityFollowup";
 import "./model-quality.css";
 
 type Policy = { rules: QualityRules; revision: number; canEdit: boolean };
@@ -29,7 +31,10 @@ function Workspace({ initial }: { initial: Policy }) {
   const [policy,setPolicy] = useState(initial);
   const [draft,setDraft] = useState(editRules(initial.rules));
   const [saved,setSaved] = useState(false);
-  const [report,setReport] = useState<ModelQuality>();
+  const [report,setReport] = useState<QualityRun>();
+  const [tick,setTick] = useState(0);
+  const [message,setMessage] = useState("");
+  function refresh() { files.reload(); setTick(n=>n+1); }
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const dirty = JSON.stringify(draft)!==JSON.stringify(editRules(policy.rules));
@@ -53,12 +58,13 @@ function Workspace({ initial }: { initial: Policy }) {
     } catch(e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
-  async function run() {
-    if (!selected || dirty || busy) return;
+  async function run(id=selected,notice="") {
+    if (!id || dirty || busy) return;
+    setSelected(id); setMessage(notice);
     setBusy(true); setError(""); setSaved(false); setReport(undefined);
     try {
-      const result = await post<ModelQuality>(path+"/"+selected,{});
-      setReport(result);
+      const result = await post<QualityRun>(path+"/"+id,{});
+      setReport(result); refresh();
       const current = await get<Policy>(path);
       setPolicy(current); setDraft(editRules(current.rules));
     } catch(e) { setError((e as Error).message); }
@@ -73,7 +79,7 @@ function Workspace({ initial }: { initial: Policy }) {
       <p className="muted">{t("quality.hint")}</p>
       <div className="quality-select">
         <label>{t("scan.model")}
-          <select value={selected} disabled={busy} onChange={e=>{setSelected(e.target.value);setReport(undefined);setError("");}}>
+          <select value={selected} disabled={busy} onChange={e=>{setSelected(e.target.value);setMessage("");setReport(undefined);setError("");}}>
             <option value="">{t("results.choose")}</option>
             {models.map(m=><option key={m.id} value={m.id}>{m.fileName} · V{m.version} · {m.folderPath}</option>)}
           </select>
@@ -111,11 +117,15 @@ function Workspace({ initial }: { initial: Policy }) {
       {error && <p role="alert" className="error">{error}</p>}
       {busy && <LoadingIndicator />}
     </section>
-    {report && !dirty && <QualityDetails report={report} />}
+    {message && <p role="status" className="qa-notice">{message}</p>}
+    {report && !dirty && <QualityDetails report={report} admin={policy.canEdit} reload={notice=>void run(selected,notice)} />}
+    <QualityTimeline revision={policy.revision} tick={tick} refresh={refresh} disabled={dirty || busy}
+      show={id=>{void run(id);document.querySelector(".quality-start")?.scrollIntoView({block:"start"});}}/>
   </div>;
 }
 
-function QualityDetails({ report:r }: { report: ModelQuality }) {
+function QualityDetails({ report:r,admin,reload }: { report:QualityRun; admin:boolean; reload(notice:string):void }) {
+  const [action,setAction] = useState<QualityAction>();
   const { t } = useTranslation("coordination");
   const [limit,setLimit] = useState(40);
   const [filter,setFilter] = useState("");
@@ -126,7 +136,7 @@ function QualityDetails({ report:r }: { report: ModelQuality }) {
   const findings = qualityCodes.reduce((n,k)=>n+r.checks[k].failed,0);
   const details = [t("quality.group"),t("quality.element"),"GlobalId",t("quality.detail")];
   const rows = r.issues.map(i=>[t(`quality.${i.code}`), i.expressId ? i.kind+" #"+i.expressId : "—",i.guid || "—",i.detail]);
-  const filtered = rows.filter((_,i)=>!filter || r.issues[i]!.code===filter);
+  const filtered = rows.map((_,i)=>i).filter(i=>!filter || r.issues[i]!.code===filter);
   const format = (n:number)=>Number(n.toFixed(5));
   const references = [
     t("quality.frame")+" · "+(r.frame ? r.frame.origin.map(format).join(" / ")+" m · "+format(r.frame.angle)+"°" : "—"),
@@ -174,12 +184,15 @@ function QualityDetails({ report:r }: { report: ModelQuality }) {
         <small>{t("scan.allRows")}</small>
         <Report title={t("quality.title")} headers={details} info={info} rows={rows.slice(0,500)} widths={[21,21,25,33]} compact wide />
       </div>
+      <FollowupTools report={r} admin={admin} indices={filtered} open={setAction}/>
+      {action && <QualityActionDialog report={r} action={action} onClose={()=>setAction(undefined)} onSaved={reload}/>}
       {findings>500 && <p>{t("quality.limit")}</p>}
       {!findings && <p>{t("quality.none")}</p>}
       {filter && !filtered.length && <p>{t("quality.limit")}</p>}
       {!!filtered.length && <div className="quality-table"><table>
-        <thead><tr>{details.map(s=><th key={s}>{s}</th>)}</tr></thead>
-        <tbody>{filtered.slice(0,limit).map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody>
+        <thead><tr>{details.map(s=><th key={s}>{s}</th>)}<th>{t("followup.title")}</th></tr></thead>
+        <tbody>{filtered.slice(0,limit).map(i=><tr key={i}>{rows[i]!.map((v,j)=><td key={j}>{v}</td>)}
+          <td><FindingActions report={r} index={i} open={setAction}/></td></tr>)}</tbody>
       </table></div>}
       {filtered.length>limit && <button onClick={()=>setLimit(limit+40)}>{t("quality.more")}</button>}
     </section>
