@@ -63,6 +63,7 @@ interface Input {
   tolerance: number;
   models: ModelInput[];
   crossFileOnly?: boolean;
+  limitsByModel?: (number | null)[][];
   limits: { maxElements: number; maxTriangles: number; maxCandidatePairs: number; maxClashes: number; timeoutMs: number };
 }
 
@@ -1113,10 +1114,10 @@ function intersection(a: Element, b: Element): { point: [number, number, number]
   return { point: center(pointsBox(points)), depth };
 }
 
-function hardClash(a: Element, b: Element): ClashOut | null {
+function hardClash(a: Element, b: Element, tolerance = input.tolerance): ClashOut | null {
   const hit = intersection(a, b);
   if (hit) {
-    if (hit.depth <= Math.max(input.tolerance, EPS)) return null;
+    if (hit.depth <= Math.max(tolerance, EPS)) return null;
     return { a: a.idx, b: b.idx, point: hit.point, distance: -hit.depth };
   }
   // No surface crossing: one element may lie completely inside the other.
@@ -1126,15 +1127,15 @@ function hardClash(a: Element, b: Element): ClashOut | null {
     [a, b],
   ] as const) {
     if (contains(outer, inner)) {
-      if (depth <= input.tolerance) return null;
+      if (depth <= tolerance) return null;
       return { a: a.idx, b: b.idx, point: center(Array.from(inner.box)), distance: -depth };
     }
   }
   return null;
 }
 
-function clearanceClash(a: Element, b: Element): ClashOut | null {
-  let best = input.tolerance;
+function clearanceClash(a: Element, b: Element, tolerance = input.tolerance): ClashOut | null {
+  let best = tolerance;
   const pa = v();
   const pb = v();
   const ca = v();
@@ -1213,7 +1214,7 @@ function candidatePairs(elements: Element[], margin: number): [Element, Element]
     prune(activeB, x);
     const test = (others: Element[], itIsA: boolean) => {
       for (const o of others) {
-        if (o === it || (input.crossFileOnly && it.model === o.model) || !overlapsYZ(it, o)) continue;
+        if (o === it || (input.crossFileOnly && it.model === o.model) || input.limitsByModel?.[it.model]?.[o.model] === null || !overlapsYZ(it, o)) continue;
         const lo = Math.min(it.idx, o.idx);
         const hi = Math.max(it.idx, o.idx);
         const key = lo * n + hi;
@@ -1242,11 +1243,13 @@ async function main() {
   api.SetWasmPath(input.wasmDir, true);
   await api.Init();
   const elements: Element[] = [];
+  const elementCounts: number[] = [];
   const totals = { triangles: 0 };
   const t0 = Date.now();
   for (let i = 0; i < input.models.length; i++) {
     const before = elements.length;
     await loadModel(api, input.models[i]!, i, elements, totals);
+    elementCounts.push(elements.length - before);
     if (input.crossFileOnly && before === elements.length) throw new ClashError(jt("clash.emptyModel", { index: i + 1 }));
     checkTime();
   }
@@ -1262,7 +1265,8 @@ async function main() {
   const t2 = Date.now();
   const clashes: ClashOut[] = [];
   for (const [a, b] of pairs) {
-    const c = input.type === "hard" ? hardClash(a, b) : clearanceClash(a, b);
+    const threshold = input.limitsByModel?.[a.model]?.[b.model] ?? input.tolerance;
+    const c = input.type === "hard" ? hardClash(a, b, threshold) : clearanceClash(a, b, threshold);
     if (c) {
       clashes.push(c);
       if (clashes.length > input.limits.maxClashes)
@@ -1285,7 +1289,7 @@ async function main() {
   }
   parentPort?.postMessage({
     type: "done",
-    elements: out,
+    elements: out, elementCounts,
     clashes,
     stats: {
       elementsA,

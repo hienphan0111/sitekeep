@@ -15,6 +15,7 @@
     "selectionSet": "Tập lựa chọn"
   },
   "errors": {
+    "decisionStale": "Quyết định đã thay đổi. Hãy tải lại báo cáo trước khi lưu.",
     "ifcDuplicate": "Cặp cấu kiện đã có vấn đề #{{number}}. Hãy mở lại báo cáo để xem.",
     "ifcWatching": "Đã có một lần quét theo dõi cùng nhóm tệp và ngưỡng.",
     "ifcStale": "Chỉ có thể theo dõi một lần kiểm tra đã hoàn tất với phiên bản hiện hành.",

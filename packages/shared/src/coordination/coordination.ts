@@ -259,11 +259,13 @@ export interface IdsReportDto {
 export const IFC_DISCIPLINES = ["A", "S", "MEP", "M", "E", "P", "C", "Other"] as const;
 export type IfcDiscipline = (typeof IFC_DISCIPLINES)[number];
 export interface IfcScanInput {
-  models: { versionId: string; discipline: IfcDiscipline }[];
+  models: { versionId: string; discipline: IfcDiscipline; companyId?: string }[];
+  /** Millimetres per discipline pair. Missing uses the default, null disables the pair. */
+  matrix?: Record<string, number | null>;
   type: ClashType;
   toleranceMm: number;
 }
-export type IfcScanModel = IfcScanInput["models"][number] & { fileId: string; fileName: string; version: number };
+export type IfcScanModel = IfcScanInput["models"][number] & { elementCount?: number; fileId: string; fileName: string; version: number };
 export type IfcScanElement = Omit<ClashElementDto, "fileId" | "versionId"> & { model: number };
 export interface IfcScanPair {
   a: IfcScanElement;
@@ -281,17 +283,38 @@ export interface IfcScanSummary extends IfcScanInput {
   count: number;
   error: string | null;
 }
+export interface IfcDecision {
+  pairIndex: number;
+  revision: number;
+  status: "accepted" | "excluded" | "open";
+  reason: string;
+  author: string | null;
+  createdAt: string;
+}
 export interface IfcScanReport extends IfcScanSummary {
+  decisions: IfcDecision[];
   canWatch: boolean;
   pairs: IfcScanPair[];
 }
 
 /** Scan comparisons require the same files, method and tolerance, independent of upload order. */
-export function ifcRule(r: Pick<IfcScanSummary, "type" | "toleranceMm" | "models">) {
-  return JSON.stringify([r.type, r.toleranceMm, r.models.map(m => m.fileId).sort()]);
+export function ifcRule(r: Pick<IfcScanSummary, "type" | "toleranceMm" | "models" | "matrix">) {
+  const models = [...r.models].sort((a, b) => a.fileId.localeCompare(b.fileId));
+  const limits = models.flatMap((a, i) => models.slice(i + 1).map(b => pairLimit(r, a.discipline, b.discipline)));
+  // Preserve watch keys created before per-discipline thresholds were available.
+  const key = [r.type, r.toleranceMm, r.models.map(m => m.fileId).sort()];
+  return JSON.stringify(limits.every(n => n === r.toleranceMm) ? key : [...key, limits]);
 }
 
 /** GlobalIds may recur in other files. Keep each paired with its source file across revisions. */
 export function ifcPairKey(fileA: string, guidA: string, fileB: string, guidB: string) {
   return JSON.stringify([[fileA, guidA], [fileB, guidB]].sort(([a], [b]) => a! < b! ? -1 : a! > b! ? 1 : 0));
+}
+
+export function disciplinePair(a: IfcDiscipline, b: IfcDiscipline) {
+  return IFC_DISCIPLINES.indexOf(a) <= IFC_DISCIPLINES.indexOf(b) ? a + "/" + b : b + "/" + a;
+}
+export function pairLimit(scan: Pick<IfcScanInput, "matrix" | "toleranceMm">, a: IfcDiscipline, b: IfcDiscipline) {
+  const value = scan.matrix?.[disciplinePair(a, b)];
+  return value === undefined ? scan.toleranceMm : value;
 }

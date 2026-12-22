@@ -15,6 +15,7 @@
     "selectionSet": "Selection set"
   },
   "errors": {
+    "decisionStale": "Decision changed. Reload this report before saving.",
     "ifcDuplicate": "Issue #{{number}} already tracks this pair. Reload the report.",
     "ifcWatching": "These files and settings are already monitored.",
     "ifcStale": "Choose a completed scan of current versions.",

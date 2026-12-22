@@ -3,7 +3,8 @@ import { hasCoordinate } from "../helpers/modules.js"; // clash tests are the Co
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import * as cli from "../../src/modules/documents/cli.js";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../../src/app/build-app.js";
 import { hashPassword } from "../../src/core/security/auth.js";
@@ -614,6 +615,59 @@ describe("model coordination", () => {
     await upload("tracked.ifc", fixture("coord-mep.ifc"));
     await jobs.drain();
     expect(await tracked()).toHaveLength(1);
+  });
+
+  it("applies per-discipline tolerances, skips disabled cells and checks exclusions", async () => {
+    const path = `/projects/${projectId}/ifc-scans`;
+    const alt = await upload("another-duct.ifc", fixture("coord-mep.ifc"));
+    await jobs.drain();
+    const models = [{versionId:version.arch,discipline:"A",companyId:mepCompanyId},
+      {versionId:version.mep,discipline:"MEP"},{versionId:alt.versionId,discipline:"S"}];
+    const body = {models, type:"clearance",toleranceMm:10, matrix:{"A/MEP":50,"S/MEP":null}};
+    for (const matrix of [{"M/A":1},{"A/MEP":0},{"A/MEP":null,"A/S":null,"S/MEP":null}])
+      expect((await admin.post(path,{...body,matrix})).status).toBe(400);
+    const orgs=await admin.post(`/projects/${projectId}/companies`,{name:"Scan designer"});
+    models[0]!.companyId=orgs.body.find((c:any)=>c.name==="Scan designer").id;
+    const created=await admin.post(path,body);
+    expect(created.status,JSON.stringify(created.body)).toBe(200);
+    await jobs.drain();
+    const url=path+"/"+created.body.id;
+    const report=(await admin.get(url)).body;
+    expect(report.status,report.error).toBe("done");
+    expect(report.models[0].companyId).toBe(models[0]!.companyId);
+    expect(report.matrix).toEqual(body.matrix);
+    expect(report.count).toBe(5);
+    expect(report.models.map((m:any)=>m.elementCount)).toEqual([3,3,3]);
+    const codes=report.pairs.map((p:any)=>[p.a.model,p.b.model].sort().join(""));
+    expect(codes.sort()).toEqual(["01","01","01","02","02"]);
+    const decide = url+"/pairs/0/decision";
+    const value = {status:"accepted",reason:"Confirmed opening",revision:0};
+    expect((await osman.post(decide,value)).status).toBe(404);
+    expect((await semih.post(decide,value)).status).toBe(403);
+    expect((await admin.post(decide,{...value,reason:" "})).status).toBe(400);
+    expect((await admin.post(decide,value)).status).toBe(200);
+    expect((await admin.post(decide,value)).status).toBe(409);
+    expect((await admin.post(decide,{...value,revision:1,status:"excluded"})).status).toBe(200);
+    expect((await admin.post(decide,{...value,revision:2,status:"open"})).status).toBe(200);
+    expect((await semih.get(url)).body.decisions.map((d:any)=>d.status)).toEqual(["accepted","excluded","open"]);
+    const analyze=url+"/pairs/0/analyze";
+    const send=vi.spyOn(cli,"cliAnswer").mockResolvedValue("Review clearance [1]");
+    vi.stubEnv("HOST","127.0.0.1");
+    vi.stubEnv("NNI_CLI_EMAIL","admin@7d.test");
+    try {
+      expect((await osman.post(analyze,{provider:"codex"})).status).toBe(404);
+      expect((await semih.post(analyze,{provider:"claude"})).body.state).toBe("blocked");
+      const preview=(await admin.post(analyze,{provider:"codex"})).body;
+      expect(preview.state).toBe("preview");
+      expect(preview.preview.evidence).toHaveLength(2);
+      const confirmation=preview.confirmation;
+      expect((await admin.post(analyze,{provider:"claude",confirmation})).body.state).toBe("preview");
+      expect(send).not.toHaveBeenCalled();
+      expect((await admin.post(analyze,{provider:"codex",confirmation})).body.state).toBe("answered");
+      const second=(await admin.post(analyze,{provider:"claude"})).body;
+      expect((await admin.post(analyze,{provider:"claude",confirmation:second.confirmation})).body.state).toBe("answered");
+      expect(send.mock.calls.map(call=>call[0])).toEqual(["codex","claude"]);
+    } finally {send.mockRestore();vi.unstubAllEnvs();}
   });
 
   it.skipIf(!hasCoordinate)("protects model sets that tests use", async () => {

@@ -38,7 +38,7 @@ export async function providerStatus(provider: Cli, allowed: boolean) {
 }
 
 export async function consultCli(db: Db, req: FastifyRequest, access: ProjectAccess, provider: Cli,
-  question: string, hits: SearchHitDto[], confirmation?: string, options?: Context) {
+  question: string, hits: (Pick<SearchHitDto, "id" | "currentVersion" | "folderId" | "snippet"> & { securityClass?: string | null })[], confirmation?: string, options?: Context) {
   if (!await personalCli(db, req, access) || connectionDisabled(connection(provider))) return { state: "blocked" };
   const projectId = access.project.id;
   const tree = await FolderTree.load(db, projectId);

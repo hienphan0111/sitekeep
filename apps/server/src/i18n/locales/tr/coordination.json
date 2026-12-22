@@ -15,6 +15,7 @@
     "selectionSet": "Seçim kümesi"
   },
   "errors": {
+    "decisionStale": "Karar değişti. Kaydetmeden önce raporu yenileyin.",
     "ifcDuplicate": "Bu çift için #{{number}} zaten var. Raporu yenileyin.",
     "ifcWatching": "Bu dosyalar ve ayarlar zaten izleniyor.",
     "ifcStale": "Güncel sürümlerin tamamlanmış kontrolünü seçin.",

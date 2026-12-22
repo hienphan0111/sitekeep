@@ -1,11 +1,14 @@
-import { and, desc, eq, getTableColumns, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { IFC_DISCIPLINES, ifcRule, type IfcScanModel, type IfcScanPair, type IfcScanSummary } from "@sitekeep/shared";
+import { IFC_DISCIPLINES, ifcRule, disciplinePair, pairLimit, type IfcScanModel, type IfcScanPair, type IfcScanSummary } from "@sitekeep/shared";
 import type { AppDeps } from "../../app/deps.js";
+import { userNames } from "../../core/security/access.js";
+import { projectCompanyIds } from "../../projects/companies.js";
+import { consultCli } from "../../modules/documents/cli-access.js";
 import { audit } from "../../core/platform/audit.js";
 import { badRequest, conflict, forbidden, notFound } from "../../core/platform/http.js";
-import { fileVersions, files, ifcScans, projects, users } from "../../db/schema.js";
+import { fileVersions, files, ifcScans, ifcDecisions, projects, users } from "../../db/schema.js";
 import { msg, currentLanguage } from "../../i18n/index.js";
 import { renderStoredText, storedText } from "../../jobs/job-text.js";
 import { wasmDir } from "../../jobs/queue.js";
@@ -15,18 +18,24 @@ import { isIfc, runWorker } from "../service.js";
 import { context, fileVisible, type Ctx } from "./coordination.js";
 
 const request = z.object({
-  models: z.array(z.object({ versionId: z.string().uuid(), discipline: z.enum(IFC_DISCIPLINES) })).min(2).max(12),
+  models: z.array(z.object({ versionId: z.string().uuid(), discipline: z.enum(IFC_DISCIPLINES), companyId: z.string().uuid().optional() })).min(2).max(12),
+  matrix: z.record(z.string().max(12), z.number().finite().min(0).max(10000).nullable()).default({}),
   type: z.enum(["hard", "clearance"]),
   toleranceMm: z.number().finite().min(0).max(10000),
-}).refine((r) => r.type === "hard" || r.toleranceMm > 0);
+}).refine(r => {
+  const keys = new Set(r.models.flatMap((a, i) => r.models.slice(i + 1).map(b => disciplinePair(a.discipline, b.discipline))));
+  return (r.type === "hard" || r.toleranceMm > 0)
+    && Object.entries(r.matrix).every(([k, v]) => keys.has(k) && (v === null || r.type === "hard" || v > 0))
+    && [...keys].some(k => r.matrix[k] !== null);
+});
 
 type Row = typeof ifcScans.$inferSelect;
-type Output = { elements: Record<number, ClashElementOut>; clashes: ClashOut[] };
+type Output = { elementCounts: number[]; elements: Record<number, ClashElementOut>; clashes: ClashOut[] };
 const limits = { maxElements: 100000, maxTriangles: 5000000, maxCandidatePairs: 500000, maxClashes: 5000, timeoutMs: 300000 };
 
 function summary(r: Omit<Row, "pairs">): IfcScanSummary {
   return {
-    watching: !!r.watchKey, autoSourceId: r.autoSourceId,
+    matrix: r.matrix, watching: !!r.watchKey, autoSourceId: r.autoSourceId,
     id: r.id, models: r.models, type: r.type, toleranceMm: r.toleranceMm, count: r.count,
     status: r.status, error: renderStoredText(r.error, currentLanguage()), createdAt: r.createdAt.toISOString(),
   };
@@ -63,15 +72,21 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
         }
         const all = { classes: [], property: null };
         const models = row.models.map(({ versionId, fileId }, i) => ({ versionId, fileId, path: paths[i], selA: all, selB: all }));
+        const limitsByModel = row.models.map(a => row.models.map(b => {
+          const mm = pairLimit(row, a.discipline, b.discipline);
+          return mm === null || a.fileId === b.fileId ? null : mm / 1000;
+        }));
+        const tolerance = Math.max(...limitsByModel.flat().map(n => n ?? 0));
         return runWorker<Output>("clash-worker", {
-          wasmDir: wasmDir(), models, type: row.type, tolerance: row.toleranceMm / 1000, limits, crossFileOnly: true,
+          wasmDir: wasmDir(), models, type: row.type, tolerance, limitsByModel, limits, crossFileOnly: true,
         }, limits.timeoutMs, storedText("jobs:clash.timeLimit", { minutes: 5 }));
       }
       const result = await compute(scan);
       const pairs: IfcScanPair[] = result.clashes.map(({ a, b, point, distance }) => ({
         a: result.elements[a]!, b: result.elements[b]!, point, distance,
       }));
-      await db.update(ifcScans).set({ status: "done", pairs, count: pairs.length }).where(where);
+      const models = scan.models.map((m, i) => ({ ...m, elementCount: result.elementCounts[i] }));
+      await db.update(ifcScans).set({ status: "done", pairs, count: pairs.length, models }).where(where);
     } catch (e) {
       // Raw storage and parser errors can contain private server paths.
       const error = e instanceof Error && /^\u2063(?:clash\.(?!failed)|jobs:clash\.timeLimit|coordination:errors\.versionNotFound)/.test(e.message)
@@ -88,7 +103,7 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
     if (rows.length !== row.models.length || rows.some(r => !isIfc(r.file.name) || !fileVisible(ctx, r.file))) return null;
     return row.models.map(m => {
       const r = rows.find(v => v.file.id === m.fileId)!;
-      return { ...m, versionId: r.versionId, fileName: r.file.name, version: r.file.currentVersion };
+      return { ...m, elementCount: undefined, versionId: r.versionId, fileName: r.file.name, version: r.file.currentVersion };
     });
   }
 
@@ -146,7 +161,7 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
         if (!enabled) return null;
         const [inserted] = await tx.insert(ifcScans).values({
           projectId: root.projectId, createdBy: owner.id, autoSourceId: root.id, autoKey,
-          type: root.type, toleranceMm: root.toleranceMm, models,
+          type: root.type, toleranceMm: root.toleranceMm, matrix: root.matrix, models,
         }).onConflictDoNothing().returning({ id: ifcScans.id });
         return inserted;
       });
@@ -167,6 +182,10 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
     requireModule(ctx.a, "coordination");
     const projectId = ctx.a.project.id;
     const body = request.parse(req.body);
+    if (body.models.some(m => m.companyId)) {
+      const permitted = await projectCompanyIds(db, projectId);
+      if (body.models.some(m => m.companyId && !permitted.has(m.companyId))) throw badRequest(msg("projects:errors.companyNotInProject"));
+    }
     const versions = await sources(projectId, body.models.map((m) => m.versionId), ctx);
     const models: IfcScanModel[] = body.models.map((m) => {
       const v = versions.get(m.versionId);
@@ -201,6 +220,66 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
     return rows.filter((row) => row.models.every((m) => versions.has(m.versionId))).map(summary);
   });
 
+  type PairParams = { Params: { pid: string; sid: string; index: string } };
+  async function pairAt(ctx: Ctx, sid: string, index: string) {
+    const id = z.string().uuid().parse(sid);
+    const pairIndex = z.coerce.number().int().nonnegative().parse(index);
+    const [row] = await db.select().from(ifcScans).where(and(eq(ifcScans.projectId, ctx.a.project.id), eq(ifcScans.id, id)));
+    const pair = row?.pairs[pairIndex];
+    if (!row || row.status !== "done" || !pair) throw notFound(msg("coordination:entities.ifcScan"));
+    const versions = await sources(ctx.a.project.id, row.models.map(m => m.versionId), ctx);
+    if (!row.models.every(m => versions.has(m.versionId))) throw notFound(msg("coordination:entities.ifcScan"));
+    return { row, pair, pairIndex, versions };
+  }
+
+  api.post<PairParams>(path + "/:sid/pairs/:index/decision", async req => {
+    const ctx = await context(db, req.params.pid, req.user!);
+    requireModule(ctx.a, "coordination");
+    const { row, pairIndex } = await pairAt(ctx, req.params.sid, req.params.index);
+    if (!ctx.a.isProjectAdmin) throw forbidden();
+    const input = z.object({
+      status: z.enum(["accepted", "excluded", "open"]), reason: z.string().trim().min(1).max(500),
+      revision: z.number().int().nonnegative(),
+    }).parse(req.body);
+    const revision = input.revision + 1;
+    await db.transaction(async tx => {
+      await tx.select({ id: ifcScans.id }).from(ifcScans).where(eq(ifcScans.id, row.id)).for("update");
+      const [last] = await tx.select({ revision: ifcDecisions.revision }).from(ifcDecisions)
+        .where(and(eq(ifcDecisions.scanId, row.id), eq(ifcDecisions.pairIndex, pairIndex)))
+        .orderBy(desc(ifcDecisions.revision)).limit(1);
+      if ((last?.revision ?? 0) !== input.revision) throw conflict(msg("coordination:errors.decisionStale"));
+      await tx.insert(ifcDecisions).values({ scanId: row.id, pairIndex, revision,
+        authorId: ctx.a.user.id, status: input.status, reason: input.reason });
+    });
+    await audit(db, { projectId: row.projectId, userId: ctx.a.user.id, action: "ifc.decision",
+      targetType: "ifc_scan", targetId: row.id, details: { pairIndex, revision, status: input.status } });
+    return { revision };
+  });
+
+  api.post<PairParams>(path + "/:sid/pairs/:index/analyze", async (req, reply) => {
+    reply.header("Cache-Control", "private, no-store");
+    const ctx = await context(db, req.params.pid, req.user!);
+    requireModule(ctx.a, "coordination");
+    const { row, pair, versions, pairIndex } = await pairAt(ctx, req.params.sid, req.params.index);
+    const { provider, confirmation } = z.object({
+      provider: z.enum(["codex","claude"]), confirmation: z.string().max(128).optional(),
+    }).parse(req.body);
+    const limit = pairLimit(row, row.models[pair.a.model]!.discipline, row.models[pair.b.model]!.discipline);
+    const hits = [pair.a, pair.b].map(side => {
+      const m = row.models[side.model]!;
+      const { file } = versions.get(m.versionId)!;
+      const snippet = JSON.stringify({ discipline: m.discipline, class: side.ifcClass, element: side.name?.slice(0,180),
+        level: side.storey?.slice(0,100), system: side.system?.slice(0,100), version: m.version, mode: row.type,
+        toleranceMm: limit, signedGapMm: Math.round(pair.distance * 100000) / 100 });
+      return { id: row.id + "/" + pairIndex + "/" + m.versionId, folderId: file.folderId, currentVersion: m.version,
+        securityClass: file.securityClass, snippet };
+    });
+    // Pair metrics describe both files. A restriction on either file blocks the whole comparison.
+    if (hits.some(h => ctx.tree.fileClass(h).restrictOutbound)) return { state: "blocked" };
+    const question = "Phân tích va chạm IFC này. Phân biệt số liệu với giả thuyết nguyên nhân, đề xuất cách phối hợp và bước kiểm tra lại. Khoảng cách âm là độ xuyên ước tính.";
+    return consultCli(db, req, ctx.a, provider, question, hits, confirmation, { task: "report", previous: [] });
+  });
+
   api.get<{ Params: { pid: string; sid: string } }>(path + "/:sid", async (req) => {
     const ctx = await context(db, req.params.pid, req.user!);
     requireModule(ctx.a, "coordination");
@@ -209,6 +288,12 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
     if (!row) throw notFound(msg("coordination:entities.ifcScan"));
     const versions = await sources(ctx.a.project.id, row.models.map((m) => m.versionId), ctx);
     if (!row.models.every((m) => versions.has(m.versionId))) throw notFound(msg("coordination:entities.ifcScan"));
-    return { ...summary(row), canWatch: ctx.a.isProjectAdmin, pairs: row.pairs };
+    const history = await db.select().from(ifcDecisions).where(eq(ifcDecisions.scanId, id))
+      .orderBy(asc(ifcDecisions.pairIndex), asc(ifcDecisions.revision));
+    const authors = await userNames(db, history.map(d => d.authorId));
+    const decisions = history.map(({ pairIndex, revision, status, reason, createdAt, authorId }) => ({
+      pairIndex, revision, status, reason, createdAt: createdAt.toISOString(), author: authorId ? authors.get(authorId) ?? null : null,
+    }));
+    return { ...summary(row), canWatch: ctx.a.isProjectAdmin, pairs: row.pairs, decisions };
   });
 }
