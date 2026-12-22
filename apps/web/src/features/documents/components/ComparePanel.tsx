@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import type { ComparisonMode } from "../../coordination/comparison-view";
 import { Trans, useTranslation } from "react-i18next";
 import { modelFieldLabel, type CompareGroupDto, type CompareSummaryDto, type VersionCompareDto } from "@sitekeep/shared";
 import { api, type ModelVersion } from "../../../shared/api/api";
@@ -15,6 +17,9 @@ export function ComparePanel({
   engine,
   result,
   status,
+  mode,
+  onMode,
+  reportHref,
   ghost,
   fade,
   onGhost,
@@ -27,6 +32,9 @@ export function ComparePanel({
   engine: ViewerEngine | null;
   result: VersionCompareDto | null;
   status: string | null;
+  mode: ComparisonMode;
+  onMode(mode: ComparisonMode): void;
+  reportHref: string | null;
   ghost: boolean;
   fade: boolean;
   onGhost(on: boolean): void;
@@ -60,6 +68,25 @@ export function ComparePanel({
           )}
         </div>
       )}
+      <div className="row wrap" role="group" aria-label={t("modelCompare.views.label")} style={{ gap: 4, marginBlock: 8 }}>
+        {(["before", "overlay", "after"] as const).map((item) => (
+          <button
+            key={item}
+            type="button"
+            data-testid={`compare-view-${item}`}
+            className={mode === item ? "primary small" : "small"}
+            aria-pressed={mode === item}
+            onClick={() => onMode(item)}
+          >
+            {t(`modelCompare.views.${item}`)}
+          </button>
+        ))}
+        {reportHref && (
+          <Link data-testid="compare-report" className="small" to={reportHref} style={{ paddingBlock: 5 }}>
+            {t("modelCompare.views.report")} <span aria-hidden="true">→</span>
+          </Link>
+        )}
+      </div>
       {status && <p className="notice small">{status}</p>}
       {result && (
         <>
@@ -71,17 +98,29 @@ export function ComparePanel({
             ))}
             <span className="badge">{t("modelCompare.kinds.unchanged")} {result.unchanged}</span>
           </div>
-          <label className="row small" style={{ color: "inherit" }}>
-            <input type="checkbox" style={{ width: "auto" }} checked={fade} onChange={(e) => onFade(e.target.checked)} />
-            {t("modelCompare.options.fade")}
-          </label>
-          <label className="row small" style={{ color: "inherit", marginTop: 0 }}>
-            <input type="checkbox" style={{ width: "auto" }} checked={ghost} onChange={(e) => onGhost(e.target.checked)} />
-            {t("modelCompare.options.ghost")}
-          </label>
+          {mode === "overlay" && (
+            <>
+              <label className="row small" style={{ color: "inherit" }}>
+                <input type="checkbox" style={{ width: "auto" }} checked={fade} onChange={(e) => onFade(e.target.checked)} />
+                {t("modelCompare.options.fade")}
+              </label>
+              <label className="row small" style={{ color: "inherit", marginTop: 0 }}>
+                <input type="checkbox" style={{ width: "auto" }} checked={ghost} onChange={(e) => onGhost(e.target.checked)} />
+                {t("modelCompare.options.ghost")}
+              </label>
+            </>
+          )}
           {result.upgrading && <p className="notice small">{t("modelCompare.upgrading")}</p>}
 
-          <CompareSummary projectId={projectId} result={result} engine={engine} onIssue={onIssue} />
+          <div hidden={mode !== "overlay"}>
+            <CompareSummary
+              key={`${result.from.versionId}/${result.to.versionId}`}
+              projectId={projectId}
+              result={result}
+              engine={mode === "overlay" ? engine : null}
+              onIssue={onIssue}
+            />
+          </div>
 
           {Object.keys(result.byClass).length > 0 && (
             <table className="props-table" style={{ marginTop: 8 }}>
@@ -129,8 +168,16 @@ export function ComparePanel({
                       <div
                         key={guid}
                         className="model-item small"
-                        style={{ cursor: k !== "removed" || ghost ? "pointer" : undefined }}
-                        onClick={() => (k !== "removed" || ghost) && onFocus(guid, k)}
+                        role="button"
+                        tabIndex={0}
+                        style={{ cursor: "pointer" }}
+                        onClick={() => onFocus(guid, k)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onFocus(guid, k);
+                          }
+                        }}
                       >
                         <div>
                           <div>{name ?? <span className="muted">{t("modelCompare.unnamed")}</span>}</div>
@@ -155,7 +202,7 @@ export function ComparePanel({
             </div>
           ))}
 
-          {result.detailed && result.added.length + result.changed.length + result.removed.length > 0 && (
+          {mode === "overlay" && result.detailed && result.added.length + result.changed.length + result.removed.length > 0 && (
             <ModelAskPanel projectId={projectId} engine={engine} versionId={result.to.versionId} compareFrom={result.from.versionId} onIssue={onIssue} embedded />
           )}
         </>
@@ -165,7 +212,7 @@ export function ComparePanel({
 }
 
 /**
- * "Değişiklik özeti": deterministic change groups at once, the AI narrative when it arrives.
+ * "Değişiklik özeti": deterministic change groups at once, an AI narrative on demand.
  * Each line highlights its elements; a group can become an issue.
  */
 function CompareSummary({
@@ -197,12 +244,6 @@ function CompareSummary({
       (s) => {
         if (ac.signal.aborted) return;
         setSum((cur) => (cur?.ai ? cur : s));
-        if (!s.groups.length) return;
-        setAiStarted(Date.now());
-        api.compareSummary(projectId, from, to, true, ac.signal).then(
-          (r) => !ac.signal.aborted && (setSum(r), setAiStarted(null)),
-          (e: Error) => !ac.signal.aborted && (setAiStarted(null), e.name !== "AbortError" && setError(e.message)),
-        );
       },
       (e: Error) => !ac.signal.aborted && e.name !== "AbortError" && setError(e.message),
     );
@@ -211,13 +252,21 @@ function CompareSummary({
 
   useEffect(() => {
     if (!aiStarted) return;
+    const ac = new AbortController();
     const timer = setInterval(() => setTick((x) => x + 1), 1000);
-    return () => clearInterval(timer);
-  }, [aiStarted]);
+    api.compareSummary(projectId, from, to, true, ac.signal).then(
+      (r) => !ac.signal.aborted && (setSum(r), setAiStarted(null)),
+      (e: Error) => !ac.signal.aborted && (setAiStarted(null), e.name !== "AbortError" && setError(e.message)),
+    );
+    return () => {
+      clearInterval(timer);
+      ac.abort();
+    };
+  }, [projectId, from, to, aiStarted]);
 
   useEffect(
     () => () => {
-      if (shown.current) void engine?.clearMatches();
+      if (shown.current) void engine?.clearMatches(false);
     },
     [engine],
   );
@@ -236,7 +285,7 @@ function CompareSummary({
     if (active === key) {
       setActive(null);
       shown.current = false;
-      void engine.clearMatches();
+      void engine.clearMatches(false);
       return;
     }
     const { fresh, removed } = guidsOf(ids);
@@ -263,12 +312,21 @@ function CompareSummary({
           <span className="muted small">
             <span className="mq-spinner" aria-hidden /> {t("modelCompare.summary.aiWriting", { seconds: Math.round((Date.now() - aiStarted) / 1000) })}
           </span>
+        ) : sum.groups.length ? (
+          <button
+            className="small"
+            type="button"
+            onClick={() => { setError(null); setAiStarted(Date.now()); }}
+          >
+            {t("modelCompare.views.ask")}
+          </button>
         ) : null}
         <div className="spacer" />
         <a className="small" href={api.compareReportUrl(projectId, from, to)} target="_blank" rel="noopener noreferrer">
           {t("modelCompare.summary.report")}
         </a>
       </div>
+      {error && <p className="error small">{error}</p>}
       {sum.aiError && <p className="muted small">{t("modelCompare.summary.aiError", { error: sum.aiError })}</p>}
       {!bullets.length && <p className="muted small">{t("modelCompare.summary.noChanges")}</p>}
       <ul className="cmp-bullets">

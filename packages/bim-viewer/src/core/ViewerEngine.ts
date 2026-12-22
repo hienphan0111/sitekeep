@@ -1033,9 +1033,11 @@ export class ViewerEngine {
   }
 
   async clearMatches(showAll = true): Promise<void> {
+    // React panel cleanup can run after the viewer has released the Fragments manager.
+    if (!this.fragments.initialized) return;
     if (this.highlighter.styles.has("q-match") && this.highlighter.selection["q-match"]) await this.highlighter.clear("q-match");
-    if (showAll && this.fragments.list.size) await this.components.get(OBC.Hider).set(true);
-    this.fragments.core.update(true);
+    if (showAll && this.fragments.initialized && this.fragments.list.size) await this.components.get(OBC.Hider).set(true);
+    if (this.fragments.initialized) this.fragments.core.update(true);
   }
 
   /** GlobalIds of the current selection per model (model id = file version id). */

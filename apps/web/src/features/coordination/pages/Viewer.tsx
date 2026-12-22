@@ -32,6 +32,7 @@ import { useApproximateGeometry } from "../components/useApproximateGeometry";
 import { COMPARE_COLORS } from "@sitekeephq/bim-viewer";
 import { ModelListPanel, type ModelLoadError } from "../components/ModelListPanel";
 import { disciplineFields, isInProgress, missingVersions, readPanelMemory, readVersions, rememberPanel, writeVersions } from "../model-list";
+import { type ComparisonMode, comparisonTarget, showOnlyRevision, switchComparison } from "../comparison-view";
 import { FROM_PARAM } from "../model-motor";
 import { listenDocsChanges } from "../../../shared/lib/docs-channel";
 import { documentsApi } from "../../documents/api";
@@ -60,7 +61,8 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
   const label = useLabel();
   const project = useProject();
   const [params, setParams] = useSearchParams();
-  const requested = useMemo(() => (params.get("v") ?? "").split(",").filter(Boolean), [params]);
+  const versionsParam = params.get("v");
+  const requested = useMemo(() => (versionsParam ?? "").split(",").filter(Boolean), [versionsParam]);
   const issueParam = params.get("issue");
   const vpParam = params.get("vp");
   // ?select=<GlobalId,…>: highlight these elements once the requested models are loaded.
@@ -129,7 +131,12 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
   const { data: issues, reload: reloadIssues } = useLoad(() => api.issues(project.id), [project.id]);
   // Version comparison ("Karşılaştır"): ?cmp=<old>,<new>, &ghost=1 also loads the old version.
   const [cmpFrom, cmpTo] = (params.get("cmp") ?? "").split(",");
-  const comparing = !!cmpFrom && !!cmpTo;
+  const comparing = !!cmpFrom && !!cmpTo && cmpFrom !== cmpTo;
+  const compareView = params.get("compareView");
+  const mode: ComparisonMode = comparing && (compareView === "before" || compareView === "after") ? compareView : "overlay";
+  const focusChange = params.get("focusChange");
+  const changeKind = params.get("changeKind");
+  const [focusTick, setFocusTick] = useState(0);
   const ghost = comparing && params.get("ghost") === "1";
   const [fade, setFade] = useState(true);
   const [cmpResult, setCmpResult] = useState<VersionCompareDto | null>(null);
@@ -142,7 +149,7 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
   const ctParam = params.get("ct");
   const scanId = params.get("scan");
   const pairIndex = params.get("pair");
-  const coordMode = !!setParam || !!clashParam || !!scanId;
+  const coordMode = comparing || !!setParam || !!clashParam || !!scanId;
   const [modelSet, setModelSet] = useState<ModelSetDto | null>(null);
   const [savingView, setSavingView] = useState(false);
   // Clash mode is the Coordinate module's; without it ?clash= is ignored.
@@ -237,9 +244,14 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
       }
       let first = engine.loadedIds.length === 0;
       for (const id of requested) {
-        if (engine.loadedIds.includes(id) || failedIds.current.has(id)) continue;
-        setBusy(t("viewer.status.loadingModel"));
+        if (failedIds.current.has(id)) continue;
         try {
+          if (engine.loadedIds.includes(id)) {
+            if (coordMode) await engine.align(id);
+            if (liveEngine.current !== engine) return;
+            continue;
+          }
+          setBusy(t("viewer.status.loadingModel"));
           await engine.load(id, api.modelUrl(project.id, id), (_pct, p) =>
             setLoading((cur) => {
               if (p.stage !== "ready") return { ...cur, [id]: p };
@@ -542,55 +554,111 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
     };
   }, [comparing, cmpFrom, cmpTo, project.id]);
 
-  // Colour the models once the comparison and the models are there.
+  // Fragment updates are asynchronous. Finish each change before restoring its visibility
+  // or painting the next one, even if a second button is pressed mid-transition.
+  const paints = useRef(Promise.resolve());
+  const hiddenRevision = useRef<{ id: string; restore: () => Promise<void> } | null>(null);
+  const previousMode = useRef<ComparisonMode>("overlay");
+  const currentComparison = cmpResult?.from.versionId === cmpFrom && cmpResult?.to.versionId === cmpTo ? cmpResult : null;
   useEffect(() => {
     if (!engine) return;
-    if (!cmpResult || !loaded.includes(cmpTo!)) {
-      void engine.clearComparison();
+    let alive = true;
+    paints.current = paints.current.then(async () => {
+      if (!alive || liveEngine.current !== engine) return;
+      const bothLoaded = !!cmpFrom && !!cmpTo && loaded.includes(cmpFrom) && loaded.includes(cmpTo);
+      const hide = bothLoaded && mode !== "overlay" ? (mode === "before" ? cmpTo : cmpFrom) : null;
+      if (previousMode.current !== mode) {
+        await engine.highlighter.clear("select");
+        await engine.clearMatches(false);
+        previousMode.current = mode;
+      }
+      if (hiddenRevision.current && hiddenRevision.current.id !== hide) {
+        const { id, restore } = hiddenRevision.current;
+        if (engine.loadedIds.includes(id)) await restore();
+        hiddenRevision.current = null;
+        void engine.fragments.core.update(true);
+      }
+      if (!alive || liveEngine.current !== engine) return;
+      if (mode === "overlay" && currentComparison && cmpTo && loaded.includes(cmpTo)) {
+        await engine.showComparison({
+          newModelId: cmpTo,
+          added: currentComparison.added,
+          changed: currentComparison.changed,
+          fadeUnchanged: fade,
+          oldModelId: ghost && bothLoaded ? cmpFrom : null,
+          removed: currentComparison.removed,
+        });
+      } else {
+        await engine.clearComparison();
+        const model = hide && engine.fragments.list.get(hide);
+        if (hide && model && !hiddenRevision.current) {
+          hiddenRevision.current = { id: hide, restore: await showOnlyRevision(model) };
+          void engine.fragments.core.update(true);
+        }
+      }
+    }).catch((e: Error) => {
+      if (alive) setError(t("viewer.errors.compareColours", { error: e.message }));
+    });
+    return () => { alive = false; };
+  }, [engine, currentComparison, loaded, ghost, fade, cmpFrom, cmpTo, mode]);
+
+  // Resolve report links after both the comparison and the target geometry are ready.
+  const focusedChange = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusChange) {
+      focusedChange.current = null;
       return;
     }
-    engine.showComparison({
-      newModelId: cmpTo!,
-      added: cmpResult.added,
-      changed: cmpResult.changed,
-      fadeUnchanged: fade,
-      oldModelId: ghost && loaded.includes(cmpFrom!) ? cmpFrom : null,
-      removed: cmpResult.removed,
-    }).catch((e: Error) => setError(t("viewer.errors.compareColours", { error: e.message })));
-  }, [engine, cmpResult, loaded, ghost, fade, cmpFrom, cmpTo]);
+    if (!engine || !currentComparison || !cmpFrom || !cmpTo) return;
+    const key = JSON.stringify([cmpFrom, cmpTo, focusChange, changeKind, mode, focusTick]);
+    if (focusedChange.current === key) return;
+    const target = comparisonTarget(currentComparison, mode, focusChange, changeKind);
+    const id = target === "before" ? cmpFrom : cmpTo;
+    if (!loaded.includes(id) || (ghost && !loaded.includes(cmpFrom))) return;
+    let alive = true;
+    paints.current = paints.current.then(async () => {
+      if (!alive || liveEngine.current !== engine) return;
+      const found = target && await engine.focusGuid(focusChange, [id]);
+      if (!alive) return;
+      focusedChange.current = key;
+      if (!found) setError(t("viewer.errors.selectMissing"));
+    }).catch((e: Error) => {
+      if (alive) setError(t("viewer.errors.view", { error: e.message }));
+    });
+    return () => { alive = false; };
+  }, [engine, currentComparison, loaded, ghost, cmpFrom, cmpTo, focusChange, changeKind, mode, focusTick, fade]);
 
   function startCompare(from: string, to: string) {
     setComparePick(null);
     setParams((p) => {
       p.set("cmp", `${from},${to}`);
       p.set("v", to);
-      p.delete("ghost");
+      p.delete("select");
       p.delete("issue");
-      return p;
+      return switchComparison(p, "overlay");
     });
   }
 
-  function setGhost(on: boolean) {
+  function changeView(next: ComparisonMode, showOld = true) {
+    setParams((p) => switchComparison(p, next, showOld), { replace: true });
+  }
+
+  function focusComparison(guid: string, kind: "added" | "removed" | "changed") {
     setParams((p) => {
-      const v = (p.get("v") ?? "").split(",").filter((x) => x && x !== cmpFrom);
-      if (on) {
-        p.set("ghost", "1");
-        v.push(cmpFrom!);
-      } else p.delete("ghost");
-      p.set("v", v.join(","));
+      if ((kind === "removed" && (!ghost || mode === "after")) || (kind === "added" && mode === "before")) {
+        switchComparison(p, "overlay");
+      }
+      p.set("focusChange", guid);
+      p.set("changeKind", kind);
       return p;
-    });
+    }, { replace: true });
+    setFocusTick((n) => n + 1);
   }
 
   function closeCompare() {
     setParams((p) => {
+      switchComparison(p, "overlay", false);
       p.delete("cmp");
-      if (ghost) {
-        const v = (p.get("v") ?? "").split(",").filter((x) => x && x !== cmpFrom);
-        if (v.length) p.set("v", v.join(","));
-        else p.delete("v");
-      }
-      p.delete("ghost");
       return p;
     });
   }
@@ -664,6 +732,10 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
 
   const rightOpen = !!(selected || comparing || clash || showAsk || markupsOpen || (clashListOpen && viewerClash && ctParam));
 
+  const fromFile = comparing && allVersions?.find((v) => v.id === cmpFrom)?.fileId;
+  const reportHref = fromFile && cmpFrom && cmpTo && allVersions?.some((v) => v.id === cmpTo && v.fileId === fromFile)
+    ? `/projects/${project.id}/coordination/changes?${new URLSearchParams({ from: cmpFrom, to: cmpTo })}`
+    : null;
   const versionsByFile = groupBy(allVersions ?? [], (m) => m.fileId);
 
   return (
@@ -887,7 +959,7 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
             onClose={() => setToolPanel2(null)}
           />
         )}
-        {comparing && cmpResult && (
+        {comparing && mode === "overlay" && cmpResult && (
           <div className="cmp-canvas-legend" role="group" aria-label={t("compareLegend.label")} data-testid="compare-legend">
             {(["added", "changed", "removed"] as const).map((k) => (
               <span key={k}>
@@ -972,14 +1044,17 @@ export function ViewerPage({ hidden = false, onEngine }: ViewerPageProps = {}) {
               projectId={project.id}
               engine={engine}
               onIssue={(g, title, d) => void issueFor(g, title, d)}
-              result={cmpResult}
+              result={currentComparison}
+              mode={mode}
+              onMode={changeView}
+              reportHref={reportHref}
               status={cmpStatus}
               ghost={ghost}
               fade={fade}
-              onGhost={setGhost}
+              onGhost={(on) => changeView("overlay", on)}
               onFade={setFade}
               onClose={closeCompare}
-              onFocus={(guid, kind) => void engine?.focusGuid(guid, kind === "removed" ? [cmpFrom!] : [cmpTo!])}
+              onFocus={focusComparison}
             />
           )}
           {selected && <PropertiesPanel selected={selected} classLabel={viewerClassLabel} onClose={() => void engine?.highlighter.clear("select")} onFocus={() => void engine?.focusSelection()} />}

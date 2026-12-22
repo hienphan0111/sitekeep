@@ -265,6 +265,9 @@
       "type": "Type",
       "name": "Name",
       "material": "Material",
+      "placement": "Placement",
+      "other": "Other",
+      "geometry": "Geometry",
       "globalId": "GlobalId",
       "change": "Change"
     },

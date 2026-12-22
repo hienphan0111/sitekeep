@@ -1017,6 +1017,14 @@
     }
   },
   "modelCompare": {
+    "views": {
+      "label": "Chế độ xem",
+      "before": "Trước",
+      "overlay": "Chồng lớp",
+      "after": "Sau",
+      "report": "Báo cáo thay đổi",
+      "ask": "Tóm tắt bằng AI"
+    },
     "heading": "⇄ So sánh",
     "close": "Đóng so sánh",
     "kinds": {
@@ -1027,13 +1035,13 @@
     },
     "options": {
       "fade": "Làm mờ phần không đổi",
-      "ghost": "Tải phiên bản cũ dưới dạng Ghost (đã xóa màu đỏ)"
+      "ghost": "Hiện bản cũ, tô đỏ cấu kiện đã xóa"
     },
     "upgrading": "Chuẩn bị chi tiết tầng và tài sản (mô hình đang được lập chỉ mục lại) …",
     "columns": {
       "class": "Lớp"
     },
-    "removedHint": "Tải phiên bản cũ để xem các phần tử đã xóa trong mô hình.",
+    "removedHint": "Chọn cấu kiện đã xóa để tải bản cũ và phóng tới vị trí của cấu kiện.",
     "unnamed": "(chưa đặt tên)",
     "moreProps_one": "+{{count}} thuộc tính",
     "moreProps_other": "+{{count}} thuộc tính",
@@ -1060,7 +1068,7 @@
         "from": "Phiên bản cũ",
         "to": "Phiên bản mới"
       },
-      "help": "Phiên bản mới được nạp: các yếu tố được thêm vào trong <added> xanh lá cây </added>, thay đổi trong <changed> cam </changed>. Yếu tố đã xóa được liệt kê; nếu bạn thích, phiên bản cũ được tải dưới dạng ma và các yếu tố đã xóa được hiển thị trong <removed> đỏ </removed>. Các phần tử được khớp bởi IFC GlobalId; thay đổi được phát hiện từ các thuộc tính và tập hợp thuộc tính.",
+      "help": "Xem từng phiên bản hoặc chồng lớp để nhận biết cấu kiện <added>thêm mới</added>, <changed>thay đổi</changed> và <removed>đã xóa</removed>. Hệ thống ghép cấu kiện theo IFC GlobalId và so sánh các thuộc tính cùng bộ thuộc tính.",
       "actions": {
         "compare": "So sánh"
       }

@@ -1017,6 +1017,14 @@
     }
   },
   "modelCompare": {
+    "views": {
+      "label": "View mode",
+      "before": "Before",
+      "overlay": "Overlay",
+      "after": "After",
+      "report": "Change report",
+      "ask": "Generate AI summary"
+    },
     "heading": "⇄ Comparison",
     "close": "Close the comparison",
     "kinds": {
@@ -1027,13 +1035,13 @@
     },
     "options": {
       "fade": "Show Unchanged Faded",
-      "ghost": "Load the Old Version as a Ghost (deleted in red)"
+      "ghost": "Show the old version with deletions in red"
     },
     "upgrading": "Preparing storey and property details (the model is being re-indexed)…",
     "columns": {
       "class": "Class"
     },
-    "removedHint": "Load the old version to see deleted elements in the model.",
+    "removedHint": "Select a deleted element to load the old version and zoom to it.",
     "unnamed": "(unnamed)",
     "moreProps_one": "+{{count}} property",
     "moreProps_other": "+{{count}} properties",
@@ -1060,7 +1068,7 @@
         "from": "Old Version",
         "to": "New Version"
       },
-      "help": "The new version is loaded: added elements in <added>green</added>, changed ones in <changed>orange</changed>. Deleted elements are listed; if you like, the old version is loaded as a ghost and deleted elements are shown in <removed>red</removed>. Elements are matched by IFC GlobalId; changes are detected from attributes and property sets.",
+      "help": "Switch between the original versions or overlay them to see <added>added</added>, <changed>changed</changed> and <removed>deleted</removed> elements. Elements are matched by IFC GlobalId and compared by attributes and property sets.",
       "actions": {
         "compare": "Compare"
       }

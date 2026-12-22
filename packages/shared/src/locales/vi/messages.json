@@ -265,6 +265,9 @@
       "type": "Loại",
       "name": "Tên",
       "material": "Vật liệu",
+      "placement": "Vị trí",
+      "other": "Khác",
+      "geometry": "Hình học",
       "globalId": "GlobalId",
       "change": "Thay đổi"
     },

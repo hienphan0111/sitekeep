@@ -249,9 +249,23 @@ export function foldPlain(value: string): string {
     .trim();
 }
 
+// The comparison API stores these property identifiers in Turkish. Match only
+// complete identifiers so a property such as Pset_Custom.Kat keeps its own name.
+const COMPARE_FIELDS = new Map([
+  ["Kat", "storey"],
+  ["Tip", "type"],
+  ["Ad", "name"],
+  ["Sınıf", "class"], // i18n-ok: stored comparison key
+  ["Malzeme", "material"],
+  ["Konum", "placement"],
+  ["Diğer", "other"], // i18n-ok: stored comparison key
+  ["Geometri", "geometry"],
+]);
+
 /** Short label of a query field for chips ("Pset_DoorCommon.FireRating" → "FireRating"). */
 export function modelFieldLabel(field: string, lang: string = SHARED_DEFAULT_LANGUAGE): string {
-  if (MODEL_BUILTIN_FIELDS.includes(field)) return sharedText(lang, `modelQuery.fields.${field}`);
+  const key = MODEL_BUILTIN_FIELDS.includes(field) ? field : COMPARE_FIELDS.get(field);
+  if (key) return sharedText(lang, `modelQuery.fields.${key}`);
   const i = field.lastIndexOf(".");
   return i >= 0 ? field.slice(i + 1) : field;
 }

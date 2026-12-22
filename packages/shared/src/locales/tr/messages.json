@@ -265,6 +265,9 @@
       "type": "Tip",
       "name": "Ad",
       "material": "Malzeme",
+      "placement": "Konum",
+      "other": "Diğer",
+      "geometry": "Geometri",
       "globalId": "GlobalId",
       "change": "Değişiklik"
     },

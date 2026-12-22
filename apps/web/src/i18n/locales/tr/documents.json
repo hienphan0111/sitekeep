@@ -1017,6 +1017,14 @@
     }
   },
   "modelCompare": {
+    "views": {
+      "label": "Görünüm",
+      "before": "Önce",
+      "overlay": "Üst üste",
+      "after": "Sonra",
+      "report": "Değişiklik raporu",
+      "ask": "Yapay zekâ ile özetle"
+    },
     "heading": "⇄ Karşılaştırma",
     "close": "Karşılaştırmayı kapat",
     "kinds": {
@@ -1027,13 +1035,13 @@
     },
     "options": {
       "fade": "Değişmeyenleri Soluk Göster",
-      "ghost": "Eski Versiyonu Hayalet Olarak Yükle (silinenler kırmızı)"
+      "ghost": "Eski Versiyonu Göster, Silinenleri Kırmızıyla Vurgula"
     },
     "upgrading": "Kat ve özellik ayrıntıları hazırlanıyor (model yeniden indeksleniyor)…",
     "columns": {
       "class": "Sınıf"
     },
-    "removedHint": "Silinen elemanları modelde görmek için eski versiyonu yükleyin.",
+    "removedHint": "Eski versiyonu yüklemek ve yakınlaştırmak için silinen bir eleman seçin.",
     "unnamed": "(adsız)",
     "moreProps_one": "+{{count}} özellik",
     "moreProps_other": "+{{count}} özellik",
@@ -1060,7 +1068,7 @@
         "from": "Eski Versiyon",
         "to": "Yeni Versiyon"
       },
-      "help": "Yeni versiyon yüklenir: eklenen elemanlar <added>yeşil</added>, değişenler <changed>turuncu</changed>. Silinenler listelenir; isterseniz eski versiyon hayalet olarak yüklenip silinenler <removed>kırmızı</removed> gösterilir. Eşleştirme IFC GlobalId ile, değişiklik tespiti öznitelik ve özellik setleriyle yapılır.",
+      "help": "Versiyonları ayrı ayrı veya üst üste görüntüleyerek <added>eklenen</added>, <changed>değişen</changed> ve <removed>silinen</removed> elemanları inceleyin. Elemanlar IFC GlobalId ile eşleştirilir ve öznitelikleri ile özellik setleri karşılaştırılır.",
       "actions": {
         "compare": "Karşılaştır"
       }
