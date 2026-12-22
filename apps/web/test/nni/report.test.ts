@@ -20,3 +20,14 @@ describe("NNI issue forms and register", () => {
     expect(utils.sheet_to_csv(s)).toContain("Cốt thép");
   });
 });
+
+it("adds the complete change log as a second worksheet without executing IFC text",async()=>{
+  const file=await sheetFor("IFC","DA01",["Count"],[[1]],[{title:"Cấu kiện",headers:["Field","Change"],rows:[["=2+2",0.6]]}]);
+  const book=read(file);
+  expect(book.SheetNames).toEqual(["NNI-CDE","Cấu kiện"]);
+  const sheet=book.Sheets["Cấu kiện"]!;
+  expect(sheet.A4?.v).toBe("=2+2");
+  expect(sheet.A4?.f).toBeUndefined();
+  expect(sheet.B4?.v).toBe(0.6);
+  expect(sheet["!autofilter"]?.ref).toBe("A3:B4");
+});

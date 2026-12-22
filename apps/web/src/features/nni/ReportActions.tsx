@@ -5,11 +5,11 @@ import type { ReviewSummaryDto, ReviewDetailDto, WorkDetailDto } from "@sitekeep
 import { useProject } from "../../app/context/project";
 import { formatDate } from "../../shared/api/api";
 import { label } from "../../i18n";
-import { sheetFor, type Table } from "./report";
+import { sheetFor, type ReportSection } from "./report";
 import "./report.css";
 
-type Props = {title: string; headers: string[]; rows: Table; info?: string; wide?: boolean; compact?: boolean; printRows?: Table; widths?: number[]};
-export function Report({title,headers,rows,info,wide,compact,printRows,widths}: Props) {
+type Props = ReportSection & {info?: string; wide?: boolean; compact?: boolean; sections?:ReportSection[]};
+export function Report({title,headers,rows,info,wide,compact,printRows,widths,sections=[]}: Props) {
   const {t}=useTranslation("works",{keyPrefix:"nni"});
   const project=useProject();
   const [open,setOpen]=useState(false);
@@ -20,7 +20,7 @@ export function Report({title,headers,rows,info,wide,compact,printRows,widths}: 
     setSaving(true);
     setError(false);
     try {
-      const bytes=await sheetFor(title,[stamp,info].filter(Boolean).join(" · "),headers,rows);
+      const bytes=await sheetFor(title,[stamp,info].filter(Boolean).join(" · "),headers,rows,sections);
       const link=document.createElement("a");
       link.href=URL.createObjectURL(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
       link.download="NNI-CDE-"+project.code+"-"+new Date().toISOString().slice(0,10)+".xlsx";
@@ -43,11 +43,15 @@ export function Report({title,headers,rows,info,wide,compact,printRows,widths}: 
         <header><strong>NNI-CDE</strong> · {stamp}</header>
         <h2>{title}</h2>
         {info && <p>{info}</p>}
-        <table className={wide?"nni-wide":""}>
-          {widths && <colgroup>{widths.map((w,i) => <col key={i} style={{width: w+"%"}} />)}</colgroup>}
-          <thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
-          <tbody>{(printRows ?? rows).map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody>
-        </table>
+        {[{title,headers,rows,printRows,widths},...sections].map(({title,headers,rows,printRows,widths},idx)=>
+          <section key={idx}>
+            {idx>0 && <h2>{title}</h2>}
+            <table className={wide?"nni-wide":""}>
+              {widths && <colgroup>{widths.map((w,i) => <col key={i} style={{width: w+"%"}} />)}</colgroup>}
+              <thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
+              <tbody>{(printRows ?? rows).map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody>
+            </table>
+          </section>)}
         <footer><b>{t("prepared")}</b><b>{t("verified")}</b></footer>
       </div>
     </div>,document.body)}

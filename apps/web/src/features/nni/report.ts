@@ -18,18 +18,23 @@ export function noteFor(kind: keyof typeof fields | "", values: Partial<Record<F
 }
 
 export type Table = (number | string)[][];
-export async function sheetFor(title: string, project: string, headers: string[], rows: Table): Promise<ArrayBuffer> {
+export type ReportSection = {title: string; headers: string[]; rows: Table; printRows?: Table; widths?: number[]};
+export async function sheetFor(title: string, project: string, headers: string[], rows: Table, sections: ReportSection[]=[]): Promise<ArrayBuffer> {
   const { utils, write } = await import("xlsx");
   const book = utils.book_new();
-  const sheet = utils.aoa_to_sheet([[title], [project], headers, ...rows]);
-  sheet["!cols"] = headers.map((h,i) => ({wch: Math.min(66, rows.reduce((width,r) =>
-    Math.max(width, String(r[i] ?? "").length+4), Math.max(14,h.length+4)))}));
-  sheet["!autofilter"] = {ref: utils.encode_range({s:{r:2,c:0},e:{r:2+rows.length,c:headers.length-1}})};
-  if (project.includes("\n")) {
-    sheet["!rows"] = [{hpt: 22}, {hpt: 18 * project.split("\n").length}, {hpt: 22},
-      ...rows.map(row => ({hpt: 17 * Math.max(...row.map(value => String(value).split("\n").length))}))];
+  function append(name:string,{title,headers,rows}:ReportSection) {
+    const sheet = utils.aoa_to_sheet([[title], [project], headers, ...rows]);
+    sheet["!cols"] = headers.map((h,i) => ({wch: Math.min(66, rows.reduce((width,r) =>
+      Math.max(width, String(r[i] ?? "").length+4), Math.max(14,h.length+4)))}));
+    sheet["!autofilter"] = {ref: utils.encode_range({s:{r:2,c:0},e:{r:2+rows.length,c:headers.length-1}})};
+    if (project.includes("\n")) {
+      sheet["!rows"] = [{hpt: 22}, {hpt: 18 * project.split("\n").length}, {hpt: 22},
+        ...rows.map(row => ({hpt: 17 * Math.max(...row.map(value => String(value).split("\n").length))}))];
+    }
+    sheet["!merges"] = [0,1].map(r=>({s:{r,c:0},e:{r,c:headers.length-1}}));
+    utils.book_append_sheet(book,sheet,name);
   }
-  sheet["!merges"] = [0,1].map(r=>({s:{r,c:0},e:{r,c:headers.length-1}}));
-  utils.book_append_sheet(book,sheet,"NNI-CDE");
+  append("NNI-CDE",{title,headers,rows});
+  for (const section of sections) append(section.title,section);
   return write(book,{type:"array",bookType:"xlsx",compression:true});
 }
