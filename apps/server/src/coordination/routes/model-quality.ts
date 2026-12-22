@@ -7,7 +7,9 @@ import { badRequest, conflict, forbidden, notFound } from "../../core/platform/h
 import { fileVersions, files, qualityPolicies } from "../../db/schema.js";
 import { msg, requestLanguage } from "../../i18n/index.js";
 import { requireModule } from "../../projects/modules.js";
-import { qualityPolicy, qualityReport } from "../quality.js";
+import { saveQuality, qualityDetails } from "../quality-followup.js";
+import { qualityFollowupRoutes } from "./quality-followup.js";
+import { qualityPolicy } from "../quality.js";
 import { isIfc } from "../service.js";
 import { context, fileVisible } from "./coordination.js";
 
@@ -26,7 +28,9 @@ const policy = z.object({
   }).strict().refine(r=>[r.requirements,r.elevations,r.grids].every(a=>new Set<unknown>(a).size===a.length)),
 });
 
-export async function modelQualityRoutes(api: FastifyInstance,{db,jobs}: AppDeps) {
+export async function modelQualityRoutes(api: FastifyInstance,deps: AppDeps) {
+  const {db} = deps;
+  await qualityFollowupRoutes(api,deps);
   type Project = { Params:{ pid:string } };
   const path = "/projects/:pid/model-quality";
   api.get<Project>(path,async req=>{
@@ -58,8 +62,7 @@ export async function modelQualityRoutes(api: FastifyInstance,{db,jobs}: AppDeps
     if (!row || !fileVisible(ctx,row.files)) throw notFound(msg("coordination:entities.file"));
     const name = row.files.name;
     if (!isIfc(name)) throw badRequest(msg("coordination:errors.notIfcFile",{name}));
-    const { rules } = await qualityPolicy(db,projectId);
-    try { return await qualityReport({db,jobs,lang:requestLanguage(req)},ctx.tree,row,rules); }
-    catch { throw badRequest(msg("coordination:errors.qualityFailed",{name})); }
+    const saved = await saveQuality(deps,ctx,row,false,requestLanguage(req));
+    return qualityDetails(db,saved,row.files.currentVersion===row.file_versions.version);
   });
 }

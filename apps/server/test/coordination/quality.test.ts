@@ -59,3 +59,18 @@ it("uses type properties for occurrences without an override and rejects empty I
   expect(r.checks.property).toEqual({ total:4, failed:0 });
   await expect(scan(arch.replaceAll("IFCWALL(","IFCGROUP(").replace("IFCSLAB(","IFCGROUP("))).rejects.toThrow();
 });
+
+it("never reports missing unique IDs, incomplete reports or lost duplicate peers as fixes", async () => {
+  const { compareQuality } = await import("../../src/coordination/quality-followup.js");
+  const a = { key:"a", code:"property" as const, locatable:true, kind:"IFCWALL", expressId:1, guid:"a", detail:"Pset.A" };
+  const b = { ...a, key:"b", guid:"b" };
+  const previous = {version:1, findings:[a,b], count:2};
+  const ids = new Map([["a","IFCWALL"]]);
+  const r = compareQuality(previous,[],0,ids);
+  expect(r.fixed).toEqual([a]);
+  expect(r.uncertain).toEqual([b]);
+  expect(compareQuality(previous,[],501,ids).fixed).toEqual([]);
+  expect(compareQuality(previous,[],0,new Map([["a","IFCSLAB"]])).fixed).toEqual([]);
+  const duplicate = {...a, code:"duplicate" as const, peer:"b"};
+  expect(compareQuality({ ...previous,count:1,findings:[duplicate] },[],0,ids).fixed).toEqual([]);
+});

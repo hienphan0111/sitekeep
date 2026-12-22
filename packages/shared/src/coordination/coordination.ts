@@ -1,5 +1,5 @@
 /** Model coordination (Sprint E): model sets, clash tests and IDS checks. */
-import type { ViewpointMeasurement, ViewpointSections } from "../core/types.js";
+import type { IssuePriority, IssueStatus, ViewpointMeasurement, ViewpointSections } from "../core/types.js";
 
 /** One file of a model set: the latest version (versionId null) or a pinned version. */
 export interface ModelSetItem {
@@ -335,7 +335,7 @@ export type QualityCode = typeof qualityCodes[number];
 export interface QualityResult {
   elements: number;
   checks: Record<QualityCode, { total: number; failed: number }>;
-  issues: { code: QualityCode; expressId: number; guid: string; kind: string; detail: string }[];
+  issues: { code: QualityCode; expressId: number; guid: string; kind: string; detail: string; peer?: string }[];
   frame: { origin: number[]; angle: number } | null;
   elevations: number[];
   grids: string[];
@@ -347,4 +347,49 @@ export interface ModelQuality extends QualityResult {
   score: number;
   standard: string | null;
   rules: QualityRules;
+}
+
+export type QualityFinding = QualityResult["issues"][number] & { key: string; locatable: boolean };
+export type QualityAssignment = { assigneeUserId: string; priority: IssuePriority; days: number };
+export interface QualityTracking {
+  companyId: string | null;
+  watching: boolean;
+  assignment: QualityAssignment | null;
+}
+export interface QualityComparison {
+  base: number;
+  remaining: number;
+  added: number;
+  fixed: QualityFinding[];
+  uncertain: QualityFinding[];
+  incomplete: boolean;
+}
+export interface QualityRun extends ModelQuality {
+  runId: string;
+  fileId: string;
+  current: boolean;
+  issues: QualityFinding[];
+  comparison: QualityComparison | null;
+  links: Record<string, { id: string; number: number; status: IssueStatus; dueDate: string | null; assigneeUserId: string | null }>;
+  tracking: QualityTracking;
+  paused: boolean;
+}
+export interface QualityHistory {
+  fileId: string;
+  versionId: string;
+  fileName: string;
+  companyId: string | null;
+  version: number;
+  score: number;
+  count: number;
+  automatic: boolean;
+  revision: number;
+  base: number | null;
+  added: number;
+  remaining: number;
+  fixed: number;
+  uncertain: number;
+  incomplete: boolean;
+  createdAt: string;
+  current: boolean;
 }

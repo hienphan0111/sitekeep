@@ -16,7 +16,7 @@ const number = (v: unknown) => text(v) ? Number(value(v)) : NaN;
 const array = (v: unknown): unknown[] => Array.isArray(v) ? v : [];
 const valid = (v: unknown) => !!text(v) && !["NOTDEFINED","$","*"].includes(text(v).toUpperCase());
 
-async function run(): Promise<QualityResult> {
+async function run(): Promise<QualityResult & { identities: Map<string,string> }> {
   const api = new IFC.IfcAPI();
   api.SetWasmPath(wasmDir, true);
   await api.Init();
@@ -121,7 +121,7 @@ async function run(): Promise<QualityResult> {
       }
       return properties.get(id)!;
     }
-    const guids = new Set<string>();
+    const identities = new Map<string,string>();
     const seen = new Map<string,number>();
     for (const type of api.GetAllTypesOfModel(model)) {
       const kind = type.typeName.toUpperCase();
@@ -135,8 +135,9 @@ async function run(): Promise<QualityResult> {
         if (++result.elements>100000) throw Error("limit");
         const item = line(id);
         const guid = text(item?.GlobalId);
-        check("identity",/^[0-3][0-9A-Za-z_$]{21}$/.test(guid) && !guids.has(guid),"GlobalId",id,guid,kind);
-        guids.add(guid);
+        const unique = /^[0-3][0-9A-Za-z_$]{21}$/.test(guid) && !identities.has(guid);
+        check("identity",unique,"GlobalId",id,guid,kind);
+        if (unique || identities.has(guid)) identities.set(guid,unique ? kind : "");
         check("identity",valid(item?.Name),"Name",id,guid,kind);
         const owner = types.get(id) ?? 0;
         if (rules.classification) check("classification",classified.has(id) || classified.has(owner),"IfcClassificationReference",id,guid,kind);
@@ -153,7 +154,9 @@ async function run(): Promise<QualityResult> {
         if (placement && body) {
           const key = [kind,placement,body].join("/");
           const prior = seen.get(key);
+          const before = result.issues.length;
           check("duplicate", !prior, "#"+prior,id,guid,kind);
+          if (prior && result.issues.length>before) result.issues[before]!.peer = text(line(prior)?.GlobalId).slice(0,64);
           if (!prior) seen.set(key,id);
         }
       }
@@ -163,7 +166,7 @@ async function run(): Promise<QualityResult> {
     result.elevations = result.elevations.slice(0,200);
     result.grids = result.grids.slice(0,200).map(s=>s.slice(0,80));
     api.CloseModel(model);
-    return result;
+    return { ...result, identities };
   } finally { closeSync(fd); }
 }
 run().then(result=>parentPort?.postMessage({ type:"done", ...result }),

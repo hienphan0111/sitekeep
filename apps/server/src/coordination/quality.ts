@@ -11,7 +11,7 @@ import { isIfc, runWorker } from "./service.js";
 const defaults: QualityRules = {
   minimum: 0, requirements: [], classification: false, grids: [], elevations: [], origin: null, angle: null, toleranceMm: 5,
 };
-type Source = { files: typeof files.$inferSelect; file_versions: typeof fileVersions.$inferSelect };
+export type Source = { files: typeof files.$inferSelect; file_versions: typeof fileVersions.$inferSelect };
 type Deps = { db: Db; jobs: JobQueue; lang?: string };
 
 export async function qualityPolicy(db: Db, projectId: string) {
@@ -21,7 +21,8 @@ export async function qualityPolicy(db: Db, projectId: string) {
 
 // Bound concurrent readers and reuse immutable geometry between preview and submission.
 // Access checks and folder-specific naming checks always run outside this cache.
-type Cache = { active: number; entries: Map<string, { until: number; value: Promise<QualityResult> }> };
+type Inspection = QualityResult & { identities: Map<string,string> };
+type Cache = { active: number; entries: Map<string, { until: number; value: Promise<Inspection> }> };
 const caches = new WeakMap<JobQueue,Cache>();
 function inspect(jobs: JobQueue, source: Source, rules: QualityRules) {
   if (!caches.has(jobs)) caches.set(jobs, { active: 0, entries: new Map() });
@@ -33,17 +34,18 @@ function inspect(jobs: JobQueue, source: Source, rules: QualityRules) {
   if (cache.active >= 2) throw Error("busy");
   cache.active++;
   const value = jobs.withLocalCopy(version.storageKey, path =>
-    runWorker<QualityResult>("quality-worker",{ path, rules, wasmDir: wasmDir() },120000,"timeout")
+    runWorker<Inspection>("quality-worker",{ path, rules, wasmDir: wasmDir() },120000,"timeout")
   ).catch(e => { cache.entries.delete(key); throw e; }).finally(()=>{ cache.active--; });
   if (cache.entries.size >= 24) cache.entries.delete(cache.entries.keys().next().value!);
   cache.entries.set(key,{ until:Date.now()+300000, value });
   return value;
 }
 
-export async function qualityReport(ctx: Deps, tree: FolderTree, source: Source, rules: QualityRules): Promise<ModelQuality> {
+export async function qualityReport(ctx: Deps, tree: FolderTree, source: Source, rules: QualityRules, identify?: (ids: Map<string,string>) => void): Promise<ModelQuality> {
   const file = source.files;
   const standard = await standardForFolder(ctx.db, tree, file.folderId);
-  const result = await inspect(ctx.jobs, source, rules);
+  const { identities, ...result } = await inspect(ctx.jobs, source, rules);
+  identify?.(identities);
   const validation = standard ? validateName(standard,file.name,ctx.lang ?? DEFAULT_LANGUAGE) : null;
   const checks = { ...result.checks, naming: { total: validation ? 1 : 0, failed: validation && !validation.ok ? 1 : 0 } };
   const issues = validation && !validation.ok ? [

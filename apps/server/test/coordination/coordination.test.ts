@@ -713,6 +713,75 @@ describe("model coordination", () => {
     } finally {send.mockRestore();vi.unstubAllEnvs();}
   });
 
+  it("creates pinned quality issues once, rechecks new versions and separates missing elements from fixes", async () => {
+    const root = `/projects/${projectId}`;
+    const path = root+"/model-quality";
+    const sample = fixture("coord-arch.ifc").toString();
+    const v1 = await upload("quality-flow.ifc",sample);
+    await jobs.drain();
+    const config = (await admin.get(path)).body;
+    const rules = { ...config.rules, requirements:["IFCWALL:Pset_WallCommon.FireRating"] };
+    expect((await admin.put(path,{ revision:config.revision, rules })).status).toBe(200);
+    const report = async (vid:string) => (await admin.post(path+"/"+vid)).body;
+    const first = await report(v1.versionId);
+    expect(first.runId).toBeTruthy();
+    expect(first.issues[0]).toMatchObject({ guid:WALL2, locatable:true, code:"property" });
+    expect((await report(v1.versionId)).runId).toBe(first.runId);
+    const endpoint = path+"/runs/"+first.runId;
+    const userId = (await admin.get(root+"/members")).body.find((m:any)=>m.name==="Semih").userId;
+    const orgs = await admin.post(root+"/companies",{name:"QA design"});
+    const companyId = orgs.body.find((c:any)=>c.name==="QA design").id;
+    const assign = {indices:[0],assigneeUserId:userId,priority:"high",dueDate:"2027-01-15"};
+    const track = {companyId, watching:true, assignment:{assigneeUserId:userId,priority:"normal",days:5}};
+    expect((await semih.put(endpoint+"/track",track)).status).toBe(403);
+    expect((await osman.post(endpoint+"/assign",assign)).status).toBe(404);
+    expect((await admin.post(endpoint+"/assign",{...assign,indices:[2]})).status).toBe(400);
+    expect((await admin.put(endpoint+"/track",track)).status).toBe(200);
+    const requests = await Promise.all([admin.post(endpoint+"/assign",assign),admin.post(endpoint+"/assign",assign)]);
+    expect(requests.map(r=>r.body.created).sort()).toEqual([0,1]);
+    const verified = await report(v1.versionId);
+    const link = verified.links[verified.issues[0].key];
+    const issue = (await admin.get(root+"/issues/"+link.id)).body;
+    expect(issue).toMatchObject({priority:"high",assigneeUserId:userId,dueDate:assign.dueDate,
+      viewpoint:{selection:[WALL2],fileVersionIds:[v1.versionId]}});
+    expect(issue.labels).toContain("NNI-QA");
+    const analyze = endpoint+"/findings/0/analyze";
+    expect((await osman.post(analyze,{provider:"codex"})).status).toBe(404);
+    expect((await semih.post(analyze,{provider:"claude"})).body.state).toBe("blocked");
+    const mock = vi.spyOn(cli,"cliAnswer").mockResolvedValue("Repair the property");
+    vi.stubEnv("HOST","127.0.0.1");
+    vi.stubEnv("NNI_CLI_EMAIL","admin@7d.test");
+    try {
+      const preview = (await admin.post(analyze,{provider:"claude"})).body;
+      expect(preview.state).toBe("preview");
+      expect(JSON.stringify(preview.preview)).toContain("FireRating");
+      expect(JSON.stringify(preview.preview)).not.toContain(WALL2);
+      expect(mock).not.toHaveBeenCalled();
+      expect((await admin.post(analyze,{provider:"claude",confirmation:preview.confirmation})).body.state).toBe("answered");
+    } finally { mock.mockRestore(); vi.unstubAllEnvs(); }
+    const v2 = await upload("quality-flow.ifc",sample.replace("(#130,#131)","(#131)").replaceAll("#117","#2117"));
+    await jobs.drain();
+    const history = async () => (await admin.get(path+"/history")).body.filter((r:any)=>r.fileId===v1.fileId);
+    expect(await history()).toHaveLength(2);
+    expect((await osman.get(path+"/history")).body).toEqual([]);
+    const second = await report(v2.versionId);
+    expect(second.links[first.issues[0].key].id).toBe(link.id);
+    expect(Object.keys(second.links)).toHaveLength(2);
+    expect(second.comparison).toMatchObject({base:1,remaining:1,added:1});
+    expect((await admin.post(endpoint+"/assign",assign)).status).toBe(409);
+    const v3 = await upload("quality-flow.ifc",sample.replace(WALL2,"3vB2YO$MX4xv5uCqZZG0A8").replace("(#134));","(#130,#134));"));
+    await jobs.drain();
+    expect((await history())[0]).toMatchObject({version:3,companyId,automatic:true,fixed:1,uncertain:1,score:100});
+    const third = await report(v3.versionId);
+    expect(third.comparison.uncertain[0].guid).toBe(WALL2);
+    expect((await admin.get(root+"/issues/"+link.id)).body.status).toBe("open");
+    expect((await admin.put(path+"/runs/"+third.runId+"/track",{companyId,watching:false,assignment:null})).status).toBe(200);
+    await upload("quality-flow.ifc",sample);
+    await jobs.drain();
+    expect(await history()).toHaveLength(3);
+    expect((await admin.put(path,{revision:config.revision+1,rules:config.rules})).status).toBe(200);
+  }, 60000);
+
   it.skipIf(!hasCoordinate)("protects model sets that tests use", async () => {
     expect((await admin.del(`/projects/${projectId}/model-sets/${setId}`)).status).toBe(409);
     expect((await admin.patch(`/projects/${projectId}/model-sets/${setId}`, { items: [{ fileId: file.mep, versionId: null }] })).status).toBe(409);

@@ -1,8 +1,8 @@
 /** Model coordination (Sprint E): model sets, saved views and IDS reports. Clash tests are the Coordinate module's. */
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
-  IfcScanModel, IfcScanPair, QualityRules,
+  IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
   ClashGroupBy,
   ClashRunStats,
   ClashRunStatus,
@@ -14,7 +14,7 @@ import type {
   ModelSetItem,
   ModelSetViewState,
 } from "@sitekeep/shared";
-import { companies, fileVersions, issues, projects, users } from "./schema.js";
+import { companies, files, fileVersions, issues, projects, users } from "./schema.js";
 
 const id = () => uuid("id").primaryKey().default(sql`gen_random_uuid()`);
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -124,3 +124,35 @@ export const qualityPolicies = pgTable("nni_quality_policies", {
   revision: integer("revision").notNull(),
   rules: jsonb("rules").$type<QualityRules>().notNull(),
 });
+
+export const qualityTracks = pgTable("nni_quality_tracks", {
+  fileId: uuid("file_id").primaryKey().references(() => files.id, { onDelete:"cascade" }),
+  ownerId: uuid("owner_id").references(() => users.id, { onDelete:"set null" }),
+  companyId: uuid("company_id").references(() => companies.id, { onDelete:"set null" }),
+  fromVersion: integer("from_version").notNull(),
+  watching: boolean("watching").notNull(),
+  assignment: jsonb("assignment").$type<QualityAssignment>(),
+  ruleKey: text("rule_key").notNull(),
+});
+
+export const qualityRuns = pgTable("nni_quality_runs", {
+  id: id(),
+  fileId: uuid("file_id").notNull().references(() => files.id, { onDelete:"cascade" }),
+  versionId: uuid("version_id").notNull().references(() => fileVersions.id, { onDelete:"cascade" }),
+  companyId: uuid("company_id").references(() => companies.id, { onDelete:"set null" }),
+  version: integer("version").notNull(),
+  ruleKey: text("rule_key").notNull(),
+  revision: integer("revision").notNull(),
+  automatic: boolean("automatic").notNull(),
+  score: integer("score").notNull(),
+  count: integer("count").notNull(),
+  findings: jsonb("findings").$type<QualityFinding[]>().notNull(),
+  comparison: jsonb("comparison").$type<QualityComparison>(),
+  createdAt: createdAt(),
+}, t=>[uniqueIndex("nni_quality_run_version").on(t.versionId,t.ruleKey),index("nni_quality_run_file").on(t.fileId,t.version)]);
+
+export const qualityLinks = pgTable("nni_quality_links", {
+  issueId: uuid("issue_id").primaryKey().references(() => issues.id, { onDelete:"cascade" }),
+  fileId: uuid("file_id").notNull().references(() => files.id, { onDelete:"cascade" }),
+  key: text("finding_key").notNull(),
+}, t=>[uniqueIndex("nni_quality_link_key").on(t.fileId,t.key)]);
