@@ -1,0 +1,149 @@
+.ce {
+  min-width:0; overflow-wrap:anywhere; font-size:13px; line-height:1.5;
+  font-variant-numeric:tabular-nums; container:estimate / inline-size;
+}
+.ce-page.page { max-width:none; }
+.ce-page > * + * { margin-top:16px; }
+.ce :is(h1,h2,h3,p) { margin:0; }
+.ce :is(button,.btn) {
+  max-width:100%; white-space:normal; line-height:1.35; padding-block:6px;
+}
+.ce :is(input,textarea,select) { min-width:0; max-width:100%; font-weight:400; text-overflow:ellipsis; }
+.ce input[type=number] { text-align:right; font-variant-numeric:tabular-nums; }
+.ce input[type=checkbox] { width:16px; height:16px; margin:0; flex:none; }
+.ce label { display:grid; gap:5px; margin:0; min-width:0; }
+.ce label.ce-check { display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:500; }
+.ce .row > * { min-width:0; max-width:100%; }
+.ce .spacer:not(:empty) { flex:1 1 240px; }
+.ce-heading h1 { margin-bottom:4px; }
+.ce-heading,.ce-tools { gap:10px; }
+.ce-tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--border); }
+.ce-tabs a {
+  display:flex; align-items:center; justify-content:center; padding:10px 12px; margin-bottom:-1px;
+  font-weight:550; color:var(--text-2); border-bottom:2px solid transparent;
+}
+.ce-tabs a:hover { text-decoration:none; color:var(--primary); background:var(--primary-soft); }
+.ce-tabs a.active { font-weight:650; color:var(--primary); border-color:currentColor; }
+.ce-stats { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr)); }
+.ce-stats > div {
+  display:grid; align-content:space-between; gap:5px; min-width:0; padding:14px 16px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+}
+.ce-stats span { font-size:13px; font-weight:500; color:var(--text-2); }
+.ce-stats strong { font-size:clamp(17px,1.9cqw,23px); line-height:1.25; font-weight:650; }
+.ce-stats small { color:var(--muted); font-size:12px; }
+.ce-stats .ce-warn { color:var(--warn); }
+.ce-stats > :last-child { background:var(--primary-soft); border-color:color-mix(in srgb,var(--primary) 25%,var(--border)); }
+.ce-stats > :last-child strong { color:var(--primary); }
+.ce-panel { min-width:0; padding:16px; }
+.ce .ce-panel > * + * { margin-top:12px; }
+.ce-panel details > summary { cursor:pointer; }
+.ce-panel details[open] > * + * { margin-top:10px; }
+.ce-panel details tbody tr:is(:last-child,:nth-last-child(3):nth-child(12)) { font-weight:650; color:var(--primary); background:var(--primary-soft); }
+.ce-tools input[type=search] { width:auto; flex:1 1 220px; }
+.ce-tools select { width:auto; max-width:min(100%,340px); flex:0 1 auto; }
+.ce-tools > b { margin-left:auto; white-space:nowrap; }
+.ce-pager { justify-content:flex-end; flex-wrap:wrap; color:var(--text-2); font-size:12px; }
+.ce-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:end; }
+.ce-tip,.ce-warning {
+  padding:10px 14px; border-radius:var(--radius-sm); background:var(--primary-soft); color:var(--text-2);
+}
+.ce-tip .ce-check { color:var(--primary); margin-bottom:3px; }
+.ce-tip > div { margin-top:4px; }
+.ce-warn,.ce-warning { color:var(--warn); }
+.ce-warning { background:var(--warn-soft); }
+.ce-warning summary { cursor:pointer; font-weight:550; }
+.ce-warning p { margin-top:6px; }
+.ce-scroll {
+  max-width:100%; max-height:65vh; overflow:auto; border:1px solid var(--border);
+  border-radius:var(--radius-sm); background:var(--surface);
+}
+.ce-scroll :is(th,td) { padding:10px; }
+.ce-scroll th { position:sticky; top:0; z-index:1; background:var(--surface-2); }
+.ce-scroll td { max-width:340px; overflow-wrap:break-word; }
+.ce-scroll td.ce-text { min-width:190px; overflow-wrap:anywhere; }
+.ce-scroll .ce-number { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ce-scroll tbody tr:hover { background:var(--surface-2); }
+.ce-scroll td:has(>input[type=checkbox]) { text-align:center; }
+.ce-scroll td > :is(input:not([type=checkbox]),select) { min-width:108px; }
+.ce-scroll td > input[type=number] { min-width:132px; }
+.ce-scroll td > select { min-width:144px; }
+.ce-scroll td > textarea { display:block; min-width:185px; min-height:54px; }
+.ce-scroll td > small { display:block; font-size:12px; margin-top:4px; }
+.ce-scroll td > button { white-space:nowrap; }
+.ce-scroll td > a { overflow-wrap:anywhere; }
+/* In the quote preview, reserve width for the description and narrow unit field. */
+.ce-scroll tr:has(>td:first-child input[type=checkbox]) > td:nth-last-child(2) { width:9%; }
+.ce-scroll tr:has(>td:first-child input[type=checkbox]) > td:nth-last-child(2) > input { min-width:62px; max-width:90px; }
+.ce-scroll tr:has(>td:first-child input[type=checkbox]) > td:nth-child(4) { width:14%; }
+.ce-scroll tr:has(>td:first-child input[type=checkbox]) > td:last-child { width:16%; }
+
+/* Only the form body scrolls. Keep both actions and the title visible during review. */
+dialog.ce-modal {
+  width:min(740px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 32px);
+  padding:0; margin:auto; border:1px solid var(--border); border-radius:12px;
+  background:var(--surface); color:var(--text); box-shadow:var(--shadow-pop); overflow:hidden;
+}
+dialog.ce-wide { width:min(1260px,calc(100vw - 32px)); }
+dialog.ce-modal::backdrop { background:rgb(10 25 48 / .48); }
+dialog.ce-modal[open],.ce-modal > form { display:flex; flex-direction:column; min-height:0; min-width:0; }
+.ce-modal > form { margin:0; }
+.ce-modal > header,.ce-modal footer {
+  flex:none; padding:14px 20px; background:var(--surface); border-bottom:1px solid var(--border);
+}
+.ce-modal > header button { font-size:21px; width:32px; height:32px; padding:0; flex:none; }
+.ce-modal footer { background:var(--surface-2); border-bottom:0; border-top:1px solid var(--border); }
+.ce-modal footer .error { flex:1 1 220px; max-height:20dvh; overflow:auto; }
+.ce-modal .ce-body { overflow:auto; min-height:0; min-width:0; border:0; padding:18px 20px; margin:0; }
+.ce-modal .ce-body > * + * { margin-top:14px; }
+.ce-modal .ce-body > * + label.ce-check { margin-top:14px; }
+.ce-body .ce-scroll { max-height:clamp(230px,100dvh - 452px,54dvh); }
+.ce-body:has(.ce-tip .ce-check) .ce-scroll { max-height:clamp(230px,100dvh - 545px,52dvh); }
+.ce-body .ce-drop {
+  gap:9px; background:var(--surface-2); border:1px dashed var(--border-strong); border-radius:var(--radius);
+  padding:18px; font-size:14px; cursor:pointer;
+}
+.ce-drop:focus-within,.ce-drop:hover { border-color:var(--primary); }
+.ce-drop input { border:0; background:none; padding:0; cursor:pointer; }
+.ce-drop input::file-selector-button {
+  padding:7px 12px; margin-right:10px; border:1px solid var(--border-strong);
+  border-radius:var(--radius-sm); background:var(--surface); color:var(--text); cursor:pointer;
+}
+.ce-drop .muted { font-size:12px; font-weight:400; }
+
+@container estimate (max-width:750px) {
+  .ce-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .ce-stats > div { padding:10px; gap:2px; }
+  .ce-stats strong { font-size:16px; }
+}
+@container estimate (max-width:680px) {
+  .ce-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container estimate (max-width:740px) {
+  .ce-tools input[type=search] { flex-basis:100%; }
+  .ce-tools :is(select,button,.btn) { flex:1 1 auto; max-width:100%; }
+  .ce-tabs a { padding:8px 9px; }
+  .ce-panel { padding:12px; }
+}
+@container estimate (max-width:490px) {
+  .ce-grid { grid-template-columns:minmax(0,1fr); }
+  .ce-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-bottom:0; gap:6px; }
+  .ce-tabs a { border:1px solid var(--border); background:var(--surface); border-radius:var(--radius-sm); text-align:center; }
+  .ce-tabs a.active { background:var(--primary-soft); }
+  .ce-heading h1.spacer:not(:empty) { flex:1 1 178px; font-size:19px; }
+  .ce-modal > header,.ce-modal footer,.ce-modal .ce-body { padding:12px; }
+  .ce-modal footer .spacer { display:none; }
+  .ce-modal footer button { flex:1 1 auto; }
+  .ce-modal footer .error { flex-basis:100%; }
+  .ce-body .ce-drop { padding:12px; }
+  .ce-scroll :is(th,td) { padding:8px; }
+  .ce-pager { width:100%; justify-content:center; }
+}
+@media (max-width:600px) {
+  .ce-page.page { padding:14px 12px 28px; }
+  dialog.ce-modal { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+}
+@media (max-height:430px) {
+  .ce-modal > header,.ce-modal footer,.ce-modal .ce-body { padding:8px 12px; }
+  .ce-body .ce-scroll,.ce-body:has(.ce-tip .ce-check) .ce-scroll { max-height:none; }
+}

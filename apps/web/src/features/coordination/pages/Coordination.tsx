@@ -3,7 +3,7 @@
  * and, with the Coordinate module, clash tests with grouped results.
  */
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   type IdsReportDto,
@@ -11,7 +11,6 @@ import {
   type ModelSetItem,
 } from "@sitekeep/shared";
 import { DesignRequests } from "../components/DesignRequests";
-import { BoqPage } from "../components/BoqPage";
 import { ModelChanges } from "../components/ModelChanges";
 import { ModelQualityPage } from "../components/ModelQualityPage";
 import { IfcScans } from "../components/IfcScans";
@@ -33,6 +32,7 @@ export function CoordinationPage() {
   const { t } = useTranslation(["coordination", "common"]);
   const project = useProject();
   const { section = "sets", id } = useParams();
+  const {search} = useLocation();
   // Inside the Model tabs the tab bar names the page: no second header.
   const embedded = useEmbedded();
   const clash = webCapability("coordinate.clashTests"); // clash tests are the Coordinate module's
@@ -46,7 +46,6 @@ export function CoordinationPage() {
           <NavLink to={`/projects/${project.id}/coordination/quality`}>{t("quality.tab")}</NavLink>
           <NavLink to={`/projects/${project.id}/coordination/changes`}>{t("impact.tab")}</NavLink>
           <NavLink to={`/projects/${project.id}/coordination/requests`}>{t("design.tab")}</NavLink>
-          <NavLink to={`/projects/${project.id}/coordination/boq`}>{t("boq.tab")}</NavLink>
           {clash && <NavLink to={`/projects/${project.id}/coordination/tests`}>{t("page.tabs.tests")}</NavLink>}
           <NavLink to={`/projects/${project.id}/coordination/ids`}>{t("page.tabs.ids")}</NavLink>
         </nav>
@@ -57,7 +56,7 @@ export function CoordinationPage() {
       {section === "quality" && <ModelQualityPage key={project.id} />}
       {section === "changes" && <ModelChanges key={project.id} />}
       {section === "requests" && <DesignRequests id={id} key={project.id + (id ?? "")} />}
-      {section === "boq" && <BoqPage key={project.id} />}
+      {section === "boq" && <Navigate replace to={"/projects/"+project.id+"/bim5d/boq"+search}/>}
       {section === "scans" && <IfcScans key={project.id + (id ?? "")} id={id} />}
       {section === "tests" && clash && !id && <clash.ClashTests />}
       {section === "tests" && clash && id && <clash.ClashResults testId={id} />}

@@ -56,6 +56,8 @@ export function placeOf(rest: string, search = ""): NavPlace | null {
       return { nav: "model", modelTab: "viewer" };
     case "coordination":
       return { nav: "model", modelTab: "coordination" };
+    case "bim5d":
+    case "bim4d":
     case "schedule":
     case "contracts":
     case "quantities":
@@ -145,6 +147,9 @@ export const LEGACY_URLS: { url: string; place: NavPlace; redirect?: string; mod
   { url: "coordination/quality", place: { nav: "model", modelTab: "coordination" } },
   { url: "coordination/changes", place: { nav: "model", modelTab: "coordination" } },
   { url: "coordination/requests", place: { nav: "model", modelTab: "coordination" } },
+  { url: "bim4d", place: { nav: "model", modelTab: "schedule" } },
+  { url: "bim5d", place: { nav: "model", modelTab: "schedule" } },
+  { url: "bim5d/boq", place: { nav: "model", modelTab: "schedule" } },
   { url: "coordination/boq", place: { nav: "model", modelTab: "coordination" } },
   { url: "coordination/ids", place: { nav: "model", modelTab: "coordination" } },
   { url: "schedule", place: { nav: "model", modelTab: "schedule" }, module: "planning" },

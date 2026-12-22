@@ -15,7 +15,7 @@ export function reportUrl(pid:string,to:string,from?:string,changeId?:string) {
   const query=new URLSearchParams({to});
   if (from) query.set("from",from);
   if (changeId) query.set("changeId",changeId);
-  return "/projects/"+pid+"/coordination/boq?"+query;
+  return "/projects/"+pid+"/bim5d/boq?"+query;
 }
 
 export function budgetPosition(budget:number|null,total:number|null) {

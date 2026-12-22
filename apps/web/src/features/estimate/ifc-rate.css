@@ -1,0 +1,5 @@
+.boq-editor .ifc-rate { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.ifc-rate-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:12px; align-items:end; }
+.ifc-rate button { justify-self:start; }
+.ifc-rate-previous { padding:10px; background:var(--surface); border-left:3px solid var(--warn); }
+@media (max-width:640px) { .ifc-rate-fields { grid-template-columns:minmax(0,1fr); gap:8px; } }

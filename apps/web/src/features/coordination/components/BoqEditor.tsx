@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { BoqConfig, BoqElement, BoqSettings, BoqUnit } from "@sitekeep/shared";
 import { Dialog } from "../../../shared/ui/Dialog";
+import { IfcRatePicker } from "../../estimate/IfcRatePicker";
 import { editBook, importRows, nextId, saveBook, suggestRows, type Book, type BookError, type EditTab } from "../boq-editor";
 import "./boq-editor.css";
 
@@ -20,6 +21,7 @@ const byName=(a:string,b:string)=>a.localeCompare(b,"vi",{numeric:true});
 
 export function BoqEditor({settings,elements,fileName,onClose,onSave}:Props) {
   const {t}=useTranslation("coordination",{keyPrefix:"boqEdit"});
+  const {t:picker}=useTranslation("coordination",{keyPrefix:"ifcPicker"});
   const {t:c}=useTranslation("common");
   const [book,setBook]=useState(()=>editBook(settings));
   const [tab,setTab]=useState<EditTab>("rates");
@@ -27,6 +29,7 @@ export function BoqEditor({settings,elements,fileName,onClose,onSave}:Props) {
   const [query,setQuery]=useState("");
   const [manualOnly,setManualOnly]=useState(false);
   const [pasting,setPasting]=useState(false);
+  const [estimating,setEstimating]=useState(false);
   const [excel,setExcel]=useState("");
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
@@ -114,6 +117,8 @@ export function BoqEditor({settings,elements,fileName,onClose,onSave}:Props) {
           <p className="muted">{t("ratesHint")}</p>
           <div className="bqe-tools">
             {filter}
+            <button type="button" data-testid="boq-estimate" aria-expanded={estimating}
+              onClick={()=>{reset();setEstimating(!estimating);}}>{picker("title")}</button>
             <button type="button" data-testid="boq-paste" aria-expanded={pasting} onClick={()=>setPasting(!pasting)}>{t("paste")}</button>
             <button type="button" data-testid="boq-suggest" disabled={!inventory.classes.length} onClick={()=>append(false)}>{t("suggest")}</button>
             <button type="button" data-testid="boq-add" disabled={book.rates.length>=1000} onClick={()=>{
@@ -121,6 +126,12 @@ export function BoqEditor({settings,elements,fileName,onClose,onSave}:Props) {
               change({rates:[...book.rates,{id:nextId(book),code:"",name:"",unit:"count",price:"",source:""}]});
             }}>+ {t("addRate")}</button>
           </div>
+          {estimating && <IfcRatePicker book={book} onApply={({draft,rate,index,previous})=>{
+            move("rates",Math.floor(index/pageSize));
+            setBook(draft);
+            setEstimating(false);
+            setNotice(rate.code+" · "+picker(previous ? "updated" : "added"));
+          }}/>}
           {pasting && <div className="bqe-paste">
             <label>{t("pasteHint")}<b>{t("pasteFormat")}</b>
               <textarea name="excel" rows={3} value={excel} onChange={e=>{setExcel(e.target.value);reset();}}/>

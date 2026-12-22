@@ -27,5 +27,5 @@ it("allows one IFC revision and splits files even with matching names",()=>{
 it("keeps request scope and exact compared revisions together in a link",()=>{
   const url=new URL(reportUrl("pid","new","old","dcr"),"http://localhost");
   expect(Object.fromEntries(url.searchParams)).toEqual({to:"new",from:"old",changeId:"dcr"});
-  expect(reportUrl("pid","new")).toBe("/projects/pid/coordination/boq?to=new");
+  expect(reportUrl("pid","new")).toBe("/projects/pid/bim5d/boq?to=new");
 });
