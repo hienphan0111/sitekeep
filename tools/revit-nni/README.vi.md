@@ -8,6 +8,12 @@
 4. Vào tab **NNI-CDE → Kết nối**, nhập địa chỉ gốc đang chạy rồi bấm **Kiểm tra máy chủ**. Bước này không gửi khóa. Khi đã xác nhận đúng địa chỉ, dán riêng chuỗi khóa và bấm **Chọn dự án**. Xác nhận đúng máy chủ, chọn dự án, nhấp đúp vào thư mục WIP của nhóm rồi chọn **Dùng thư mục này**. Với máy chủ từ xa, dùng HTTPS. Đổi dự án hoặc thư mục qua **Kết nối → Đổi thư mục**. Kiểm tra lại đích khi chuyển mô hình trong cùng phiên Revit.
 5. Chọn **ISO 19650**. Nhập mã hồ sơ không có đuôi tệp. Ví dụ mô hình `DA01-TK-ZZ-01-M3-A-0002`, bản vẽ `DA01-TK-ZZ-01-DR-A-0001`. Đối chiếu với mã dự án và quy tắc thật. Trạng thái lấy từ thư mục. Ví dụ WIP trong mẫu NNI thường dùng S0 và P01.01. Kiểm tra lại từng lần phát hành.
 
+## Giao diện trên màn hình có độ phóng đại cao
+
+Hộp thoại tự đo chữ và xuống dòng theo chiều rộng màn hình. Khi chiều cao bị giới hạn, cuộn phần nội dung phía trên thanh nút để xem đầy đủ. Nút chính và nút Hủy vẫn hiển thị. Khi thay đổi màn hình, có thể đóng rồi mở lại lệnh để Revit nhận DPI của màn hình mới.
+
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%.
+
 ## Nếu không kết nối được
 
 1. Dùng đúng địa chỉ trên cửa sổ máy chủ. Ví dụ, nếu cổng là 18787 thì nhập `http://127.0.0.1:18787`. Ô địa chỉ mặc định dùng cổng 8787. Không thêm đường dẫn dự án hoặc `/api/v1`.

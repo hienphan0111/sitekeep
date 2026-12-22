@@ -14,26 +14,15 @@ internal sealed class Output {
 }
 
 internal static class Publish {
-    private static F.CheckBox Option(Dialog form,string text,int x,int y,bool selected=false)=>
-        form.Add(new F.CheckBox {Text=text,Checked=selected},x,y,205,32);
-
     public static void Model(Session s,Document doc,bool checkOnly) {
-        using var form=new Dialog(checkOnly ? "Kiểm tra ISO 19650" : "Xuất mô hình",s.Destination,
-            checkOnly ? "Kiểm tra" : "Kiểm tra trước khi gửi",418);
-        var code=form.Field("Mã hồ sơ · không kèm đuôi tệp",Path.GetFileNameWithoutExtension(doc.Title),20,98,650);
-        var ifc=Option(form,"IFC4 · mô hình",20,160,true);
-        var rvt=Option(form,"RVT · bản đã lưu",238,160);
-        var pdf=Option(form,"PDF",448,160);
-        var dwg=Option(form,"DWG",550,160);
-        pdf.Visible=dwg.Visible=checkOnly;
-        var status=form.Field("Mục đích sử dụng (Suitability)",s.Status,20,206,300);
-        var rev=form.Field("Lần sửa đổi (Revision)",s.Revision,340,206,330);
-        form.Label(checkOnly ? "Kiểm tra theo quy tắc của thư mục đang chọn. Không xuất hoặc gửi nội dung tệp." :
-            "RVT gồm toàn bộ tệp trên đĩa. Hãy lưu trước. Không dùng trực tiếp tệp trung tâm, Revit Server hoặc mô hình đám mây.",20,278,650,66);
+        using var form=new ModelDialog(s.Destination,Path.GetFileNameWithoutExtension(doc.Title),s.Status,s.Revision,checkOnly);
         form.Ask();
+        var code=form.Code;
+        var status=form.Status;
+        var rev=form.Revision;
         var outputs=new List<Output>();
-        if(ifc.Checked)outputs.Add(new Output(Plan.Name(code.Text,"ifc")));
-        if(rvt.Checked) {
+        if(form.Ifc.Checked)outputs.Add(new Output(Plan.Name(code.Text,"ifc")));
+        if(form.Rvt.Checked) {
             if(!checkOnly) {
                 if(doc.IsModified || doc.IsModelInCloud || !File.Exists(doc.PathName) ||
                     !string.Equals(Path.GetExtension(doc.PathName),".rvt",StringComparison.OrdinalIgnoreCase))
@@ -43,8 +32,8 @@ internal static class Publish {
             }
             outputs.Add(new Output(Plan.Name(code.Text,"rvt"),local:doc.PathName));
         }
-        if(checkOnly && pdf.Checked)outputs.Add(new Output(Plan.Name(code.Text,"pdf")));
-        if(checkOnly && dwg.Checked)outputs.Add(new Output(Plan.Name(code.Text,"dwg")));
+        if(form.Pdf?.Checked==true)outputs.Add(new Output(Plan.Name(code.Text,"pdf")));
+        if(form.Dwg?.Checked==true)outputs.Add(new Output(Plan.Name(code.Text,"dwg")));
         Run(s,doc,outputs,new Codes(status.Text,rev.Text),checkOnly);
     }
 
@@ -52,22 +41,13 @@ internal static class Publish {
         var sheets=new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>()
             .Where(v=>!v.IsPlaceholder && v.CanBePrinted).OrderBy(v=>v.SheetNumber).ToArray();
         if(sheets.Length==0)throw new InvalidDataException("Không có tờ bản vẽ in được.");
-        using var form=new Dialog("Xuất bản vẽ",s.Destination,"Kiểm tra trước khi gửi",636);
-        var pdf=Option(form,"PDF · mỗi tờ một tệp",20,90,true);
-        var dwg=Option(form,"DWG · gộp view",236,90);
-        var all=Option(form,"Chọn tất cả",478,90);
-        var grid=form.Add(new F.DataGridView{AllowUserToAddRows=false,AllowUserToDeleteRows=false,
-            RowHeadersVisible=false,BackgroundColor=System.Drawing.Color.White,SelectionMode=F.DataGridViewSelectionMode.CellSelect,
-            AutoSizeColumnsMode=F.DataGridViewAutoSizeColumnsMode.Fill},20,135,650,330);
-        grid.Columns.Add(new F.DataGridViewCheckBoxColumn{HeaderText="Gửi",FillWeight=20});
-        grid.Columns.Add("sheet","Tờ bản vẽ");
-        grid.Columns[1].ReadOnly=true;
-        grid.Columns.Add("code","Mã hồ sơ · có thể sửa");
-        foreach(F.DataGridViewColumn col in grid.Columns)col.SortMode=F.DataGridViewColumnSortMode.NotSortable;
+        using var form=new DrawingDialog(s.Destination,s.Status,s.Revision);
+        var grid=form.Sheets;
+        var pdf=form.Pdf;
+        var dwg=form.Dwg;
+        var status=form.Status;
+        var rev=form.Revision;
         foreach(var sh in sheets)grid.Rows.Add(false,sh.SheetNumber+" · "+sh.Name,sh.SheetNumber);
-        all.CheckedChanged+=(_,_)=>{grid.EndEdit();foreach(F.DataGridViewRow row in grid.Rows)row.Cells[0].Value=all.Checked;};
-        var status=form.Field("Mục đích sử dụng",s.Status,20,480,300);
-        var rev=form.Field("Lần sửa đổi",s.Revision,340,480,330);
         form.Ask();
         grid.EndEdit();
         var outputs=new List<Output>();
@@ -131,10 +111,10 @@ internal static class Publish {
         var info=$"{s.Destination}\n{standard}   ·   {state}   ·   {codes.suitabilityCode}   ·   {codes.revisionCode}";
         s.Status=codes.suitabilityCode;
         s.Revision=codes.revisionCode;
-        using var preview=new Dialog($"Kiểm tra ISO 19650   /   {items.Count} tệp",info,checkOnly?"Đóng":"Xác nhận gửi",484);
-        preview.Add(new F.ListBox{HorizontalScrollbar=true},20,104,650,235).Items.AddRange(lines.ToArray());
+        using var preview=new Dialog($"Kiểm tra ISO 19650   /   {items.Count} tệp",info,checkOnly?"Đóng":"Xác nhận gửi");
+        preview.ListArea(new F.ListBox(),"Danh sách tệp",Math.Min(9,Math.Max(3,items.Count))).Items.AddRange(lines.ToArray());
         preview.Label(checkOnly ? "Đã kiểm tra tên theo cấu hình hiện có, trạng thái thư mục và mã phiên bản. Không tải lên." :
-            "Đọc kỹ máy chủ, thư mục và phiên bản trước khi gửi. Tệp trùng tên sẽ tạo phiên bản mới. Mỗi tệp được ghi riêng.",20,348,650,72);
+            "Đọc kỹ máy chủ, thư mục và phiên bản trước khi gửi. Tệp trùng tên sẽ tạo phiên bản mới. Mỗi tệp được ghi riêng.");
         preview.Ask();
         if(checkOnly)return;
         var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"nni-publish-"+Guid.NewGuid().ToString("N")));
