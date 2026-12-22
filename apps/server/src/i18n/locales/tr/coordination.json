@@ -1,4 +1,14 @@
 {
+  "design": {
+    "stale": "Talep, süreç veya sürüm değişti. Yenileyin.",
+    "self": "Talep sahibi kendi değişikliğini onaylayamaz.",
+    "actor": "Katılımcı etkin değil veya ilgili belgeye erişemiyor.",
+    "targets": "Geçerli ve benzersiz GlobalId değerlerine sahip değişen elemanlar seçin.",
+    "drawings": "Erişebildiğiniz bir proje çiziminin güncel sürümünü seçin.",
+    "policy": "Önce proje yöneticisi onay sırasını belirlemelidir.",
+    "phase": "İşlem mevcut durum veya kontrol sonucu için geçersiz.",
+    "notice": "DCR-{{number}} tasarım değişikliği güncellendi."
+  },
   "entities": {
     "ifcScan": "Çakışma raporu",
     "view": "Görünüm",

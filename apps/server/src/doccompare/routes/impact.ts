@@ -44,24 +44,29 @@ function evidence(report:ModelImpactDto) {
   return JSON.stringify(data);
 }
 
+export async function impactPair(deps:AppDeps,pid:string,input:unknown,user:Parameters<typeof loadComparePair>[4]) {
+  const {from,to,discipline}=versions.parse(input);
+  if (from===to) throw badRequest(msg("doccompare:errors.impactVersions"));
+  const pair=await loadComparePair(deps,pid,from,to,user);
+  requireModule(pair.a.a,"coordination");
+  if (pair.a.file.id!==pair.b.file.id || pair.a.version.version>=pair.b.version.version ||
+      !/\.ifc$/i.test(pair.a.file.name)) throw badRequest(msg("doccompare:errors.impactVersions"));
+  const pending:string[]=[];
+  for (const [id,index] of [[from,pair.oldIdx],[to,pair.newIdx]] as const) {
+    if (index.detailed && index.hasGeometry && index.hasMeasures && index.file.ambiguousGuids) continue;
+    const [row]=await deps.db.select({createdAt:versionIndexes.createdAt}).from(versionIndexes).where(eq(versionIndexes.versionId,id));
+    const upgrading=row && await ensureUpgradeJob(deps.db,deps.jobs,id,row.createdAt);
+    if (upgrading) pending.push(id);
+    else if (!index.file.ambiguousGuids) throw new HttpError(422,"index_failed",msg("model:errors.indexUpgradeFailed"));
+  }
+  if (pending.length) throw preparing(pending);
+  return {pair,discipline};
+}
+
 export function impactRoutes(api:FastifyInstance,deps:AppDeps) {
   const path="/projects/:pid/compare/impact";
   async function run(pid:string,input:unknown,user:Parameters<typeof loadComparePair>[4]) {
-    const {from,to,discipline}=versions.parse(input);
-    if (from===to) throw badRequest(msg("doccompare:errors.impactVersions"));
-    const pair=await loadComparePair(deps,pid,from,to,user);
-    requireModule(pair.a.a,"coordination");
-    if (pair.a.file.id!==pair.b.file.id || pair.a.version.version>=pair.b.version.version ||
-        !/\.ifc$/i.test(pair.a.file.name)) throw badRequest(msg("doccompare:errors.impactVersions"));
-    const pending:string[]=[];
-    for (const [id,index] of [[from,pair.oldIdx],[to,pair.newIdx]] as const) {
-      if (index.detailed && index.hasGeometry && index.hasMeasures && index.file.ambiguousGuids) continue;
-      const [row]=await deps.db.select({createdAt:versionIndexes.createdAt}).from(versionIndexes).where(eq(versionIndexes.versionId,id));
-      const upgrading=row && await ensureUpgradeJob(deps.db,deps.jobs,id,row.createdAt);
-      if (upgrading) pending.push(id);
-      else if (!index.file.ambiguousGuids) throw new HttpError(422,"index_failed",msg("model:errors.indexUpgradeFailed"));
-    }
-    if (pending.length) throw preparing(pending);
+    const {pair,discipline}=await impactPair(deps,pid,input,user);
     const report=modelImpact(pair,discipline==="auto" ? undefined : discipline);
     return {pair,report,discipline};
   }

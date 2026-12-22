@@ -1,4 +1,14 @@
 {
+  "design": {
+    "stale": "Phiếu, quy trình hoặc phiên bản đã thay đổi. Hãy tải lại.",
+    "self": "Người đề nghị không thể duyệt phiếu của chính mình.",
+    "actor": "Thành viên được chọn không còn hoạt động hoặc thiếu quyền xem hồ sơ liên quan.",
+    "targets": "Chọn cấu kiện đã thay đổi với GlobalId hợp lệ và duy nhất.",
+    "drawings": "Cần chọn phiên bản hiện hành của bản vẽ có quyền xem trong dự án.",
+    "policy": "Quản trị dự án cần thiết lập các cấp duyệt trước khi gửi.",
+    "phase": "Thao tác không phù hợp với trạng thái hoặc kết quả kiểm tra hiện tại.",
+    "notice": "Phiếu thay đổi thiết kế DCR-{{number}} vừa được cập nhật."
+  },
   "entities": {
     "ifcScan": "Báo cáo va chạm",
     "view": "Góc nhìn",

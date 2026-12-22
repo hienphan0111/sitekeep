@@ -1,4 +1,14 @@
 {
+  "design": {
+    "stale": "The request, policy or version has changed. Refresh and retry.",
+    "self": "A requester cannot approve their own change.",
+    "actor": "A participant is unavailable or lacks access to a linked document.",
+    "targets": "Choose changed elements with unique valid GlobalIds.",
+    "drawings": "Select the current version of a visible project drawing.",
+    "policy": "A project administrator must set the approval sequence first.",
+    "phase": "Action unavailable for this status or verification result.",
+    "notice": "Design change DCR-{{number}} was updated."
+  },
   "entities": {
     "ifcScan": "Clash report",
     "view": "Viewpoint",

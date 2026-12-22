@@ -781,6 +781,186 @@ describe("model coordination", () => {
     expect(duplicate.rows.every((x:any)=>x.guid!==WALL1||x.ambiguous)).toBe(true);
   });
 
+  // Give each workflow its own policy, files and folder grants. The standard test
+  // users still have their original access in the coordination project.
+  async function designProject(code: string) {
+    const project = await admin.post("/projects", { code, name: "IFC " + code });
+    expect(project.status).toBe(200);
+    const root = "/projects/" + project.body.id;
+    const base = root + "/design-changes";
+    const folder = async (name:string) => (await admin.post(root+"/folders", {parentId:project.body.rootFolderId,name})).body.id;
+    const models = await folder("Models");
+    const drawings = await folder("Drawings");
+    for (const name of ["semih","murat","osman"])
+      expect((await admin.post(root + "/members", {email:name+"@7d.test"})).status).toBe(200);
+    const members = (await admin.get(root + "/members")).body;
+    const id = (name:string):string => members.find((m:{name:string})=>m.name===name).userId;
+    const approverIds = [id("Semih"),id("Murat")];
+    async function grant(folderId:string, viewers:string[],level:"view"|"none"="view") {
+      const rights = await admin.put(root+"/folders/"+folderId+"/permissions", {
+        mode:"replace",entries:viewers.map(subjectId=>({subjectType:"user",subjectId,level})),
+      });
+      expect(rights.status).toBe(200);
+    }
+    await grant(models,approverIds);
+    await grant(drawings,approverIds);
+    const fileName = "DA01-TK-ZZ-01-M3-A-0001.ifc";
+    const drawingName = "A-101.pdf";
+    async function publish(data:string, name=fileName):Promise<string> {
+      const folderId = name===drawingName ? drawings : models;
+      const up = await admin.upload(root+"/folders/"+folderId+"/files",[{name,data}]);
+      expect(up.status,JSON.stringify(up.body)).toBe(200);
+      const f = await admin.get(root+"/files/"+up.body.results[0].fileId);
+      return f.body.latest.id;
+    }
+    const sample = fixture("coord-arch.ifc").toString();
+    const newWall = "3vB2YO$MX4xv5uCqZZG0A3";
+    const revised = sample.replace("'REI60'","'REI90'").replace(WALL2,newWall);
+    const from = await publish(sample);
+    const to = await publish(revised);
+    const drawing = await publish("%PDF-1.4\n%%EOF",drawingName);
+    await jobs.drain();
+    const body = {
+      from,to,revision:1,title:"Tường ngăn cháy",justification:"Đổi cấp chịu lửa",disciplines:["A","MEP"],
+      drawingVersionIds:[drawing],ownerId:id("Murat"),dueDate:"2099-01-01",costVnd:12500000,days:-2,
+      impact:"Kiểm tra vị trí lỗ xuyên tường",guids:[WALL1,WALL2,newWall],
+    };
+    return {base,approverIds,id,body,publish,revised,drawing,drawingName,newWall,grant,drawings,models};
+  }
+
+  it("design change requests validate the policy and pinned scope, preserve rejected and withdrawn history", async () => {
+    const {base,approverIds,body,id,drawing,grant,drawings,models} = await designProject("DC01");
+    const policy = base+"/policy";
+    const options = await admin.get(base+"/options");
+    expect(options.status,JSON.stringify(options.body)).toBe(200);
+    expect(options.body).toMatchObject({admin:true,revision:0,approvers:[]});
+    expect(options.body.drawings).toContainEqual(expect.objectContaining({versionId:drawing}));
+    expect((await osman.get(base+"/options")).body.drawings).toEqual([]);
+    const config = {revision:0,approverIds};
+    expect((await semih.put(policy,config)).status).toBe(403);
+    for (const ids of [[],[id("Semih"),id("Semih")],[crypto.randomUUID()]])
+      expect((await admin.put(policy,{...config,approverIds:ids})).status).toBe(400);
+    expect((await admin.put(policy,{...config,approverIds:[options.body.userId]})).body.revision).toBe(1);
+    expect((await admin.post(base,body)).status).toBe(400); // no self-approval
+    expect((await admin.put(policy,config)).status).toBe(409);
+    expect((await admin.put(policy,{...config,revision:1})).body.revision).toBe(2);
+    expect((await admin.post(base,body)).status).toBe(409);
+    const request = {...body,revision:2,costVnd:null,days:null};
+    expect((await semih.post(base,request)).status).toBe(403);
+    expect((await admin.get(base+"/options?register=1")).body.drawings).toEqual([]);
+    expect((await semih.get(base+"/options?versionId="+body.to)).status).toBe(403);
+    expect((await admin.get(base+"/options?versionId="+body.from)).status).toBe(409);
+    expect((await admin.get(base+"/options?versionId="+body.to)).body.drawings).toHaveLength(1);
+    for (const invalid of [
+      {guids:[]},{guids:[SLAB]},{guids:[WALL1,WALL1]},{guids:["bad"]},
+      {ownerId:crypto.randomUUID()},{ownerId:id("Osman")},{drawingVersionIds:[body.from]},
+      {costVnd:1.5},{days:0.25},{dueDate:"2099-02-31"},{impact:" "},
+    ]) {
+      const r = await admin.post(base,{...request,...invalid});
+      expect(r.status,JSON.stringify(invalid)).toBe(400);
+    }
+    expect((await admin.get(base)).body).toHaveLength(0);
+    const created = await admin.post(base,request);
+    expect(created.status,JSON.stringify(created.body)).toBe(200);
+    expect(created.body).toMatchObject({status:"review",step:0,revision:1,costVnd:null,days:null});
+    const url = base+"/"+created.body.id;
+    // An unrelated viewer cannot see the estimate, even with access to both source files.
+    await grant(models,[...approverIds,id("Osman")]);
+    await grant(drawings,[...approverIds,id("Osman")]);
+    expect((await osman.get(base+"/options")).body.drawings).toHaveLength(1);
+    expect((await osman.get(base)).body).toHaveLength(0);
+    expect((await osman.get(url)).status).toBe(404);
+    const action = url+"/action";
+    const reject = {revision:1,action:"reject",note:"Bổ sung bản vẽ"};
+    expect((await osman.post(action,reject)).status).toBe(404);
+    expect((await semih.post(action,{...reject,note:"  "})).status).toBe(400);
+    expect((await murat.post(action,{...reject,action:"withdraw"})).status).toBe(403);
+    expect((await semih.post(action,reject)).body).toMatchObject({status:"rejected",revision:2});
+    expect((await semih.post(action,{...reject,revision:2,action:"approve"})).status).toBe(409);
+    expect((await admin.get(url)).body.events).toHaveLength(2);
+    const second = await admin.post(base,{...request,title:"Điều chỉnh bản vẽ"});
+    expect(second.status).toBe(200);
+    const withdrawn = await admin.post(base+"/"+second.body.id+"/action",{revision:1,action:"withdraw",note:"Tạm dừng"});
+    expect(withdrawn.body).toMatchObject({status:"withdrawn",revision:2});
+    expect((await admin.get(base)).body).toHaveLength(2);
+  });
+
+  it("design change approvals are sequential and pinned, requiring fresh IFC evidence before closure", async () => {
+    const {base,approverIds,body,publish,revised,drawing,drawingName,newWall,grant,drawings} = await designProject("DC02");
+    expect((await admin.put(base+"/policy",{revision:0,approverIds})).status).toBe(200);
+    const created = await admin.post(base,body);
+    expect(created.status,JSON.stringify(created.body)).toBe(200);
+    const url = base+"/"+created.body.id;
+    const action = url+"/action";
+    const approve = {revision:1,action:"approve",note:"Đã kiểm tra bản vẽ"};
+    const close = {action:"close",note:"Đối chiếu đạt"};
+    const verify = {action:"verify",note:"Kiểm tra bản IFC mới"};
+    expect(created.body).toMatchObject({
+      status:"review",revision:1,step:0,owner:{id:body.ownerId,company:"Mekanik A.Ş."},costVnd:12500000,days:-2,
+      drawings:[{versionId:drawing}],verification:null,
+    });
+    expect(created.body.targets).toHaveLength(3);
+    for (const [guid,kind] of [[WALL1,"changed"],[WALL2,"removed"],[newWall,"added"]])
+      expect(created.body.targets).toContainEqual(expect.objectContaining({guid,kind}));
+
+    // Changing the project policy and the drawing must not rewrite a submitted request.
+    expect((await admin.put(base+"/policy",{revision:1,approverIds:[...approverIds].reverse()})).status).toBe(200);
+    expect(await publish("%PDF-1.4\n%v2\n%%EOF",drawingName)).not.toBe(drawing);
+    const pinned = (await semih.get(url)).body;
+    expect(pinned.approvers.map((u:{id:string})=>u.id)).toEqual(approverIds);
+    expect(pinned.drawings[0].versionId).toBe(drawing);
+    expect(pinned.actions).toEqual(["approve","reject"]);
+    expect((await admin.post(base,{...body,revision:2})).status).toBe(400); // stale drawing
+    expect((await murat.post(action,approve)).status).toBe(403);
+    expect((await admin.post(action,approve)).status).toBe(403);
+    const race = await Promise.all([semih.post(action,approve),semih.post(action,approve)]);
+    expect(race.map(r=>r.status).sort()).toEqual([200,409]);
+    expect((await admin.get(url)).body).toMatchObject({status:"review",step:1,revision:2});
+    expect((await semih.post(action,{...approve,revision:2})).status).toBe(403);
+    expect((await murat.post(action,{...approve,revision:2})).body).toMatchObject({status:"approved",revision:3});
+    expect((await admin.post(action,{...close,revision:3})).status).toBe(409);
+
+    const changed = await publish(revised.replace("'REI90'","'REI30'"));
+    await jobs.drain();
+    const inspect = {...verify,revision:3,versionId:changed};
+    expect((await semih.post(action,inspect)).status).toBe(403);
+    const failed = await murat.post(action,inspect);
+    expect(failed.body).toMatchObject({status:"approved",revision:4,verification:{versionId:changed}});
+    expect(failed.body.verification.results).toContainEqual(expect.objectContaining({guid:WALL1,result:"different"}));
+    expect((await admin.post(action,{...close,revision:4})).status).toBe(409);
+
+    const next = await publish(revised.replaceAll("Doseme-01","S-01"));
+    await jobs.drain();
+    const matched = await murat.post(action,{...verify,revision:4,versionId:next});
+    expect(matched.body).toMatchObject({status:"approved",revision:5,verification:{versionId:next,version:4}});
+    expect(matched.body.verification.results.map((r:{result:string})=>r.result)).toEqual(["matched","matched","matched"]);
+    const latest = await publish(revised.replaceAll("Doseme-01","S-02"));
+    await jobs.drain();
+    expect((await admin.post(action,{...close,revision:5})).status).toBe(409);
+    expect((await murat.post(action,{...verify,revision:5,versionId:next})).status).toBe(409);
+    expect((await murat.post(action,{...verify,revision:5,versionId:latest})).body.verification.versionId).toBe(latest);
+    expect((await semih.post(action,{...close,revision:6})).status).toBe(403);
+    expect((await murat.post(action,{...close,revision:6})).body).toMatchObject({status:"closed",revision:7});
+    expect((await admin.post(action,{...close,revision:7})).status).toBe(409);
+    const final = (await admin.get(url)).body;
+    expect(final.events.map((e:{action:string})=>e.action)).toEqual(["submitted","approve","approve","verify","verify","verify","close"]);
+    expect(final.events[1].actor.id).toBe(approverIds[0]);
+    expect(final.events[2].actor).toMatchObject({id:approverIds[1],company:"Mekanik A.Ş."});
+    expect(final.events[3].verification.versionId).toBe(changed);
+    expect(final.events[4].verification.versionId).toBe(next);
+    expect(final.events[5].verification.versionId).toBe(latest);
+    expect(final.drawings[0].versionId).toBe(drawing);
+    expect(final.actions).toEqual([]);
+    expect((await admin.post(base,{...body,revision:2,drawingVersionIds:[]})).status).toBe(409); // superseded model
+    // Losing access to the drawing must also hide the linked request, even with IFC access.
+    expect((await semih.get(base)).body).toHaveLength(1);
+    await grant(drawings,[approverIds[0]!],"none");
+    expect((await semih.get(base+"/options")).body.drawings).toEqual([]);
+    expect((await semih.get(base)).body).toHaveLength(0);
+    expect((await semih.get(url)).status).toBe(404);
+    expect((await murat.get(url)).status).toBe(200);
+  });
+
   it("routes open IFC pairs once, follows discipline ownership and verifies current geometry", async () => {
     const root = `/projects/${projectId}`;
     const path = root+"/ifc-scans";

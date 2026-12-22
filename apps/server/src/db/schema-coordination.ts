@@ -1,7 +1,8 @@
 /** Model coordination (Sprint E): model sets, saved views and IDS reports. Clash tests are the Coordinate module's. */
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { primaryKey, boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
+  DesignProposal, DesignEvent, DesignVerification, DesignStatus,
   IfcRoute, IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
   ClashGroupBy,
   ClashRunStats,
@@ -164,3 +165,31 @@ export const qualityLinks = pgTable("nni_quality_links", {
   fileId: uuid("file_id").notNull().references(() => files.id, { onDelete:"cascade" }),
   key: text("finding_key").notNull(),
 }, t=>[uniqueIndex("nni_quality_link_key").on(t.fileId,t.key)]);
+
+// Design approval does not grant permission to publish files. Freeze the source,
+// drawings, financial assumptions and chain when the request is submitted.
+export const designPolicies = pgTable("nni_design_policies", {
+  projectId: uuid("project_id").primaryKey().references(()=>projects.id,{onDelete:"cascade"}),
+  revision: integer("revision").notNull(),
+  approverIds: jsonb("approver_ids").$type<string[]>().notNull(),
+  lastNumber: integer("last_number").notNull().default(0),
+});
+
+export const designChanges = pgTable("nni_design_changes", {
+  id: id(),
+  projectId: uuid("project_id").notNull().references(()=>projects.id,{onDelete:"cascade"}),
+  number: integer("number").notNull(),
+  fileId: uuid("file_id").notNull().references(()=>files.id,{onDelete:"cascade"}),
+  proposal: jsonb("proposal").$type<DesignProposal>().notNull(),
+  status: text("status").$type<DesignStatus>().notNull().default("review"),
+  step: integer("step").notNull().default(0),
+  revision: integer("revision").notNull().default(1),
+  verification: jsonb("verification").$type<DesignVerification>(),
+  createdAt: createdAt(),
+},t=>[uniqueIndex("nni_design_number").on(t.projectId,t.number)]);
+
+export const designEvents = pgTable("nni_design_events", {
+  changeId: uuid("change_id").notNull().references(()=>designChanges.id,{onDelete:"cascade"}),
+  revision: integer("revision").notNull(),
+  event: jsonb("event").$type<DesignEvent>().notNull(),
+},t=>[primaryKey({columns:[t.changeId,t.revision]})]);
