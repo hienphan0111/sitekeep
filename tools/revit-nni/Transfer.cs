@@ -57,9 +57,9 @@ internal static class Transfer {
         return $"Không kết nối được tới {address}. Kiểm tra địa chỉ, cổng, giao thức và trạng thái máy chủ.";
     }
 
-    private static async Task<T> Request<T>(HttpClient http, Uri url, string? key, HttpContent? content, CancellationToken ct) {
+    private static async Task<T> Request<T>(HttpClient http, Uri url, string? key, HttpContent? content, CancellationToken ct, HttpMethod? method=null) {
         try {
-            return await Execute<T>(http,url,key,content,ct).ConfigureAwait(false);
+            return await Execute<T>(http,url,key,content,ct,method).ConfigureAwait(false);
         } catch (OperationCanceledException) when (!ct.IsCancellationRequested) {
             throw new InvalidDataException($"Hết thời gian chờ {url.GetLeftPart(UriPartial.Authority)}. Kiểm tra lại kết nối.");
         } catch (HttpRequestException e) {
@@ -71,8 +71,8 @@ internal static class Transfer {
         }
     }
 
-    private static async Task<T> Execute<T>(HttpClient http, Uri url, string? key, HttpContent? content, CancellationToken ct) {
-        using var req = new HttpRequestMessage(content==null ? HttpMethod.Get : HttpMethod.Post, url) { Content=content };
+    private static async Task<T> Execute<T>(HttpClient http, Uri url, string? key, HttpContent? content, CancellationToken ct, HttpMethod? method=null) {
+        using var req = new HttpRequestMessage(method??(content==null ? HttpMethod.Get : HttpMethod.Post), url) { Content=content };
         if (key != null) {
             var token = key.Trim();
             if (token.Length == 0 || token.Any(c=>c < 33 || c > 126))
@@ -99,9 +99,9 @@ internal static class Transfer {
         return Json.Read<T>(text);
     }
 
-    public static Task<T> Api<T>(HttpClient http, Uri server, string key, string path, CancellationToken ct, object? body=null) =>
+    public static Task<T> Api<T>(HttpClient http, Uri server, string key, string path, CancellationToken ct, object? body=null, HttpMethod? method=null) =>
         Request<T>(http,new Uri(server,"/api/v1/projects"+path),key,
-            body == null ? null : new StringContent(Json.Write(body),Encoding.UTF8,"application/json"),ct);
+            body == null ? null : new StringContent(Json.Write(body),Encoding.UTF8,"application/json"),ct,method);
 
     public static async Task<ReviewFile> Send(HttpClient http, Uri target, string key, string name, Stream file,
         CancellationToken token=default, Codes? codes=null, string? expected=null) {

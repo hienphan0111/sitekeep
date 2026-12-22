@@ -37,6 +37,42 @@ if (args.Length == 2 && args[0]=="--check-local") {
     return;
 }
 
+var exportGuid=Guid.Parse("00112233-4455-6677-8899-aabbccddeeff");
+const string ifc="004I8pH5LcTuYPghlCtUx$";
+Check(IfcKeys.FromGuid(exportGuid)==ifc);
+Check(IfcKeys.FromGuid(Guid.Parse("ffffffff-ffff-ffff-ffff-ffffffffffff"))=="3"+new string('$',21));
+var keys=IfcKeys.Collect([ifc,ifc.ToLowerInvariant(),"bad","9"+new string('A',21),exportGuid.ToString(),ifc]);
+Check(keys.Count==2 && keys.Contains(ifc) && keys.Contains(ifc.ToLowerInvariant()));
+var unique=new ComponentMatches<int>(keys);
+unique.Add(2,ifc);
+unique.Add(2,ifc);
+unique.Add(7,ifc.ToLowerInvariant());
+Check(unique.Found.Count==2);
+unique.Add(3,ifc);
+Check(unique.Found.Single()==7 && unique.Ambiguous==1);
+Check(IfcKeys.Collect(["123","",Guid.Empty.ToString(),new string('0',22)]).Count==0);
+var issue=Json.Read<Issue>("""{"number":7,"title":"Giao cắt ống gió","status":"open","updatedAt":"2026-12-21T10:10:10.000Z","pin":{"globalId":"004I8pH5LcTuYPghlCtUx$"},"viewpoint":{"selection":["004I8pH5LcTuYPghlCtUx$"]}}""");
+Check(issue.Matches("ỐNG",0) && issue.Matches("#7",1) && !issue.Matches("",2));
+Check(issue.Components([]).Count==1);
+var isolated=Json.Read<Issue>("""{"dueDate":"2026-12-25","viewpoint":{"visibility":{"defaultVisible":false,"exceptions":["32HeOfyn55zOiSkf6rlfHs"]}}}""");
+Check(isolated.Components([]).Single()=="32HeOfyn55zOiSkf6rlfHs");
+Check(isolated.Due=="25/12/2026");
+isolated.viewpoint!.visibility!.defaultVisible=true;
+Check(isolated.Components([]).Count==0);
+isolated.viewpoint.visibility.defaultVisible=false;
+isolated.pin=new IssueView{globalId=ifc};
+Check(isolated.Components([]).Single()==ifc);
+Check(issue.Components([new IssueViewpoint{viewpoint=new IssueView{selection=[ifc.ToLowerInvariant()]}}]).Count==2);
+try {issue.Path(Guid.NewGuid().ToString());throw new Exception("Cross project");}catch(InvalidDataException){}
+
+Check(Json.Write(issue.Change("in_review")).Contains("expectedUpdatedAt"));
+foreach(var invalid in new[]{"open","approved",""}) {
+    try { issue.Change(invalid);throw new Exception("Invalid status accepted"); } catch(ArgumentException){}
+}
+try { new IssueReply("   ");throw new Exception("Empty reply accepted"); } catch(ArgumentException){}
+Check(Json.Write(new IssueReply("  Hoàn tất  "))=="""{"body":"Hoàn tất"}""");
+Console.WriteLine("IFC identifier, issue search, status and reply checks passed.");
+
 var projectId=Guid.NewGuid().ToString();
 var ticketId=Guid.NewGuid().ToString();
 var ticket=Json.Read<ReviewStatus>(System.Text.Json.JsonSerializer.Serialize(new {
@@ -87,12 +123,12 @@ if(args.Length==1 && args[0]=="--artifacts") {
         Check(refs.Length==2 && refs.All(a=>a.Version.Major==year-2000));
         var types=md.TypeDefinitions.Select(md.GetTypeDefinition)
             .Where(t=>md.GetString(t.Namespace)=="NniCde").ToDictionary(t=>md.GetString(t.Name));
-        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","Submit","Track","Assistant"}) {
+        foreach(var name in new[]{"Publisher","Connect","Model","Drawing","Check","Sync","Submit","Track","Issues","Assistant"}) {
             var t=types[name];
             Check(t.Attributes.HasFlag(System.Reflection.TypeAttributes.Public));
             if(name!="Publisher") Check(md.GetString(md.GetTypeDefinition((TypeDefinitionHandle)t.BaseType).Name)=="Command");
         }
-        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + eight commands");
+        Console.WriteLine($"Revit {year} · API {refs[0].Version} · application + nine commands");
     }
 }
 // Revit keeps an open write handle even when the project was saved.
@@ -229,7 +265,38 @@ if (args.Length >= 3 && args[0]=="--fixture") {
     Check(tracked.WebLink(origin,project.Id).AbsolutePath=="/projects"+root+"/reviews/"+created.Id);
     Check(tracked.files!.Length==batch.Count && tracked.files.All(file=>file.version==1 && file.fileName!=null));
     Console.WriteLine("Review list, exact detail and project link passed.");
+
+    // Exercise the same endpoints as imported BCF topics on the disposable project.
+    var sampleIssue=await Transfer.Api<Issue>(http,origin,key,root+"/issues",default,new IssueSample {
+        title="Kiểm tra trục A",pin=new TestPin{globalId=ifc}
+    });
+    var issueRoute=root+sampleIssue.Path(project.Id);
+    Check(sampleIssue.Components([]).SetEquals([ifc]));
+    var posted=await Transfer.Api<IssueComment>(http,origin,key,issueRoute+"/comments",default,new IssueReply("Đã kiểm tra"));
+    Check(posted.issueId==sampleIssue.id && posted.body=="Đã kiểm tra");
+    var refreshed=await Transfer.Api<Issue>(http,origin,key,issueRoute,default);
+    var patch=new HttpMethod("PATCH");
+    var changed=await Transfer.Api<Issue>(http,origin,key,issueRoute,default,refreshed.Change("in_progress"),patch);
+    Check(changed.status=="in_progress" && changed.id==sampleIssue.id);
+    try {
+        await Transfer.Api<Issue>(http,origin,key,issueRoute,default,refreshed.Change("closed"),patch);
+        throw new Exception("Stale status accepted");
+    } catch(InvalidDataException ex) when(ex.Message.Contains("409")) {}
+    Check((await Transfer.Api<Issue>(http,origin,key,issueRoute,default)).status=="in_progress");
+    Console.WriteLine("Issue pin, comment, status and stale refusal passed.");
     Console.WriteLine($"Verified {batch.Count} V1 pins on the saved RFI after V2 uploads and stale refusal.");
+}
+
+[System.Runtime.Serialization.DataContract]
+sealed class IssueSample {
+    [System.Runtime.Serialization.DataMember] public string title="";
+    [System.Runtime.Serialization.DataMember] public TestPin pin=null!;
+}
+
+[System.Runtime.Serialization.DataContract]
+sealed class TestPin {
+    [System.Runtime.Serialization.DataMember] public string globalId="";
+    [System.Runtime.Serialization.DataMember] public double[] position=[0,0,0];
 }
 
 sealed class ServerProbe(string product) : HttpMessageHandler {

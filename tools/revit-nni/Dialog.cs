@@ -161,6 +161,21 @@ internal class Dialog : F.Form {
         box.SetBounds(x,top,width,box.PreferredHeight);
         return box.Bottom;
     }
+    protected F.TextBox TextArea(string label,string value,int lines,bool readOnly) {
+        var caption=Caption(label);
+        var box=Input(label,value);
+        box.Multiline=true;
+        box.ScrollBars=F.ScrollBars.Vertical;
+        box.ReadOnly=readOnly;
+        box.BackColor=readOnly ? Color.FromArgb(245,248,251) : Color.White;
+        box.Text=value.Replace("\r\n","\n").Replace("\n","\r\n");
+        rows.Add((y,width)=>{
+            int top=PlaceLabel(caption,MarginX,y,width)+Px(4);
+            box.SetBounds(MarginX,top,width,Font.Height*lines+Px(16));
+            return box.Bottom;
+        });
+        return box;
+    }
     public F.TextBox Field(string label,string value) {
         var name=Caption(label);
         var box=Input(label,value);

@@ -21,16 +21,18 @@ internal sealed class Session : IDisposable {
     public static void Disconnect(){active?.Dispose();active=null;}
     public void Dispose()=>http.Dispose();
     public static Session Current()=>active??Connect();
-    public static Session Connect() => Connect(false);
+    public static Session Connect() => Connect(null);
 
-    public static void TrackReviews() {
+    public static void TrackReviews() => InProject("Xem danh sách phiếu",Workflows.Track);
+
+    public static void InProject(string action,Action<Session> run) {
         // Reviewers need no writable folder. A standalone read session lives only
         // until the dialog closes and cannot become the active upload destination.
-        using var temporary=active==null ? Connect(true) : null;
-        Workflows.Track(active??temporary!);
+        using var temporary=active==null ? Connect(action) : null;
+        run(active??temporary!);
     }
 
-    private static Session Connect(bool trackingOnly) {
+    private static Session Connect(string? projectAction) {
         using var form=new ConnectionDialog(server,active?.Destination);
         var host=form.Host;
         var token=form.Token;
@@ -54,18 +56,18 @@ internal sealed class Session : IDisposable {
             throw new OperationCanceledException();
         var next=new Session(origin,token.Text.Trim());
         token.Clear();
-        try {next.SelectProject(trackingOnly);}
+        try {next.SelectProject(projectAction);}
         catch {next.Dispose();throw;}
-        if(trackingOnly)return next;
+        if(projectAction!=null)return next;
         Disconnect();
         server=origin.GetLeftPart(UriPartial.Authority);
         return active=next;
     }
-    public T Api<T>(string path,object? body=null)=>Dialog.Wait("Trao đổi với CDE",ct=>
-        Transfer.Api<T>(http,Origin,key,Prefix+path,ct,body));
+    public T Api<T>(string path,object? body=null,HttpMethod? method=null)=>Dialog.Wait("Trao đổi với CDE",ct=>
+        Transfer.Api<T>(http,Origin,key,Prefix+path,ct,body,method));
     public Item Listing()=>Api<Item>("/folders/"+Folder.Id+"/contents");
 
-    private void SelectProject(bool trackingOnly=false) {
+    private void SelectProject(string? projectAction=null) {
         var projects=Dialog.Wait("Nạp dự án",async ct=>{
             using var client=Transfer.Client();
             client.Timeout=TimeSpan.FromSeconds(15);
@@ -74,10 +76,10 @@ internal sealed class Session : IDisposable {
         });
         if(projects.Length==0) throw new InvalidDataException("Không có dự án trong phạm vi khóa.");
         using var pick=new ProjectDialog(Origin.Authority,projects);
-        if(trackingOnly)pick.Next.Text="Xem danh sách phiếu";
+        if(projectAction!=null)pick.Next.Text=projectAction;
         pick.Ask();
         var project=(Item)pick.Projects.SelectedItem!;
-        if(trackingOnly) { Project=project; return; }
+        if(projectAction!=null) { Project=project; return; }
         var folder=Browse(project);
         Project=project;
         Folder=folder.item;

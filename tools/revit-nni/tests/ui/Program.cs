@@ -30,6 +30,11 @@ internal static class Program {
             files=[new Decision{fileName=Code+".ifc",version=1,finalStatus="approved",copiedVersionId=Guid.NewGuid().ToString()},
                 new Decision{fileName="DA01-TK-ZZ-01-DR-A-0003.pdf",version=1,finalStatus="revise_resubmit"}]};
         const string project="127.0.0.1:8787  /  DA01 · Trung tâm kỹ thuật NNI";
+        var issue=new Issue{number=23,id=Guid.NewGuid().ToString(),title="Ống gió giao với dầm tại trục A",priority="high",
+            status="open",dueDate="2026-12-25",assigneeName="Nguyễn Minh An",
+            description="Kiểm tra cao độ tuyến ống trước khi phát hành bản vẽ phối hợp.",
+            viewpoint=new IssueView{selection=["004I8pH5LcTuYPghlCtUx$"]}};
+        var replies=new[]{new IssueComment{authorName="Phạm Hà",body="Đề nghị nhóm cơ điện kiểm tra khoảng hở.",createdAt="2026-12-21T02:00:00Z"}};
         int scenarios=0;
         foreach(int dpi in new[]{96,120,144,168,192}) {
             foreach(var bounds in new[]{new Rectangle(0,0,2560,1440),new Rectangle(0,0,1280,720),new Rectangle(0,0,1024,768)}) {
@@ -63,6 +68,25 @@ internal static class Program {
                         if(form is ReceiptDialog receipt && (receipt.Next.Enabled!=(id=="receipt") ||
                             receipt.Next.Focused || ((Button)receipt.CancelButton!).DialogResult!=DialogResult.Cancel))
                             throw new Exception("Unsafe review action");
+                        if(form is IssueListDialog board) {
+                            board.Query.Text="zzz";
+                            if(board.Next.Enabled || board.Selected!=null)throw new Exception("Stale issue");
+                            board.Query.Text="#23";
+                            if(board.Selected!=issue)throw new Exception("Lost issue");
+                            board.Filter.SelectedIndex=4;
+                            if(board.Next.Enabled)throw new Exception("Wrong status");
+                        }
+                        if(form is IssueDetailDialog issueView && issueView.Next.Enabled!=(id=="issue-detail"))
+                            throw new Exception("Wrong IFC action");
+                        if(form is ReplyDialog replyForm) {
+                            replyForm.Body.Text="   ";
+                            if(replyForm.Next.Enabled)throw new Exception("Empty comment");
+                        }
+                        if(form is ChangeDialog change) {
+                            if(change.Next.Enabled)throw new Exception("No status change");
+                            change.State.SelectedIndex=1;
+                            if(!change.Next.Enabled)throw new Exception("Cannot change status");
+                        }
                         if(form is TrackingDialog tracker) {
                             if(id=="track-empty") {
                                 if(tracker.Next.Enabled || tracker.Selected!=null)throw new Exception("Empty list enabled");
@@ -130,6 +154,15 @@ internal static class Program {
                 Verify("track",tracker);
                 Verify("track-empty",new TrackingDialog(project));
                 Verify("track-detail",new DecisionDialog(project,completed));
+                var issues=new IssueListDialog(project);
+                issues.LoadRows([issue],false);
+                Verify("issues",issues);
+                Verify("issue-detail",new IssueDetailDialog(project,issue,replies,1));
+                Verify("issue-empty",new IssueDetailDialog(project,new Issue{title=path,status="closed"},[],0));
+                var reply=new ReplyDialog(issue);
+                reply.Body.Text="Đã điều chỉnh cao độ ống gió tại trục A. Vui lòng kiểm tra lại.";
+                Verify("issue-reply",reply);
+                Verify("issue-status",new ChangeDialog(issue));
                 Verify("assistant",new AssistantDialog("DA01 · Dự án mẫu"));
                 Verify("publish",new PublishPreviewDialog(Destination,versions,false));
                 Verify("verified",new PublishPreviewDialog(path,versions,true));

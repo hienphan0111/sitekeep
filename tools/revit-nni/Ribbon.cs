@@ -37,6 +37,8 @@ public sealed class Publisher : IExternalApplication {
             "M3,14 L29,4 20,29 14,18 Z M14,18 L29,4 M14,18 L12,26 17,23");
         Add<Track>(review,"Theo dõi phiếu","Xem tiến độ, hạn xử lý và kết quả theo phiên bản trong dự án.",
             "M5,4 L21,4 21,10 M5,4 L5,27 12,27 M10,10 L16,10 M10,15 L13,15 M29,21 A8,8 0 1 1 13,21 A8,8 0 1 1 29,21 M21,16 L21,21 25,23");
+        Add<Issues>(review,"Vấn đề BCF","Tìm vấn đề, định vị cấu kiện IFC, phản hồi và cập nhật trạng thái.",
+            "M5,4 L27,4 27,22 19,22 11,29 11,22 5,22 Z M16,9 L16,14 M16,18 L16,18.5");
         Add<Assistant>(review,"Trợ lý AI","Tra cứu hồ sơ bằng Codex CLI, Claude Code, Ollama hoặc từ khóa.",
             "M4,5 L28,5 28,23 16,23 9,29 9,23 4,23 Z M9,12 L23,12 M9,17 L18,17");
         return Result.Succeeded;
@@ -85,4 +87,9 @@ public abstract class Command : IExternalCommand {
 [Transaction(TransactionMode.Manual)] public sealed class Sync:Command {protected override void Run(Document doc)=>Workflows.Sync(Session.Current());}
 [Transaction(TransactionMode.Manual)] public sealed class Submit:Command {protected override void Run(Document doc)=>Workflows.Submit(Session.Current());}
 [Transaction(TransactionMode.Manual)] public sealed class Track:Command {protected override void Run(Document doc)=>Session.TrackReviews();}
+[Transaction(TransactionMode.Manual)]
+public sealed class Issues:Command {
+    protected override void Run(Document doc) =>
+        Session.InProject("Xem vấn đề",s=>IssueWorkflow.Run(s,keys=>IssueLocator.Show(doc,keys)));
+}
 [Transaction(TransactionMode.Manual)] public sealed class Assistant:Command {protected override void Run(Document doc)=>Workflows.Assistant(Session.Current());}

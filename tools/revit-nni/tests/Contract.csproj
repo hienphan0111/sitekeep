@@ -9,6 +9,7 @@
     <Compile Remove="ui/**/*.cs" />
     <Compile Include="../Transfer.cs" Link="Transfer.cs" />
     <Compile Include="../ReviewTracking.cs" Link="ReviewTracking.cs" />
+    <Compile Include="../IssueProtocol.cs" Link="IssueProtocol.cs" />
     <Compile Include="../Protocol.cs" Link="Protocol.cs" />
   </ItemGroup>
 </Project>
