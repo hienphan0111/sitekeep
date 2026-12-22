@@ -1,4 +1,4 @@
-import { ifcPairKey, ifcRule, type IfcScanSummary, type IfcScanReport, type IssueDto, IFC_DISCIPLINES, type IfcDiscipline, type IfcScanModel, type IfcScanPair, type IssueViewpoint } from "@sitekeep/shared";
+import { pairLimit, ifcPairKey, ifcRule, type IfcScanSummary, type IfcScanReport, type IssueDto, IFC_DISCIPLINES, type IfcDiscipline, type IfcScanModel, type IfcScanPair, type IssueViewpoint } from "@sitekeep/shared";
 
 export function disciplineFor(name: string): IfcDiscipline {
   const parts = name.replace(/\.ifc$/i, "").toUpperCase().split(/[-_ .]+/);
@@ -87,4 +87,33 @@ export function summarizeRows(rows: { unit: string; discipline: string; issue?: 
     add(byDiscipline, discipline);
   }
   return { byUnit, byDiscipline };
+}
+
+/** Count each element once per file and each pair once per participating design company. */
+export function designQuality(
+  report: Pick<IfcScanReport, "models" | "matrix" | "toleranceMm" | "pairs">,
+  status: ReadonlyMap<number, string>,
+) {
+  const groups = new Map<string, { total: number; missing: boolean; affected: Set<string>; pending: Set<number> }>();
+  report.models.forEach((m, i) => {
+    if (!report.models.some((other, j) => i !== j && pairLimit(report, other.discipline, m.discipline) !== null)) return;
+    const id = m.companyId ?? "";
+    if (!groups.has(id)) groups.set(id, { total: 0, missing: false, affected: new Set(), pending: new Set() });
+    const g = groups.get(id)!;
+    if (!m.elementCount) g.missing = true;
+    else g.total += m.elementCount;
+  });
+  report.pairs.forEach((pair, index) => {
+    if ((status.get(index) ?? "open") !== "open") return;
+    for (const side of [pair.a, pair.b]) {
+      const model = report.models[side.model]!;
+      const group = groups.get(model.companyId ?? "")!;
+      group.pending.add(index);
+      group.affected.add(model.fileId + "/" + side.globalId);
+    }
+  });
+  return new Map([...groups].map(([id,g]) => [id, {
+    total: g.missing ? null : g.total, pending: g.pending.size, affected: g.affected.size,
+    percent: g.missing || !g.total ? null : Math.round(1000 * (g.total - g.affected.size) / g.total) / 10,
+  }]));
 }

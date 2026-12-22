@@ -5,6 +5,7 @@ import { IFC_DISCIPLINES, type IfcScanInput, type IfcScanSummary, type IfcDiscip
 import { api, formatDate } from "../../../shared/api/api";
 import { useLoad, useProject } from "../../../app/context/project";
 import { LoadingIndicator } from "../../../shared/ui/LoadingIndicator";
+import { DisciplineMatrix, matrixFor } from "./DisciplineMatrix";
 import { ScanLifecycle } from "./ScanLifecycle";
 import { disciplineFor } from "../ifc-scan";
 import "./ifc-scans.css";
@@ -29,6 +30,8 @@ function ScanForm() {
   const project = useProject();
   const navigate = useNavigate();
   const path = `/projects/${project.id}/coordination/scans`;
+  const companies = useLoad(() => api.projectCompanies(project.id), [project.id]);
+  const [input, setInput] = useState<Record<string, string | null>>({});
   const files = useLoad(() => api.modelVersions(project.id), [project.id]);
   const history = useLoad(() => api.ifcScans(project.id), [project.id]);
   const [models, setModels] = useState<IfcScanInput["models"]>([empty, empty]);
@@ -40,20 +43,23 @@ function ScanForm() {
   const versions = (files.data ?? []).filter(m => /\.ifc$/i.test(m.fileName));
   const available = new Set(versions.map(m => m.fileId)).size;
   const chosen = models.map(m => versions.find(v => v.id === m.versionId)?.fileId);
-  const valid = chosen.every(Boolean) && new Set(chosen).size === models.length &&
+  const { matrix, enabled } = matrixFor(models, input);
+  const ready = chosen.every(Boolean);
+  const matrixOk = enabled && Object.values(matrix).every(v => v === null || (v >= 0 && v <= 10000 && (type === "hard" || v > 0)));
+  const valid = ready && matrixOk && new Set(chosen).size === models.length &&
     mm !== "" && Number(mm) >= 0 && Number(mm) <= 10000 && (type === "hard" || Number(mm) > 0);
   async function run() {
     if (!valid || busy) return;
     setBusy(true);
     setError("");
     try {
-      const row = await api.runIfcScan(project.id, { models, type, toleranceMm: Number(mm) });
+      const row = await api.runIfcScan(project.id, { models, type, matrix, toleranceMm: Number(mm) });
       navigate(path + "/" + row.id);
     } catch (e) { setError((e as Error).message); setBusy(false); }
   }
   return <>
     <section className="card scan-form">
-      <h2>{t("scan.title")}</h2>
+      <h2>{t("scan.center")} · {t("scan.title")}</h2>
       <p className="muted">{t("scan.intro")}</p>
       {files.data && available < 2 && <p role="status">{t("scan.noModels")}</p>}
       {models.map((m, i) => {
@@ -67,6 +73,12 @@ function ScanForm() {
               <option value="">{t("results.choose")}</option>
               {versions.filter(v => v.fileId === chosen[i] || !chosen.includes(v.fileId)).map(v =>
                 <option key={v.id} value={v.id}>{v.fileName} · V{v.version} · {v.folderPath}</option>)}
+            </select>
+          </label>
+          <label>{t("scan.designer")} {i + 1}
+            <select disabled={!m.versionId} value={m.companyId ?? ""} onChange={e => update({ ...m, companyId: e.target.value || undefined })}>
+              <option value="">{t("scan.noUnit")}</option>
+              {companies.data?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <label>{t("scan.discipline")} {i + 1}
@@ -89,6 +101,9 @@ function ScanForm() {
         </label>
         <button className="primary" disabled={!valid || busy} onClick={() => void run()}>{t("scan.run")}</button>
       </div>
+      {ready && <DisciplineMatrix models={models} input={input} change={setInput} common={mm} />}
+      {ready && !matrixOk && <p role="alert" className="error">{t("scan.invalid")}</p>}
+      {companies.error && <p className="error">{companies.error}</p>}
       {(error || files.error) && <p className="error" role="alert">{error || files.error}</p>}
     </section>
     <h2>{t("scan.history")}</h2>
@@ -96,6 +111,7 @@ function ScanForm() {
     {history.data?.length === 0 && <p className="muted">{t("scan.noHistory")}</p>}
     {history.data?.map(r => <Link className="card scan-history" key={r.id} to={path + "/" + r.id}>
       <span>{r.watching && <span className="badge ok">{t("scan.tracked")}</span>} {r.autoSourceId && <span className="badge info">{t("scan.automatic")}</span>} <strong>{t(`scan.${r.type}`)} · {t("scan.threshold", { mm: r.toleranceMm })}</strong> · {formatDate(r.createdAt)}
+        {Object.keys(r.matrix ?? {}).length > 0 && <small>{t("scan.matrix")}</small>}
         <small>{r.models.map(m => m.fileName + " V" + m.version).join(" × ")}</small></span>
       <span className={"badge " + (r.status === "failed" ? "danger" : "info")}>{r.status === "done" ? t("scan.count", { n: r.count }) : t(`run.${r.status}`)}</span>
     </Link>)}
@@ -112,13 +128,16 @@ function Report({ id }: { id: string }) {
     <Link to={`/projects/${project.id}/coordination/scans`}>← {t("scan.back")}</Link>
     {report.error ? <p className="error" role="alert">{report.error}</p> : !row ? <LoadingIndicator /> : <>
       <div className="card scan-heading">
-        <h2>{t("scan.results")} · {t(`scan.${row.type}`)} · {t("scan.threshold", { mm: row.toleranceMm })}</h2>
+        <h2>{t("scan.results")} · {t(`scan.${row.type}`)} · {t("scan.common", { mm: row.toleranceMm })}</h2>
         <div className="muted small">{formatDate(row.createdAt)}</div>
+        {Object.entries(row.matrix ?? {}).map(([key, mm]) => <span key={key} className="badge info">
+          {key} · {mm === null ? t("scan.skip") : t("scan.threshold", { mm })}
+        </span>)}
         {row.models.map(m => <div className="scan-source" key={m.versionId}><strong>{t(`scan.${m.discipline}`)}</strong> {m.fileName} · V{m.version}</div>)}
       </div>
       {pending(row) && <p role="status">{t("scan.working")}</p>}
       {row.error && <p className="error" role="alert">{row.error}</p>}
-      {row.status === "done" && <ScanLifecycle report={row} />}
+      {row.status === "done" && <ScanLifecycle key={row.id} report={row} reloadReport={report.reload} />}
     </>}
   </>;
 }

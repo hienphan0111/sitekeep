@@ -17,6 +17,11 @@
   .nni-paper .nni-wide { page: nniRegister; }
   .nni-paper:has(.nni-wide) { page:nniRegister; }
   .nni-paper th, .nni-paper td { font-size:9pt; padding:5pt; overflow-wrap:anywhere; }
+  .nni-compact header { padding:0 0 6pt; }
+  .nni-compact h2 { margin:7pt 0; font-size:14pt; }
+  .nni-compact p { font-size:9pt; line-height:1.2; margin:6pt 0; }
+  .nni-compact th, .nni-compact td { padding:3pt; line-height:1.2; }
+  .nni-compact footer { margin:12pt 0 0; font-size:10pt; }
   @page nniRegister { size:A4 landscape; margin:12mm; }
 }
 

@@ -156,7 +156,7 @@ Cả bốn mẫu kế thừa bộ mã mục đích sử dụng và lần sửa �
 
 ## Thử IFC, BCF và kế hoạch chuyển giao
 
-- Vào **Phối hợp → Va chạm IFC** để kiểm tra giao cắt và khoảng hở giữa các bộ môn, mở cặp cấu kiện trong 3D và giao vấn đề. Có thể bật tự quét, đối chiếu phiên bản, theo dõi tiến độ theo đơn vị và xuất Excel hoặc PDF. Xem [hướng dẫn kiểm tra va chạm](docs/features/NNI_IFC_SCAN.vi.md).
+- Vào **Phối hợp → Va chạm IFC** để kiểm tra giao cắt và khoảng hở giữa các bộ môn, mở cặp cấu kiện trong 3D và giao vấn đề. Trung tâm điều phối BIM hỗ trợ ma trận dung sai theo bộ môn, tự quét, đối chiếu phiên bản, quyết định có lịch sử, gợi ý qua Codex CLI hoặc Claude Code khi được phép, KPI theo đơn vị và biên bản họp Excel hoặc PDF. Xem [hướng dẫn kiểm tra va chạm](docs/features/NNI_IFC_SCAN.vi.md).
 
 - Tải tệp IFC hợp lệ vào thư mục WIP. Đợi chuyển đổi rồi mở **Trình xem mô hình**. Chọn mô hình, ghim vấn đề, lưu góc nhìn và giao người xử lý.
 - Trong **Vấn đề**, thử **Xuất BCF** rồi **Nhập BCF** bằng tệp .bcfzip. Đối chiếu GUID, người phụ trách, ảnh và góc nhìn trên đúng mô hình. Các tính năng phụ thuộc mô-đun thương mại vẫn tuân theo giấy phép gốc.

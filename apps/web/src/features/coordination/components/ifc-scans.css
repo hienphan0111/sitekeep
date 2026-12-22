@@ -3,7 +3,7 @@
 .ifc-scans .card h2 { margin: 0 0 6px; }
 .ifc-scans .scan-form, .ifc-scans .scan-heading { padding: 20px; }
 .ifc-scans .scan-line, .ifc-scans .scan-options {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 23%) auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 22%) minmax(125px, 18%) auto;
   gap: 12px; align-items: end; margin: 12px 0;
 }
 .ifc-scans .scan-options { grid-template-columns: 1fr 1fr auto; padding-top: 14px; border-top: 1px solid var(--border); margin: 16px 0 0; }
@@ -24,7 +24,7 @@
 @media (max-width: 840px) {
   .ifc-scans .scan-pair, .ifc-scans .scan-options { grid-template-columns: minmax(0,1fr); }
   .ifc-scans .scan-line { grid-template-columns: minmax(0,1fr) auto; }
-  .ifc-scans .scan-line label:first-child { grid-column: 1/-1; }
+  .ifc-scans .scan-line label:not(:last-of-type) { grid-column: 1/-1; }
   .ifc-scans .scan-history { flex-wrap: wrap; }
 }
 
@@ -53,3 +53,23 @@
   .ifc-scans .scan-breakdown :is(th,td) { padding: 6px 3px; }
   .ifc-scans .scan-tools .spacer { display: none; }
 }
+
+.scan-matrix, .center-review section { border-top: 1px solid var(--border); padding-top: 14px; margin: 16px 0; }
+.scan-matrix h3 { margin: 0; font-size: 16px; }
+.scan-grid-wrap { overflow-x: auto; min-width: 0; }
+.scan-grid-wrap :is(th,td) { text-align: left; padding: 9px 12px; font-size: 13px; }
+.scan-grid-wrap th { white-space: nowrap; }
+.scan-cell { display: flex; align-items: center; gap: 8px; }
+.ifc-scans .scan-cell input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
+.ifc-scans .scan-cell input[type=number] { width: 90px; margin: 0; }
+.center-quality, .center-minutes { margin: 14px 0; padding: 16px; }
+.center-quality progress { width: 75px; accent-color: #138265; }
+.center-review { overflow-wrap: anywhere; }
+.center-review label, .ifc-scans .center-minutes label { display: block; margin-bottom: 12px; }
+.center-review label :is(select,textarea), .center-minutes :is(input,textarea) { display: block; width: 100%; margin-top: 6px; }
+.center-minutes input[type=date] { max-width: 200px; }
+.center-review button, .center-minutes button { white-space: normal; }
+.center-review .row { gap: 8px; }
+.center-review select { max-width: 100%; }
+.ifc-scans .scan-heading .badge { margin: 6px 6px 0 0; }
+.ifc-scans .scan-tools :is(button,select) { white-space: normal; max-width: 100%; }

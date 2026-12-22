@@ -8,8 +8,8 @@ import { label } from "../../i18n";
 import { sheetFor, type Table } from "./report";
 import "./report.css";
 
-type Props = {title: string; headers: string[]; rows: Table; info?: string; wide?: boolean; printRows?: Table; widths?: number[]};
-export function Report({title,headers,rows,info,wide,printRows,widths}: Props) {
+type Props = {title: string; headers: string[]; rows: Table; info?: string; wide?: boolean; compact?: boolean; printRows?: Table; widths?: number[]};
+export function Report({title,headers,rows,info,wide,compact,printRows,widths}: Props) {
   const {t}=useTranslation("works",{keyPrefix:"nni"});
   const project=useProject();
   const [open,setOpen]=useState(false);
@@ -35,7 +35,7 @@ export function Report({title,headers,rows,info,wide,printRows,widths}: Props) {
     {error && <span role="alert">{t("exportError")}</span>}
     {open && createPortal(<div className="nni-print" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={e=>{if(e.key==="Escape")setOpen(false);}}>
-      <div className="nni-paper">
+      <div className={compact ? "nni-paper nni-compact" : "nni-paper"}>
         <div className="row nni-print-controls">
           <button autoFocus className="primary" onClick={()=>window.print()}>{t("print")}</button>
           <button onClick={()=>setOpen(false)}>{t("cancelCli")}</button>

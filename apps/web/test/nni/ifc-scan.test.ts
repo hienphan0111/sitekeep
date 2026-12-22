@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IfcScanModel, IfcScanPair } from "@sitekeep/shared";
-import { compareScans, compatibleScans, issueKey, summarizeRows, disciplineFor, groupPairs, pairViewpoint, matchKey } from "../../src/features/coordination/ifc-scan";
+import { designQuality, compareScans, compatibleScans, issueKey, summarizeRows, disciplineFor, groupPairs, pairViewpoint, matchKey } from "../../src/features/coordination/ifc-scan";
 
 const models: IfcScanModel[] = ["MEP", "A", "S"].map((discipline, i) => ({
   discipline: discipline as IfcScanModel["discipline"], fileId: "f" + i, versionId: "v" + i, version: 1, fileName: i + ".ifc",
@@ -35,7 +35,7 @@ describe("IFC coordination", () => {
 describe("IFC scan lifecycle", () => {
   const make = (id: string, pairs: IfcScanPair[], list = models) => ({
     id, models: list, pairs, count: pairs.length, status: "done" as const, createdAt: "2026-01-0" + id,
-    type: "clearance" as const, toleranceMm: 50, watching: false, autoSourceId: null, canWatch: true, error: null,
+    type: "clearance" as const, toleranceMm: 50, watching: false, autoSourceId: null, decisions: [], canWatch: true, error: null,
   });
   const old = make("1", [hit, { ...hit, b: side(2) }]);
   const current = make("2", [{ ...hit, a: side(1), b: side(0) }, { ...hit, a: side(1), b: side(2) }],
@@ -51,6 +51,13 @@ describe("IFC scan lifecycle", () => {
     expect(compatibleScans(current, [old, current, make("3", []), { ...old, toleranceMm: 10 },
       { ...old, status: "failed" }, { ...old, type: "hard" }, { ...old, models: models.slice(1) }])).toEqual([old]);
   });
+  it("compares effective limits by file even if the model order changes", () => {
+    const matrix = { "A/MEP": 40, "S/MEP": null };
+    const same = { ...old, matrix, models: [...models].reverse() };
+    const different = { ...old, matrix: { ...matrix, "A/MEP": 10 } };
+    expect(compatibleScans({ ...current, matrix }, [old, same, different])).toEqual([same]);
+    expect(compatibleScans({ ...current, matrix: { "A/MEP": 50 } }, [old])).toEqual([old]);
+  });
   it("separates the geometric status from actual Issue closure and overdue dates", () => {
     const stats = summarizeRows([
       { unit: "MEP", discipline: "A × M", issue: { status: "closed", dueDate: "2025-12-22" } },
@@ -60,4 +67,23 @@ describe("IFC scan lifecycle", () => {
     expect(stats.byUnit.get("MEP")).toEqual({ total: 2, linked: 2, closed: 1, overdue: 1 });
     expect(stats.byDiscipline.get("A × S")?.linked).toBe(0);
   });
+});
+
+it("counts distinct affected elements per design team and excludes accepted and excluded pairs", () => {
+  const list = models.map((m,i) => ({...m, companyId: i === 2 ? "X" : "Y", elementCount: 5}));
+  const report = { models:list, toleranceMm:50, pairs:[hit,{...hit,b:side(2)}] };
+  const quality = designQuality(report, new Map());
+  expect(quality.get("Y")).toMatchObject({total:10, affected:2, pending:2, percent:80});
+  expect(quality.get("X")).toMatchObject({total:5, affected:1, pending:1, percent:80});
+  const reviewed = designQuality(report, new Map([[0,"accepted"],[1,"excluded"]]));
+  expect(reviewed.get("Y")?.percent).toBe(100);
+  expect(designQuality({...report,models},new Map()).get("")?.percent).toBeNull();
+});
+
+it("does not award a perfect KPI to a team outside the enabled pairs", () => {
+  const list = models.map(m => ({ ...m, companyId: m.discipline, elementCount: 3 }));
+  const matrix = { "A/S": null, "S/MEP": null };
+  const quality = designQuality({ models: list, toleranceMm: 10, matrix, pairs: [hit] }, new Map());
+  expect([...quality.keys()].sort()).toEqual(["A", "MEP"]);
+  expect(quality.get("MEP")?.percent).toBe(66.7);
 });
