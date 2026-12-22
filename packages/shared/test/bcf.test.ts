@@ -112,6 +112,19 @@ describe("viewpoint ↔ BCF viewpoint", () => {
     },
   };
 
+  it("retains the host and repeated Revit link placements for one GlobalId", () => {
+    const ifcGuid = original.selection![0]!;
+    const instances = ["host", "11950e75-ae88-4939-a8ca-3a3342374e50-00090001", "11950e75-ae88-4939-a8ca-3a3342374e50-00090002"];
+    const revitInstances = instances.map((instanceId) => ({ ifcGuid, instanceId }));
+    const bcf = viewpointToBcf({ ...original, selection: [ifcGuid], revitInstances }, { guid: original.guid! });
+    expect(bcf.components!.selection!.map((c) => c.authoring_tool_id)).toEqual(instances);
+    const back = bcfToViewpoint(bcf, { fileVersionIds: [] });
+    expect(back.selection).toEqual([ifcGuid]);
+    expect(back.revitInstances).toEqual(revitInstances);
+    for (const c of bcf.components!.selection!) c.originating_system = "Other";
+    expect(bcfToViewpoint(bcf, { fileVersionIds: [] }).revitInstances).toBeUndefined();
+  });
+
   it("round-trips camera, components and clipping (our viewpoint → BCF → back) within tolerance", () => {
     const bcf = viewpointToBcf(original, { guid: original.guid!, index: 0 });
     expect(bcf.guid).toBe(original.guid);

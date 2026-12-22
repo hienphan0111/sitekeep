@@ -80,6 +80,22 @@ internal sealed class Issue {
         if(string.IsNullOrWhiteSpace(updatedAt))throw new InvalidDataException("Thiếu thời điểm cập nhật. Hãy tải lại vấn đề.");
         return new IssueChange {status=next,expectedUpdatedAt=updatedAt!};
     }
+    public HashSet<(string Key,string? Instance)> Targets(IssueViewpoint[] views) {
+        var keys=Components(views);
+        var result=new HashSet<(string,string?)>();
+        foreach(var view in new[]{viewpoint}.Concat(views.Select(v=>v.viewpoint))) {
+            if(view?.revitInstances==null)continue;
+            var selected=IfcKeys.Collect(view.selection??[]);
+            foreach(var row in view.revitInstances) {
+                if(selected.Contains(row.ifcGuid) && keys.Contains(row.ifcGuid) && !string.IsNullOrEmpty(row.instanceId))
+                    result.Add((row.ifcGuid,row.instanceId));
+            }
+        }
+        keys.ExceptWith(result.Select(pair=>pair.Item1));
+        foreach(var key in keys)result.Add((key,null));
+        return result;
+    }
+
     public HashSet<string> Components(IssueViewpoint[] views) {
         var all=new[]{viewpoint}.Concat(views.Select(v=>v.viewpoint)).ToArray();
         var keys=IfcKeys.Collect(all.SelectMany(v=>v?.selection??[]).Concat(new[]{pin?.globalId}));
@@ -93,6 +109,7 @@ internal sealed class Issue {
 
 [DataContract]
 internal sealed class IssueView {
+    [DataMember] public Placement[]? revitInstances {get;set;}
     [DataMember] public string? snapshot {get;set;}
     [DataMember] public string[]? fileVersionIds {get;set;}
     [DataMember] public string[]? selection {get;set;}
@@ -139,19 +156,45 @@ internal sealed class IssueComment {
     }
 }
 
+[DataContract]
+internal sealed class Placement {
+    [DataMember] public string ifcGuid;
+    [DataMember] public string instanceId;
+    public Placement(string key,string instance) {ifcGuid=key; instanceId=instance;}
+}
+
 internal sealed class ComponentMatches<T> where T:notnull {
-    private readonly HashSet<string> requested;
-    private readonly Dictionary<string,T> matches=new(StringComparer.Ordinal);
-    private readonly HashSet<string> duplicates=new(StringComparer.Ordinal);
-    public ComponentMatches(HashSet<string> keys) {requested=keys;}
-    public void Add(T element,string? key) {
-        if(key==null || !requested.Contains(key) || duplicates.Contains(key))return;
-        if(matches.TryGetValue(key,out var existing) && !EqualityComparer<T>.Default.Equals(existing,element)) {
-            matches.Remove(key);
-            duplicates.Add(key);
-        } else matches[key]=element;
+    private readonly HashSet<(string,string?)> requested;
+    private readonly Dictionary<(string,string?),T> matches=new();
+    private readonly HashSet<(string,string?)> duplicates=new();
+    public ComponentMatches(IEnumerable<(string,string?)> keys) {requested=new(keys);}
+    public void Add(T element,string? key,string instance="host") {
+        if(key==null)return;
+        // An unscoped IFC key must have one match across the entire federation.
+        // A scoped one must never fall back to another placement.
+        var target=requested.Contains((key,null)) ? (key,(string?)null) : (key,instance);
+        if(!requested.Contains(target) || duplicates.Contains(target))return;
+        if(matches.TryGetValue(target,out var existing) && !EqualityComparer<T>.Default.Equals(existing,element)) {
+            matches.Remove(target);
+            duplicates.Add(target);
+        } else matches[target]=element;
     }
     public int Ambiguous=>duplicates.Count;
     public int Unmatched=>requested.Count-matches.Count-duplicates.Count;
     public List<T> Found=>matches.Values.Distinct().ToList();
+}
+
+internal sealed class ViewBounds {
+    public double MinX=double.PositiveInfinity,MinY=double.PositiveInfinity;
+    public double MaxX=double.NegativeInfinity,MaxY=double.NegativeInfinity;
+    public bool HasPoints=>MinX<=MaxX && MinY<=MaxY;
+
+    public void Include(double x0,double y0,double z0,double x1,double y1,double z1,
+        Func<double,double,double,(double X,double Y)> project) {
+        for(int i=0;i<8;i++) {
+            var point=project((i&1)==0?x0:x1,(i&2)==0?y0:y1,(i&4)==0?z0:z1);
+            MinX=Math.Min(MinX,point.X); MaxX=Math.Max(MaxX,point.X);
+            MinY=Math.Min(MinY,point.Y); MaxY=Math.Max(MaxY,point.Y);
+        }
+    }
 }

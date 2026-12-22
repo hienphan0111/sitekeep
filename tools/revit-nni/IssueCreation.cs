@@ -11,12 +11,16 @@ internal static class IssueCreation {
             (s.Listing().files??[]).Where(f=>f.name?.EndsWith(".ifc",StringComparison.OrdinalIgnoreCase)==true &&
                 f.latest?.id!=null).OrderBy(f=>f.name).ToArray();
         var project=s.Origin.Authority+"  /  "+s.Project.name;
-        var info=$"{name}   ·   {capture.selection.Length} cấu kiện";
+        var info=$"{name}   ·   {capture.Count} cấu kiện";
+        if(capture.revitInstances!=null) {
+            int links=capture.revitInstances.Select(p=>p.instanceId).Where(x=>x!="host").Distinct().Count();
+            if(links>0)info+=$"   ·   {links} liên kết";
+        }
         using var form=new NewIssueDialog(project,info,members,models);
         while(form.ShowDialog()==F.DialogResult.OK) {
             var draft=form.Draft(capture);
             var deadline=form.Deadline?.ToString("dd/MM/yyyy")??"Chưa đặt hạn";
-            var summary=$"Ưu tiên {form.Priority.Text.ToLowerInvariant()}   ·   {form.Assignee.Text}   ·   {deadline}\n{info}\n{form.Model.Text}";
+            var summary=$"Ưu tiên {form.Priority.Text.ToLowerInvariant()}   ·   {form.Assignee.Text}   ·   {deadline}\n{info}\n{form.ModelSummary}";
             using var preview=new IssuePreviewDialog(project,draft.title,summary,draft.description,picture);
             if(preview.ShowDialog()!=F.DialogResult.OK)continue;
             Issue created;

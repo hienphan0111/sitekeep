@@ -6,7 +6,7 @@ using F=System.Windows.Forms;
 namespace NniCde;
 
 internal static class IssueWorkflow {
-    public static void Run(Session s,Action<HashSet<string>> locate) {
+    public static void Run(Session s,Action<HashSet<(string Key,string? Instance)>> locate) {
         var project=s.Origin.Authority+"  /  "+s.Project.name;
         using var board=new IssueListDialog(project);
         bool mine=false;
@@ -21,13 +21,13 @@ internal static class IssueWorkflow {
         }
     }
 
-    private static bool Detail(Session s,string project,string path,Action<HashSet<string>> locate) {
+    private static bool Detail(Session s,string project,string path,Action<HashSet<(string Key,string? Instance)>> locate) {
         while(true) {
             var issue=s.Api<Issue>(path);
             if(issue.Path(s.Project.Id)!=path)throw new InvalidDataException("Máy chủ trả về vấn đề khác.");
             var comments=s.Api<IssueComment[]>(path+"/comments");
             if(comments.Any(c=>c.issueId!=issue.id))throw new InvalidDataException("Phản hồi không khớp vấn đề.");
-            var keys=issue.Components(issue.extraViewpointCount>0?s.Api<IssueViewpoint[]>(path+"/viewpoints"):[]);
+            var keys=issue.Targets(issue.extraViewpointCount>0?s.Api<IssueViewpoint[]>(path+"/viewpoints"):[]);
             using var detail=new IssueDetailDialog(project,issue,comments,keys.Count);
             var action=detail.ShowDialog();
             if(action==F.DialogResult.OK && keys.Count>0) {

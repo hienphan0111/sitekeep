@@ -67,7 +67,7 @@ internal sealed class IssueDetailDialog : Dialog {
         actions[2].DialogResult=F.DialogResult.Ignore;
         Next.Enabled=count>0;
         Label(count==0?"Không có mã IFC hợp lệ để định vị. Xem góc nhìn trên web.":
-            $"Có {count} mã IFC từ điểm ghim và các góc nhìn. Chỉ tìm trong mô hình đang mở.");
+            $"Có {count} cấu kiện cần định vị theo mã IFC trong mô hình chính và Revit Link đã nạp.");
     }
 }
 
@@ -96,7 +96,10 @@ internal sealed class ChangeDialog : Dialog {
 
 internal sealed class NewIssueDialog : Dialog {
     public readonly F.TextBox Subject,Details;
-    public readonly F.ComboBox Priority,Assignee,Model;
+    public readonly F.ComboBox Priority,Assignee;
+    public readonly F.CheckedListBox Models;
+    public string ModelSummary=>Models.CheckedItems.Count==0?"Không liên kết phiên bản":
+        string.Join("\n",Models.CheckedItems.Cast<Item>().Select(m=>m.ToString()));
     public readonly F.DateTimePicker Due;
     public DateTime? Deadline {get;private set;}
 
@@ -110,10 +113,14 @@ internal sealed class NewIssueDialog : Dialog {
         Priority.SelectedIndex=1;
         Assignee=Choice(new object[]{"Chưa phân công"}.Concat(members.Where(m=>m.Available)).ToArray(),"Người xử lý");
         Due=OptionalDate("Hạn xử lý · Đánh dấu để đặt ngày");
-        Model=Choice(new object[]{"Không liên kết phiên bản"}.Concat(models).ToArray(),"Liên kết IFC trong thư mục đang kết nối");
-        Model.Enabled=models.Length>0;
+        Models=ListArea(new F.CheckedListBox{CheckOnClick=true},
+            models.Length>0?"Liên kết phiên bản IFC · Chọn tối đa 100 tệp":"Không có IFC trong thư mục đang kết nối",4);
+        Models.Items.AddRange(models);
+        Models.Enabled=models.Length>0;
         Next.Enabled=false;
-        Subject.TextChanged+=(_,_)=>Next.Enabled=!string.IsNullOrWhiteSpace(Subject.Text);
+        void ValidateDraft(int count)=>Next.Enabled=count<=100 && !string.IsNullOrWhiteSpace(Subject.Text);
+        Subject.TextChanged+=(_,_)=>ValidateDraft(Models.CheckedItems.Count);
+        Models.ItemCheck+=(_,e)=>ValidateDraft(Models.CheckedItems.Count+(e.NewValue==F.CheckState.Checked?1:-1));
     }
 
     // Recreating the Win32 date picker on a second ShowDialog resets its checkbox.
@@ -132,7 +139,7 @@ internal sealed class NewIssueDialog : Dialog {
 
     public IssueDraft Draft(CapturedView view) =>
         IssueDraft.Make(Subject.Text,Details.Text,IssueDraft.Priorities[Priority.SelectedIndex],
-            Assignee.SelectedItem as IssueMember,Deadline,view,Model.SelectedItem as Item);
+            Assignee.SelectedItem as IssueMember,Deadline,view,Models.CheckedItems.Cast<Item>().ToArray());
 }
 
 internal sealed class IssuePreviewDialog : Dialog {
@@ -144,5 +151,22 @@ internal sealed class IssuePreviewDialog : Dialog {
         if(!string.IsNullOrWhiteSpace(details))TextArea("Mô tả",details,3,true);
         Label("Ảnh 3D và mã IFC của các cấu kiện sẽ được gửi lên CDE. Người được giao có thể nhận thông báo.");
         ActiveControl=(F.Control)CancelButton!;
+    }
+}
+
+internal sealed class LinkSelectionDialog : Dialog {
+    public readonly F.Button AddLinked;
+    public LinkSelectionDialog(string model,int loaded,int unloaded,string[] selected)
+        :base("Chọn cấu kiện phối hợp",model+$"\nRevit Link   ·   {loaded} đã nạp   ·   {unloaded} chưa nạp","Tiếp tục") {
+        var actions=Actions("Thêm từ mô hình chính","Thêm từ Revit Link");
+        actions[0].DialogResult=F.DialogResult.Yes;
+        AddLinked=actions[1];
+        AddLinked.Enabled=loaded>0;
+        AddLinked.DialogResult=F.DialogResult.No;
+        ListArea(new F.ListBox(),$"Đã chọn   ·   {selected.Length} cấu kiện",6).Items.AddRange(selected);
+        var clear=Actions("Bỏ chọn tất cả")[0];
+        clear.DialogResult=F.DialogResult.Retry;
+        clear.Enabled=Next.Enabled=selected.Length>0;
+        Label("Chọn cấu kiện trong khung nhìn 3D rồi bấm Finish. Có thể thêm từ nhiều mô hình trước khi tiếp tục.");
     }
 }

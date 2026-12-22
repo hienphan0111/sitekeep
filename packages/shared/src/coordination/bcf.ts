@@ -288,7 +288,21 @@ export function viewpointToBcf(vp: IssueViewpoint, o: ViewpointToBcfOptions): Bc
   }
 
   const components: BcfComponents = {};
-  if (vp.selection?.length) components.selection = vp.selection.map((g) => ({ ifc_guid: g }));
+  if (vp.selection?.length) {
+    const placements = new Map<string, Set<string>>();
+    for (const { ifcGuid, instanceId } of vp.revitInstances ?? []) {
+      if (!isRevitPlacement(instanceId)) continue;
+      if (!placements.has(ifcGuid)) placements.set(ifcGuid, new Set());
+      placements.get(ifcGuid)!.add(instanceId);
+    }
+    components.selection = [];
+    for (const ifc_guid of new Set(vp.selection)) {
+      const links = placements.get(ifc_guid);
+      if (!links) components.selection.push({ ifc_guid });
+      else for (const authoring_tool_id of links)
+        components.selection.push({ ifc_guid, originating_system: REVIT_PUBLISHER, authoring_tool_id });
+    }
+  }
   const vis = vp.visibility;
   components.visibility = {
     default_visibility: vis ? vis.defaultVisible : true,
@@ -376,7 +390,14 @@ export function bcfToViewpoint(v: BcfViewpoint, o: BcfToViewpointOptions): Issue
 
   const c = v.components;
   const selection = guidsOf(c?.selection);
-  if (selection.length) out.selection = selection;
+  if (selection.length) out.selection = [...new Set(selection)];
+  for (const component of c?.selection ?? []) {
+    const ifcGuid = component.ifc_guid?.trim();
+    const instanceId = component.authoring_tool_id;
+    if (component.originating_system === REVIT_PUBLISHER && ifcGuid && isIfcGuid(ifcGuid) && instanceId && isRevitPlacement(instanceId)) {
+      (out.revitInstances ??= []).push({ ifcGuid, instanceId });
+    }
+  }
   if (c?.visibility) {
     const exceptions = guidsOf(c.visibility.exceptions);
     let defaultVisible = c.visibility.default_visibility !== false;
@@ -420,6 +441,11 @@ export function bcfToViewpoint(v: BcfViewpoint, o: BcfToViewpointOptions): Issue
 
 function positive(n: number | null | undefined): number | undefined {
   return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+const REVIT_PUBLISHER = "NNI-CDE Revit";
+export function isRevitPlacement(value: string): boolean {
+  return value === "host" || /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}-(?:[0-9a-f]{8}|[0-9a-f]{16})$/i.test(value);
 }
 
 function guidsOf(list: BcfComponent[] | undefined): string[] {

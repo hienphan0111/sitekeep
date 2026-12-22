@@ -359,6 +359,8 @@ describe("BCF .bcfzip import / export", () => {
     sceneOffset,
     fileVersionIds: [archVersionId],
     selection: ["3vB2YO$MX4xv5uCqZZG0A1"],
+    revitInstances: ["host", "11950e75-ae88-4939-a8ca-3a3342374e50-00090001", "11950e75-ae88-4939-a8ca-3a3342374e50-00090002"]
+      .map((instanceId) => ({ ifcGuid: "3vB2YO$MX4xv5uCqZZG0A1", instanceId })),
     snapshot: `data:image/png;base64,${png(2, 2).toString("base64")}`,
     visibility: { defaultVisible: true, exceptions: ["1pPHnf7cXCpPsNEnQf8_A3"] },
     coloring: [{ color: "FF8800", guids: ["3vB2YO$MX4xv5uCqZZG0A1"] }],
@@ -381,6 +383,7 @@ describe("BCF .bcfzip import / export", () => {
     expect(c.status, JSON.stringify(c.body)).toBe(200);
     issueId = c.body.id;
     expect(c.body.guid).toBe(issueId);
+    expect(c.body.viewpoint.revitInstances).toEqual(nativeViewpoint().revitInstances);
     expect(c.body.labels).toEqual(["Mimari", "Kat 3"]);
     expect(c.body.viewpoint.guid).toMatch(/^[0-9a-f-]{36}$/);
     expect((await ayse.post(`/projects/${projectId}/issues/${issueId}/comments`, { body: "Kontrol edildi" })).status).toBe(200);
@@ -423,6 +426,9 @@ describe("BCF .bcfzip import / export", () => {
       expect(markup).toContain(`TopicStatus="Open"`);
       expect(markup).toContain(`<Priority>High</Priority>`);
       const vis = zip.get(`${issueId}/viewpoint.bcfv`)!.toString("utf8");
+      for (const { instanceId } of nativeViewpoint().revitInstances!) {
+        expect(vis).toContain(`<AuthoringToolId>${instanceId}</AuthoringToolId>`);
+      }
       // Camera in IFC world coordinates: scene (−90, 8, 70) with offset (−100, −2, 50) → IFC (10, −20, 10).
       expect(vis).toMatch(/<CameraViewPoint>\s*<X>10<\/X>\s*<Y>-20<\/Y>\s*<Z>10<\/Z>/);
       expect(vis).toContain(`<Color Color="FF8800">`);

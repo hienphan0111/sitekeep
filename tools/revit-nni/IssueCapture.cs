@@ -1,6 +1,5 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using Autodesk.Revit.UI.Selection;
 using System.IO;
 
 namespace NniCde;
@@ -10,31 +9,12 @@ internal static class IssueCapture {
         if(doc.ActiveView is not View3D view || view.IsTemplate)
             throw new ArgumentException("Mở góc nhìn 3D của mô hình trước khi tạo vấn đề.");
         using var ui=new UIDocument(doc);
-        var ids=ui.Selection.GetElementIds().ToList();
-        if(ids.Count==0) {
-            try {
-                ids=ui.Selection.PickObjects(ObjectType.Element,"Chọn cấu kiện liên quan rồi bấm Finish.")
-                    .Select(r=>r.ElementId).Distinct().ToList();
-            } catch(Autodesk.Revit.Exceptions.OperationCanceledException) {
-                throw new OperationCanceledException();
-            }
-        }
-        if(ids.Count is 0 or >5000)throw new ArgumentException("Chọn từ 1 đến 5.000 cấu kiện.");
-        var selection=new List<string>();
-        foreach(var id in ids) {
-            var element=doc.GetElement(id);
-            if(element==null || element is RevitLinkInstance or ElementType || element.ViewSpecific ||
-               element.Category?.CategoryType!=CategoryType.Model)
-                throw new ArgumentException("Chỉ chọn cấu kiện của mô hình đang mở. Bỏ chọn chú thích, đối tượng 2D và Revit Link.");
-            var key=IssueLocator.Key(element);
-            if(key==null)throw new ArgumentException("Không lấy được mã IFC của cấu kiện "+id+".");
-            selection.Add(key);
-        }
+        var selection=LinkPicker.Pick(ui);
         var png=Export(doc);
         using var stream=new MemoryStream(png);
         using var picture=System.Drawing.Image.FromStream(stream);
         var camera=Camera(ui,view,(double)picture.Width/picture.Height);
-        var captured=new CapturedView(camera,selection.ToArray(),png);
+        var captured=CapturedView.FromInstances(camera,selection,png);
         Session.InProject("Tạo vấn đề",s=>IssueCreation.Run(s,view.Name,captured,picture));
     }
 

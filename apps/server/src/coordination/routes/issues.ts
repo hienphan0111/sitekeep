@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, isNull, max, or, sql, type SQL } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { isIfcGuid, isRevitPlacement } from "@sitekeep/shared";
 import type { IssueCommentDto, IssueDto, IssueFieldValue, IssuePin, IssuePriority, IssueViewpoint, TemplateIssueField } from "@sitekeep/shared";
 import type { AppDeps } from "../../app/deps.js";
 import { isUuid, projectAccess, userNames, type ProjectAccess } from "../../core/security/access.js";
@@ -24,6 +25,10 @@ export const viewpointSchema = z.object({
   camera: viewpointCameraSchema,
   fileVersionIds: z.array(z.string().uuid()).max(100),
   selection: z.array(z.string().max(64)).max(5000).optional(),
+  revitInstances: z.array(z.object({
+    ifcGuid: z.string().refine(isIfcGuid),
+    instanceId: z.string().max(64).refine(isRevitPlacement),
+  })).max(5000).optional(),
   snapshot: z
     .string()
     .max(4_000_000)

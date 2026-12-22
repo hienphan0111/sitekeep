@@ -45,6 +45,17 @@ internal sealed class CapturedView {
     public const int MaxBytes=2999982; // PNG data URI must fit the 4,000,000 character limit.
     [DataMember] public IssueCamera camera;
     [DataMember] public string[] selection;
+    [DataMember(EmitDefaultValue=false)] public Placement[]? revitInstances;
+    public int Count=>revitInstances?.Length??selection.Length;
+
+    public static CapturedView FromInstances(IssueCamera camera,Placement[] placements,byte[] png) {
+        if(placements.Length is 0 or >5000 ||
+            placements.Select(p=>(p.ifcGuid,p.instanceId)).Distinct().Count()!=placements.Length)
+            throw new ArgumentException("Chọn từ 1 đến 5.000 cấu kiện. Kiểm tra mã IFC trùng trong cùng mô hình.");
+        var capture=new CapturedView(camera,placements.Select(p=>p.ifcGuid).Distinct().ToArray(),png);
+        capture.revitInstances=placements;
+        return capture;
+    }
     [DataMember] public string snapshot;
     [DataMember] public double[] sceneOffset=[0,0,0];
     [DataMember] public string[] fileVersionIds=[];
@@ -59,15 +70,18 @@ internal sealed class CapturedView {
         snapshot="data:image/png;base64,"+Convert.ToBase64String(png);
     }
 
-    public CapturedView WithModel(Item? model) {
+    public CapturedView WithModels(Item[] models) {
         var copy=(CapturedView)MemberwiseClone();
-        if(model==null)copy.fileVersionIds=[];
-        else {
+        if(models.Length>100)throw new ArgumentException("Chọn tối đa 100 phiên bản IFC.");
+        var ids=new List<string>();
+        foreach(var model in models) {
             if(model.name?.EndsWith(".ifc",StringComparison.OrdinalIgnoreCase)!=true ||
                 !Guid.TryParseExact(model.latest?.id,"D",out var id) || id==Guid.Empty)
                 throw new ArgumentException("Phiên bản IFC không hợp lệ.");
-            copy.fileVersionIds=[id.ToString("D")];
+            ids.Add(id.ToString("D"));
         }
+        if(ids.Distinct().Count()!=ids.Count)throw new ArgumentException("Phiên bản IFC bị trùng.");
+        copy.fileVersionIds=ids.ToArray();
         return copy;
     }
 }
@@ -81,17 +95,19 @@ internal sealed class IssueDraft {
     [DataMember] public CapturedView viewpoint=null!;
 
     public static IssueDraft Make(string title,string details,string priority,IssueMember? owner,
-        DateTime? due,CapturedView view,Item? model) {
+        DateTime? due,CapturedView view,Item[]? models) {
         if(title.Trim().Length is 0 or >300 || details.Trim().Length>10000 || !Priorities.Contains(priority))
             throw new ArgumentException("Kiểm tra tiêu đề, mô tả và mức ưu tiên.");
         if(owner!=null && !owner.Available)throw new ArgumentException("Chọn thành viên đang hoạt động.");
         return new IssueDraft {title=title.Trim(),description=details.Trim(),priority=priority,
             assigneeUserId=owner?.userId,dueDate=due?.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture),
-            viewpoint=view.WithModel(model)};
+            viewpoint=view.WithModels(models??[])};
     }
 
     public bool Matches(Issue saved) => saved.title==title && saved.priority==priority &&
         saved.assigneeUserId==assigneeUserId && saved.dueDate==dueDate && saved.viewpoint?.snapshot==viewpoint.snapshot &&
         saved.viewpoint?.fileVersionIds?.SequenceEqual(viewpoint.fileVersionIds)==true &&
-        saved.Components([]).SetEquals(viewpoint.selection);
+        saved.Components([]).SetEquals(viewpoint.selection) &&
+        (viewpoint.revitInstances==null || saved.Targets([]).SetEquals(
+            viewpoint.revitInstances.Select(p=>(p.ifcGuid,(string?)p.instanceId))));
 }

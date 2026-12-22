@@ -27,22 +27,31 @@ Publisher dùng mã `versionId` máy chủ trả về cho từng tệp và đố
 
 ## Tạo vấn đề từ góc nhìn 3D
 
-1. Mở góc nhìn 3D của mô hình và chỉnh khung nhìn để thấy rõ vị trí cần xử lý. Chọn một hoặc nhiều cấu kiện rồi vào **NNI-CDE → Phối hợp → Tạo vấn đề**. Nếu chưa chọn, chọn các cấu kiện khi Revit yêu cầu rồi bấm **Finish**. Dùng **Esc** để hủy chọn.
+1. Mở góc nhìn 3D của mô hình và chỉnh khung nhìn để thấy rõ vị trí cần xử lý. Chọn một hoặc nhiều cấu kiện rồi vào **NNI-CDE → Phối hợp → Tạo vấn đề**. Nếu chưa chọn, chọn các cấu kiện khi Revit yêu cầu rồi bấm **Finish**. Dùng **Esc** để hủy lượt chọn. Nếu có liên kết, dùng hộp thoại **Chọn cấu kiện phối hợp** như hướng dẫn dưới đây.
 2. Kiểm tra dự án và tên khung nhìn. Khi chưa kết nối, nhập khóa có quyền ghi và chọn dự án. Muốn liên kết với mô hình trên web, dùng **Kết nối** trước để chọn thư mục chứa IFC.
 3. Nhập tiêu đề, mô tả và mức ưu tiên. Chọn thành viên đã hoạt động trong dự án để giao việc. Đánh dấu ô **Hạn xử lý** rồi chọn ngày. Bỏ trống người nhận hoặc bỏ dấu chọn nếu chưa cần phân công hoặc đặt hạn.
-4. Nếu thư mục có IFC, bạn có thể chọn phiên bản đang hiển thị của tệp tương ứng. Lựa chọn được giữ theo mã phiên bản trên CDE. Mặc định **Không liên kết phiên bản**. Khi không liên kết, ảnh và các mã IFC vẫn được gửi nhưng trang web có thể cần bạn mở mô hình tương ứng.
+4. Nếu thư mục có IFC, đánh dấu những tệp tương ứng với các bộ môn liên quan. Có thể gắn tối đa 100 tệp trong cùng thư mục. CDE giữ đúng mã phiên bản đang hiển thị khi chọn. Nếu để trống, ảnh và mã cấu kiện vẫn được gửi. Bạn có thể cần mở mô hình tương ứng trên web.
 5. Chọn **Xem trước** để kiểm tra ảnh, số cấu kiện, dự án, phiên bản, người nhận và thời hạn. **Quay lại** để sửa. Nếu ảnh chưa đúng, hủy lệnh và điều chỉnh góc nhìn trong Revit. Chỉ khi chọn **Tạo trên CDE**, Publisher mới gửi dữ liệu vấn đề và có thể thông báo cho người được giao.
 6. Sau khi có số vấn đề, chọn **Mở trên web** hoặc xem lại bằng **Vấn đề BCF**. Nếu bị ngắt kết nối khi gửi, kiểm tra danh sách trước khi tạo lại.
 
-Ảnh PNG lấy từ vùng nhìn 3D trong Revit. Kiểm tra cả các đối tượng xung quanh trong ảnh trước khi gửi. Add-in không tải tệp RVT hoặc IFC lên trong lệnh này. Chọn tối đa 5.000 cấu kiện của tài liệu đang mở, có mã IFC riêng biệt. Không chọn đối tượng chú thích hoặc Revit Link. Máy chủ nhận ảnh, mã IFC và thông số camera theo hệ tọa độ nội bộ Revit quy đổi sang mét. Nếu mô hình IFC xuất theo gốc tọa độ khác, góc nhìn trên web có thể lệch. Hãy đối chiếu ảnh và mã IFC.
+Ảnh PNG lấy từ vùng nhìn 3D trong Revit. Kiểm tra cả các đối tượng xung quanh trong ảnh trước khi gửi. Add-in không tải tệp RVT hoặc IFC lên trong lệnh này. Máy chủ nhận ảnh, mã IFC và thông số camera theo hệ tọa độ nội bộ Revit quy đổi sang mét. Nếu mô hình IFC xuất theo gốc tọa độ khác, góc nhìn trên web có thể lệch. Hãy đối chiếu ảnh và mã IFC.
+
+### Phối hợp mô hình chính và Revit Link
+
+1. Dùng máy chủ NNI-CDE và Publisher cùng bản có hỗ trợ Revit Link. Nếu máy chủ đang chạy bản cũ, cập nhật bản dựng và khởi động lại trước khi tạo vấn đề để lưu đủ thông tin vị trí.
+2. Mở mô hình phối hợp. Kiểm tra các tệp kiến trúc, kết cấu và cơ điện trong **Manage Links**. Chỉ chọn cấu kiện trong mô hình chính hoặc liên kết trực tiếp đã nạp. Không hỗ trợ chú thích, cả tệp liên kết hay liên kết lồng nhau.
+3. Trong **Tạo vấn đề**, chọn **Thêm từ mô hình chính** hoặc **Thêm từ Revit Link**. Chọn cấu kiện rồi bấm **Finish** sau mỗi lượt. Ví dụ, chọn dầm kết cấu ở lượt đầu và ống gió cơ điện ở lượt sau. Trên Revit 2022, luôn dùng **Thêm từ Revit Link** để chọn bên trong liên kết.
+4. Kiểm tra danh sách và mã từng vị trí đặt. Nếu cần chọn lại, bấm **Bỏ chọn tất cả**. Chọn **Tiếp tục** khi đã đủ. Giới hạn 5.000 cấu kiện. Các cấu kiện trong cùng một vị trí phải có mã IFC khác nhau.
+5. Mở lại đúng mô hình phối hợp để định vị. Publisher gửi mã IFC kèm mã định danh của từng lần đặt liên kết. Di chuyển hoặc xoay liên kết vẫn giữ định danh, nhưng xóa rồi đặt lại có thể tạo mã mới. BCF 2.1 và 3.0 lưu thông tin này trong `OriginatingSystem` và `AuthoringToolId`. Phần mềm khác có thể bỏ hai trường này khi xuất lại.
 
 ## Xử lý vấn đề IFC và BCF trong Revit
 
 1. Mở mô hình nguồn rồi chọn **NNI-CDE → Phối hợp → Vấn đề BCF**. Nếu đang kết nối, lệnh mở dự án CDE hiện tại. Nếu chưa kết nối, có thể chọn dự án tạm mà không cần chọn thư mục tải lên.
 2. Các vấn đề tạo trên CDE và các chủ đề BCF đã nhập vào dự án dùng chung danh sách. Để nhận tệp BCF từ bên ngoài, nhập tệp trên NNI-CDE web trước, sau đó chọn **Làm mới** trong Revit. Dùng **Chỉ xem việc của tôi**, bộ lọc trạng thái hoặc tìm theo số và tiêu đề.
 3. Mở **Xem chi tiết** để đọc mô tả, thời hạn, người xử lý và trao đổi gần nhất. Dùng **Mở trên web** để xem ảnh và góc nhìn gốc. Trình duyệt sử dụng phiên đăng nhập riêng.
-4. **Định vị trong Revit** chọn và phóng tới những cấu kiện khớp mã IFC trong mô hình đang mở. Lệnh lấy GlobalId từ điểm ghim và các vùng chọn của góc nhìn BCF. Khi không có mã nào, lệnh cũng nhận góc nhìn chỉ cô lập một cấu kiện. Mã IFC được đối chiếu với tham số IfcGUID hoặc mã xuất của Revit, có phân biệt chữ hoa và chữ thường. Mã trùng hoặc không khớp bị bỏ qua. Lệnh không chỉnh sửa hình học và không tìm trong tệp Revit liên kết. Nếu nút bị khóa, kiểm tra xem vấn đề có lưu mã cấu kiện hay chỉ chứa ảnh và vị trí camera.
-5. Chọn **Phản hồi**, nhập nội dung rồi bấm **Gửi phản hồi**. Để cập nhật tiến độ, chọn **Đổi trạng thái**, chọn trạng thái mới rồi **Xác nhận thay đổi**. Các thao tác này được gửi riêng và có thể thông báo đến người theo dõi. Kiểm tra nội dung đã lưu trước khi thử lại nếu mất kết nối.
+4. Mở góc nhìn **3D song song** rồi chọn **Định vị trong Revit**. Publisher tính vùng phóng theo vị trí và góc xoay hiện tại của liên kết. Revit 2024–2027 hỗ trợ tô chọn cấu kiện liên kết. Revit 2022 chỉ phóng tới vùng liên kết và vẫn tô chọn được cấu kiện của mô hình chính.
+5. Lệnh đọc mã IFC từ điểm ghim, vùng chọn BCF hoặc góc nhìn chỉ cô lập một cấu kiện. Khi không có mã vị trí, chỉ mã IFC khớp duy nhất trong các mô hình đã nạp mới được chọn. Nếu thiếu liên kết, mã trùng hoặc vị trí đã thay đổi định danh, kiểm tra **Manage Links** và phiên bản mô hình. Nếu nút bị khóa, kiểm tra xem vấn đề có lưu mã cấu kiện hay chỉ chứa ảnh và camera.
+6. Chọn **Phản hồi**, nhập nội dung rồi bấm **Gửi phản hồi**. Để cập nhật tiến độ, chọn **Đổi trạng thái**, chọn trạng thái mới rồi **Xác nhận thay đổi**. Các thao tác này được gửi riêng và có thể thông báo đến người theo dõi. Kiểm tra nội dung đã lưu trước khi thử lại nếu mất kết nối.
 
 Khóa chỉ đọc dùng được để xem và định vị. Gửi phản hồi hoặc đổi trạng thái cần khóa ghi và quyền tương ứng trên dự án. Nếu có người cập nhật trước, máy chủ có thể báo HTTP 409. Đọc lại thông tin mới rồi quyết định có cần thay đổi nữa hay không.
 
@@ -54,7 +63,7 @@ Khi tên dự án, quy trình hoặc tệp dài hơn ô chọn, xem nội dung �
 
 Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ chọn tệp của Windows, thông báo bảo mật và cảnh báo mô hình của Revit vẫn do hệ thống tương ứng quản lý.
 
-Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 33 tình huống ở 3 kích thước vùng làm việc, tổng cộng 495 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
+Để kiểm tra bố cục khi phát triển trên Windows, từ thư mục mã nguồn chạy `dotnet run --project tools/revit-nni/tests/ui/Layout.csproj`. Bộ kiểm tra dựng các điều khiển WinForms với dữ liệu mẫu, không cần mở dự án hoặc nhập khóa. Các mức phóng đại mô phỏng gồm 100%, 125%, 150%, 175% và 200%. Bộ kiểm tra dùng 35 tình huống ở 3 kích thước vùng làm việc, tổng cộng 525 lượt kiểm tra. Ngoài ra còn kiểm tra kết quả khi tác vụ hoàn tất, gặp lỗi hoặc bị hủy.
 
 ## Nếu không kết nối được
 

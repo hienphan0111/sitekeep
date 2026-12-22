@@ -391,6 +391,8 @@ export interface IssueViewpoint {
   sceneOffset?: Vec3;
   /** Model versions loaded when the viewpoint was taken. */
   fileVersionIds: string[];
+  /** Host or link placement for each selected component in a federated Revit view. */
+  revitInstances?: { ifcGuid: string; instanceId: string }[];
   /** IFC GlobalIds of selected elements. */
   selection?: string[];
   snapshot?: string; // data URL (PNG/JPEG)

@@ -47,11 +47,11 @@ internal static class Program {
                     if(!returned) {
                         back.Subject.Text="Kiểm tra";
                         back.Assignee.SelectedIndex=1;
-                        back.Model.SelectedIndex=1;
+                        back.Models.SetItemChecked(0,true);
                         back.Due.Value=due;
                         back.Due.Checked=true;
                     } else {
-                        Console.WriteLine($"Reopened assignment {back.Assignee.SelectedIndex}, model {back.Model.SelectedIndex}, deadline {back.Due.Checked} {back.Due.Value:d}");
+                        Console.WriteLine($"Reopened assignment {back.Assignee.SelectedIndex}, model {back.Models.CheckedItems.Count}, deadline {back.Due.Checked} {back.Due.Value:d}");
                     }
                     back.Next.PerformClick();
                 }));
@@ -59,7 +59,7 @@ internal static class Program {
             if(back.ShowDialog()!=DialogResult.OK)throw new Exception("Draft cancelled");
             returned=true;
             if(back.ShowDialog()!=DialogResult.OK || back.Deadline!=due || back.Due.Value.Date!=due ||
-               back.Assignee.SelectedIndex!=1 || back.Model.SelectedIndex!=1)throw new Exception("Issue draft lost when returning from preview");
+               back.Assignee.SelectedIndex!=1 || back.Models.CheckedItems.Count!=1)throw new Exception("Issue draft lost when returning from preview");
         }
         int scenarios=0;
         foreach(int dpi in new[]{96,120,144,168,192}) {
@@ -100,8 +100,8 @@ internal static class Program {
                             receipt.Next.Focused || ((Button)receipt.CancelButton!).DialogResult!=DialogResult.Cancel))
                             throw new Exception("Unsafe review action");
                         if(form is NewIssueDialog create) {
-                            if(!create.Next.Enabled || create.Assignee.Items.Count!=2 || create.Model.Items.Count!=2 ||
-                                create.Assignee.SelectedItem!=member || create.Model.SelectedItem!=files[0] || !create.Due.Checked)
+                            if(!create.Next.Enabled || create.Assignee.Items.Count!=2 || create.Models.CheckedItems.Count!=2 ||
+                                create.Assignee.SelectedItem!=member || !create.Models.GetItemChecked(0) || !create.Due.Checked)
                                 throw new Exception("Issue draft fields changed");
                             create.Subject.Text="  ";
                             if(create.Next.Enabled)throw new Exception("Blank issue title");
@@ -192,13 +192,23 @@ internal static class Program {
                 Verify("track",tracker);
                 Verify("track-empty",new TrackingDialog(project));
                 Verify("track-detail",new DecisionDialog(project,completed));
-                var create=new NewIssueDialog(project,"Góc nhìn 3D · 2 cấu kiện",[member,invited],[files[0]]);
-                if(create.Next.Enabled || create.Due.Checked || create.Assignee.SelectedIndex!=0 || create.Model.SelectedIndex!=0)
+                var pickLinks=new LinkSelectionDialog("DA01 · Phối hợp 3D",2,1,[
+                    "Mô hình chính   ·   Dầm bê tông 300 × 500",
+                    "DA01-MEP.rvt   ·   Vị trí 01   ·   Ống gió 600 × 300",
+                    "DA01-ARC.rvt   ·   Vị trí 02   ·   Trần thạch cao"]);
+                if(!pickLinks.Next.Enabled)throw new Exception("Lost link selection");
+                Verify("link-selection",pickLinks);
+                var noLinks=new LinkSelectionDialog("DA01",0,2,[]);
+                if(noLinks.Next.Enabled || noLinks.AddLinked.Enabled)throw new Exception("Invalid link selection");
+                Verify("link-empty",noLinks);
+                var create=new NewIssueDialog(project,"Góc nhìn 3D · 2 cấu kiện",[member,invited],[files[0],files[1]]);
+                if(create.Next.Enabled || create.Due.Checked || create.Assignee.SelectedIndex!=0 || create.Models.CheckedItems.Count!=0)
                     throw new Exception("Unexpected assignment or link");
                 create.Subject.Text=issue.title;
                 create.Details.Text=issue.description;
                 create.Assignee.SelectedIndex=1;
-                create.Model.SelectedIndex=1;
+                create.Models.SetItemChecked(0,true);
+                create.Models.SetItemChecked(1,true);
                 create.Priority.SelectedIndex=2;
                 Verify("new-issue",create);
                 Verify("new-issue-preview",new IssuePreviewDialog(project,issue.title!,"Ưu tiên cao   ·   Nguyễn Minh An   ·   03/02/2027\n2 cấu kiện   ·   "+Code+".ifc   ·   V1",issue.description!,picture));
