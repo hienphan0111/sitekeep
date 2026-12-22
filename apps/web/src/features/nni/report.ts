@@ -1,0 +1,31 @@
+import type { kinds } from "./register";
+
+export const fields = {
+  RFI: ["location", "basis", "question", "proposal"],
+  MA: ["location", "material", "maker", "basis", "proof"],
+  MS: ["location", "activity", "method", "safety", "basis"],
+  IR: ["location", "activity", "inspectAt", "basis", "proof"],
+} as const satisfies Record<typeof kinds[number], readonly string[]>;
+export type Field = typeof fields[keyof typeof fields][number];
+
+export function noteFor(kind: keyof typeof fields | "", values: Partial<Record<Field,string>>, note: string,
+  label: (key: Field) => string) {
+  const lines = kind ? fields[kind].flatMap(key => {
+    const v = values[key]?.trim();
+    return v ? [label(key) + " · " + v] : [];
+  }) : [];
+  return [...lines, note.trim()].filter(Boolean).join("\n");
+}
+
+export type Table = (number | string)[][];
+export async function sheetFor(title: string, project: string, headers: string[], rows: Table): Promise<ArrayBuffer> {
+  const { utils, write } = await import("xlsx");
+  const book = utils.book_new();
+  const sheet = utils.aoa_to_sheet([[title], [project], headers, ...rows]);
+  sheet["!cols"] = headers.map((h,i) => ({wch: Math.min(66, rows.reduce((width,r) =>
+    Math.max(width, String(r[i] ?? "").length+4), Math.max(14,h.length+4)))}));
+  sheet["!autofilter"] = {ref: utils.encode_range({s:{r:2,c:0},e:{r:2+rows.length,c:headers.length-1}})};
+  sheet["!merges"] = [0,1].map(r=>({s:{r,c:0},e:{r,c:headers.length-1}}));
+  utils.book_append_sheet(book,sheet,"NNI-CDE");
+  return write(book,{type:"array",bookType:"xlsx",compression:true});
+}

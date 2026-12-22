@@ -1,3 +1,4 @@
+import { ReviewExport } from "../../nni/ReportActions";
 import { useEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -419,6 +420,7 @@ function ReviewDetail({ reviewId }: { reviewId: string }) {
           </>
         )}
       </div>
+      {!r.external && <div className="row wrap"><ReviewExport item={r} /></div>}
       {r.note && !r.external && <p style={{ whiteSpace: "pre-wrap" }}>{r.note}</p>}
       {msg && <p className="error">{msg}</p>}
 

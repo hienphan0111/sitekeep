@@ -6,6 +6,7 @@ import { api, formatDate } from "../../shared/api/api";
 import { useAuth } from "../../app/context/auth";
 import { get, post } from "../../shared/api/client";
 import { kinds, matches, states, summarize } from "./register";
+import { RegisterExport } from "./ReportActions";
 import "./desk.css";
 
 type CliStatus = "ready" | "missing" | "login" | "blocked";
@@ -13,12 +14,15 @@ type Providers = { ollama: boolean; codex: CliStatus; claude: CliStatus };
 const choices = ["keyword", "ollama", "codex", "claude"] as const;
 type Provider = typeof choices[number];
 
+const modes=["quote","summary","rfi","minutes","report","requirements","drawing"] as const;
+type Mode=typeof modes[number];
+type Turn={question:string;answer:string;sources:Answer["sources"]};
 type Answer = {
   answer: string | null;
   truncated: boolean;
   sources: {id: string; name: string; folder: string; version: number; page?: number; snippet?: string}[];
   state?: "preview" | "answered" | "failed" | "noMatch" | "blocked" | "noEvidence";
-  preview?: {question: string; evidence: {ref: number; snippet: string}[]};
+  preview?: {previous?:string[]; question: string; evidence: {ref: number; snippet: string}[]};
   confirmation?: string;
 };
 
@@ -37,20 +41,35 @@ function Assistant({ pid }: { pid: string }) {
     catch { return undefined; }
   });
   const [question, setQuestion] = useState("");
+  const [mode,setMode]=useState<Mode>("quote");
+  const [keywords,setKeywords]=useState("");
+  const [turns,setTurns]=useState<Turn[]>([]);
+  const [copied,setCopied]=useState(false);
   const [result, setResult] = useState<Answer>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const provider = choice ?? (providers.data?.ollama ? "ollama" : "keyword");
   const cloud = provider === "codex" || provider === "claude";
+  const drafting=cloud && mode!=="quote";
   const status = cloud ? providers.data?.[provider] : undefined;
   const unavailable = cloud ? status !== "ready" : provider === "ollama" && !providers.data?.ollama;
   const name = t(provider);
   function clear() {
     setResult(undefined);
+    setCopied(false);
     setError("");
+  }
+  function reset() {
+    clear();
+    setQuestion("");
+    setKeywords("");
+    setTurns([]);
   }
   function change(value: Provider) {
     clear();
+    setTurns([]);
+    setMode("quote");
+    setKeywords("");
     setChoice(value);
     try { localStorage.setItem(storageKey, value); } catch { /* private browsing */ }
   }
@@ -60,12 +79,27 @@ function Assistant({ pid }: { pid: string }) {
     setChoice(provider);
     clear();
     try {
-      setResult(await post<Answer>(url, { question, provider, confirmation }));
+      setResult(await post<Answer>(url, {question,provider,confirmation,
+        ...(drafting ? {task:mode,keywords,previous:turns.map(turn=>turn.question)} : {})}));
     } catch (e) {
       setError((e as Error).message);
     } finally { setBusy(false); }
   }
   return <section className="nni-lookup">
+    {cloud && <div className="nni-modes row wrap">
+      <label htmlFor="nni-mode">{t("mode")}</label>
+      <select id="nni-mode" disabled={busy} value={mode} onChange={e=>{
+        setMode(e.target.value as Mode); clear(); setTurns([]);
+      }}>{modes.map(m=><option key={m} value={m}>{t(m)}</option>)}</select>
+      {drafting && <input aria-label={t("keywords")} placeholder={t("keyHint")} maxLength={120} disabled={busy}
+        value={keywords} onChange={e=>{setKeywords(e.target.value);clear();}} />}
+      {drafting && (turns.length>0 || result) && <button disabled={busy} onClick={reset}>{t("reset")}</button>}
+    </div>}
+    {drafting && mode==="drawing" && <p className="small muted">{t("textOnly")}</p>}
+    {turns.map((turn,i)=><details className="nni-history" key={i}>
+      <summary>{turn.question}</summary><p>{turn.answer}</p>
+      {turn.sources.map((s,j)=><div key={j}>[{j+1}] {s.name} · V{s.version}</div>)}
+    </details>)}
     <form className="row wrap" onSubmit={e => { e.preventDefault(); void search(); }}>
       <label htmlFor="nni-question">{t("ask")}</label>
       <select id="nni-provider" aria-label={t("provider")} value={provider} disabled={busy}
@@ -85,6 +119,7 @@ function Assistant({ pid }: { pid: string }) {
       {error && <p className="error">{error}</p>}
       {result?.preview && result.confirmation && <div className="nni-preview">
         <strong>{t("previewTitle", {provider: name})}</strong>
+        {!!result.preview.previous?.length && <p>{t("prior")} · {result.preview.previous.join("\n")}</p>}
         <p>{result.preview.question}</p>
         {result.preview.evidence.map(e => <p className="small" key={e.ref}>[{e.ref}] {e.snippet}</p>)}
         <div className="row wrap">
@@ -95,9 +130,19 @@ function Assistant({ pid }: { pid: string }) {
       {result?.state === "failed" && <p className="error">{t("cliFailed")}</p>}
       {(result?.state === "blocked" || result?.state === "noEvidence" || result?.state === "noMatch") &&
         <p className="small">{t(result.state)}</p>}
-      {result?.answer && <><p className="muted small">{t("answer", {provider: name})}</p><p>{result.answer}</p></>}
+      {result?.answer && <><p className="muted small">{t(drafting?"draft":"answer", {provider: name})}</p>
+        <p className="nni-answer">{result.answer}</p>
+        {drafting && <div className="row wrap">
+          <button onClick={()=>{
+            setTurns(old=>[...old,{question,answer:result.answer!,sources:result.sources}].slice(-2));
+            if (!keywords.trim()) setKeywords(question.slice(0,120));
+            setQuestion(""); clear(); document.getElementById("nni-question")?.focus();
+          }}>{t("follow")}</button>
+          <button onClick={async()=>{try {await navigator.clipboard.writeText(result.answer!);setCopied(true);}
+            catch {setError(t("copyFailed"));}}}>{t(copied?"copied":"copyDraft")}</button>
+        </div>}</>}
       {result && <p className="small">{t(result.sources.length ? "sources" : "empty")}</p>}
-      {result?.sources.map((s, i) => <div key={s.id} className="nni-source">
+      {result?.sources.map((s, i) => <div key={s.id+"-"+i} className="nni-source">
         <Link to={`/projects/${pid}/files?file=${s.id}`}>[{i + 1}] {s.name} · V{s.version}</Link>
         <div className="muted small">{s.folder} {s.page && <> · {t("page")} {s.page}</>}</div>
         {s.snippet && <div>{s.snippet}</div>}
@@ -158,6 +203,12 @@ export function Desk({ pid }: { pid: string }) {
           {Object.keys(counts).map(k => <option key={k} value={k}>{t(k as keyof typeof counts)}</option>)}
         </select>
         <input type="search" aria-label={t("query")} placeholder={t("query")} value={query} onChange={e => { setQuery(e.target.value); setLimit(5); }} />
+      </div>
+      <div className="row wrap">
+        <span className="muted small">{t("resultCount",{n:filtered.length})}</span>
+        <div className="spacer" />
+        <Link className="btn small" to={`/projects/${pid}/works?bolum=gonderimler`}>{t("transmittal")}</Link>
+        {filtered.length>0 && <RegisterExport items={filtered} />}
       </div>
       {filtered.slice(0, limit).map(r => <div className="nni-row" key={r.id}>
         <div><Link to={`/projects/${pid}/reviews/${r.id}`}>{r.code ?? "#" + r.number} · {r.name}</Link>

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { type FileDto, type WorkflowTemplateDto } from "@sitekeep/shared";
 import { i18n, label } from "../../../i18n";
 import { api, type ReviewPreview } from "../../../shared/api/api";
+import { fields, noteFor, type Field } from "../../nni/report";
 import { dossierType } from "../../nni/register";
 import { documentsApi } from "../api";
 import { useLoad } from "../../../app/context/project";
@@ -63,6 +64,9 @@ export function StartReviewDialog({
   );
   const template = templates?.find((tpl) => tpl.id === (templateId || templates[0]?.id));
   const dossier = dossierType(template?.name ?? "");
+  const [forms,setForms]=useState<Record<string, Partial<Record<Field,string>>>>({});
+  const fieldLabel=(k:Field)=>i18n.t(`works:nni.${k}`);
+  const content=noteFor(dossier,forms[dossier]??{},note,fieldLabel);
   const numbered = !!template?.chain?.namePattern;
 
   // The template's copy rule is the default; the starter can change it.
@@ -79,7 +83,7 @@ export function StartReviewDialog({
   const input = template
     ? {
         name: name.trim() || null,
-        note: note || null,
+        note: content || null,
         templateId: template.id,
         versionIds: files.map((f) => f.latest.id),
         targetFolderId: copy ? targetId : null,
@@ -172,6 +176,14 @@ export function StartReviewDialog({
           {resolvedSteps.map((s) => `${s.name}: ${s.resolvedBy!.attribute} = ${s.resolvedBy!.values.join(", ")}`).join(" · ")}
         </div>
       )}
+      {dossier && <fieldset className="nni-form">
+        <legend>{template?.name}</legend>
+        {fields[dossier].map(key=><label key={key}>{fieldLabel(key)}
+          <input data-testid={"nni-"+key} maxLength={500} value={forms[dossier]?.[key]??""}
+            onChange={e=>setForms({...forms,[dossier]:{...forms[dossier],[key]:e.target.value}})} />
+        </label>)}
+      </fieldset>}
+      {content.length>5000 && <p className="error">{i18n.t("works:nni.longNote")}</p>}
       <FieldLabel htmlFor="review-note" text={t("startReview.fields.note")} hint={t("startReview.hints.note")} />
       {dossier && <p className="small muted">{i18n.t("works:nni.notes")}</p>}
       <textarea id="review-note" aria-describedby={hintId("review-note")} value={note} onChange={(e) => setNote(e.target.value)} style={{ minHeight: 60 }} />
@@ -283,7 +295,7 @@ export function StartReviewDialog({
         <button onClick={onClose}>{t("common:actions.cancel")}</button>
         <button
           className="primary"
-          disabled={busy || !template || (!numbered && !name.trim()) || (copy && (!targetId || !target?.canUpload))}
+          disabled={busy || content.length>5000 || !template || (!numbered && !name.trim()) || (copy && (!targetId || !target?.canUpload))}
           onClick={() => void start()}
         >
           {t("startReview.actions.start")}

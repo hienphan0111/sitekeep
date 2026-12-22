@@ -1,3 +1,4 @@
+import { TransmittalExport } from "../../nni/ReportActions";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -99,6 +100,7 @@ export function WorkDetail({
       </div>
 
       <div className="row wrap" style={{ marginTop: 12 }}>
+        {w.category==="transmittal" && <TransmittalExport item={w} />}
         {w.canSend && (
           <button className="primary" onClick={() => setDialog("send")}>
             {t("detail.actions.send")}
