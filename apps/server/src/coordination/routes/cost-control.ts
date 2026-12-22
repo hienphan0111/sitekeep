@@ -2,7 +2,8 @@ import {isDeepStrictEqual} from "node:util";
 import {and,desc,eq,gt,lte,or,sql} from "drizzle-orm";
 import {z} from "zod";
 import type {FastifyInstance} from "fastify";
-import {freezeEstimate,ledgerTotals,type CostContent,type CostStage,type InputPrice} from "@sitekeep/shared";
+import {executionRoutes,readExecution} from "./execution.js";
+import {certifiedContent,freezeEstimate,ledgerTotals,type CostContent,type CostStage,type InputPrice} from "@sitekeep/shared";
 import type {AppDeps} from "../../app/deps.js";
 import type {AuthUser} from "../../core/security/access.js";
 import {badRequest,forbidden,notFound} from "../../core/platform/http.js";
@@ -42,11 +43,12 @@ async function find(db:Db,pid:string,key:string){
 }
 
 export async function costControlRoutes(api:FastifyInstance,{db}:AppDeps,root:string,date:z.ZodType<string>){
+  await executionRoutes(api,db,root);
   const path=root+"/ledger";
   type Project={Params:{pid:string}};
   type RecordPath={Params:{pid:string;key:string}};
   const meta=z.object({title:z.string().trim().min(1).max(250),party:z.string().trim().max(250),date,note:z.string().trim().max(2000)});
-  const create=z.union([meta.extend({bookRevision:revision}).strict(),meta.extend({parentId:id}).strict()]);
+  const create=z.union([meta.extend({bookRevision:revision}).strict(),meta.extend({parentId:id,executionRevision:revision.optional()}).strict()]);
   const patch=meta.extend({revision,adjustment:z.number().int().min(-Number.MAX_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER),
     lines:z.array(z.object({id,quantity:z.number().min(0).max(1e12),rate:z.number().min(0).max(Number.MAX_SAFE_INTEGER)}).strict()).min(1).max(5000),
   }).strict();
@@ -104,7 +106,13 @@ export async function costControlRoutes(api:FastifyInstance,{db}:AppDeps,root:st
       const next=stages[previous.stage];
       if(!next||!previous.finalizedAt)throw invalid();
       stage=next;
-      source=previous.content;
+      if(info.executionRevision!==undefined){
+        const view=await readExecution(tx,projectId,previous.id,false);
+        if(view.revision!==info.executionRevision)throw staleBook();
+        const snapshot=certifiedContent(view);
+        if(!snapshot||view.entries.some(e=>e.kind==="certificate"&&e.status==="approved"&&e.date>info.date))throw invalid();
+        source=snapshot;
+      }else source=previous.content;
       bookRevision=previous.bookRevision;
     }else{
       const [book]=await tx.select().from(books).where(eq(books.projectId,projectId));
@@ -116,7 +124,8 @@ export async function costControlRoutes(api:FastifyInstance,{db}:AppDeps,root:st
       stage="estimate";
     }
     const [last]=await tx.select({number:records.number}).from(records).where(belongs(projectId)).orderBy(desc(records.number)).limit(1);
-    const content={...source,party:info.party,note:info.note || (source.adjustment ? source.note : ""),date:info.date};
+    const content={...source,party:info.party,note:info.note || (source.adjustment ? source.note : ""),date:info.date,
+      ...("executionRevision" in info&&info.executionRevision!==undefined?{executionRevision:info.executionRevision}:{})};
     const totals=ledgerTotals(content);
     if(!totals)throw invalid();
     const [record]=await tx.insert(records).values({projectId,number:(last?.number??0)+1,revision:1,title:info.title,stage,

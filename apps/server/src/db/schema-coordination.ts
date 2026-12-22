@@ -2,7 +2,7 @@
 import { sql } from "drizzle-orm";
 import { bigint, primaryKey, boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
-  CostStage, CostContent, PriceEvent, EstimateData, TimelineTask, BoqRate, BoqRule, BoqOverride, BoqLink,
+  CostStage, CostContent, PriceEvent, FieldData, EstimateData, TimelineTask, BoqRate, BoqRule, BoqOverride, BoqLink,
   DesignProposal, DesignEvent, DesignVerification, DesignStatus,
   IfcRoute, IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
   ClashGroupBy,
@@ -260,3 +260,9 @@ export const costRecords = pgTable("nni_cost_records", {
   finalizedAt:timestamp("finalized_at",{withTimezone:true}),
   finalizedBy:text("finalized_by"),
 },t=>[uniqueIndex("nni_cost_number").on(t.projectId,t.number)]);
+
+export const executionBooks=pgTable("nni_execution",{
+  contractId:uuid("contract_id").primaryKey().references(()=>costRecords.id,{onDelete:"cascade"}),
+  revision:integer("revision").notNull(),
+  data:jsonb("data").$type<FieldData>().notNull(),
+});

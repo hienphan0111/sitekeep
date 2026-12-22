@@ -82,6 +82,7 @@ export type CostStage="estimate"|"tender"|"contract"|"settlement";
 export type CostLine={id:string;group:string;code:string;name:string;unit:string;quantity:number;rate:number};
 export type CostScope={id:string;name:string;overhead:number;other:number;profit:number;vat:number;temporary:number};
 export interface CostContent {
+  executionRevision?:number;
   lines:CostLine[];
   scopes:CostScope[];
   adjustment:number;

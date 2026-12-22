@@ -986,6 +986,66 @@ describe("model coordination", () => {
     return {dc,from,to,fileId,walls,slab,config,base,settings,report,compare};
   }
 
+  it("NNI construction requires a finalized contract, serializes certificates and guards contractor payments",async()=>{
+    const {dc}=await boqProject("NNIFIELD");
+    const path=dc.root+"/estimates",ledger=path+"/ledger";
+    const price={id:crypto.randomUUID(),kind:"labor",code:"P",name:"Rate",unit:"h",price:100,
+      freight:0,source:"norm",supplier:"",date:"",sheet:"",row:0,note:"",versionId:null};
+    const group={id:crypto.randomUUID(),name:"Main",overhead:0,other:0,profit:0,vat:10,temporary:0,reference:null,versionId:null};
+    const line={id:crypto.randomUUID(),code:"L",name:"Work",group:group.id,unit:"m",quantity:10,row:0,
+      parts:[{input:price.id,usage:1,factor:1}],extra:{material:0,equipment:0,labor:0,machine:0}};
+    const book={revision:0,editors:[dc.id("Semih")],prices:[price],groups:[group],works:[line]};
+    expect((await admin.put(path,book)).status).toBe(200);
+    const info={title:"Test",note:"Internal",date:"2026-01-01"},meta={...info,party:"Team"};
+    let row=(await admin.post(ledger,{...meta,bookRevision:1})).body;
+    const endpoint=(id:string)=>path+"/execution/"+id;
+    for(const stage of ["estimate","tender","contract"]){
+      expect((await admin.get(endpoint(row.id))).status).toBe(400);
+      expect((await admin.post(ledger+"/"+row.id+"/finalize",{revision:1})).status).toBe(200);
+      if(stage==="contract")break;
+      expect((await admin.get(endpoint(row.id))).status).toBe(400);
+      row=(await admin.post(ledger,{...meta,parentId:row.id})).body;
+    }
+    const url=endpoint(row.id);
+    expect((await admin.get(url)).body).toMatchObject({revision:0,admin:true,budget:null,revised:1100,certified:0,paid:0});
+    expect((await semih.get(url)).body.admin).toBe(false);
+    const other=(await boqProject("NNIFIELD2")).dc.root+"/estimates/execution/"+row.id;
+    expect((await admin.get(other)).status).toBe(404);
+    const budget={revision:0,action:"budget",amount:1200,note:"Approved"};
+    expect((await admin.post(other,budget)).status).toBe(404);
+    expect((await semih.post(url,budget)).status).toBe(403);
+    expect((await admin.post(url,budget)).body.budget).toBe(1200);
+    expect((await admin.post(url,budget)).status).toBe(409);
+    const variation={...info,kind:"variation",code:"V",changes:[{id:line.id,quantity:2}],additions:[]};
+    const save={revision:1,action:"save",payload:variation};
+    expect((await semih.post(url,{...save,payload:{...variation,value:1}})).status).toBe(400);
+    const draft=(await semih.post(url,save)).body;
+    expect(draft.revised).toBe(1100);
+    const approve={revision:2,action:"approve",id:draft.entries[0].id};
+    expect((await semih.post(url,approve)).status).toBe(403);
+    expect((await admin.post(url,approve)).body.revised).toBe(1320);
+    const cert={...info,kind:"certificate",start:info.date,end:info.date,code:"Q1",quantities:[{id:line.id,quantity:8}]};
+    const saved=(await semih.post(url,{...save,revision:3,payload:cert})).body;
+    const certificateId=saved.entries[1].id;
+    const accepted=(await admin.post(url,{...approve,revision:4,id:certificateId})).body;
+    expect(accepted.certified).toBe(880);
+    const payment={...info,kind:"payment",certificateId,code:"P1",amount:881};
+    expect((await admin.post(url,{...save,revision:5,payload:payment})).body.details).toEqual({issue:"overpay"});
+    const pending=(await semih.post(url,{...save,revision:5,payload:{...payment,amount:800}})).body;
+    const submit=()=>admin.post(url,{...approve,revision:6,id:pending.entries[2].id});
+    const race=await Promise.all([submit(),submit()]);
+    expect(race.map(r=>r.status).sort()).toEqual([200,409]);
+    expect((await admin.get(url)).body).toMatchObject({revision:7,paid:800});
+    const snapshot={...meta,parentId:row.id,executionRevision:6};
+    expect((await admin.post(ledger,snapshot)).status).toBe(409);
+    const settlement=(await semih.post(ledger,{...snapshot,executionRevision:7})).body;
+    expect(settlement).toMatchObject({stage:"settlement",total:880,content:{lines:[{id:line.id,quantity:8}]}});
+    expect((await admin.get(ledger+"/"+row.id)).body.total).toBe(1100);
+    expect((await admin.put(path,{...book,revision:1,editors:[]})).status).toBe(200);
+    expect((await semih.get(url)).status).toBe(403);
+    expect((await semih.post(url,{...save,revision:7})).status).toBe(403);
+  });
+
   it("NNI cost control validates prices and norms, isolates history and freezes successive stages",async()=>{
     const {dc}=await boqProject("NNICOST");
     const path=dc.root+"/estimates",ledger=path+"/ledger",history=path+"/price-history";
