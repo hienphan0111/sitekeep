@@ -1,0 +1,34 @@
+.model-quality { max-width:1160px; margin:auto; overflow-wrap:anywhere; }
+.model-quality .card { padding:18px; margin-bottom:14px; }
+.model-quality h2 { margin:0; font-size:18px; }
+.model-quality .row { gap:10px; align-items:center; }
+.model-quality label, .model-quality fieldset { min-width:0; display:block; margin:0; }
+.model-quality fieldset { border:0; padding:0; }
+.model-quality :is(input:not([type=checkbox]),textarea,select) { display:block; width:100%; margin-top:6px; min-width:0; }
+.model-quality button, .model-quality .badge { white-space:normal; height:auto; }
+.model-quality details { border-top:1px solid var(--border); padding-top:12px; margin-top:16px; }
+.model-quality summary { font-weight:600; color:var(--primary); cursor:pointer; }
+.model-quality .quality-class { display:flex; gap:8px; align-items:center; margin:16px 0; }
+.quality-select, .quality-fields, .quality-groups, .quality-summary { display:grid; gap:12px; }
+.quality-select { grid-template-columns:minmax(0,1fr) auto; align-items:end; }
+.quality-fields, .quality-groups { grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr)); }
+.quality-fields.wide { grid-template-columns:2fr 1fr 1fr; }
+.quality-summary { grid-template-columns:minmax(180px,23%) minmax(0,1fr); gap:20px; align-items:center; }
+.quality-score { padding:14px; border-left:4px solid #00836c; border-radius:6px; background:color-mix(in srgb,#00836c 8%,transparent); }
+.quality-score[data-failed=true] { border-color:#c64927; background:color-mix(in srgb,#d17424 9%,transparent); }
+.quality-score strong { display:block; font-size:28px; }
+.quality-score small { font-size:14px; }
+.quality-score progress { display:block; width:100%; accent-color:#00836c; margin:4px 0; }
+.quality-score[data-failed=true] progress { accent-color:#c64927; }
+.model-quality .quality-groups button { padding:12px; align-items:flex-start; text-align:left; flex-direction:column; gap:5px; box-shadow:none; display:flex; }
+.quality-groups button:disabled { opacity:1; color:inherit; cursor:default; }
+.quality-groups [aria-pressed=true] { outline:2px solid var(--primary); }
+.quality-table { overflow-x:auto; margin:15px 0; }
+.quality-table table { min-width:620px; width:100%; }
+.quality-table td { white-space:normal; max-width:300px; }
+@media(max-width:760px) {
+  .quality-select, .quality-summary, .quality-fields.wide { grid-template-columns:minmax(0,1fr); }
+  .model-quality .card { padding:12px; }
+  .quality-groups { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .model-quality .quality-groups button { padding:8px; font-size:12px; }
+}
