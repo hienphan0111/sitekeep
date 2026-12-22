@@ -272,6 +272,8 @@ export interface IfcScanPair {
   distance: number;
 }
 export interface IfcScanSummary extends IfcScanInput {
+  watching: boolean;
+  autoSourceId: string | null;
   id: string;
   createdAt: string;
   models: IfcScanModel[];
@@ -280,5 +282,16 @@ export interface IfcScanSummary extends IfcScanInput {
   error: string | null;
 }
 export interface IfcScanReport extends IfcScanSummary {
+  canWatch: boolean;
   pairs: IfcScanPair[];
+}
+
+/** Scan comparisons require the same files, method and tolerance, independent of upload order. */
+export function ifcRule(r: Pick<IfcScanSummary, "type" | "toleranceMm" | "models">) {
+  return JSON.stringify([r.type, r.toleranceMm, r.models.map(m => m.fileId).sort()]);
+}
+
+/** GlobalIds may recur in other files. Keep each paired with its source file across revisions. */
+export function ifcPairKey(fileA: string, guidA: string, fileB: string, guidB: string) {
+  return JSON.stringify([[fileA, guidA], [fileB, guidB]].sort(([a], [b]) => a! < b! ? -1 : a! > b! ? 1 : 0));
 }

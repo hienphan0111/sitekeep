@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, isNull, max, or, sql, type SQL } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { isIfcGuid, isRevitPlacement } from "@sitekeep/shared";
+import { ifcPairKey, isIfcGuid, isRevitPlacement } from "@sitekeep/shared";
 import type { IssueCommentDto, IssueDto, IssueFieldValue, IssuePin, IssuePriority, IssueViewpoint, TemplateIssueField } from "@sitekeep/shared";
 import type { AppDeps } from "../../app/deps.js";
 import { isUuid, projectAccess, userNames, type ProjectAccess } from "../../core/security/access.js";
 import { audit } from "../../core/platform/audit.js";
 import type { Db } from "../../db/index.js";
-import { auditLog, issueComments, issuePhotos, issueViewpoints, issueWatchers, issues, locationLinks, projectMembers, projectRoles, workLinks } from "../../db/schema.js";
+import { files, fileVersions, projects, auditLog, issueComments, issuePhotos, issueViewpoints, issueWatchers, issues, locationLinks, projectMembers, projectRoles, workLinks } from "../../db/schema.js";
 import { notify } from "../../workflow/service.js";
 import { badRequest, conflict, forbidden, notFound } from "../../core/platform/http.js";
 import { requireModule } from "../../projects/modules.js";
@@ -407,6 +407,29 @@ export async function nextIssueNumber(db: Db | Tx, projectId: string): Promise<n
   return Math.max(m?.n ?? 0, Number(d?.n ?? 0)) + 1;
 }
 
+/** Serialise creation of IFC issues and include tagged records from pre-tracking releases. */
+async function checkIfcDuplicate(tx: Tx, projectId: string, view: IssueViewpoint) {
+  if (view.fileVersionIds.length !== 2 || view.selection?.length !== 2) return;
+  await tx.select({ id: projects.id }).from(projects).where(eq(projects.id, projectId)).for("update");
+  const [first, second] = view.selection;
+  const candidates = await tx.select({ number: issues.number, viewpoint: issues.viewpoint }).from(issues)
+    .where(and(eq(issues.projectId, projectId), sql`'NNI-IFC' = ANY(${issues.labels})`,
+      sql`(${issues.viewpoint}->'selection') @> ${JSON.stringify([first, second])}::jsonb`));
+  if (!candidates.length) return;
+  const ids = [...new Set([ ...view.fileVersionIds, ...candidates.flatMap(r => r.viewpoint?.fileVersionIds ?? []) ])].filter(isUuid);
+  const versions = await tx.select({ id: fileVersions.id, file: files.id }).from(fileVersions)
+    .innerJoin(files, eq(files.id, fileVersions.fileId)).where(and(eq(files.projectId, projectId), inArray(fileVersions.id, ids)));
+  const byId = new Map(versions.map(v => [v.id, v.file]));
+  const key = (vp: IssueViewpoint | null) => {
+    if (vp?.selection?.length !== 2 || vp.fileVersionIds.length !== 2) return null;
+    const [a, b] = vp.fileVersionIds.map(id => byId.get(id));
+    return a && b ? ifcPairKey(a, vp.selection[0]!, b, vp.selection[1]!) : null;
+  };
+  const current = key(view);
+  const existing = current && candidates.find(c => key(c.viewpoint) === current);
+  if (existing) throw conflict(msg("coordination:errors.ifcDuplicate", { number: existing.number }));
+}
+
 /** Inserts an issue with the next project number (also used by clash groups → issue). */
 export async function insertIssue(
   db: Db,
@@ -434,6 +457,7 @@ export async function insertIssue(
   const id = randomUUID();
   const viewpoint = body.viewpoint ? { ...body.viewpoint, guid: body.viewpoint.guid ?? randomUUID() } : null;
   return db.transaction(async (tx) => {
+    if (body.labels?.includes("NNI-IFC") && viewpoint) await checkIfcDuplicate(tx, projectId, viewpoint);
     const [inserted] = await tx
       .insert(issues)
       .values({

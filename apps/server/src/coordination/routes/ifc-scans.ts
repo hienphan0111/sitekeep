@@ -1,16 +1,16 @@
-import { and, desc, eq, getTableColumns, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { IFC_DISCIPLINES, type IfcScanModel, type IfcScanPair, type IfcScanSummary } from "@sitekeep/shared";
+import { IFC_DISCIPLINES, ifcRule, type IfcScanModel, type IfcScanPair, type IfcScanSummary } from "@sitekeep/shared";
 import type { AppDeps } from "../../app/deps.js";
 import { audit } from "../../core/platform/audit.js";
-import { badRequest, notFound } from "../../core/platform/http.js";
-import { fileVersions, files, ifcScans } from "../../db/schema.js";
+import { badRequest, conflict, forbidden, notFound } from "../../core/platform/http.js";
+import { fileVersions, files, ifcScans, projects, users } from "../../db/schema.js";
 import { msg, currentLanguage } from "../../i18n/index.js";
 import { renderStoredText, storedText } from "../../jobs/job-text.js";
 import { wasmDir } from "../../jobs/queue.js";
 import type { ClashElementOut, ClashOut } from "../../jobs/clash-worker.js";
-import { requireModule } from "../../projects/modules.js";
+import { projectModules, requireModule } from "../../projects/modules.js";
 import { isIfc, runWorker } from "../service.js";
 import { context, fileVisible, type Ctx } from "./coordination.js";
 
@@ -26,6 +26,7 @@ const limits = { maxElements: 100000, maxTriangles: 5000000, maxCandidatePairs: 
 
 function summary(r: Omit<Row, "pairs">): IfcScanSummary {
   return {
+    watching: !!r.watchKey, autoSourceId: r.autoSourceId,
     id: r.id, models: r.models, type: r.type, toleranceMm: r.toleranceMm, count: r.count,
     status: r.status, error: renderStoredText(r.error, currentLanguage()), createdAt: r.createdAt.toISOString(),
   };
@@ -80,6 +81,87 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
     }
   });
 
+  async function latest(row: Omit<Row, "pairs">, ctx: Ctx) {
+    const rows = await db.select({ file: files, versionId: fileVersions.id })
+      .from(files).innerJoin(fileVersions, and(eq(files.id, fileVersions.fileId), eq(files.currentVersion, fileVersions.version)))
+      .where(and(eq(files.projectId, row.projectId), isNull(files.deletedAt), inArray(files.id, row.models.map(m => m.fileId))));
+    if (rows.length !== row.models.length || rows.some(r => !isIfc(r.file.name) || !fileVisible(ctx, r.file))) return null;
+    return row.models.map(m => {
+      const r = rows.find(v => v.file.id === m.fileId)!;
+      return { ...m, versionId: r.versionId, fileName: r.file.name, version: r.file.currentVersion };
+    });
+  }
+
+  api.patch<{ Params: { pid: string; sid: string } }>(path + "/:sid/watch", async req => {
+    const ctx = await context(db, req.params.pid, req.user!);
+    requireModule(ctx.a, "coordination");
+    if (!ctx.a.isProjectAdmin) throw forbidden();
+    const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
+    const id = z.string().uuid().parse(req.params.sid);
+    const projectId = ctx.a.project.id;
+    await db.transaction(async tx => {
+      const [row] = await tx.select().from(ifcScans).where(and(eq(ifcScans.projectId, projectId), eq(ifcScans.id, id))).for("update");
+      if (!row) throw notFound(msg("coordination:entities.ifcScan"));
+      const versions = await tx.select({ file: files, id: fileVersions.id })
+        .from(files).innerJoin(fileVersions, eq(files.id, fileVersions.fileId))
+        .where(and(eq(files.projectId, projectId), isNull(files.deletedAt), inArray(fileVersions.id, row.models.map(m => m.versionId))));
+      if (versions.length !== row.models.length || versions.some(v => !fileVisible(ctx, v.file))) throw notFound(msg("coordination:entities.ifcScan"));
+      if (enabled && (row.status !== "done" || row.autoSourceId || row.models.some(m => !versions.some(v => v.id === m.versionId && v.file.currentVersion === m.version))))
+        throw conflict(msg("coordination:errors.ifcStale"));
+      // Serialize changes for this project so only one root can own the same rule.
+      await tx.select({ id: projects.id }).from(projects).where(eq(projects.id, projectId)).for("update");
+      const watchKey = enabled ? ifcRule(row) : null;
+      if (watchKey) {
+        const [other] = await tx.select({ id: ifcScans.id }).from(ifcScans)
+          .where(and(eq(ifcScans.projectId, projectId), eq(ifcScans.watchKey, watchKey)));
+        if (other && other.id !== id) throw conflict(msg("coordination:errors.ifcWatching"));
+      }
+      await tx.update(ifcScans).set({ watchKey, watchUserId: enabled ? ctx.a.user.id : null }).where(eq(ifcScans.id, id));
+    });
+    await audit(db, { projectId, userId: ctx.a.user.id, action: "ifc.watch", targetType: "ifc_scan", targetId: id, details: { enabled } });
+    return { enabled };
+  });
+
+  // Index callbacks can be repeated and may arrive out of order after parallel uploads.
+  jobs.onIndexSaved(async versionId => {
+    const [source] = await db.select({ projectId: files.projectId, fileId: files.id })
+      .from(files).innerJoin(fileVersions, eq(fileVersions.fileId, files.id))
+      .where(and(eq(fileVersions.id, versionId), eq(files.currentVersion, fileVersions.version), isNull(files.deletedAt)));
+    if (!source) return;
+    const { pairs: _pairs, ...fields } = getTableColumns(ifcScans);
+    const roots = await db.select(fields).from(ifcScans)
+      .where(and(eq(ifcScans.projectId, source.projectId), isNotNull(ifcScans.watchKey)));
+    for (const root of roots) {
+      if (!root.watchUserId || !root.models.some(m => m.fileId === source.fileId && m.versionId !== versionId)) continue;
+      const [owner] = await db.select({ id: users.id, name: users.name, email: users.email, isAdmin: users.isAdmin, companyId: users.companyId }).from(users).where(and(eq(users.id, root.watchUserId), eq(users.disabled, false)));
+      if (!owner) continue;
+      const ctx = await context(db, root.projectId, owner).catch(() => null);
+      if (!ctx?.a.isProjectAdmin || !projectModules(ctx.a.project).coordination) continue;
+      const models = await latest(root, ctx);
+      if (!models || !models.some(m => m.versionId === versionId)) continue;
+      const autoKey = [root.id, ...models.map(m => m.versionId).sort()].join("/");
+      const next = await db.transaction(async tx => {
+        const [enabled] = await tx.select({ id: ifcScans.id }).from(ifcScans)
+          .where(and(eq(ifcScans.id, root.id), eq(ifcScans.watchUserId, owner.id), isNotNull(ifcScans.watchKey))).for("update");
+        if (!enabled) return null;
+        const [inserted] = await tx.insert(ifcScans).values({
+          projectId: root.projectId, createdBy: owner.id, autoSourceId: root.id, autoKey,
+          type: root.type, toleranceMm: root.toleranceMm, models,
+        }).onConflictDoNothing().returning({ id: ifcScans.id });
+        return inserted;
+      });
+      if (!next) continue;
+      try {
+        await jobs.enqueue("nni_ifc_scan", { scanId: next.id });
+      } catch (e) {
+        await db.delete(ifcScans).where(eq(ifcScans.id, next.id));
+        throw e;
+      }
+      await audit(db, { projectId: root.projectId, userId: owner.id, action: "ifc.auto_scan", targetType: "ifc_scan",
+        targetId: next.id, details: { source: root.id, versionId } });
+    }
+  });
+
   api.post<Project>(path, async (req) => {
     const ctx = await context(db, req.params.pid, req.user!);
     requireModule(ctx.a, "coordination");
@@ -109,6 +191,12 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
     requireModule(ctx.a, "coordination");
     const { pairs: _pairs, ...columns } = getTableColumns(ifcScans);
     const rows = await db.select(columns).from(ifcScans).where(eq(ifcScans.projectId, ctx.a.project.id)).orderBy(desc(ifcScans.createdAt)).limit(100);
+    // Monitored roots must remain reachable even after their 100th subsequent run.
+    if (rows.length === 100) {
+      const active = await db.select(columns).from(ifcScans)
+        .where(and(eq(ifcScans.projectId, ctx.a.project.id), isNotNull(ifcScans.watchKey)));
+      rows.push(...active.filter(root => !rows.some(r => r.id === root.id)));
+    }
     const versions = await sources(ctx.a.project.id, [...new Set(rows.flatMap((r) => r.models.map((m) => m.versionId)))], ctx);
     return rows.filter((row) => row.models.every((m) => versions.has(m.versionId))).map(summary);
   });
@@ -121,6 +209,6 @@ export async function ifcScanRoutes(api: FastifyInstance, { db, storage, jobs }:
     if (!row) throw notFound(msg("coordination:entities.ifcScan"));
     const versions = await sources(ctx.a.project.id, row.models.map((m) => m.versionId), ctx);
     if (!row.models.every((m) => versions.has(m.versionId))) throw notFound(msg("coordination:entities.ifcScan"));
-    return { ...summary(row), pairs: row.pairs };
+    return { ...summary(row), canWatch: ctx.a.isProjectAdmin, pairs: row.pairs };
   });
 }

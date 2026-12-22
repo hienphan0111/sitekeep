@@ -15,6 +15,9 @@
     "selectionSet": "Selection set"
   },
   "errors": {
+    "ifcDuplicate": "Issue #{{number}} already tracks this pair. Reload the report.",
+    "ifcWatching": "These files and settings are already monitored.",
+    "ifcStale": "Choose a completed scan of current versions.",
     "distinctIfc": "Select distinct IFC files.",
     "scanFailed": "Unable to read IFC geometry. Check the input files and try again.",
     "versionNotFound": "Version not found.",

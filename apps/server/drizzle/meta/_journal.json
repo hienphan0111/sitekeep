@@ -610,6 +610,13 @@
       "when": 1797900000000,
       "tag": "0087_nni_ifc_scans",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797900000001,
+      "tag": "0088_ifc_lifecycle",
+      "breakpoints": true
     }
   ]
 }

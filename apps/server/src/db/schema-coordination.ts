@@ -88,6 +88,10 @@ export const ifcScans = pgTable(
     projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
+    watchKey: text("watch_key"),
+    watchUserId: uuid("watch_user_id").references(() => users.id, { onDelete: "set null" }),
+    autoSourceId: uuid("auto_source_id"),
+    autoKey: text("auto_key"),
     models: jsonb("models").$type<IfcScanModel[]>().notNull(),
     type: text("type").$type<ClashType>().notNull(),
     toleranceMm: real("tolerance_mm").notNull(),
@@ -96,5 +100,9 @@ export const ifcScans = pgTable(
     error: text("error"),
     pairs: jsonb("pairs").$type<IfcScanPair[]>().notNull().default([]),
   },
-  (t) => [index("nni_ifc_scans_project_idx").on(t.projectId, t.createdAt)],
+  (t) => [
+    index("nni_ifc_scans_project_idx").on(t.projectId, t.createdAt),
+    uniqueIndex("nni_ifc_watch").on(t.projectId, t.watchKey),
+    uniqueIndex("nni_ifc_auto").on(t.projectId, t.autoKey),
+  ],
 );

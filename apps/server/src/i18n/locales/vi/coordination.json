@@ -15,6 +15,9 @@
     "selectionSet": "Tập lựa chọn"
   },
   "errors": {
+    "ifcDuplicate": "Cặp cấu kiện đã có vấn đề #{{number}}. Hãy mở lại báo cáo để xem.",
+    "ifcWatching": "Đã có một lần quét theo dõi cùng nhóm tệp và ngưỡng.",
+    "ifcStale": "Chỉ có thể theo dõi một lần kiểm tra đã hoàn tất với phiên bản hiện hành.",
     "distinctIfc": "Hãy chọn các tệp IFC khác nhau.",
     "scanFailed": "Không thể đọc mô hình IFC. Hãy kiểm tra tệp và thử lại.",
     "versionNotFound": "Không tìm thấy phiên bản.",

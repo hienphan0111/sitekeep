@@ -15,6 +15,9 @@
     "selectionSet": "Seçim kümesi"
   },
   "errors": {
+    "ifcDuplicate": "Bu çift için #{{number}} zaten var. Raporu yenileyin.",
+    "ifcWatching": "Bu dosyalar ve ayarlar zaten izleniyor.",
+    "ifcStale": "Güncel sürümlerin tamamlanmış kontrolünü seçin.",
     "distinctIfc": "Farklı IFC dosyaları seçin.",
     "scanFailed": "IFC geometrisi okunamadı. Dosyaları kontrol edip tekrar deneyin.",
     "versionNotFound": "Versiyon bulunamadı.",

@@ -581,6 +581,41 @@ describe("model coordination", () => {
     expect(results.body.clashes.some((x: { a: { globalId: string }; b: { globalId: string } }) => x.a.globalId === HOLE || x.b.globalId === HOLE)).toBe(false);
   });
 
+  it("follows only opted-in scans, pins V2, stops on request and guards duplicate issues", async () => {
+    const path = `/projects/${projectId}/ifc-scans`;
+    const mep = await upload("tracked.ifc", fixture("coord-mep.ifc"));
+    const body = { type: "clearance", toleranceMm: 50, models: [
+      { versionId: version.arch, discipline: "A" }, { versionId: mep.versionId, discipline: "MEP" },
+    ] };
+    const baseline = (await admin.post(path, body)).body;
+    await jobs.drain();
+    const watch = path + "/" + baseline.id + "/watch";
+    expect((await semih.patch(watch, { enabled: true })).status).toBe(403);
+    expect((await admin.patch(watch, { enabled: true })).status).toBe(200);
+    const latest = await upload("tracked.ifc", fixture("coord-mep-v2.ifc"));
+    await jobs.drain();
+    const tracked = async () => (await admin.get(path)).body.filter((r: any) => r.autoSourceId === baseline.id);
+    const [run] = await tracked();
+    expect(run).toMatchObject({ status: "done", count: 2, type: "clearance", toleranceMm: 50 });
+    expect(run.models[1].versionId).toBe(latest.versionId);
+    expect((await admin.get(path + "/" + baseline.id)).body.count).toBe(3);
+    expect((await osman.get(path + "/" + run.id)).status).toBe(404);
+    const issuePath = `/projects/${projectId}/issues`;
+    const create = (versions: string[], selection: string[]) => admin.post(issuePath, {
+      title: "Coordination", labels: ["NNI-IFC"],
+      viewpoint: { fileVersionIds: versions, selection, camera: { position: [1, 2, 3], target: [0, 0, 0], projection: "perspective" } },
+    });
+    const pair = () => create([version.arch!, mep.versionId], [WALL1, PIPE]);
+    const statuses = await Promise.all([pair(), pair()]);
+    expect(statuses.map(r => r.status).sort()).toEqual([200, 409]);
+    expect((await create([latest.versionId, version.arch!], [PIPE, WALL1])).status).toBe(409);
+    expect((await create([latest.versionId, version.arch!], [TRAY, WALL1])).status).toBe(200);
+    expect((await admin.patch(watch, { enabled: false })).status).toBe(200);
+    await upload("tracked.ifc", fixture("coord-mep.ifc"));
+    await jobs.drain();
+    expect(await tracked()).toHaveLength(1);
+  });
+
   it.skipIf(!hasCoordinate)("protects model sets that tests use", async () => {
     expect((await admin.del(`/projects/${projectId}/model-sets/${setId}`)).status).toBe(409);
     expect((await admin.patch(`/projects/${projectId}/model-sets/${setId}`, { items: [{ fileId: file.mep, versionId: null }] })).status).toBe(409);
