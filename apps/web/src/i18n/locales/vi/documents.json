@@ -829,8 +829,8 @@
       "startReview": "Bắt đầu xét duyệt ({{count}})",
       "deleteCount": "Xóa ({{count}})",
       "chooseFiles": "Chọn tệp",
-      "createTransmittal_one": "Tạo Transmittal ({{count}})",
-      "createTransmittal_other": "Tạo Transmittal ({{count}})"
+      "createTransmittal_one": "Tạo phiếu chuyển giao ({{count}} tệp)",
+      "createTransmittal_other": "Tạo phiếu chuyển giao ({{count}} tệp)"
     },
     "zipHint": "Tải xuống các tệp và thư mục đã chọn dưới dạng một zip duy nhất",
     "deleteHint": "Di chuyển các tệp đã chọn vào thùng rác",
@@ -875,7 +875,7 @@
     "fileActions": "Thao tác tệp",
     "fileActionsFor": "Thao tác với {{name}}",
     "openVersionHistory": "Mở lịch sử phiên bản của {{name}}",
-    "noTransmittalType": "Dự án không có loại truyền. Quản trị viên dự án thêm một loại trong Cài đặt dự án → Loại công việc.",
+    "noTransmittalType": "Dự án chưa có phiếu chuyển giao. Quản trị viên có thể thêm loại phiếu này trong Cài đặt dự án → Loại công việc.",
     "rowMenu": {
       "details": "Chi tiết",
       "versions": "Lịch sử phiên bản",

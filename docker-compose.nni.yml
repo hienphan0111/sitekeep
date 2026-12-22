@@ -1,0 +1,76 @@
+# Local-only Community deployment. Keep environment values and backup files outside the source tree.
+name: nni-cde-local
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cde
+      POSTGRES_DB: cde
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?provide a random hex password}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U cde -d cde"]
+      interval: 5s
+      retries: 30
+  app:
+    image: ${NNI_IMAGE:-nni-cde:community}
+    build:
+      context: .
+      args: { EDITION: community }
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgres://cde:${POSTGRES_PASSWORD}@db:5432/cde
+      CDE_SECRET_KEY: ${CDE_SECRET_KEY:?provide 64 hex characters}
+      CDE_DEFAULT_LANGUAGE: vi
+      SECURE_COOKIES: "1"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?provide local admin email}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?provide local admin password}
+      ADMIN_MUST_CHANGE_PASSWORD: "1"
+      CDE_STORAGE: local
+      DATA_DIR: /data
+    command: ["sh", "-ec", "mkdir -p /data/storage && exec node apps/server/dist/index.js"]
+    healthcheck:
+      interval: 5s
+      retries: 30
+    volumes: [files:/data]
+  proxy:
+    image: caddy:2-alpine
+    depends_on:
+      app: {condition: service_healthy}
+    ports: ["127.0.0.1:9443:443"]
+    volumes:
+      - ./tools/nni/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+  backup:
+    image: postgres:17-alpine
+    depends_on:
+      db: {condition: service_healthy}
+      app: {condition: service_healthy}
+    environment: &pgClient
+      PGHOST: db
+      PGDATABASE: cde
+      PGUSER: cde
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    entrypoint: ["sh","/ops/backup.sh"]
+    command: ["daily"]
+    restart: on-failure
+    volumes:
+      - ./tools/nni/backup.sh:/ops/backup.sh:ro
+      - files:/data:ro
+      - ${NNI_BACKUPS:?provide a private backup directory}:/backups
+  restore:
+    profiles: ["recovery"]
+    image: postgres:17-alpine
+    depends_on:
+      db: {condition: service_healthy}
+    environment: *pgClient
+    entrypoint: ["sh", "/ops/backup.sh", "restore"]
+    volumes:
+      - ./tools/nni/backup.sh:/ops/backup.sh:ro
+      - files:/restore
+      - ${NNI_BACKUPS:?provide a private backup directory}:/backups:ro
+volumes:
+  pg:
+  files:
+  certs:

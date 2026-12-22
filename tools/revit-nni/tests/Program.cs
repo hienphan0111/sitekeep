@@ -96,7 +96,7 @@ if (args.Length == 3 && args[0]=="--fixture") {
     var last = (await Transfer.Api<Item>(http,origin,key,listing,default)).files!.Single(f=>f.name==name);
     Check(last.currentVersion==2 && last.latest!.revisionCode=="P01.01");
     var flow = (await Transfer.Api<Item[]>(http,origin,key,root+"/workflow-templates?kind=review",default)).First(x=>x.name!.StartsWith("[RFI]"));
-    var review = new Review {name="Publisher fixture",templateId=flow.Id,versionIds=[last.latest!.Id]};
+    var review = new Review {name="Xác nhận cao độ ống gió tại trục A",templateId=flow.Id,versionIds=[last.latest!.Id]};
     Check((await Transfer.Api<Item>(http,origin,key,root+"/reviews/preview",default,review)).ok);
     Check((await Transfer.Api<Item>(http,origin,key,root+"/reviews",default,review)).Id.Length==36);
     Console.WriteLine("Projects, WIP, preflight, V1, V2, stale refusal, RFI preview and creation passed.");

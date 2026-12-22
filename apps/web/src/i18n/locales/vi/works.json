@@ -3,7 +3,7 @@
     "title": "Hôm nay",
     "mine": {
       "title": "Giao cho tôi",
-      "empty": "Không có gì đang chờ đợi bạn."
+      "empty": "Bạn không có việc nào đang chờ xử lý."
     },
     "overdue": {
       "title": "Quá hạn",
@@ -11,17 +11,17 @@
     },
     "upcoming": {
       "title": "Ngày đến hạn",
-      "description_one": "Tiếp theo {{count}} ngày.",
-      "description_other": "{{count}} ngày tiếp theo.",
-      "empty": "Không có ngày đáo hạn sắp tới."
+      "description_one": "Trong {{count}} ngày tới.",
+      "description_other": "Trong {{count}} ngày tới.",
+      "empty": "Không có hồ sơ sắp đến hạn."
     },
     "changes": {
       "title": "Thay đổi gần đây",
-      "description_one": "{{count}} ngày qua; chỉ có hồ sơ bạn có thể nhìn thấy.",
-      "description_other": "{{count}} ngày qua; chỉ có hồ sơ bạn có thể nhìn thấy.",
+      "description_one": "Hồ sơ bạn có quyền xem trong {{count}} ngày qua.",
+      "description_other": "Hồ sơ bạn có quyền xem trong {{count}} ngày qua.",
       "empty": "Không có thay đổi trong những ngày gần đây.",
       "system": "Hệ thống",
-      "more_one": "và {{count}} kỷ lục hơn",
+      "more_one": "và {{count}} hồ sơ khác",
       "more_other": "và {{count}} hồ sơ khác"
     },
     "days": {
@@ -33,9 +33,9 @@
     "focus": {
       "label": "Thứ tự",
       "all": "Mọi người",
-      "field": "Trang web: các hình thức và vấn đề",
-      "approver": "Tư vấn: phê duyệt",
-      "design": "Thiết kế: công việc và trả lời"
+      "field": "Công trường · Biểu mẫu và vấn đề",
+      "approver": "Tư vấn · Phê duyệt",
+      "design": "Thiết kế · Công việc và phản hồi"
     }
   },
   "summary": {
@@ -56,7 +56,7 @@
     "description": "Hồ sơ trên tất cả các dự án đang chờ phê duyệt, trả lời hoặc hành động của bạn.",
     "groups": {
       "overdue": "Quá hạn",
-      "dueSoon": "Sớm (2 Ngày)",
+      "dueSoon": "Sắp đến hạn (2 ngày)",
       "awaitingReply": "Thư đang chờ trả lời",
       "toReceive": "Đang chờ xác nhận",
       "assigned": "Công việc giao cho tôi"
@@ -133,17 +133,17 @@
     },
     "empty": {
       "filtered": "Không có bản ghi nào khớp với bộ lọc.",
-      "all": "Chưa có tác phẩm nào. Sử dụng \"+ Mới\" để tạo một chữ cái, truyền, RFI hoặc bất kỳ mục công việc được xác định nào khác.",
+      "all": "Chưa có hồ sơ. Chọn “+ Mới” để tạo công văn, phiếu chuyển giao, RFI hoặc hồ sơ khác.",
       "sections": {
         "correspondence": "Chưa có chữ cái nào. Bắt đầu với \"+ Mới\".",
         "rfi": "Chưa có RFI. Bắt đầu với \"+ Mới\".",
-        "submittal": "Chưa gửi. Bắt đầu với \"+ Mới\".",
+        "submittal": "Chưa có hồ sơ trình duyệt. Chọn “+ Mới” để tạo.",
         "meeting": "Chưa có cuộc họp nào. Bắt đầu với \"+ Mới\".",
-        "transmittal": "Vẫn chưa có truyền. Bắt đầu với \"+ Mới\"."
+        "transmittal": "Chưa có phiếu chuyển giao. Chọn “+ Mới” để tạo."
       }
     },
     "placeholder": "Tìm kiếm: số, chủ đề, trường…",
-    "specRegisterHint": "Trích xuất một đăng ký submittal dự thảo từ đặc điểm kỹ thuật PDF",
+    "specRegisterHint": "Lập dự thảo sổ trình duyệt từ tệp PDF chỉ dẫn kỹ thuật",
     "actions": {
       "specRegister": "Đăng ký từ Đặc điểm kỹ thuật",
       "export": "Excel"
@@ -210,7 +210,7 @@
       "submittal": "Yêu cầu phê duyệt tài liệu, mẫu hoặc bản vẽ",
       "meeting": "Cuộc họp, chương trình nghị sự và biên bản",
       "action": "Đưa cho ai đó một nhiệm vụ với ngày đáo hạn",
-      "transmittal": "Gửi tệp với trang bìa",
+      "transmittal": "Chuyển giao tệp kèm phiếu gửi",
       "issue": "Nêu lên vấn đề bạn đã thấy trên trang web hoặc trong mô hình",
       "form": "Điền vào một mẫu trang web từ một mẫu",
       "review": "Gửi tệp qua chuỗi phê duyệt",
@@ -595,7 +595,7 @@
       "title": "Sổ hồ sơ trình duyệt",
       "count_one": "{{count}} mục",
       "count_other": "{{count}} mục",
-      "empty": "Chưa có mục submittal nào. Bạn có thể nhập sổ đăng ký được trích xuất từ thông số kỹ thuật hoặc mở một mục với \"+ Gửi mới\"."
+      "empty": "Chưa có hồ sơ trình duyệt. Bạn có thể nhập sổ từ chỉ dẫn kỹ thuật hoặc tạo hồ sơ mới."
     },
     "actions": {
       "excel": "Excel",

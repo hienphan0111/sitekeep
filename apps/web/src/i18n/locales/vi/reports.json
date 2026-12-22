@@ -75,8 +75,8 @@
       "saveFirst": "Lưu trước",
       "saveChangesFirst": "Lưu thay đổi của bạn trước"
     },
-    "importHint": "Tạo các mục submittal từ các hàng không bị loại trừ",
-    "jsonHint": "Để chuyển sang mô-đun submittals",
+    "importHint": "Tạo hồ sơ trình duyệt từ các dòng đã chọn",
+    "jsonHint": "Chuyển sang mục hồ sơ trình duyệt",
     "aiClassifyHint": "Các mục không được phân loại được phân loại với mô hình AI; chỉnh sửa mục được đặt lại.",
     "rebuildHint": "Đọc lại thông số kỹ thuật; chỉnh sửa mục được đặt lại.",
     "pages_one": "{{count}} trang",

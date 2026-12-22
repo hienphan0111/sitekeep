@@ -25,7 +25,7 @@ Lần đầu, nhập email và tự đặt mật khẩu quản trị viên có �
 
 Dữ liệu thử nghiệm dùng PGlite và tệp cục bộ tại `apps/server/data-dev-vi`, đã được Git bỏ qua. Dừng dịch vụ trước khi sao lưu toàn bộ thư mục này. Script chỉ mở cổng trên máy cá nhân. Không đưa tệp dữ liệu, token, mật khẩu hay mô hình thật vào kho công khai.
 
-Nếu triển khai với Docker, xem [hướng dẫn gốc](README.md#quick-start-docker) và dùng cả `docker-compose.yml` lẫn `docker-compose.build.yml` để dựng từ mã nguồn của nhánh này. Ảnh dựng sẵn của dự án gốc chưa có bản Việt hóa.
+Để kiểm thử nội bộ với Docker, xem [PostgreSQL, HTTPS, sao lưu và khôi phục](tools/nni/README.vi.md). Bản này chạy tách biệt với dữ liệu PGlite, chỉ công bố cổng trên máy hiện tại. Dùng bản Windows ở trên khi cần thuê bao CLI cá nhân.
 
 ## Chọn Codex CLI hoặc Claude Code trên máy cá nhân
 
@@ -45,7 +45,7 @@ Mở PowerShell bằng tài khoản Windows đã đăng nhập CLI. Kiểm tra b
 - Mỗi người tự đăng nhập CLI trên máy cá nhân. Chỉ phiên trình duyệt của tài khoản được chỉ định có quyền quản trị dự án mới dùng được CLI. Giữ máy chủ ở địa chỉ 127.0.0.1. Không chia sẻ thuê bao qua máy chủ chung, proxy hoặc API. Không nhập khóa, mật khẩu hay mã đăng nhập của nhà cung cấp vào NNI-CDE.
 - NNI-CDE gọi tệp thực thi CLI chính thức, kiểm tra kiểu đăng nhập trước mỗi lượt và không tự chuyển sang API key hay dịch vụ khác. Lượt hỏi dùng hạn mức theo [chính sách Codex](https://developers.openai.com/codex/auth) và [chính sách Claude Code](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan). Xem thêm [điều kiện sử dụng Claude Code](https://code.claude.com/docs/en/legal-and-compliance).
 - Khi chưa có chính sách riêng, `-Cli` cho phép tài khoản trên bật gửi ra ngoài theo từng lượt xác nhận trong lần chạy này. Không sửa cấu hình AI của hệ thống hoặc dự án. Các thiết lập chặn AI, chỉ dùng nội bộ, cấm gửi ra ngoài của dự án, công tắc chặn toàn bộ và công tắc từng CLI trong phần quản trị quyền riêng tư đều có hiệu lực.
-- Trong dữ liệu hồ sơ, CLI chỉ nhận câu hỏi và nội dung các đoạn được đánh số trong khung xem trước. Hệ thống loại trừ lớp bảo mật cấm gửi ra ngoài và áp dụng bộ che thông tin cá nhân sẵn có. Bộ lọc có thể bỏ sót dữ liệu nhạy cảm. Hãy tự kiểm tra nội dung trước khi xác nhận. Tệp gốc, đường dẫn và tên hồ sơ không được đính kèm. Dịch vụ ngoài có chính sách lưu giữ dữ liệu riêng.
+- Trong dữ liệu hồ sơ, CLI chỉ nhận câu hỏi, ngữ cảnh hỏi tiếp nếu có và nội dung các đoạn được đánh số trong khung xem trước. Hệ thống loại trừ lớp bảo mật cấm gửi ra ngoài và áp dụng bộ che thông tin cá nhân sẵn có. Bộ lọc có thể bỏ sót dữ liệu nhạy cảm. Hãy tự kiểm tra nội dung trước khi xác nhận. Tệp gốc, đường dẫn và tên hồ sơ không được đính kèm. Dịch vụ ngoài có chính sách lưu giữ dữ liệu riêng.
 
 ## Bật trợ lý cục bộ trên máy Windows đã chuẩn bị
 
@@ -102,11 +102,18 @@ Bấm **Tạo phiếu từ hồ sơ**, chọn tệp được phép trình và b�
 
 Đây là các mẫu xét duyệt hồ sơ của bản Community. Chọn người phụ trách và chỉnh thời hạn trong phần quy trình dự án theo phân công thực tế. Bốn mẫu áp dụng cho dự án tạo mới. Dự án cũ cần quản trị viên thêm quy trình tương ứng, giữ tiền tố `[RFI]`, `[MA]`, `[MS]`, `[IR]` để bộ lọc nhận diện. Không có thao tác tự thay đổi quy trình đã chạy.
 
+Mỗi loại phiếu có các ô gợi ý riêng, ví dụ nhà sản xuất và chứng từ cho MA, trình tự thi công và an toàn cho MS, thời gian kiểm tra cho IR. Giá trị đã nhập được gộp vào ghi chú có nhãn để người nhận đọc được cả trên phiên bản cũ.
+
+- Trong **Điều hành hồ sơ**, chọn bộ lọc rồi bấm **Xuất Excel** hoặc **In / Lưu PDF**. Sổ gồm toàn bộ phiếu khớp bộ lọc mà bạn được xem. Trong cửa sổ in, chọn đích lưu PDF.
+- Mở một phiếu để xuất danh sách tệp, phiên bản, kết quả và nhận xét. Để chuyển giao, chọn tệp trong mục Hồ sơ, tạo phiếu chuyển giao, chọn đơn vị nhận rồi kiểm tra trước khi gửi. Bản xuất phiếu chuyển giao có thông tin bên gửi, bên nhận và xác nhận đã nhận. Việc in hoặc xuất không làm thay đổi trạng thái.
+
 ### Tra cứu có trích dẫn
 
 Nhập mã tệp hoặc cụm từ ngắn trong **Tra cứu hồ sơ**. Chờ hệ thống lập chỉ mục sau khi tải tệp mới. Kết quả gồm tối đa sáu tệp theo quyền của người hỏi. Nhấn tên tệp để mở hồ sơ. Nếu có nội dung trích xuất, hệ thống hiện đoạn trích và số trang PDF khi xác định được. Tệp chỉ có tên trùng khớp vẫn được liệt kê.
 
-Khi chọn Ollama, máy chủ gửi câu hỏi và các đoạn trích được phép xem đến mô hình tại `127.0.0.1`. Khi chọn một trong hai CLI, ứng dụng yêu cầu xác nhận trước khi gửi đến dịch vụ bên ngoài. Mô hình chọn đoạn liên quan nhất và ứng dụng hiện đoạn đó kèm số nguồn. Tính năng này chưa hỗ trợ trò chuyện nhiều lượt hay tổng hợp toàn bộ tài liệu. Khi tắt AI ở hệ thống hoặc dự án, không có đoạn trích, hoặc mô hình không phản hồi, vẫn có thể tìm theo từ khóa.
+Khi chọn Ollama, máy chủ gửi câu hỏi và các đoạn trích được phép xem đến mô hình tại `127.0.0.1`. Khi chọn một trong hai CLI, ứng dụng yêu cầu xác nhận trước khi gửi đến dịch vụ bên ngoài. Ở chế độ trích dẫn, mô hình chọn đoạn liên quan nhất và ứng dụng hiện đoạn đó kèm số nguồn.
+
+Với Codex CLI hoặc Claude Code, có thể chọn tổng hợp, soạn nháp RFI, biên bản, báo cáo, đối chiếu EIR với BEP hoặc đọc chữ trên bản vẽ. Thử nhập `EIR; BEP; IFC4` để tìm theo tối đa ba nhóm từ khóa. **Hỏi tiếp** đưa tối đa hai câu hỏi gần nhất vào lần xem trước tiếp theo. Hệ thống tìm lại nguồn theo quyền hiện tại và không chuyển câu trả lời cũ cho CLI. Đối chiếu số nguồn trước khi sử dụng bản nháp. Công cụ chỉ đọc các đoạn văn bản đã trích xuất, tối đa sáu đoạn. Công cụ chưa đo hình học, đọc đầy đủ ký hiệu bản vẽ hoặc xác nhận tuân thủ. Khi tắt AI ở hệ thống hoặc dự án, không có đoạn trích, hoặc mô hình không phản hồi, vẫn có thể tìm theo từ khóa.
 
 ### Ký số PDF
 
@@ -121,6 +128,18 @@ Tab **NNI-CDE** có bảy lệnh để kết nối, xuất RVT hoặc IFC4, xu�
 Đóng Revit rồi chạy `.\tools\revit-nni\Install.ps1` để dựng và đăng ký cho các phiên bản đã cài trong nhóm 2022, 2024, 2025, 2026 và 2027. Dùng `-Years 2026` để chỉ chọn bản 2026. Dùng `-PrepareOnly` nếu chỉ cần dựng. Bản thử nghiệm chưa ký số. Không dùng chung khóa giữa người dùng.
 
 Kiểm thử phía CDE bằng `npm test -w @sitekeep/server -- test/cde/iso19650-acceptance.test.ts` và giao thức .NET bằng `dotnet run --project tools/revit-nni/tests/Contract.csproj`. Sau khi dựng đủ năm bản DLL, thêm `-- --artifacts` vào lệnh .NET để kiểm tra tham chiếu API và các lớp lệnh. Các bài kiểm thử này không thay thế việc xuất thử trong Revit.
+
+## Quyền mặc định trong bốn mẫu dự án
+
+| Khu vực | Chủ đầu tư | Tư vấn | Thiết kế | Nhà thầu |
+|---|---|---|---|---|
+| WIP của nhóm mình | Sửa | Sửa | Sửa | Sửa |
+| WIP nhóm khác | Ẩn | Ẩn | Ẩn | Ẩn |
+| Shared | Xem, tải, ghi chú | Xem, tải, ghi chú | Xem, tải, ghi chú | Xem, tải, ghi chú |
+| Published | Xem, tải | Xem, tải | Xem, tải | Xem, tải |
+| Archived | Xem, tải | Chưa cấp | Chưa cấp | Chưa cấp |
+
+Ma trận mô tả quyền cấp qua đơn vị khi đã gán đủ bốn bên. Quản trị viên dự án được xem WIP của các nhóm. Kiểm tra quyền riêng và quyền kế thừa trên từng thư mục khi cấu hình thay đổi. Shared và Published có bước kiểm soát chuyển trạng thái. Quyền xem không tự cấp quyền duyệt.
 
 ## Thử quy trình xét duyệt hồ sơ
 
@@ -144,7 +163,7 @@ Cả bốn mẫu kế thừa bộ mã mục đích sử dụng và lần sửa �
 
 ## Phạm vi Việt hóa và kiểm thử
 
-Bản này có đủ 6.914 khóa web, 2.915 khóa máy chủ, 954 khóa dùng chung và 171 mục riêng trong trình xem BIM. Một phần được dịch máy cục bộ. Cần rà soát thêm thuật ngữ với người phụ trách nghiệp vụ. Dữ liệu cũ, nội dung do người dùng nhập, dịch vụ bên ngoài và mô-đun thương mại có thể dùng ngôn ngữ khác. OCR khung tên vẫn dùng các gói ngôn ngữ sẵn có của dự án gốc.
+Bản này có đủ 6.965 khóa web, 2.915 khóa máy chủ, 954 khóa dùng chung và 171 mục riêng trong trình xem BIM. Một phần được dịch máy cục bộ. Cần rà soát thêm thuật ngữ với người phụ trách nghiệp vụ. Dữ liệu cũ, nội dung do người dùng nhập, dịch vụ bên ngoài và mô-đun thương mại có thể dùng ngôn ngữ khác. OCR khung tên vẫn dùng các gói ngôn ngữ sẵn có của dự án gốc.
 
 Khi chỉnh sửa bộ mẫu, cập nhật [mẫu chung](apps/server/templates/iso19650-vi.json) hoặc [cấu hình từng giai đoạn](apps/server/templates/src/iso19650-vi.mjs), sau đó chạy `node apps/server/templates/src/iso19650-vi.mjs` để tạo lại ba tệp JSON. Kiểm tra bằng các lệnh sau.
 
