@@ -31,3 +31,16 @@ it("adds the complete change log as a second worksheet without executing IFC tex
   expect(sheet.B4?.v).toBe(0.6);
   expect(sheet["!autofilter"]?.ref).toBe("A3:B4");
 });
+
+it("keeps long translated cost headings intact and gives each report tab a distinct valid name",async()=>{
+  const names=["Dòng và đơn giá theo hợp đồng sau phát sinh","Dòng và đơn giá theo hợp đồng sau phát sinh 2",
+    "NNI-CDE","kỳ [1]/2: nợ ?","KỲ [1]/2: NỢ ?"];
+  const data=await sheetFor("Cost","DA",["Value"],[[10]],names.map(title=>({title,headers:["Item"],rows:[[1]]})));
+  const book=read(data);
+  expect(new Set(book.SheetNames.map(s=>s.toLowerCase())).size).toBe(6);
+  for(const [index,name] of book.SheetNames.slice(1).entries()){
+    expect(name.length).toBeLessThanOrEqual(31);
+    expect(name).not.toMatch(/[\[\]:\\/?*]/);
+    expect(book.Sheets[name]!.A1.v).toBe(names[index]);
+  }
+});

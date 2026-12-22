@@ -22,6 +22,19 @@ export type ReportSection = {title: string; headers: string[]; rows: Table; prin
 export async function sheetFor(title: string, project: string, headers: string[], rows: Table, sections: ReportSection[]=[]): Promise<ArrayBuffer> {
   const { utils, write } = await import("xlsx");
   const book = utils.book_new();
+  const used=new Set<string>();
+  function tab(title:string){
+    const cleaned=title.replace(/[\[\]:\\/?*\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().replace(/^'+|'+$/g,"").trim()||"Sheet";
+    for(let i=1;;i++){
+      const suffix=i===1?"":" ("+i+")";
+      const base=cleaned.slice(0,31-suffix.length).replace(/[\uD800-\uDBFF]$/,"").replace(/[' ]+$/,"");
+      const name=(base||"Sheet")+suffix,key=name.normalize("NFC").toLowerCase();
+      if(!used.has(key)){
+        used.add(key);
+        return name;
+      }
+    }
+  }
   function append(name:string,{title,headers,rows}:ReportSection) {
     const sheet = utils.aoa_to_sheet([[title], [project], headers, ...rows]);
     sheet["!cols"] = headers.map((h,i) => ({wch: Math.min(66, rows.reduce((width,r) =>
@@ -32,7 +45,7 @@ export async function sheetFor(title: string, project: string, headers: string[]
         ...rows.map(row => ({hpt: 17 * Math.max(...row.map(value => String(value).split("\n").length))}))];
     }
     sheet["!merges"] = [0,1].map(r=>({s:{r,c:0},e:{r,c:headers.length-1}}));
-    utils.book_append_sheet(book,sheet,name);
+    utils.book_append_sheet(book,sheet,tab(name));
   }
   append("NNI-CDE",{title,headers,rows});
   for (const section of sections) append(section.title,section);
