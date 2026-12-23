@@ -1,6 +1,45 @@
 # Dokploy Docker Compose (Git source). Route the domain to app:8080 over HTTPS.
 # Keep the same Compose project name to reuse the database, files and backups.
 services:
+  nni-rustfs:
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    restart: unless-stopped
+    networks: [objects]
+    environment:
+      RUSTFS_ACCESS_KEY: ${NNI_RUSTFS_ROOT_KEY:?set independent RustFS admin key}
+      RUSTFS_SECRET_KEY: ${NNI_RUSTFS_ROOT_SECRET:?set independent RustFS admin secret}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_VOLUMES: /data
+    volumes:
+      - objects:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "3", "http://127.0.0.1:9000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+  nni-storage-init:
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    restart: "no"
+    networks: [objects]
+    depends_on:
+      nni-rustfs:
+        condition: service_healthy
+    environment:
+      RUSTFS_ACCESS_KEY: ${NNI_RUSTFS_ROOT_KEY:?set independent RustFS admin key}
+      RUSTFS_SECRET_KEY: ${NNI_RUSTFS_ROOT_SECRET:?set independent RustFS admin secret}
+      CDE_S3_ENDPOINT: http://nni-rustfs:9000
+      CDE_S3_BUCKET: nni-cde
+      CDE_S3_ACCESS_KEY_ID: ${NNI_FILES_ACCESS_KEY:?set app key}
+      CDE_S3_SECRET_ACCESS_KEY: ${NNI_FILES_SECRET_KEY:?set app secret}
+      NNI_BACKUP_ACCESS_KEY: ${NNI_BACKUP_ACCESS_KEY:?set backup key}
+      NNI_BACKUP_SECRET_KEY: ${NNI_BACKUP_SECRET_KEY:?set backup secret}
+    entrypoint: ["sh", "/ops/rustfs-init.sh"]
+    tmpfs:
+      - /tmp:mode=1777,size=16m
+    volumes:
+      - ./tools/nni/rustfs-init.sh:/ops/rustfs-init.sh:ro
+
   nni-db:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -17,6 +56,7 @@ services:
       retries: 30
 
   app:
+    networks: [default, objects]
     build:
       context: .
       args:
@@ -25,6 +65,8 @@ services:
     depends_on:
       nni-db:
         condition: service_healthy
+      nni-storage-init:
+        condition: service_completed_successfully
     environment:
       DATABASE_URL: postgres://cde:${POSTGRES_PASSWORD:?provide a random hex password}@nni-db:5432/cde
       CDE_SECRET_KEY: ${CDE_SECRET_KEY:?provide 64 hex characters}
@@ -36,9 +78,17 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?provide the initial admin email}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?provide a strong initial admin password}
       ADMIN_MUST_CHANGE_PASSWORD: "1"
-      CDE_STORAGE: local
+      CDE_STORAGE: s3
+      CDE_S3_ENDPOINT: http://nni-rustfs:9000
+      CDE_S3_BUCKET: nni-cde
+      CDE_S3_PREFIX: nni
+      CDE_S3_REGION: us-east-1
+      CDE_S3_FORCE_PATH_STYLE: "1"
+      CDE_S3_STORAGE_ID: ${NNI_STORAGE_ID:?set unique storage identity}
+      CDE_S3_ACCESS_KEY_ID: ${NNI_FILES_ACCESS_KEY:?set app key}
+      CDE_S3_SECRET_ACCESS_KEY: ${NNI_FILES_SECRET_KEY:?set app secret}
       DATA_DIR: /data
-    command: ["sh", "-ec", "mkdir -p /data/storage && exec node apps/server/dist/index.js"]
+    command: ["sh", "-ec", "node /app/nni-storage.mjs && exec node apps/server/dist/index.js"]
     expose: ["8080"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
@@ -47,9 +97,13 @@ services:
       retries: 18
     volumes:
       - files:/data
+      - ./tools/nni/switch-storage.mjs:/app/nni-storage.mjs:ro
 
   backup:
-    image: postgres:17-alpine
+    build:
+      context: ./tools/nni
+      dockerfile: backup.Dockerfile
+    networks: [default, objects]
     restart: unless-stopped
     depends_on:
       app:
@@ -59,6 +113,14 @@ services:
       PGDATABASE: cde
       PGUSER: cde
       PGPASSWORD: ${POSTGRES_PASSWORD:?provide a random hex password}
+      CDE_STORAGE: s3
+      CDE_S3_ENDPOINT: http://nni-rustfs:9000
+      CDE_S3_BUCKET: nni-cde
+      CDE_S3_PREFIX: nni
+      CDE_S3_REGION: us-east-1
+      CDE_S3_STORAGE_ID: ${NNI_STORAGE_ID:?set unique storage identity}
+      CDE_S3_ACCESS_KEY_ID: ${NNI_BACKUP_ACCESS_KEY:?set backup key}
+      CDE_S3_SECRET_ACCESS_KEY: ${NNI_BACKUP_SECRET_KEY:?set backup secret}
     entrypoint: ["sh", "/ops/backup.sh"]
     command: ["daily"]
     healthcheck:
@@ -69,10 +131,14 @@ services:
       retries: 3
     volumes:
       - ./tools/nni/backup.sh:/ops/backup.sh:ro
-      - files:/data:ro
       - backups:/backups
+
+networks:
+  objects:
+    internal: true
 
 volumes:
   pg:
   files:
   backups:
+  objects:

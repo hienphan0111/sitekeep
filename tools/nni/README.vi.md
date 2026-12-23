@@ -7,7 +7,7 @@ Chạy lệnh từ thư mục gốc của nhánh `vi-iso19650`. Dùng Docker Des
 1. Tạo một dự án riêng kiểu **Docker Compose**. Dùng nguồn Git `https://github.com/hienphan0111/sitekeep.git`, nhánh `vi-iso19650`, đường dẫn `./docker-compose.dokploy.yml`. Giữ nguyên thư mục gốc của kho để dựng ứng dụng và gắn tệp `tools/nni/backup.sh`. Kiểm tra tài nguyên VPS trước khi dựng.
 2. Đặt `CDE_PUBLIC_URL` là địa chỉ HTTPS gốc của hệ thống, ví dụ `https://cde.nnibim.com`. Compose dùng cùng địa chỉ cho `CDE_WEB_URL` trong [thông báo email](SMTP.vi.md). Với bản cài mới, đặt thêm `POSTGRES_PASSWORD` (hex), `CDE_SECRET_KEY` (64 ký tự hex), `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong Environment của dịch vụ Compose. Lưu bản bảo mật riêng của khóa. Khi chuyển dữ liệu cũ, giữ khóa gốc và phục hồi vào đích trống trước khi khởi động ứng dụng. Không ghi bí mật vào Git.
 3. Dùng [Domains của Dokploy](https://docs.dokploy.com/docs/core/docker-compose/domains) để chuyển tiếp HTTPS tới `app` cổng nội bộ `8080`. Kiểm tra Preview Compose và mạng riêng của dự án. Không mở trực tiếp cổng ứng dụng hoặc PostgreSQL trên VPS. Kiểm tra IP của proxy trước khi đặt `CDE_TRUST_PROXY` theo [hướng dẫn reverse proxy](../../docs/onprem/reverse-proxy.md).
-4. Sau khi triển khai, [kiểm thử NNI-CDE](online.vi.md), kiểm tra `/api/v1/health`, đăng nhập, đổi mật khẩu khởi tạo rồi thử tải lên và tải lại một tệp. Khi cập nhật, giữ nguyên tên dự án và các volume `pg`, `files`, `backups`.
+4. Trước khi triển khai, đặt các biến [RustFS riêng của NNI-CDE](RustFS.vi.md). Khi cập nhật, giữ nguyên tên dự án và các volume `pg`, `files`, `objects`, `backups`. Sau khi triển khai, [kiểm thử NNI-CDE](online.vi.md), kiểm tra `/api/v1/health`, đăng nhập, đổi mật khẩu khởi tạo rồi thử tải lên và tải lại một tệp.
 5. Dịch vụ `backup` tạo một bản đầy đủ khi khởi động và sau mỗi 24 giờ. Volume `backups` nằm trên cùng VPS và chưa tự xóa bản cũ. Thiết lập thời hạn lưu, giám sát dung lượng, chuyển bản sao ra ngoài VPS và thử khôi phục trước khi đưa hồ sơ thật vào sử dụng.
 
 ## Bản sao ngoài VPS
@@ -29,7 +29,7 @@ node tools/nni/pull-backup.mjs
 
 Nếu dùng SSH Agent, bỏ biến `NNI_SSH_KEY`. Kiểm tra tài khoản SSH có thể chạy `docker exec` với đúng container và các lệnh đọc cần thiết. Tệp được chuyển qua SSH, giữ nguyên dạng gốc trên máy đích. Bảo vệ ổ đĩa và quyền đọc thư mục. Chỉ sau khi đối chiếu đủ cả hai mã SHA-256, công cụ mới công bố thư mục theo giờ UTC. Nếu đã có bản cùng mã, công cụ kiểm tra lại bản đó và từ chối ghi đè khi khác nội dung. Không tự xóa bản cũ. Lệnh chạy một lần, cần cấu hình lịch trên máy nhận nếu muốn chạy hằng ngày.
 
-Trước khi triển khai, chạy `node tools/nni/verify-dokploy.mjs` với ảnh Community cục bộ. Công cụ dùng dự án Docker tạm để thử đường dẫn HTTPS, sao lưu, sao chép, lỗi hỏng tệp và quá hạn. Nếu ứng dụng không qua kiểm tra sau khi cập nhật, triển khai lại mã nguồn bản đã hoạt động gần nhất trên cùng dự án, giữ nguyên các volume và khóa. Bản cập nhật liên kết và kiểm tra sao lưu này không đổi lược đồ dữ liệu.
+Trước khi triển khai, chạy [kiểm thử RustFS và Docker](RustFS.vi.md#kiểm-thử-cục-bộ). Công cụ dùng dự án Docker tạm để thử chuyển kho, đường dẫn HTTPS, sao lưu, sao chép, lỗi hỏng tệp và quá hạn. Khi đã có dữ liệu mới trong RustFS, cần khôi phục đồng bộ với cơ sở dữ liệu trước khi quay về ổ đĩa cục bộ.
 
 ## Kiểm thử với dữ liệu giả
 
