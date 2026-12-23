@@ -38,7 +38,7 @@ export async function providerStatus(provider: Cli, allowed: boolean) {
 }
 
 export async function consultCli(db: Db, req: FastifyRequest, access: ProjectAccess, provider: Cli,
-  question: string, hits: (Pick<SearchHitDto, "id" | "currentVersion" | "folderId" | "snippet"> & { securityClass?: string | null })[], confirmation?: string, options?: Context) {
+  question: string, hits: (Pick<SearchHitDto, "id" | "currentVersion" | "folderId" | "snippet"> & { securityClass?: string | null })[], confirmation?: string, options?: Context, requireAll=false) {
   if (!await personalCli(db, req, access) || connectionDisabled(connection(provider))) return { state: "blocked" };
   const projectId = access.project.id;
   const tree = await FolderTree.load(db, projectId);
@@ -51,7 +51,7 @@ export async function consultCli(db: Db, req: FastifyRequest, access: ProjectAcc
       tree.fileClass({ folderId, securityClass: hit.securityClass ?? null }).restrictOutbound) return [];
     return [{ ref: i + 1, snippet: mask.redact(snippet) }];
   });
-  if (!evidence.length) return { state: "noEvidence" };
+  if (!evidence.length || (requireAll && evidence.length!==hits.length)) return { state: "noEvidence" };
   // Recompute against current access, contents and redactions on every request.
   const sign = (time: number) => time + "." + createHmac("sha256", previewKey)
     .update(JSON.stringify([time, projectId, access.user.token?.id, provider, question, prompt, evidence, context, hits.map(h=>[h.id,h.currentVersion])])).digest("hex");

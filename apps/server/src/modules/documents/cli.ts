@@ -138,7 +138,7 @@ export async function cliAnswer(cli: Cli, question: string, evidence: Evidence[]
       }
       const prompt = context ? compose(context.task,question,evidence,context.previous) : buildPrompt(question,evidence);
       const text = await run(bin, cwd, cliArgs(cli), prompt);
-      const answer = context ? synthesis(text,evidence) : parseAnswer(text,evidence);
+      const answer = context ? synthesis(text,evidence,context.task) : parseAnswer(text,evidence);
       if (answer === undefined) throw new Error("cli_response");
       return answer;
     });

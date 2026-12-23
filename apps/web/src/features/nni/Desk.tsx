@@ -7,6 +7,8 @@ import { useAuth } from "../../app/context/auth";
 import { get, post } from "../../shared/api/client";
 import { kinds, matches, states, summarize } from "./register";
 import { RegisterExport } from "./ReportActions";
+import {AssistantSources} from "./AssistantSources";
+import {copyWithCitations,sourcePins,type AssistantSource} from "./assistant-context";
 import "./desk.css";
 
 type CliStatus = "ready" | "missing" | "login" | "blocked";
@@ -14,14 +16,14 @@ type Providers = { ollama: boolean; codex: CliStatus; claude: CliStatus };
 const choices = ["keyword", "ollama", "codex", "claude"] as const;
 type Provider = typeof choices[number];
 
-const modes=["quote","summary","rfi","minutes","report","requirements","drawing"] as const;
+const modes=["quote","summary","compare","technical","rfi","minutes","report","requirements","drawing"] as const;
 type Mode=typeof modes[number];
 type Turn={question:string;answer:string;sources:Answer["sources"]};
 type Answer = {
   answer: string | null;
   truncated: boolean;
-  sources: {id: string; name: string; folder: string; version: number; page?: number; snippet?: string}[];
-  state?: "preview" | "answered" | "failed" | "noMatch" | "blocked" | "noEvidence";
+  sources: AssistantSource[];
+  state?: "preview" | "answered" | "failed" | "noMatch" | "blocked" | "noEvidence" | "needPair" | "selectionChanged" | "missingText" | "localDisabled" | "localFailed";
   preview?: {previous?:string[]; question: string; evidence: {ref: number; snippet: string}[]};
   confirmation?: string;
 };
@@ -44,13 +46,15 @@ function Assistant({ pid }: { pid: string }) {
   const [mode,setMode]=useState<Mode>("quote");
   const [keywords,setKeywords]=useState("");
   const [turns,setTurns]=useState<Turn[]>([]);
+  const [selected,pin]=useState<AssistantSource[]>([]);
   const [copied,setCopied]=useState(false);
   const [result, setResult] = useState<Answer>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const provider = choice ?? (providers.data?.ollama ? "ollama" : "keyword");
   const cloud = provider === "codex" || provider === "claude";
-  const drafting=cloud && mode!=="quote";
+  const drafting=provider!=="keyword" && mode!=="quote";
+  const needPair=drafting&&mode==="compare"&&selected.length<2;
   const status = cloud ? providers.data?.[provider] : undefined;
   const unavailable = cloud ? status !== "ready" : provider === "ollama" && !providers.data?.ollama;
   const name = t(provider);
@@ -62,6 +66,7 @@ function Assistant({ pid }: { pid: string }) {
   function reset() {
     clear();
     setQuestion("");
+    pin([]);
     setKeywords("");
     setTurns([]);
   }
@@ -74,19 +79,19 @@ function Assistant({ pid }: { pid: string }) {
     try { localStorage.setItem(storageKey, value); } catch { /* private browsing */ }
   }
   async function search(confirmation?: string) {
-    if (busy || unavailable || question.trim().length < 2) return;
+    if (busy || unavailable || needPair || question.trim().length < 2) return;
     setBusy(true);
     setChoice(provider);
     clear();
     try {
-      setResult(await post<Answer>(url, {question,provider,confirmation,
+      setResult(await post<Answer>(url, {question,provider,confirmation,selected:sourcePins(selected),
         ...(drafting ? {task:mode,keywords,previous:turns.map(turn=>turn.question)} : {})}));
     } catch (e) {
       setError((e as Error).message);
     } finally { setBusy(false); }
   }
   return <section className="nni-lookup">
-    {cloud && <div className="nni-modes row wrap">
+    {provider!=="keyword" && <div className="nni-modes row wrap">
       <label htmlFor="nni-mode">{t("mode")}</label>
       <select id="nni-mode" disabled={busy} value={mode} onChange={e=>{
         setMode(e.target.value as Mode); clear(); setTurns([]);
@@ -95,6 +100,15 @@ function Assistant({ pid }: { pid: string }) {
         value={keywords} onChange={e=>{setKeywords(e.target.value);clear();}} />}
       {drafting && (turns.length>0 || result) && <button disabled={busy} onClick={reset}>{t("reset")}</button>}
     </div>}
+    <AssistantSources url={url} selected={selected} disabled={busy} change={sources=>{
+      pin(sources);clear();setTurns([]);
+    }}/>
+    {needPair&&<p className="small muted">{t("needPair")}</p>}
+    <details className="nni-terms">
+      <summary>{t("bimGlossary")}</summary>
+      <dl>{(["termCDE","termEIR","termBEP","termRFI","termWIP","termMIDP","termTIDP"] as const).map(term=>
+        <div key={term}><dt>{term==="termRFI"?t("rfiShort"):term.slice(4)}</dt><dd>{t(term)}</dd></div>)}</dl>
+    </details>
     {drafting && mode==="drawing" && <p className="small muted">{t("textOnly")}</p>}
     {turns.map((turn,i)=><details className="nni-history" key={i}>
       <summary>{turn.question}</summary><p>{turn.answer}</p>
@@ -108,8 +122,8 @@ function Assistant({ pid }: { pid: string }) {
       </select>
       <input type="search" autoFocus={!!suggested} id="nni-question" value={question} disabled={busy} minLength={2} maxLength={160}
         placeholder={t("prompt")} onChange={e => { setQuestion(e.target.value); clear(); }} />
-      <button className="primary" disabled={busy || unavailable || question.trim().length < 2}>
-        {busy ? t("waiting") : t(cloud ? "previewButton" : "askButton")}
+      <button className="primary" data-testid="nni-submit" disabled={busy || unavailable || needPair || question.trim().length < 2}>
+        {busy ? t("waiting") : t(cloud ? "previewButton" : drafting ? "draftLocal" : "askButton")}
       </button>
     </form>
     <div aria-live="polite" aria-busy={busy}>
@@ -123,13 +137,13 @@ function Assistant({ pid }: { pid: string }) {
         <p>{result.preview.question}</p>
         {result.preview.evidence.map(e => <p className="small" key={e.ref}>[{e.ref}] {e.snippet}</p>)}
         <div className="row wrap">
-          <button className="primary" onClick={() => void search(result.confirmation)}>{t("confirmCli", {provider: name})}</button>
+          <button className="primary" data-testid="nni-confirm" onClick={() => void search(result.confirmation)}>{t("confirmCli", {provider: name})}</button>
           <button onClick={clear}>{t("cancelCli")}</button>
         </div>
       </div>}
       {result?.state === "failed" && <p className="error">{t("cliFailed")}</p>}
-      {(result?.state === "blocked" || result?.state === "noEvidence" || result?.state === "noMatch") &&
-        <p className="small">{t(result.state)}</p>}
+      {result?.state && result.state!=="preview" && result.state!=="answered" && result.state!=="failed" &&
+        <p className="small" role="status">{t(result.state)}</p>}
       {result?.answer && <><p className="muted small">{t(drafting?"draft":"answer", {provider: name})}</p>
         <p className="nni-answer">{result.answer}</p>
         {drafting && <div className="row wrap">
@@ -138,15 +152,17 @@ function Assistant({ pid }: { pid: string }) {
             if (!keywords.trim()) setKeywords(question.slice(0,120));
             setQuestion(""); clear(); document.getElementById("nni-question")?.focus();
           }}>{t("follow")}</button>
-          <button onClick={async()=>{try {await navigator.clipboard.writeText(result.answer!);setCopied(true);}
+          <button onClick={async()=>{try {await navigator.clipboard.writeText(copyWithCitations(result.answer!,result.sources,t("sources"),t("page")));setCopied(true);}
             catch {setError(t("copyFailed"));}}}>{t(copied?"copied":"copyDraft")}</button>
         </div>}</>}
-      {result && <p className="small">{t(result.sources.length ? "sources" : "empty")}</p>}
+      {result&&(!result.state||!!result.sources.length)&&<p className="small">{t(result.sources.length ? (selected.length?"selectedExcerpts":"sources") : "empty")}</p>}
+      <div className={selected.length>1?"nni-source-grid":undefined}>
       {result?.sources.map((s, i) => <div key={s.id+"-"+i} className="nni-source">
         <Link to={`/projects/${pid}/files?file=${s.id}`}>[{i + 1}] {s.name} · V{s.version}</Link>
         <div className="muted small">{s.folder} {s.page && <> · {t("page")} {s.page}</>}</div>
         {s.snippet && <div>{s.snippet}</div>}
       </div>)}
+      </div>
       {result?.truncated && <p className="small">{t("limited")}</p>}
     </div>
   </section>;

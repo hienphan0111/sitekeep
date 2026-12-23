@@ -403,6 +403,50 @@ describe.each(acceptanceTemplates)("ISO19650-1 12 / -2 5.1.7 acceptance: %s", (t
   });
 
   if (templateId.startsWith("iso19650-vi")) {
+    it("checks both selected current versions and suppresses inaccessible or restricted comparisons",async()=>{
+      const url=P()+"/document-assistant";
+      const shared=(await latest(doc1Shared)).version;
+      const wip=(await latest(doc1)).version;
+      const selected=[{id:doc1Shared,version:shared.version},{id:doc1,version:wip.version}];
+      const input={question:"Đối chiếu cao độ",keywords:"Beam",task:"compare",provider:"codex",selected};
+      const send=vi.spyOn(cli,"cliAnswer").mockResolvedValue("Check [1] [2]");
+      vi.stubEnv("HOST","127.0.0.1");
+      vi.stubEnv("NNI_CLI_EMAIL","admin@7d.test");
+      await handle.db.insert(versionTexts).values([
+        {versionId:shared.id,projectId:pid,source:"pdf",content:"Beam height 3850 mm"},
+        {versionId:wip.id,projectId:pid,source:"pdf",content:"Beam height 3500 mm"},
+      ]).onConflictDoNothing();
+      try{
+        expect((await contractor.post(url,input)).body).toMatchObject({sources:[],state:"selectionChanged"});
+        expect((await designer.post(url,{...input,selected:[selected[0]]})).body.state).toBe("needPair");
+        expect((await designer.post(url,{...input,selected:[selected[0],selected[0]]})).status).toBe(400);
+        expect((await designer.post(url,{...input,selected:[selected[0],{id:doc1,version:100}]})).body.state).toBe("selectionChanged");
+        const preview=await admin.post(url,input);
+        expect(preview.status,JSON.stringify(preview.body)).toBe(200);
+        expect(preview.body.sources.map((s:{id:string})=>s.id)).toEqual([doc1Shared,doc1]);
+        expect(preview.body.state,JSON.stringify(preview.body)).toBe("preview");
+        const confirmed={...input,confirmation:preview.body.confirmation};
+        expect((await admin.post(url,{...confirmed,selected:[...selected].reverse()})).body.state).toBe("preview");
+        const local=vi.fn(async()=>Response.json({message:{content:JSON.stringify({
+          points:[{text:"Different heights",refs:[1,2]}]
+        })}}));
+        vi.stubGlobal("fetch",local);
+        vi.stubEnv("NNI_OLLAMA_MODEL","fixture");
+        const localInput={...input,provider:"ollama"};
+        expect((await admin.post(url,localInput)).body.answer).toContain("[1] [2]");
+        expect((await contractor.post(url,localInput)).body).toMatchObject({state:"selectionChanged",sources:[]});
+        expect(local).toHaveBeenCalledTimes(1);
+        await handle.db.update(files).set({securityClass:"sensitive"}).where(eq(files.id,doc1));
+        expect((await admin.post(url,confirmed)).body.state).toBe("noEvidence");
+        expect(send).not.toHaveBeenCalled();
+      }finally{
+        vi.restoreAllMocks();
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
+        await handle.db.update(files).set({securityClass:null}).where(eq(files.id,doc1));
+      }
+    });
+
     it("routes four NNI dossier types and resolves an RFI on the shared version", async () => {
       const templates = (await admin.get(`${P()}/workflow-templates?kind=review`)).body;
       const select = (code: string) => templates.find((t: { name: string }) => t.name.startsWith(`[${code}]`));

@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, not, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { getAiMode, getProjectAiPolicy } from "../../ai/settings.js";
-import { tasks, searchClauses } from "./synthesis.js";
+import { tasks, searchClauses, localDraft } from "./synthesis.js";
 import { consultCli, personalCli, providerStatus } from "./cli-access.js";
-import { localAnswer, questionTerms } from "./assistant.js";
+import { localAnswer, questionTerms, assistantSelection, type AssistantPin } from "./assistant.js";
 import type { FastifyInstance } from "fastify";
 import {
   can,
@@ -127,7 +127,8 @@ export async function searchRoutes(api: FastifyInstance, { db, jobs }: AppDeps) 
 
   api.post<{ Params: { pid: string } }>("/projects/:pid/document-assistant", async (req, reply) => {
     const access = await projectAccess(db, req.params.pid, req.user!);
-    const { question, provider, confirmation, task, keywords, previous } = z.object({
+    const { question, provider, confirmation, task, keywords, previous, selected } = z.object({
+      selected: assistantSelection.optional(),
       task: z.enum(tasks).optional(),
       keywords: z.string().trim().max(120).optional(),
       previous: z.array(z.string().trim().min(2).max(160)).max(2).default([]),
@@ -135,25 +136,33 @@ export async function searchRoutes(api: FastifyInstance, { db, jobs }: AppDeps) 
       provider: z.enum(["keyword", "ollama", "codex", "claude"]).optional(),
       confirmation: z.string().max(96).optional(),
     }).parse(req.body);
-    const context = task && (provider==="codex" || provider==="claude") ? { task, previous } : undefined;
-    const clauses = context ? searchClauses(keywords || question) : [questionTerms(question)].filter(Boolean);
+    const context = task && (provider==="codex" || provider==="claude" || provider==="ollama") ? {task,previous} : undefined;
     reply.header("Cache-Control", "private, no-store");
-    if (!clauses.length) return { answer: null, sources: [], truncated: false };
-    // Interleave hits so a broad first query cannot crowd out BEP/EIR excerpts.
-    const groups = await Promise.all(clauses.map(q=>runDocSearch(db, access, {q, limit:6, content:true})));
-    const ranked = Array.from({length:6},(_,i)=>groups.flatMap(g=>g.results[i] ? [g.results[i]!] : [])).flat();
-    const unique = ranked.filter((h,i)=>ranked.findIndex(x=>x.id===h.id && x.snippet===h.snippet)===i);
-    const hits = {results:unique.slice(0,6),truncated:unique.length>6 || groups.some(g=>g.truncated)};
+    const none={answer:null,sources:[],truncated:false};
+    if(task==="compare"&&(!selected||selected.length<2))return {...none,state:"needPair"};
+    const clauses=context||provider==="keyword"?searchClauses(keywords||question):[questionTerms(question)].filter(Boolean);
+    if(!clauses.length&&!selected)return none;
+    const hits=selected?{results:await selectedExcerpts(db,access,selected,keywords||question),truncated:false}
+      :await assistantMatches(db,access,clauses);
+    if(selected&&hits.results.length!==selected.length)return {...none,state:"selectionChanged"};
     const sources = hits.results.map(hit => ({
       id: hit.id, name: hit.name, version: hit.currentVersion, folder: hit.folderPath, page: hit.page, snippet: hit.snippet,
     }));
     const result = { answer: null, sources, truncated: hits.truncated };
     if (provider === "keyword") return result;
+    if(selected&&sources.some(s=>!s.snippet?.trim()))return {...result,state:"missingText"};
     if (provider === "codex" || provider === "claude") {
-      return { ...result, ...await consultCli(db, req, access, provider, question, hits.results, confirmation, context) };
+      return { ...result, ...await consultCli(db, req, access, provider, question, hits.results, confirmation, context, !!selected) };
     }
     const model = process.env.NNI_OLLAMA_MODEL?.trim();
     const enabled = model && sources.length && await getAiMode(db) !== "off" && (await getProjectAiPolicy(db, access.project.id)).enabled;
+    if(context&&provider==="ollama"){
+      const evidence=sources.flatMap((s,i)=>s.snippet?.trim()?[{ref:i+1,snippet:s.snippet}]:[]);
+      if(!evidence.length)return {...result,state:"missingText"};
+      if(!model||!enabled)return {...result,state:"localDisabled"};
+      const answer=await localDraft(model,question,evidence,context);
+      return {...result,answer:answer??null,state:answer===undefined?"localFailed":answer?"answered":"noMatch"};
+    }
     const answer = enabled ? await localAnswer(model, question, sources) : null;
     return { answer, sources, truncated: hits.truncated };
   });
@@ -191,6 +200,42 @@ export async function searchRoutes(api: FastifyInstance, { db, jobs }: AppDeps) 
     await audit(db, { projectId: a.project.id, userId: a.user.id, action: "search.ocr_backfill", targetType: "project", targetId: a.project.id });
     return pdfOcrSummary(db, a.project.id);
   });
+}
+
+// A selected file is a constraint, not a grant. Apply the same folder/WIP/security
+// predicates as search before reading indexed text, including on CLI confirmation.
+async function selectedExcerpts(db:Db,a:ProjectAccess,pins:AssistantPin[],keywords:string){
+  const tree=await loadTree(db,a.project.id,false);
+  const prepared=await prepareSearch(db,a,{},{
+    tree,node:null,sets:null,trash:false,defs:()=>attributeTypes(db,a.project.id),
+  });
+  if(!prepared)return [];
+  const terms=searchClauses(keywords).flatMap(q=>searchTerms(parseSearchQuery(q))).slice(0,8);
+  const pieces=terms.flatMap(t=>termPieces(t).slice(0,1)).filter(Boolean);
+  const pos=pieces.length
+    ?sql`regexp_instr(${versionTexts.content},${pieces.map(p=>likeBodyRegex(likeEscape(p))).join("|")},1,1,0,'i')`
+    :sql`1`;
+  const rows=await db.select({
+    id:files.id,name:files.name,currentVersion:files.currentVersion,folderId:files.folderId,securityClass:files.securityClass,
+    sample:sql<string|null>`substr(${versionTexts.content},greatest(1,${pos}-360),1200)`,
+  }).from(files)
+    .innerJoin(fileVersions,and(eq(fileVersions.fileId,files.id),eq(fileVersions.version,files.currentVersion)))
+    .leftJoin(versionTexts,eq(versionTexts.versionId,fileVersions.id))
+    .where(and(prepared.condition,inArray(files.id,pins.map(p=>p.id))));
+  return pins.flatMap(pin=>{
+    const found=rows.find(r=>r.id===pin.id&&r.currentVersion===pin.version);
+    if(!found)return [];
+    const {sample,...hit}=found;
+    return [{...hit,folderPath:folderDisplayPath(tree,hit.folderId),snippet:cleanExcerpt(sample??""),page:undefined}];
+  });
+}
+
+async function assistantMatches(db:Db,access:ProjectAccess,clauses:string[]){
+  // Interleave hits so a broad first query cannot crowd out BEP/EIR excerpts.
+  const groups=await Promise.all(clauses.map(q=>runDocSearch(db,access,{q,limit:6,content:true})));
+  const ranked=Array.from({length:6},(_,i)=>groups.flatMap(g=>g.results[i]?[g.results[i]!]:[])).flat();
+  const unique=ranked.filter((h,i)=>ranked.findIndex(x=>x.id===h.id&&x.snippet===h.snippet)===i);
+  return {results:unique.slice(0,6),truncated:unique.length>6||groups.some(g=>g.truncated)};
 }
 
 /** Midnight of a calendar day (YYYY-MM-DD) in the reporting time zone, as an instant. */

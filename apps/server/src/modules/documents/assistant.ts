@@ -1,5 +1,13 @@
 import { isCloudModel } from "../../ai/hosts.js";
 
+import { z } from "zod";
+
+// The server always reloads current project data. Client-supplied text is never evidence.
+export const assistantSelection=z.array(z.object({
+  id:z.string().uuid().toLowerCase(),version:z.number().int().positive()
+}).strict()).min(1).max(6).refine(rows=>new Set(rows.map(r=>r.id)).size===rows.length);
+export type AssistantPin=z.infer<typeof assistantSelection>[number];
+
 export interface Source {
   id: string;
   name: string;

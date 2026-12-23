@@ -38,3 +38,16 @@
 .nni-history { padding:10px; font-size:13px; border:1px solid var(--border); border-radius:6px; }
 .nni-history summary { cursor:pointer; }
 .nni-history p,.nni-answer { white-space:pre-wrap; line-height:1.55; }
+
+.nni-pins,.nni-terms { margin:10px 0; }
+.nni-pins summary,.nni-terms summary { cursor:pointer; font-size:13px; font-weight:600; }
+.nni-pin,.nni-terms dl > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; margin:8px 0; }
+.nni-terms dl > div { grid-template-columns:60px minmax(0,1fr); }
+.nni-terms dd { margin:0; }
+.nni-pin small { display:block; }
+.nni-pin b { font-weight:550; }
+.nni-pinned { background:var(--primary-soft); padding:5px 12px; border-radius:var(--radius-sm); }
+.nni-source-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); }
+.nni-source-grid .nni-source { padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); }
+.nni-source-grid .nni-source .muted { margin:5px 0; }
+.nni-lookup button { white-space:normal; height:auto; min-height:34px; }
