@@ -31,6 +31,7 @@ interface Received {
 }
 function fakeSmtp(opts: { user?: string; pass?: string } = {}) {
   const received: Received[] = [];
+  const attempts = { starttls: 0, auth: 0 };
   const server = net.createServer((sock) => {
     let cur: Received = { from: "", to: [], data: "", auth: null };
     let mode: "cmd" | "data" | "login-user" | "login-pass" = "cmd";
@@ -38,6 +39,7 @@ function fakeSmtp(opts: { user?: string; pass?: string } = {}) {
     let loginUser = "";
     const send = (s: string) => sock.write(s + "\r\n");
     const checkAuth = (user: string, pass: string) => {
+      attempts.auth++;
       if (opts.user !== undefined && (user !== opts.user || pass !== opts.pass)) return send("535 5.7.8 Authentication credentials invalid");
       cur.auth = { user, pass };
       send("235 2.7.0 Authentication successful");
@@ -70,6 +72,9 @@ function fakeSmtp(opts: { user?: string; pass?: string } = {}) {
           checkAuth(loginUser, Buffer.from(line, "base64").toString());
         } else if (/^EHLO|^HELO/i.test(line)) {
           sock.write("250-fake\r\n250-AUTH PLAIN LOGIN\r\n250 8BITMIME\r\n");
+        } else if (/^STARTTLS/i.test(line)) {
+          attempts.starttls++;
+          send("454 4.7.0 TLS unavailable");
         } else if (/^AUTH PLAIN/i.test(line)) {
           const [, user, pass] = Buffer.from(line.split(" ")[2] ?? "", "base64").toString().split("\0");
           checkAuth(user ?? "", pass ?? "");
@@ -93,11 +98,12 @@ function fakeSmtp(opts: { user?: string; pass?: string } = {}) {
     });
     sock.on("error", () => undefined);
   });
-  return new Promise<{ port: number; received: Received[]; close: () => Promise<void> }>((resolve) =>
+  return new Promise<{ port: number; received: Received[]; attempts: typeof attempts; close: () => Promise<void> }>((resolve) =>
     server.listen(0, "127.0.0.1", () =>
       resolve({
         port: (server.address() as net.AddressInfo).port,
         received,
+        attempts,
         close: () => new Promise((r) => server.close(() => r())),
       }),
     ),
@@ -422,6 +428,54 @@ describe("test e-mail", () => {
     const statuses: number[] = [];
     for (let i = 0; i < 4; i++) statuses.push((await call(c, "POST", "/admin/smtp/test", { to: "a@example.com" })).status);
     expect(statuses.slice(-1)).toEqual([429]);
+  });
+});
+
+describe("NNI-CDE SMTP commissioning", () => {
+  let c: Ctx;
+  let smtp: Awaited<ReturnType<typeof fakeSmtp>>;
+  beforeAll(async () => {
+    c = await start();
+    smtp = await fakeSmtp({ user: "mailer", pass: SMTP_PW });
+  });
+  afterAll(async () => {
+    await smtp.close();
+    await stop(c);
+  });
+
+  it("refuses to authenticate when the relay cannot negotiate required STARTTLS", async () => {
+    const result = await call(c, "POST", "/admin/smtp/test", {
+      to: "operator@example.test",
+      config: form(smtp.port, { security: "starttls" }),
+    });
+    expect(result.body).toMatchObject({ ok: false });
+    expect(result.body.error).toMatch(/454|TLS/i);
+    expect(result.body.error).not.toContain(SMTP_PW);
+    expect(smtp.attempts).toEqual({ starttls: 1, auth: 0 });
+    expect(smtp.received).toHaveLength(0);
+    expect(c.holder.current()).toBeNull();
+  });
+
+  it("keeps a successful preview inactive, then uses the saved relay and HTTPS review link after reload", async () => {
+    const config = form(smtp.port, { fromName: "NNI-CDE", fromAddress: "cde@example.test" });
+    const preview = await call(c, "POST", "/admin/smtp/test", { to: "operator@example.test", config });
+    expect(preview.body).toMatchObject({ ok: true, error: null });
+    expect(smtp.received).toHaveLength(1);
+    expect(smtp.received[0]).toMatchObject({ from: "cde@example.test", to: ["operator@example.test"] });
+    expect((await call(c, "GET", "/admin/smtp")).body).toMatchObject({ configured: false, source: "none" });
+
+    expect((await call(c, "PUT", "/admin/smtp", config)).status).toBe(200);
+    await c.holder.reload();
+    await c.handle.db.update(users).set({ prefs: { language: "vi" } }).where(eq(users.id, c.ids.member));
+    const link = "/projects/test/reviews/001";
+    dispatchNotificationMail([c.ids.member], { projectId: null, kind: "review.assigned", title: "Duyệt hồ sơ", link });
+    await settleNotificationMail();
+    expect(smtp.received).toHaveLength(2);
+    expect(smtp.received[1]).toMatchObject({ from: "cde@example.test", to: ["member@7d.test"] });
+    const message = smtp.received[1]!.data.replace(/=\r\n/g, "");
+    expect(message).toContain("NNI-CDE");
+    expect(message).toContain(`https://cde.example.test${link}`);
+    expect(message).not.toContain("localhost");
   });
 });
 

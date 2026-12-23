@@ -29,6 +29,8 @@ services:
       DATABASE_URL: postgres://cde:${POSTGRES_PASSWORD:?provide a random hex password}@nni-db:5432/cde
       CDE_SECRET_KEY: ${CDE_SECRET_KEY:?provide 64 hex characters}
       CDE_DEFAULT_LANGUAGE: vi
+      CDE_PUBLIC_URL: ${CDE_PUBLIC_URL:?provide the public HTTPS origin}
+      CDE_WEB_URL: ${CDE_PUBLIC_URL:?provide the public HTTPS origin}
       SECURE_COOKIES: "1"
       CDE_TRUST_PROXY: ${CDE_TRUST_PROXY:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?provide the initial admin email}
@@ -59,6 +61,12 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?provide a random hex password}
     entrypoint: ["sh", "/ops/backup.sh"]
     command: ["daily"]
+    healthcheck:
+      test: ["CMD", "sh", "/ops/backup.sh", "health"]
+      interval: 5m
+      timeout: 15s
+      start_period: 2m
+      retries: 3
     volumes:
       - ./tools/nni/backup.sh:/ops/backup.sh:ro
       - files:/data:ro

@@ -4,6 +4,18 @@ set -eu
 umask 077
 : "${PGDATABASE:?}" "${PGUSER:?}"
 root=/backups
+latest() {
+  newest=
+  for dir in "$root"/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z; do
+    test -d "$dir" && newest=$dir
+  done
+  test -n "$newest" || { echo "No completed snapshot." >&2; exit 2; }
+  for item in db.dump storage.tar SHA256SUMS; do
+    test -s "$newest/$item" || { echo "Missing or empty $item." >&2; exit 2; }
+  done
+  age=$(( $(date -u +%s) - $(stat -c %Y "$newest/SHA256SUMS") ))
+  test "$age" -ge -300 && test "$age" -le 108000 || { echo "Snapshot age invalid or over 30 hours." >&2; exit 2; }
+}
 snapshot() {
   test -d /data/storage || { echo "Storage is not mounted." >&2; exit 2; }
   id=$(date -u +%Y%m%dT%H%M%SZ)
@@ -18,6 +30,8 @@ snapshot() {
   echo "$id"
 }
 case "${1:-once}" in
+  health) latest; basename "$newest" ;;
+  verify) latest; cd "$newest"; sha256sum -c SHA256SUMS; pg_restore --list db.dump >/dev/null; basename "$newest" ;;
   once) snapshot ;;
   daily)
     until test -d /data/storage; do sleep 15; done

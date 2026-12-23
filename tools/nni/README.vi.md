@@ -5,10 +5,31 @@ Chạy lệnh từ thư mục gốc của nhánh `vi-iso19650`. Dùng Docker Des
 ## Triển khai trên VPS bằng Dokploy
 
 1. Tạo một dự án riêng kiểu **Docker Compose**. Dùng nguồn Git `https://github.com/hienphan0111/sitekeep.git`, nhánh `vi-iso19650`, đường dẫn `./docker-compose.dokploy.yml`. Giữ nguyên thư mục gốc của kho để dựng ứng dụng và gắn tệp `tools/nni/backup.sh`. Kiểm tra tài nguyên VPS trước khi dựng.
-2. Với bản cài mới, đặt `POSTGRES_PASSWORD` (hex), `CDE_SECRET_KEY` (64 ký tự hex), `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong Environment của dịch vụ Compose. Lưu bản bảo mật riêng của khóa. Khi chuyển dữ liệu cũ, giữ khóa gốc và phục hồi vào đích trống trước khi khởi động ứng dụng. Không ghi bí mật vào Git.
+2. Đặt `CDE_PUBLIC_URL` là địa chỉ HTTPS gốc của hệ thống, ví dụ `https://cde.nnibim.com`. Compose dùng cùng địa chỉ cho `CDE_WEB_URL` trong [thông báo email](SMTP.vi.md). Với bản cài mới, đặt thêm `POSTGRES_PASSWORD` (hex), `CDE_SECRET_KEY` (64 ký tự hex), `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong Environment của dịch vụ Compose. Lưu bản bảo mật riêng của khóa. Khi chuyển dữ liệu cũ, giữ khóa gốc và phục hồi vào đích trống trước khi khởi động ứng dụng. Không ghi bí mật vào Git.
 3. Dùng [Domains của Dokploy](https://docs.dokploy.com/docs/core/docker-compose/domains) để chuyển tiếp HTTPS tới `app` cổng nội bộ `8080`. Kiểm tra Preview Compose và mạng riêng của dự án. Không mở trực tiếp cổng ứng dụng hoặc PostgreSQL trên VPS. Kiểm tra IP của proxy trước khi đặt `CDE_TRUST_PROXY` theo [hướng dẫn reverse proxy](../../docs/onprem/reverse-proxy.md).
-4. Sau khi triển khai, kiểm tra `/api/v1/health`, đăng nhập, đổi mật khẩu khởi tạo rồi thử tải lên và tải lại một tệp. Khi cập nhật, giữ nguyên tên dự án và các volume `pg`, `files`, `backups`.
+4. Sau khi triển khai, [kiểm thử NNI-CDE](online.vi.md), kiểm tra `/api/v1/health`, đăng nhập, đổi mật khẩu khởi tạo rồi thử tải lên và tải lại một tệp. Khi cập nhật, giữ nguyên tên dự án và các volume `pg`, `files`, `backups`.
 5. Dịch vụ `backup` tạo một bản đầy đủ khi khởi động và sau mỗi 24 giờ. Volume `backups` nằm trên cùng VPS và chưa tự xóa bản cũ. Thiết lập thời hạn lưu, giám sát dung lượng, chuyển bản sao ra ngoài VPS và thử khôi phục trước khi đưa hồ sơ thật vào sử dụng.
+
+## Bản sao ngoài VPS
+
+Theo dõi dịch vụ `backup` trong Dokploy. Kiểm tra sức khỏe báo lỗi nếu bản hoàn thành mới nhất đã quá 30 giờ hoặc thiếu tệp. Lệnh `sh /ops/backup.sh verify` trong container sao lưu kiểm tra thêm SHA-256 và danh mục PostgreSQL. Cần diễn tập phục hồi riêng.
+
+Nếu có nơi lưu S3 ngoài VPS, dùng [Volume Backups của Dokploy](https://docs.dokploy.com/docs/core/volume-backups) cho volume `backups`, kiểm tra đúng nơi nhận và dung lượng trước khi bật lịch. Mỗi lần sao lưu cả volume có thể chép lại nhiều bản cũ.
+
+Để kéo bản mới nhất về máy có Node.js 22 và OpenSSH, dùng một thư mục riêng được bảo vệ ngoài kho mã nguồn. Dùng máy chủ SSH đã xác minh khóa máy chủ và tài khoản chỉ được phép đọc các bản sao cần thiết. Công cụ không tự chấp thuận khóa SSH lạ, không cần mở cổng cơ sở dữ liệu và không ghi lên VPS.
+
+```powershell
+$env:NNI_SSH_HOST = 'user@vps.example.org'
+$env:NNI_SSH_PORT = '22'
+$env:NNI_SSH_KEY = 'D:\NNI-private\backup.key'
+$env:NNI_BACKUP_CONTAINER = 'ten-container-backup-trong-dokploy'
+$env:NNI_BACKUP_DIR = 'D:\NNI-Backups'
+node tools/nni/pull-backup.mjs
+```
+
+Nếu dùng SSH Agent, bỏ biến `NNI_SSH_KEY`. Kiểm tra tài khoản SSH có thể chạy `docker exec` với đúng container và các lệnh đọc cần thiết. Tệp được chuyển qua SSH, giữ nguyên dạng gốc trên máy đích. Bảo vệ ổ đĩa và quyền đọc thư mục. Chỉ sau khi đối chiếu đủ cả hai mã SHA-256, công cụ mới công bố thư mục theo giờ UTC. Nếu đã có bản cùng mã, công cụ kiểm tra lại bản đó và từ chối ghi đè khi khác nội dung. Không tự xóa bản cũ. Lệnh chạy một lần, cần cấu hình lịch trên máy nhận nếu muốn chạy hằng ngày.
+
+Trước khi triển khai, chạy `node tools/nni/verify-dokploy.mjs` với ảnh Community cục bộ. Công cụ dùng dự án Docker tạm để thử đường dẫn HTTPS, sao lưu, sao chép, lỗi hỏng tệp và quá hạn. Nếu ứng dụng không qua kiểm tra sau khi cập nhật, triển khai lại mã nguồn bản đã hoạt động gần nhất trên cùng dự án, giữ nguyên các volume và khóa. Bản cập nhật liên kết và kiểm tra sao lưu này không đổi lược đồ dữ liệu.
 
 ## Kiểm thử với dữ liệu giả
 
