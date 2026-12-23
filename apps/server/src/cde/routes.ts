@@ -12,11 +12,13 @@ import { audit } from "../core/platform/audit.js";
 import { cdeSettingsInputSchema, loadCdeSettings, saveCdeSettings } from "./settings.js";
 import { documentCodeRoutes } from "./document-code-routes.js";
 import { transitionRoutes } from "./transition-routes.js";
+import { bimDocumentRoutes } from "./bim-documents.js";
 
 export async function cdeRoutes(api: FastifyInstance, deps: AppDeps) {
   const { db } = deps;
   await documentCodeRoutes(api, deps);
   await transitionRoutes(api, deps);
+  await bimDocumentRoutes(api, deps);
 
   api.get<{ Params: { pid: string } }>("/projects/:pid/cde/settings", async (req): Promise<CdeSettingsDto> => {
     const a = await projectAccess(db, req.params.pid, req.user!);

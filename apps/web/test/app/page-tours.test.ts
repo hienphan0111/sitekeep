@@ -42,7 +42,7 @@ describe("page tours (#207 P3)", () => {
 describe("page tours on every menu page (#289 T6)", () => {
   it("covers the core menu and the module pages", () => {
     const menu = [
-      "today", "works", "files", "sheets", "delivery-plan", "reviews", "forms", "photos", "viewer", "coordination", "issues",
+      "today", "works", "files", "bep", "sheets", "delivery-plan", "reviews", "forms", "photos", "viewer", "coordination", "issues",
       "param-changes", "schedule", "contracts", "quantities", "locations", "assets", "reports", "bridges", "spec",
       "deleted", "settings", "sistem-durumu", "forma-esitleme", "delegations", "notify-rules",
     ];

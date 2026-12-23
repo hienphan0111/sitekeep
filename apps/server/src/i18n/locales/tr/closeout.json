@@ -3,6 +3,7 @@
     "archive": "Kapanış arşivi"
   },
   "errors": {
+    "bimChanged": "Arşiv oluşturulurken onaylı BIM belgeleri değişti. Yeni bir proje kapanış arşivi oluşturun.",
     "projectClosed": "Bu proje kapanış arşivinden sonra kapatıldı (salt okunur): dosyalar görüntülenip indirilebilir, ancak yüklenemez ve değiştirilemez. Bir sistem yöneticisi projeyi yeniden açabilir.",
     "busy": "Bu projenin kapanış arşivi hazırlanıyor. Bitmesini bekleyin.",
     "nothingToArchive": "Arşivlenecek bir şey yok: Yayınlanan ya da Arşivlenen bir klasörde (dahil edildiyse Paylaşılan) dosya bulunmuyor.",
@@ -44,6 +45,7 @@
     }
   },
   "readme": {
+    "bimDocuments": "her maddenin kurallarıyla birlikte onaylı BIM belgeleri (Vietnamca metin ve JSON)",
     "title": "NNI-CDE kapanış arşivi",
     "project": "Proje: {{code}} {{name}}",
     "created": "Oluşturulma: {{at}} (UTC), {{user}}",

@@ -20,7 +20,8 @@ import { isUuid, projectAccess, requireProjectAdmin, userNames } from "../core/s
 import { msg, requestLanguage } from "../i18n/index.js";
 import { closeoutLimits } from "./config.js";
 import { estimate, planEntries } from "./collect.js";
-import { CLOSEOUT_JOB, checkRoom, closeProject, runCloseoutJob, sweepCloseoutArchives } from "./build.js";
+import { planBimArchive } from "./bim-archive.js";
+import { CLOSEOUT_JOB, assertBimCloseout, checkRoom, closeProject, runCloseoutJob, sweepCloseoutArchives } from "./build.js";
 
 type Row = typeof closeoutArchives.$inferSelect;
 
@@ -103,9 +104,12 @@ export async function closeoutRoutes(api: FastifyInstance, deps: AppDeps) {
       .from(closeoutArchives)
       .where(and(eq(closeoutArchives.projectId, a.project.id), inArray(closeoutArchives.status, ["queued", "running"])));
     if (busy) throw conflict(msg("closeout:errors.busy"));
+    await assertBimCloseout(db, a.project.id);
     const { entries } = await planEntries(db, a.project.id, options);
     if (!entries.length) throw badRequest(msg("closeout:errors.nothingToArchive"));
-    const refusal = await checkRoom(storage, limits, entries.reduce((n, e) => n + e.version.size, 0));
+    const { bytes } = await planBimArchive(db, a.project.id);
+    const bytesTotal = entries.reduce((n, e) => n + e.version.size, bytes);
+    const refusal = await checkRoom(storage, limits, bytesTotal);
     if (refusal) throw badRequest(refusal);
     const [row] = await db
       .insert(closeoutArchives)
@@ -114,7 +118,7 @@ export async function closeoutRoutes(api: FastifyInstance, deps: AppDeps) {
         requestedBy: a.user.id,
         options: { ...options, closeProject: options.closeProject && !a.project.closedAt },
         filesTotal: entries.length,
-        bytesTotal: entries.reduce((n, e) => n + e.version.size, 0),
+        bytesTotal,
       })
       .returning();
     const jobId = await jobs.enqueue(CLOSEOUT_JOB, { archiveId: row!.id, lang: requestLanguage(req) });

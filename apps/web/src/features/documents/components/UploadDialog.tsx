@@ -17,6 +17,7 @@ import { formatSize } from "../../../shared/api/api";
 import { documentsApi, type DocIntelSuggestResult, type UploadPreviewRow, type UploadResult } from "../api";
 import { dirOf } from "../upload-tree";
 import { DocumentCodeConflictNote } from "./DocumentCodeConflictNote";
+import { BimClauseLink } from "../../../shared/ui/BimClause";
 import { AttributeInput } from "../../../shared/ui/AttributeInput";
 import { ConfidenceBadge } from "./AntetPanel";
 import { Icon } from "../../../shared/ui/Icon";
@@ -49,6 +50,7 @@ const isPdf = (f: File) => /\.pdf$/i.test(f.name);
  */
 export function UploadDialog({
   projectId,
+  showBimClauses,
   folder,
   attributes = [],
   files,
@@ -57,6 +59,7 @@ export function UploadDialog({
   onDone,
 }: {
   projectId: string;
+  showBimClauses: boolean;
   folder: FolderDto;
   /** Attribute definitions that apply to the folder. */
   attributes?: EffectiveAttributeDto[];
@@ -456,7 +459,10 @@ export function UploadDialog({
                       ) : res.conflict ? (
                         <DocumentCodeConflictNote conflict={res.conflict} />
                       ) : (
-                        <span className="badge danger">{res.errors.join("; ")}</span>
+                        <>
+                          <span className="badge danger" style={{ whiteSpace: "normal" }}>{res.errors.join("; ")}</span>
+                          {showBimClauses && res.details?.bim && <div><BimClauseLink projectId={projectId} reference={res.details.bim} /></div>}
+                        </>
                       )
                     ) : !preview ? (
                       <span className="muted small">{t("upload.checking")}</span>

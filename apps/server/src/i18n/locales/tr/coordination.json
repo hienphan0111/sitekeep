@@ -1,4 +1,18 @@
 {
+  "bimRule": {
+    "reference": "{{kind}} v{{version}} · §{{section}} — {{reason}}",
+    "documentCode": "Klasörün adlandırma standardına uygun bir belge kodu gereklidir.",
+    "revision": "Revizyon kodu gereklidir.",
+    "suitability": "Uygunluk kodu gereklidir.",
+    "allowedExtensions": "Yalnız şu biçimlere izin verilir. {{value}}.",
+    "maxSizeMb": "Dosya {{value}} MiB sınırını aşıyor.",
+    "reviewOnly": "Belgeyi inceleme sürecinden geçirin.",
+    "independentApproval": "Yükleyen ve gönderen kişi kendi belgesini onaylayamaz.",
+    "ifcScore": "IFC kalite puanı en az %{{value}} olmalıdır.",
+    "linkedTasks": "Her 4D görevini en az bir IFC elemanına bağlayın.",
+    "pricedLines": "Kesinleştirmeden önce her satırın miktarı ve birim fiyatı sıfırdan büyük olmalıdır.",
+    "noOpenReviews": "Teslimden önce açık belge incelemelerini tamamlayın."
+  },
   "quotes": {
     "invalid": "En fazla 25 MB boyutunda tek bir PDF, XLS veya XLSX dosyası yükleyin.",
     "occupied": "Teklif klasörü kullanılamıyor. Yönetici klasörün adını, konumunu ve izinlerini denetlemelidir."

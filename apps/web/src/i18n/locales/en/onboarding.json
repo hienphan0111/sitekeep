@@ -138,6 +138,14 @@
       "create": "Add a new sheet set here; title blocks are read automatically.",
       "list": "Click a sheet to open it; switch between cards and list."
     },
+    "bep": {
+      "title": "BEP & BIM rules",
+      "body": "Read the project's BIM execution plan and information management documents.",
+      "library": "Select a document",
+      "choose": "Choose a document and check the active revision. Editors can start from a template.",
+      "review": "Draft and approval",
+      "apply": "Review each section and the rules linked to it. New rules take effect only after approval."
+    },
     "deliveryPlan": {
       "title": "Delivery Plan",
       "body": "The information delivery plan (MIDP/TIDP): which document is delivered by whom and when.",
@@ -408,6 +416,12 @@
         "tip1": "Title blocks are read automatically when you upload a set.",
         "tip2": "You can compare a sheet with its older revisions.",
         "tip3": "Download the sheet list as Excel."
+      },
+      "bep": {
+        "title": "BEP & BIM rules",
+        "body": "Read the project's BIM execution plan and information management documents.",
+        "tip1": "Choose a document and check the active revision. Editors can start from a template.",
+        "tip2": "Review each section and the rules linked to it. New rules take effect only after approval."
       },
       "delivery-plan": {
         "title": "Delivery Plan",

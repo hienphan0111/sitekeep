@@ -13,6 +13,7 @@ import type { Storage } from "../../core/platform/storage.js";
 import { cleanFileName } from "./files.js";
 import { folderName } from "./folders.js";
 import { standardForFolder } from "../../modules/documents/naming-routes.js";
+import { assertBimRestore } from "../../cde/bim-transitions.js";
 
 type FolderRow = typeof folders.$inferSelect;
 type FileRow = typeof files.$inferSelect;
@@ -113,7 +114,10 @@ export async function trashRoutes(api: FastifyInstance, { db, storage }: AppDeps
         msg("documents:errors.restoreFileExists", { folder: folderPath(tree, file.folderId), name }),
         { reason: "name_conflict", name },
       );
-    await db.update(files).set({ deletedAt: null, name }).where(eq(files.id, file.id));
+    await db.transaction(async (tx) => {
+      await tx.update(files).set({ deletedAt: null, name }).where(eq(files.id, file.id));
+      await assertBimRestore(tx, a.project.id, [file.id], name !== file.name);
+    });
     await audit(db, {
       projectId: a.project.id,
       userId: a.user.id,
@@ -152,6 +156,7 @@ export async function trashRoutes(api: FastifyInstance, { db, storage }: AppDeps
       await tx.update(folders).set({ deletedAt: null, name }).where(eq(folders.id, folder.id));
       const below = ids.filter((id) => id !== folder.id);
       if (below.length) await tx.update(folders).set({ deletedAt: null }).where(inArray(folders.id, below));
+      await assertBimRestore(tx, a.project.id, fileRows.map(f => f.id));
       return fileRows.length;
     });
     await audit(db, {

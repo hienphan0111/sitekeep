@@ -5,7 +5,9 @@
  */
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { can, splitExtension, validateAttributes, validateName, type AttributeDefinition } from "@sitekeep/shared";
-import type { FolderTree, ProjectAccess } from "../core/security/access.js";
+import { FolderTree, type ProjectAccess } from "../core/security/access.js";
+import { assertBimFile, loadBimPolicy } from "../cde/bim-policy.js";
+import { cdeStateOf } from "../cde/state.js";
 import { audit } from "../core/platform/audit.js";
 import type { Db } from "../db/index.js";
 import { fileVersions, files, users, wopiLocks } from "../db/schema.js";
@@ -109,6 +111,14 @@ export async function addVersion(
       fileId: existing?.id ?? null,
       containerId: existing?.containerId ?? null,
     });
+    // All publishers share this write, including Revit, WebDAV, OpenCDE and Office editors.
+    const policy = await loadBimPolicy(txDb, a.project.id);
+    if (policy.length) {
+      const input = { name, size: obj.size, documentCode: documentCode ?? existing?.documentCode, ...codes };
+      assertBimFile(policy, "upload", input);
+      const state = cdeStateOf(await FolderTree.load(txDb, a.project.id), folderId);
+      if (state && state !== "wip") assertBimFile(policy, state, input);
+    }
     if (existing) {
       if (!canEdit && existing.createdBy !== a.user.id)
         throw forbidden(msg("files:errors.noNewVersionPermission"));

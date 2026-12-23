@@ -88,6 +88,7 @@
     "ask": "Sor…",
     "showAdvanced": "Gelişmiş Ayarları Göster"
   },
+  "bimClause": "{{kind}} Maddesini Gör · Sürüm {{version}} (yeni sekme)",
   "projectNav": {
     "groups": {
       "work": "Çalışma",
@@ -100,6 +101,7 @@
       "works": "İşler",
       "files": "Dokümanlar",
       "sheets": "Paftalar",
+      "bep": "BEP ve BIM Kuralları",
       "deliveryPlan": "Teslim Planı",
       "reviews": "İncelemeler",
       "forms": "Formlar",

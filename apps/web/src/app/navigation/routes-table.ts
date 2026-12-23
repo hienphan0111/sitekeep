@@ -49,6 +49,7 @@ export function placeOf(rest: string, search = ""): NavPlace | null {
     case "compare":
     case "spec":
     case "sheets":
+    case "bep":
     case "delivery-plan":
       return { nav: "dokumanlar" };
     case "viewer":

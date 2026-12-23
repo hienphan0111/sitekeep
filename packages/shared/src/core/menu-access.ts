@@ -37,6 +37,7 @@ export interface ProjectMenuState {
  * Bugün, Dokümanlar (folder permissions), Konumlar (used by every picker) and the settings are not restricted.
  */
 export const MENU_ROUTE_PREFIXES: Readonly<Record<string, readonly string[]>> = {
+  bep: ["bep"],
   works: ["works", "work-types", "work-automation"],
   sheets: ["sheets", "sheet-sets", "sheet-settings"],
   "delivery-plan": ["delivery-plan"],

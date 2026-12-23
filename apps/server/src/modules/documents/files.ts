@@ -22,6 +22,8 @@ import { checkDocumentCode, checkMove, checkUpload } from "../../cde/guards.js";
 import { documentCodeWarning, registerNewFileCode } from "../../cde/document-code.js";
 import { clientInfo, recordTransition, recordView, type ClientInfo } from "../../cde/events.js";
 import { cdeStateOf } from "../../cde/state.js";
+import { assertBimMove } from "../../cde/bim-transitions.js";
+import { assertBimFile, loadBimPolicy } from "../../cde/bim-policy.js";
 import { warningDtos } from "../../cde/codes.js";
 import { cleanFileName, toFileDto, toVersionDto } from "./mapper.js";
 import { supersessionsOf, type VersionSupersessions } from "../../cde/supersessions.js";
@@ -71,6 +73,7 @@ export async function fileRoutes(api: FastifyInstance, deps: AppDeps) {
       versionId?: string;
       version?: number;
       conflict?: unknown;
+      details?: unknown;
       /** ISO-3: the document code is held by another document (enforcement off). */
       warning?: unknown;
       /** ISO-2: suitability / revision codes that do not fit the folder's state (enforcement off). */
@@ -166,11 +169,14 @@ export async function fileRoutes(api: FastifyInstance, deps: AppDeps) {
         await afterVersionAdded(db, jobs, a, r);
       } catch (err) {
         await storage.remove(s.obj.key);
-        const message = err instanceof HttpError ? (err.msg ? render(lang, err.msg) : err.message) : t("documents:errors.saveFailed");
+        const message = err instanceof HttpError ? err.messageIn(lang) : t("documents:errors.saveFailed");
         if (!(err instanceof HttpError)) req.log.error(err);
         // A document code held by another document: the client shows where it is (ISO-3).
         const codeConflict = err instanceof HttpError && (err.details as { kind?: string } | undefined)?.kind === "document_code";
-        results.push({ name: s.name, ok: false, errors: [message], ...(codeConflict ? { conflict: (err as HttpError).details } : {}) });
+        results.push({ name: s.name, ok: false, errors: [message],
+          ...(codeConflict ? { conflict: (err as HttpError).details } : {}),
+          ...(err instanceof HttpError && err.code === "bim_policy" ? { details: err.details } : {}),
+        });
       }
     }
     if (!results.length) throw badRequest(msg("documents:errors.noFile"));
@@ -490,31 +496,25 @@ export async function updateFile(deps: Pick<AppDeps, "db" | "jobs">, a: ProjectA
     if (body.securityClass !== undefined) requireClassChangeAllowed(tree, a, classBefore, classAfter);
     else if (tree.securityClass(classAfter).rank < tree.securityClass(classBefore).rank && !a.isProjectAdmin) securityClass = classBefore;
   }
-  let documentCode = file.documentCode;
-  let nameFields = file.nameFields;
-  if (newName !== file.name || targetFolder !== file.folderId) {
+  const changed = newName !== file.name || moved;
+  if (changed) {
     const standard = await standardForFolder(db, tree, targetFolder);
     if (standard) {
       const r = validateName(standard, newName, lang);
       if (!r.ok) throw badRequest(msg("documents:errors.nameNotStandard", { errors: r.errors.join("; ") }), r);
     }
-    const checked = await checkDocumentCode(db, { ...guard, folderId: targetFolder, name: newName, fileId: file.id, containerId: file.containerId });
-    documentCode = checked.documentCode ?? documentCode;
-    nameFields = checked.nameFields;
   }
-  const [row] = await db
-    .update(files)
-    .set({
-      name: newName,
-      folderId: targetFolder,
-      attributes,
-      description,
-      documentCode,
-      nameFields,
-      securityClass,
-    })
-    .where(eq(files.id, file.id))
-    .returning();
+  // checkDocumentCode can update the code register. Roll that back if the transition is refused.
+  const [row] = await db.transaction(async (tx) => {
+    const checked = changed
+      ? await checkDocumentCode(tx, { ...guard, folderId: targetFolder, name: newName, fileId: file.id, containerId: file.containerId })
+      : file;
+    const documentCode = checked.documentCode ?? file.documentCode;
+    if (changed) await assertBimMove(tx, tree, file, targetFolder, newName, documentCode);
+    return tx.update(files).set({
+      name: newName, folderId: targetFolder, attributes, description, documentCode, nameFields: checked.nameFields, securityClass,
+    }).where(eq(files.id, file.id)).returning();
+  });
   const classNow = tree.fileClassCode({ folderId: targetFolder, securityClass });
   if (classNow !== classBefore || (securityClass ?? null) !== (file.securityClass ?? null))
     await audit(db, {
@@ -616,6 +616,12 @@ export async function copyFile(deps: Pick<AppDeps, "db" | "jobs">, a: ProjectAcc
       fileId: null,
       containerId: null,
     });
+    const stage = cdeStateOf(tree, body.folderId);
+    const policy = await loadBimPolicy(tx, a.project.id);
+    // A manual copy creates a new container without the source's revision or suitability.
+    const target = { name, documentCode, size: source.size };
+    assertBimFile(policy, "upload", target);
+    if (stage && stage !== "wip") assertBimFile(policy, stage, target);
     const [inserted] = await tx
       .insert(files)
       .values({

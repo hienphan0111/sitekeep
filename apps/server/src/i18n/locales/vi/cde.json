@@ -1,4 +1,16 @@
 {
+  "bim": {
+    "stale": "Phiên bản đã thay đổi hoặc không còn cho phép thao tác này. Hãy tải lại danh sách tài liệu BIM.",
+    "editRequired": "Bạn cần quyền chỉnh sửa ít nhất một thư mục của dự án để soạn tài liệu BIM.",
+    "invalidRules": "Hãy kiểm tra mã mục, liên kết đến điều khoản, giai đoạn và giá trị của quy tắc. Mỗi quy tắc chỉ được xuất hiện một lần trong mỗi giai đoạn.",
+    "open": "Loại tài liệu này đã có bản nháp hoặc bản chờ duyệt. Hãy xử lý xong trước khi tạo phiên bản mới.",
+    "authorOnly": "Chỉ người soạn hoặc quản trị viên dự án mới được sửa và trình bản nháp này.",
+    "kind": "Không thể thay đổi loại tài liệu của bản nháp.",
+    "policyConflict": "Có giai đoạn không còn định dạng tệp nào thỏa mãn đồng thời các tài liệu đã duyệt và bản này. Hãy kiểm tra danh sách đuôi tệp trước khi phê duyệt.",
+    "blank": "Hãy điền đầy đủ nội dung các mục trước khi trình duyệt.",
+    "independent": "Người phê duyệt phải là quản trị viên dự án khác với những người đã soạn, chỉnh sửa hoặc trình phiên bản này.",
+    "reason": "Hãy ghi lý do trả lại tài liệu."
+  },
   "errors": {
     "archiveFolderUnknown": "Thư mục lưu trữ không thuộc dự án.",
     "namingStandardUnknown": "Quy tắc đặt tên không thuộc dự án.",

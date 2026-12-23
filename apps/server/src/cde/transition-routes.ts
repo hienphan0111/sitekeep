@@ -23,6 +23,7 @@ import { queueAutoReviews } from "../workflow/auto-review.js";
 import { checkDocumentCode } from "./guards.js";
 import { clientInfo, recordTransition } from "./events.js";
 import { cdeStateOf } from "./state.js";
+import { assertBimMove } from "./bim-transitions.js";
 
 const bodySchema = z.object({
   toFolderId: z.string().uuid(),
@@ -55,18 +56,15 @@ export async function transitionRoutes(api: FastifyInstance, deps: AppDeps) {
       if (!r.ok) throw badRequest(msg("documents:errors.nameNotStandard", { errors: r.errors.join("; ") }), r);
     }
     const guard = { projectId: a.project.id, access: a, tree, source: "move", lang } as const;
-    const { documentCode, nameFields } = await checkDocumentCode(db, {
-      ...guard,
-      folderId: body.toFolderId,
-      name: file.name,
-      fileId: file.id,
-      containerId: file.containerId,
+    const [row] = await db.transaction(async (tx) => {
+      const { documentCode, nameFields } = await checkDocumentCode(tx, {
+        ...guard, folderId: body.toFolderId, name: file.name, fileId: file.id, containerId: file.containerId,
+      });
+      await assertBimMove(tx, tree, file, body.toFolderId, file.name, documentCode ?? file.documentCode);
+      return tx.update(files)
+        .set({ folderId: body.toFolderId, documentCode: documentCode ?? file.documentCode, nameFields })
+        .where(eq(files.id, file.id)).returning();
     });
-    const [row] = await db
-      .update(files)
-      .set({ folderId: body.toFolderId, documentCode: documentCode ?? file.documentCode, nameFields })
-      .where(eq(files.id, file.id))
-      .returning();
     const fromState = cdeStateOf(tree, file.folderId);
     const toState = cdeStateOf(tree, body.toFolderId);
     const client = clientInfo(req);

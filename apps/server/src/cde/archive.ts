@@ -20,8 +20,10 @@ import { ensureFolderPath } from "../workflow/chain-service.js";
 import { cdeStateOf } from "./state.js";
 import { stateFolderOf } from "./transitions.js";
 import { recordTransition } from "./events.js";
+import { assertBimFile, type BimPolicy } from "./bim-policy.js";
 
 export interface ArchiveInput {
+  policy: BimPolicy;
   projectId: string;
   tree: FolderTree;
   archiveFolderId: string;
@@ -107,6 +109,11 @@ export async function archiveCurrentPublications(db: Db, input: ArchiveInput): P
         codesSetBy: current.codesSetBy,
         codesSetAt: current.codesSetAt,
       };
+      assertBimFile(input.policy, "archived", {
+        name: pub.name, size: current.size, viaReview: true,
+        documentCode: same?.containerId === input.containerId ? same.documentCode : pub.documentCode,
+        suitabilityCode: current.suitabilityCode, revisionCode: current.revisionCode,
+      });
       // The archive copy of the same document collects every superseded publication as a version.
       if (same && same.containerId === input.containerId) {
         const [v] = await tx

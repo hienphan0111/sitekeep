@@ -1577,6 +1577,7 @@ export function DocsPage() {
       {pending && folder && (
         <UploadDialog
           projectId={project.id}
+          showBimClauses={!project.menu?.hidden.includes("bep")}
           folder={folder}
           attributes={defs}
           files={pending}

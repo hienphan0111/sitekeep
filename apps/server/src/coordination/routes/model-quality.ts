@@ -10,6 +10,7 @@ import { requireModule } from "../../projects/modules.js";
 import { saveQuality, qualityDetails } from "../quality-followup.js";
 import { qualityFollowupRoutes } from "./quality-followup.js";
 import { qualityPolicy } from "../quality.js";
+import { bimMinimum, loadBimPolicy } from "../../cde/bim-policy.js";
 import { isIfc } from "../service.js";
 import { context, fileVisible } from "./coordination.js";
 
@@ -35,7 +36,9 @@ export async function modelQualityRoutes(api: FastifyInstance,deps: AppDeps) {
   const path = "/projects/:pid/model-quality";
   api.get<Project>(path,async req=>{
     const {a} = await context(db,req.params.pid,req.user!);
-    return { ...await qualityPolicy(db,a.project.id), canEdit:a.isProjectAdmin };
+    const policy = await qualityPolicy(db,a.project.id);
+    const effectiveMinimum = bimMinimum(await loadBimPolicy(db,a.project.id),policy.rules.minimum);
+    return { ...policy, effectiveMinimum, canEdit:a.isProjectAdmin };
   });
   api.put<Project>(path,async req=>{
     const {a} = await context(db,req.params.pid,req.user!);
@@ -49,7 +52,7 @@ export async function modelQualityRoutes(api: FastifyInstance,deps: AppDeps) {
     if (!saved) throw conflict(msg("coordination:errors.qualityStale"));
     await audit(db,{projectId,userId:a.user.id,action:"ifc.qualityPolicy",targetType:"project",targetId:projectId,
       details:{revision:saved.revision,minimum:rules.minimum}});
-    return { ...values, canEdit:true };
+    return { ...values, effectiveMinimum:bimMinimum(await loadBimPolicy(db,projectId),rules.minimum), canEdit:true };
   });
   api.post<{Params:{pid:string;vid:string}}>(path+"/:vid",async (req,reply)=>{
     reply.header("Cache-Control","private, no-store");

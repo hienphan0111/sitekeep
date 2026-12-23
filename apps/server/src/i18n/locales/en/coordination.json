@@ -1,4 +1,18 @@
 {
+  "bimRule": {
+    "reference": "{{kind}} v{{version}} · §{{section}} — {{reason}}",
+    "documentCode": "A document code matching the folder naming standard is required.",
+    "revision": "A revision code is required.",
+    "suitability": "A suitability code is required.",
+    "allowedExtensions": "Only these formats are permitted. {{value}}.",
+    "maxSizeMb": "The file exceeds {{value}} MiB.",
+    "reviewOnly": "Send the document through a review.",
+    "independentApproval": "Uploaders and submitters cannot approve their own submission.",
+    "ifcScore": "The IFC quality score must be at least {{value}}%.",
+    "linkedTasks": "Link every 4D task to at least one IFC element.",
+    "pricedLines": "Every cost line must have a positive quantity and unit rate before finalization.",
+    "noOpenReviews": "Finish open document reviews before handover."
+  },
   "quotes": {
     "invalid": "Upload a single valid PDF, XLS or XLSX file up to 25 MB.",
     "occupied": "The quotation folder is unavailable. Ask the administrator to check its name, location and permissions."

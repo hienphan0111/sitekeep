@@ -2,11 +2,13 @@ import { applyCounter, can, checkPattern, pathSegments, renderPattern } from "@s
 import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import { audit } from "../core/platform/audit.js";
 import { badRequest, forbidden, notFound } from "../core/platform/http.js";
+import { projectArchivedError, projectClosedError } from "../closeout/closed.js";
 import { FolderTree, type ProjectAccess } from "../core/security/access.js";
 import { DEFAULT_LANGUAGE, msg, tFor } from "../i18n/index.js";
 import {
   fileVersions,
   files,
+  projects,
   reviewFiles,
   reviews,
   workflowActions,
@@ -72,7 +74,7 @@ export interface PreparedReview {
   cde: ReviewCdePlanDto | null;
 }
 
-export async function prepareReview(ctx: ReviewCtx, a: ProjectAccess, input: StartReviewInput): Promise<PreparedReview> {
+export async function prepareReview(ctx: ReviewCtx, a: ProjectAccess, input: StartReviewInput, preview = false): Promise<PreparedReview> {
   const { db } = ctx;
   const lang = ctx.lang ?? DEFAULT_LANGUAGE;
   const [template] = await db
@@ -151,6 +153,7 @@ export async function prepareReview(ctx: ReviewCtx, a: ProjectAccess, input: Sta
     rows,
     targetFolderId,
     targetSuitability: input.targetSuitability,
+    preview,
     lang,
   });
   problems.push(...transition.problems);
@@ -168,7 +171,7 @@ export async function prepareReview(ctx: ReviewCtx, a: ProjectAccess, input: Sta
 
 /** What a start would do: resolved assignees, review number and copy path per file. Writes nothing. */
 export async function previewReview(ctx: ReviewCtx, a: ProjectAccess, input: StartReviewInput) {
-  const p = await prepareReview(ctx, a, input);
+  const p = await prepareReview(ctx, a, input, true);
   const code = p.codePrefix ? applyCounter(p.codePrefix, await peekReviewCounter(ctx.db, a.project.id, p.codePrefix)) : null;
   const base = p.targetFolderId ? folderPath(p.tree, p.targetFolderId, ctx.lang) : null;
   return {
@@ -197,6 +200,12 @@ export async function startReview(ctx: ReviewCtx, a: ProjectAccess, input: Start
   const now = new Date();
   const due = enterStep(snapshot, null, 0, now, null);
   const { review, instance } = await db.transaction(async (tx) => {
+    // Serialize with closeProject, including automatic starts outside the request guard.
+    const [project] = await tx.select({ closedAt: projects.closedAt, archived: projects.archived })
+      .from(projects).where(eq(projects.id, a.project.id)).for("no key update");
+    if (!project) throw notFound();
+    if (project.closedAt) throw projectClosedError();
+    if (project.archived) throw projectArchivedError();
     const [m] = await tx.select({ n: max(reviews.number) }).from(reviews).where(eq(reviews.projectId, a.project.id));
     const code = p.codePrefix ? applyCounter(p.codePrefix, await nextReviewCounter(tx, a.project.id, p.codePrefix)) : null;
     const [review] = await tx

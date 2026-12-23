@@ -15,6 +15,7 @@ import {
   AccountPage,
   AdminPage,
   AssetsPage,
+  BepPage,
   BridgesPage,
   AfterLoginPage,
   CoordinationPage,
@@ -110,6 +111,7 @@ export function AppRoutes({ user }: { user: UserDto | null }) {
           <Route path="compare" element={<DocComparePage />} />
           <Route path="sheets" element={<SheetsPage />} />
           <Route path="sheets/:sheetId" element={<SheetsPage />} />
+          <Route path="bep" element={<BepPage />} />
           <Route path="delivery-plan" element={<DeliveryPlanPage />} />
           <Route path="open/:versionId" element={<OpenPage />} />
           <Route element={<WorksHub />}>

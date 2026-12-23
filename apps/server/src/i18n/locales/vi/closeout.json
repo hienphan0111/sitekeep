@@ -3,6 +3,7 @@
     "archive": "Đóng kho lưu"
   },
   "errors": {
+    "bimChanged": "Tài liệu BIM đã duyệt thay đổi trong lúc đóng gói. Hãy tạo lại gói hồ sơ bàn giao.",
     "projectClosed": "Dự án này được đóng lại (chỉ đọc) sau khi đóng kho lưu trữ: các tệp có thể được xem và tải xuống, nhưng không được tải lên hoặc thay đổi. Quản trị viên hệ thống có thể mở lại nó.",
     "busy": "Một kho lưu trữ đóng của dự án này đang được xây dựng. Chờ cho đến khi nó được hoàn thành.",
     "nothingToArchive": "Không có gì để lưu trữ: không có tệp nào trong thư mục Phát hành hoặc Lưu trữ (hoặc Chia sẻ, khi được bao gồm).",
@@ -44,6 +45,7 @@
     }
   },
   "readme": {
+    "bimDocuments": "tài liệu BIM đang có hiệu lực, gồm bản tiếng Việt và bản JSON kèm quy tắc theo từng điều khoản",
     "title": "NNI-CDE đóng kho lưu trữ",
     "project": "Dự án: {{code}} {{name}}",
     "created": "Đã tạo: {{at}} (UTC) bởi {{user}}",

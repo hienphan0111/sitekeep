@@ -7,6 +7,7 @@ import { DEFAULT_LANGUAGE, tFor } from "../i18n/index.js";
 import { wasmDir, type JobQueue } from "../jobs/queue.js";
 import { standardForFolder } from "../modules/documents/naming-routes.js";
 import { isIfc, runWorker } from "./service.js";
+import { bimMinimum, bimScoreProblem, loadBimPolicy } from "../cde/bim-policy.js";
 
 const defaults: QualityRules = {
   minimum: 0, requirements: [], classification: false, grids: [], elevations: [], origin: null, angle: null, toleranceMm: 5,
@@ -62,21 +63,29 @@ export async function qualityProblems(ctx: Deps, projectId: string, tree: Folder
   const models = rows.filter(r=>isIfc(r.files.name));
   if (!models.length) return [];
   const policy = await qualityPolicy(ctx.db,projectId);
-  if (!policy.rules.minimum) return [];
+  const documents = await loadBimPolicy(ctx.db,projectId);
+  const minimum = bimMinimum(documents, policy.rules.minimum);
+  if (!minimum) return [];
   const problems: string[] = [];
-  const t = tFor(ctx.lang ?? DEFAULT_LANGUAGE);
+  const lang = ctx.lang ?? DEFAULT_LANGUAGE;
+  const t = tFor(lang);
   for (const row of models) {
     const name = row.files.name + " V" + row.file_versions.version;
     try {
       const result = await qualityReport(ctx,tree,row,policy.rules);
-      if (result.score < policy.rules.minimum) problems.push(t("coordination:errors.qualityBelow", {
-        name, score: result.score, minimum: policy.rules.minimum,
-      }));
+      if (result.score < minimum) {
+        const reason = t("coordination:errors.qualityBelow", { name, score: result.score, minimum });
+        const clause = bimScoreProblem(documents,result.score,lang);
+        problems.push(clause ? reason + " " + clause : reason);
+      }
     } catch {
       problems.push(t("coordination:errors.qualityFailed", { name }));
       break;
     }
   }
-  if ((await qualityPolicy(ctx.db,projectId)).revision !== policy.revision) problems.push(t("coordination:errors.qualityStale"));
+  if ((await qualityPolicy(ctx.db,projectId)).revision !== policy.revision ||
+      bimMinimum(await loadBimPolicy(ctx.db,projectId),policy.rules.minimum) !== minimum) {
+    problems.push(t("coordination:errors.qualityStale"));
+  }
   return problems;
 }

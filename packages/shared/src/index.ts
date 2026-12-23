@@ -1,4 +1,5 @@
 export * from "./kernel/permissions.js";
+export * from "./documents/bim.js";
 export * from "./kernel/security-classes.js";
 export * from "./kernel/naming.js";
 export * from "./kernel/naming-csb2026.js";

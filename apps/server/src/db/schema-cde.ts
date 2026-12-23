@@ -6,6 +6,10 @@
 import { sql } from "drizzle-orm";
 import { boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
+  BimDocumentDto,
+  BimKind,
+  BimRule,
+  BimSection,
   CdeCodeScheme,
   CdeRevisionRules,
   CdeState,
@@ -17,6 +21,37 @@ import type {
 import { fileVersions, files, folders, namingStandards, projects, users } from "./schema.js";
 import { projectRoles } from "./schema-roles.js";
 import { reviews, workflowTemplates } from "./schema-workflow.js";
+
+/** One immutable issue per submission. Editor ids prevent approving text an administrator helped write. */
+export const bimDocuments = pgTable(
+  "nni_bim_documents",
+  {
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+    projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<BimKind>().notNull(),
+    version: integer("version").notNull(),
+    revision: integer("revision").notNull().default(1),
+    status: text("status").$type<BimDocumentDto["status"]>().notNull().default("draft"),
+    title: text("title").notNull(),
+    sections: jsonb("sections").$type<BimSection[]>().notNull(),
+    rules: jsonb("rules").$type<BimRule[]>().notNull(),
+    authorId: uuid("author_id").notNull().references(() => users.id),
+    authorName: text("author_name").notNull(),
+    editorIds: uuid("editor_ids").array().notNull().default(sql`'{}'::uuid[]`),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    submittedBy: uuid("submitted_by").references(() => users.id),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedBy: uuid("decided_by").references(() => users.id),
+    decisionName: text("decision_name"),
+    comment: text("comment").notNull().default(""),
+  },
+  t => [
+    uniqueIndex("nni_bim_documents_version").on(t.projectId, t.kind, t.version),
+    uniqueIndex("nni_bim_documents_open").on(t.projectId, t.kind).where(sql`${t.status} in ('draft', 'review')`),
+    uniqueIndex("nni_bim_documents_active").on(t.projectId, t.kind).where(sql`${t.status} = 'approved'`),
+  ],
+);
 
 /** One row per project; a project without a row uses DEFAULT_CDE_SETTINGS. */
 export const projectCdeSettings = pgTable("project_cde_settings", {

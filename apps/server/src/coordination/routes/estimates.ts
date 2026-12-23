@@ -1,5 +1,6 @@
 import {machineAmount,sameSupplySpec} from "@sitekeep/shared";
 import {siteQualityRoutes} from "./site-quality.js";
+import {assertBimCondition, loadBimPolicy} from "../../cde/bim-policy.js";
 import {supplyRoutes} from "./supply.js";
 import {costControlRoutes,recordPriceChanges} from "./cost-control.js";
 import {eq} from "drizzle-orm";
@@ -190,6 +191,7 @@ export async function estimateRoutes(api:FastifyInstance,deps:AppDeps){
       await tx.select({id:projects.id}).from(projects).where(eq(projects.id,pid)).for("update");
       const [old]=await tx.select().from(modelTimelines).where(eq(modelTimelines.versionId,version));
       if((old?.revision ?? 0)!==input.revision)throw staleBook();
+      assertBimCondition(await loadBimPolicy(tx,pid),"linkedTasks",tasks.every(t=>t.guids.length>0));
       const values={tasks,asOf,revision:input.revision+1};
       await tx.insert(modelTimelines).values({versionId:version,...values}).onConflictDoUpdate({target:modelTimelines.versionId,set:values});
       await audit(tx,{projectId:pid,userId:ctx.a.user.id,action:"timeline.updated",targetType:"file_version",targetId:version,

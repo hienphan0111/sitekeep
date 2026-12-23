@@ -104,7 +104,7 @@ export async function reassignStep(
       details: { from: before.template.steps[before.stepIndex]!.assignees, to: assignees },
     });
     const rfs = await tx.select().from(reviewFiles).where(eq(reviewFiles.reviewId, review.id));
-    return evaluateReview(tx, review, instance!, rfs, a.user.id);
+    return evaluateReview(tx, review, instance!, rfs, a.user.id, ctx);
   });
   await audit(db, {
     projectId: review.projectId,

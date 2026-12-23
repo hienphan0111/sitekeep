@@ -3,6 +3,7 @@
     "archive": "Close-out archive"
   },
   "errors": {
+    "bimChanged": "The approved BIM documents changed during packaging. Build a new close-out archive.",
     "projectClosed": "This project is closed (read-only) after its close-out archive: files can be viewed and downloaded, but not uploaded or changed. A system administrator can reopen it.",
     "busy": "A close-out archive of this project is being built. Wait until it is finished.",
     "nothingToArchive": "There is nothing to archive: no file is in a Published or Archived folder (or Shared, when included).",
@@ -44,6 +45,7 @@
     }
   },
   "readme": {
+    "bimDocuments": "approved BIM documents in Vietnamese text and JSON with the rules for each clause",
     "title": "NNI-CDE close-out archive",
     "project": "Project: {{code}} {{name}}",
     "created": "Created: {{at}} (UTC) by {{user}}",

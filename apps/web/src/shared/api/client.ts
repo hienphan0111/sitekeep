@@ -1,3 +1,4 @@
+import { announceClause } from "../lib/bim-clause";
 import { currentLanguage } from "../../i18n";
 import { noteAnswer, queueFailedWrite } from "../../offline/queue";
 import { friendlyMessage, friendlyNetworkMessage } from "../lib/friendly-error";
@@ -64,6 +65,7 @@ export async function request<T>(
   }
   const text = await response.text();
   const data = text ? safeJson(text) : null;
+  if (!response.ok) announceClause(url, data);
   if (!response.ok && !(response.status === 400 && method === "POST" && url.endsWith("/files"))) {
     const raw = (data as { message?: string } | null)?.message ?? `HTTP ${response.status}`;
     const message = friendlyMessage(response.status, raw);

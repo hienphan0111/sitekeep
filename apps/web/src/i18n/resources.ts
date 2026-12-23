@@ -9,6 +9,7 @@ import about from "./locales/en/about.json";
 import admin from "./locales/en/admin.json";
 import ai from "./locales/en/ai.json";
 import auth from "./locales/en/auth.json";
+import bep from "./locales/en/bep.json";
 import cde from "./locales/en/cde.json";
 import common from "./locales/en/common.json";
 import coordination from "./locales/en/coordination.json";
@@ -35,6 +36,7 @@ export const en = {
   admin,
   ai,
   auth,
+  bep,
   cde,
   common,
   coordination,

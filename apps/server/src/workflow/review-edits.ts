@@ -265,7 +265,7 @@ export async function removeReviewFile(ctx: ReviewCtx, a: ProjectAccess, review:
       },
     });
     // Answers already given may now cover every remaining file: the step completes then.
-    const ev = await evaluateReview(tx, review, instance, rest, a.user.id);
+    const ev = await evaluateReview(tx, review, instance, rest, a.user.id, ctx);
     return { ev, name: info?.name ?? "?", version: info?.version ?? null, before: instance };
   });
   await audit(db, {

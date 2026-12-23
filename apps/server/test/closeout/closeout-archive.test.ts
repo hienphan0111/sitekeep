@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import JSZip from "jszip";
 import { and, eq } from "drizzle-orm";
@@ -21,6 +21,7 @@ import { JobQueue } from "../../src/jobs/queue.js";
 import { LocalStorage } from "../../src/core/platform/storage.js";
 import { checkUpload } from "../../src/cde/guards.js";
 import { closeoutLimits } from "../../src/closeout/config.js";
+import { runCloseoutJob } from "../../src/closeout/build.js";
 
 let handle: DbHandle;
 let app: FastifyInstance;
@@ -238,6 +239,7 @@ describe("ISO19650-2 5.8.1 close-out archive: package contents", () => {
 
     manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
     expect(manifest.schema).toBe("sitekeep.closeout-manifest/1");
+    expect(manifest).not.toHaveProperty("bimDocuments");
     expect(manifest.counts).toMatchObject({ files: 2, versions: 2, problems: 0 });
     const pub = manifest.entries.find((e) => e.path === `files/${pubName}/DOC-1.pdf`)!;
     const arc = manifest.entries.find((e) => e.path === `files/${arcName}/DOC-1.pdf`)!;
@@ -429,4 +431,86 @@ describe("ISO19650-2 5.8.1 close-out archive: closed project (read-only)", () =>
     expect((await out.post(`${P()}/folders`, { parentId: F.wip, name: "X" })).status).toBe(404);
     expect((await admin.post(`${P()}/reopen`, {})).status).toBe(200);
   });
+});
+
+it("includes only approved BIM versions with safe paths, verified metadata and byte limits", async () => {
+  const baseline = (await pa.get(P()+"/closeout")).body.estimate.latest;
+  const path = P()+"/bep";
+  const sections = [
+    {id:"scope",title:"Phạm vi",body:"Hồ sơ của dự án thư viện."},
+    {id:"rules",title:"Điều kiện trình duyệt",body:"Mọi tệp phải có mã hồ sơ."},
+  ];
+  const rules = [{sectionId:"rules",stage:"review",key:"documentCode",value:""}];
+  async function issue(title:string, approve:boolean) {
+    const draft = await eda.post(path,{id:null,revision:0,kind:"BEP",title,sections,rules});
+    expect(draft.status, JSON.stringify(draft.body)).toBe(200);
+    const endpoint = path + "/" + draft.body.id;
+    const review = await eda.post(endpoint + "/submit",{revision:draft.body.revision,comment:""});
+    expect(review.status).toBe(200);
+    if (!approve) return review.body;
+    const result = await pa.post(endpoint + "/approve",{revision:review.body.revision,comment:"Đã xác nhận"});
+    expect(result.status).toBe(200);
+    return result.body;
+  }
+  await issue("Superseded",true);
+  const title = "../Kế hoạch BIM / a:b\\c.txt";
+  const current = await issue(title,true);
+  const pending = await issue("Pending",false);
+  const estimate = (await pa.get(P()+"/closeout")).body.estimate.latest;
+  expect(estimate.bytes).toBeGreaterThan(baseline.bytes);
+  const small = await buildApp({ db:handle.db, storage, jobs:new JobQueue(handle.db,storage),
+    closeout:{maxBytes:estimate.bytes-1,minFreeBytes:0} });
+  try {
+    const denied = await small.inject({method:"POST",url:"/api/v1"+P()+"/closeout/archives",
+      headers:{cookie:await login("pa@7d.test"),"accept-language":"en"},payload:{}});
+    expect(denied.statusCode).toBe(400);
+    expect(denied.json().message).toMatch(/more than the limit/);
+  } finally { await small.close(); }
+  const done = await archive(pa);
+  expect(done).toMatchObject({status:"done",bytesTotal:estimate.bytes,bytesDone:estimate.bytes,problems:0});
+  const {zip} = await unzip(pa,done.id);
+  expect(Object.keys(zip.files).filter(p=>p.startsWith("BIM/")).sort()).toEqual(["BIM/BEP-v2.json","BIM/BEP-v2.txt"]);
+  const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
+  expect(manifest.bimDocuments).toHaveLength(1);
+  const [entry] = manifest.bimDocuments;
+  expect(entry).toMatchObject({id:current.id,kind:"BEP",version:2,decidedAt:current.decidedAt});
+  const sums = await zip.file("SHA256SUMS")!.async("string");
+  for (const part of [entry.text,entry.json]) {
+    const data = await zip.file(part.path)!.async("nodebuffer");
+    expect(part.size).toBe(data.length);
+    expect(part.sha256).toBe(createHash("sha256").update(data).digest("hex"));
+    expect(sums).toContain(part.sha256 + "  " + part.path + "\n");
+  }
+  expect(estimate.bytes).toBe(baseline.bytes + entry.text.size + entry.json.size);
+  const text = await zip.file(entry.text.path)!.async("string");
+  expect(text.startsWith("\uFEFF")).toBe(true);
+  for (const item of [title,current.decidedAt,sections[0]!.body,sections[1]!.title,"documentCode","Đã xác nhận"])
+    expect(text).toContain(item);
+  expect(text.indexOf("documentCode")).toBeGreaterThan(text.indexOf(sections[1]!.title));
+  const record = JSON.parse(await zip.file(entry.json.path)!.async("string"));
+  expect(record).toMatchObject({title,version:2,projectId:pid,status:"approved",sections,rules,decidedAt:current.decidedAt});
+  expect(record).not.toHaveProperty("canApprove");
+  expect(await zip.file("README.txt")!.async("string")).toContain("BIM/");
+
+  // A new approval issued while streaming the ZIP must not leave a stale
+  // archive or close the project with the previous document.
+  const queued = await pa.post(P()+"/closeout/archives",{closeProject:true});
+  expect(queued.status).toBe(200);
+  const put = storage.put.bind(storage);
+  let staleKey = "";
+  const streaming = vi.spyOn(storage,"put").mockImplementationOnce(async (stream,prefix) => {
+    const saved = await put(stream,prefix);
+    staleKey = saved.key;
+    const change = await pa.post(path+"/"+pending.id+"/approve",{revision:pending.revision,comment:"Đồng ý"});
+    expect(change.status).toBe(200);
+    return saved;
+  });
+  try {
+    await expect(runCloseoutJob({ db:handle.db, storage, limits:closeoutLimits({minFreeBytes:0}) },
+      {archiveId:queued.body.id,lang:"en"})).rejects.toThrow(/approved BIM documents/);
+    expect(staleKey).toBeTruthy();
+    expect(await storage.exists(staleKey)).toBe(false);
+    expect((await pa.get(P()+"/closeout")).body.closed).toBe(false);
+    expect((await pa.get(P()+"/closeout/archives/"+queued.body.id)).body.status).toBe("failed");
+  } finally { streaming.mockRestore(); }
 });

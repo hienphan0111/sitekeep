@@ -14,6 +14,7 @@ import {costRecords as records,estimateBooks as books,priceEvents as events,proj
 import {msg} from "../../i18n/index.js";
 import {revision,staleBook} from "../boq.js";
 import {estimateAccess} from "../quotation-access.js";
+import {assertBimCondition, loadBimPolicy} from "../../cde/bim-policy.js";
 import {context} from "./coordination.js";
 
 export async function recordPriceChanges(tx:Db,projectId:string,revision:number,before:InputPrice[],after:InputPrice[]){
@@ -162,6 +163,8 @@ export async function costControlRoutes(api:FastifyInstance,{db}:AppDeps,root:st
     const prev=await find(tx,pid,key);
     if(prev.finalizedAt || prev.revision!==input.revision)throw staleBook();
     if(ledgerTotals(prev.content)?.total!==prev.total)throw invalid();
+    assertBimCondition(await loadBimPolicy(tx,pid),"pricedLines",
+      prev.content.lines.length>0 && prev.content.lines.every(line=>line.quantity>0 && line.rate>0));
     if(prev.stage==="settlement"&&prev.parentId)await requireAcceptedContract(tx,pid,prev.parentId);
     const now=new Date();
     const [saved]=await tx.update(records).set({revision:prev.revision+1,updatedAt:now,updatedBy:req.user!.name,

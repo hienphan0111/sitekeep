@@ -8,6 +8,7 @@ import { webCapability } from "../../sdk/capabilities";
 import { isModelAskVisible, MODEL_ASK_VISIBILITY_EVENT } from "../../shared/ai/panel-coordination";
 import { api, formatDate } from "../../shared/api/api";
 import { Icon } from "../../shared/ui/Icon";
+import { BimClauseNotice } from "../../shared/ui/BimClause";
 import { LoadingIndicator } from "../../shared/ui/LoadingIndicator";
 import { ProjectContext } from "../context/project";
 import { useAuth } from "../context/auth";
@@ -282,6 +283,7 @@ export function ProjectShell() {
           </div>
         </div>
       </div>
+      {!hiddenEntries.has("bep") && <BimClauseNotice key={location.pathname} projectId={project.id} />}
       {searchOpen && <SearchPalette projectId={project.id} onClose={() => setSearchOpen(false)} />}
       {AskPanel && askMounted && <AskPanel projectId={project.id} open={askOpen} onClose={closeAsk} />}
       <ProductTour />

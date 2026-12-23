@@ -1,4 +1,18 @@
 {
+  "bimRule": {
+    "reference": "{{kind}} v{{version}} · §{{section}} — {{reason}}",
+    "documentCode": "Cần có mã hồ sơ theo tiêu chuẩn đặt tên của thư mục.",
+    "revision": "Hồ sơ phải có mã lần sửa đổi.",
+    "suitability": "Hồ sơ phải có mã mục đích sử dụng.",
+    "allowedExtensions": "Chỉ chấp nhận các định dạng {{value}}.",
+    "maxSizeMb": "Tệp vượt giới hạn {{value}} MiB.",
+    "reviewOnly": "Hãy chuyển hồ sơ qua quy trình xét duyệt.",
+    "independentApproval": "Người tải lên hoặc trình hồ sơ không được tự phê duyệt.",
+    "ifcScore": "Điểm kiểm tra IFC phải đạt ít nhất {{value}}%.",
+    "linkedTasks": "Mỗi công việc 4D cần liên kết với ít nhất một cấu kiện IFC.",
+    "pricedLines": "Mọi dòng chi phí phải có khối lượng và đơn giá lớn hơn 0 trước khi chốt.",
+    "noOpenReviews": "Hãy kết thúc các đợt xét duyệt hồ sơ còn mở trước khi bàn giao."
+  },
   "quotes": {
     "invalid": "Chỉ tải lên một tệp PDF, XLS hoặc XLSX hợp lệ, tối đa 25 MB.",
     "occupied": "Không thể dùng thư mục Dự toán → Báo giá. Quản trị viên cần kiểm tra tên, vị trí và quyền thư mục hiện có."

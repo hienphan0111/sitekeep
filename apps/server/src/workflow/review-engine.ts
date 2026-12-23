@@ -1,12 +1,16 @@
-import { checkAttributeValue, resolveOutcomeOption, type OutcomeCode } from "@sitekeep/shared";
+import { checkAttributeValue, isApprovedOutcome, resolveOutcomeOption, type OutcomeCode } from "@sitekeep/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { audit } from "../core/platform/audit.js";
 import { badRequest, conflict, forbidden, notFound } from "../core/platform/http.js";
-import type { ProjectAccess } from "../core/security/access.js";
+import { FolderTree, type ProjectAccess } from "../core/security/access.js";
+import { assertBimCondition, assertBimFile, loadBimPolicy } from "../cde/bim-policy.js";
+import { qualityProblems } from "../coordination/quality.js";
+import { isIfc } from "../coordination/service.js";
 import type { Db } from "../db/index.js";
 import { DEFAULT_LANGUAGE, dateParam, intlLocale, msg, tFor } from "../i18n/index.js";
 import {
   attributeDefinitions,
+  fileVersions,
   files,
   projectMembers,
   reviewFiles,
@@ -22,7 +26,7 @@ import {
   stopsChain,
   type ChainSubmission,
 } from "./chain.js";
-import { advance, finalOutcomes, isStepComplete, onBehalfOf, worstOutcome } from "./engine.js";
+import { advance, finalOutcome, finalOutcomes, isStepComplete, onBehalfOf, worstOutcome } from "./engine.js";
 import { currentStepDelegates, enterStepDelegates, notifyDelegates, stepActing } from "./delegation.js";
 import { copyApprovedFiles } from "./review-finalization.js";
 import { applyReviewRejections } from "../cde/rejection.js";
@@ -208,7 +212,7 @@ export async function submitStep(ctx: ReviewCtx, a: ProjectAccess, review: Revie
       },
       at: now,
     });
-    const ev = await evaluateReview(tx, review, instance, rfs, a.user.id);
+    const ev = await evaluateReview(tx, review, instance, rfs, a.user.id, ctx);
     return { ...ev, onBehalfOfUserId: acting.onBehalfOfUserId };
   });
   for (const c of changes)
@@ -252,6 +256,39 @@ export async function userName(db: Db, id: string): Promise<string | null> {
   return u?.name ?? null;
 }
 
+/** A review can outlive its original BEP. Validate the exact versions, never the latest upload. */
+async function assertBimApprovals(
+  ctx: ReviewCtx,
+  review: ReviewRow,
+  active: ReviewFileRow[],
+  positive: (typeof reviewMarks.$inferSelect)[],
+  finalVersions: Set<string>,
+) {
+  const { db } = ctx;
+  const policy = await loadBimPolicy(db, review.projectId);
+  if (!policy.some(doc => doc.rules.some(rule => rule.stage === "review" || rule.stage === "approval"))) return;
+  const versions = new Map(active.map(rf => [rf.id, rf.fileVersionId]));
+  const ids = [...new Set(positive.map(m => versions.get(m.reviewFileId)!))];
+  const rows = await db.select().from(fileVersions).innerJoin(files, eq(files.id, fileVersions.fileId))
+    .where(and(inArray(fileVersions.id, ids), eq(files.projectId, review.projectId)));
+  if (rows.length !== ids.length) throw notFound(msg("workflow:entities.version"));
+  const uploaders = new Map(rows.map(r => [r.file_versions.id, r.file_versions.uploadedBy]));
+  for (const m of positive) {
+    const uploader = uploaders.get(versions.get(m.reviewFileId)!);
+    const independent = [m.userId, m.onBehalfOfUserId].every(id => !id || (id !== review.createdBy && id !== uploader));
+    assertBimCondition(policy, "independentApproval", independent);
+  }
+  for (const { files: file, file_versions: version } of rows) {
+    assertBimFile(policy, "review", { name: file.name, documentCode: file.documentCode, size: version.size,
+      suitabilityCode: version.suitabilityCode, revisionCode: version.revisionCode });
+  }
+  if (!finalVersions.size || !policy.some(doc => doc.rules.some(rule => rule.key === "ifcScore"))) return;
+  const models = rows.filter(r => finalVersions.has(r.file_versions.id) && isIfc(r.files.name));
+  if (!models.length) return;
+  const problems = await qualityProblems(ctx, review.projectId, await FolderTree.load(db, review.projectId), models);
+  if (problems.length) throw badRequest(problems.join(" "), problems);
+}
+
 /** Re-checks the current step and moves the instance forward when it is complete. */
 export async function evaluateReview(
   tx: Db,
@@ -259,17 +296,32 @@ export async function evaluateReview(
   instance: InstanceRow,
   rfs: ReviewFileRow[],
   actorId: string | null,
+  ctx: ReviewCtx,
 ): Promise<Evaluation> {
   const stepIndex = instance.stepIndex;
   const tpl = instance.template;
   const step = tpl.steps[stepIndex]!;
   const active = activeFiles(rfs);
-  const submissions = await stepSubmissions(tx, review.projectId, instance, active);
+  const { marks, submissions } = await stepSubmissions(tx, review.projectId, instance, active);
   const complete = isStepComplete(step, submissions);
+  const combined = combineChainOutcomes(step, submissions);
+  // Validate inside the same transaction as the marks, including a delegated vote, a
+  // reassignment or removal completing a step. A refusal can still be sent for correction.
+  const approves = (outcome?: OutcomeCode) => isApprovedOutcome(outcome) || isApprovedOutcome(finalOutcome(outcome, tpl.finalOutcomes));
+  const positive = marks.filter(m => approves(m.outcome) &&
+    (m.userId === actorId || (complete && approves(combined[m.reviewFileId]?.base))));
+  if (positive.length) {
+    const finalVersions = new Set<string>();
+    if (complete) for (const rf of active) {
+      const base = combined[rf.id]?.base;
+      if (base && (stepIndex === tpl.steps.length - 1 || stopsChain(tpl, stepIndex, base)) &&
+        isApprovedOutcome(finalOutcome(base, tpl.finalOutcomes))) finalVersions.add(rf.fileVersionId);
+    }
+    await assertBimApprovals({ ...ctx, db: tx }, review, active, positive, finalVersions);
+  }
   if (!complete) return { instance, stepCompleted: false, completedStepIndex: stepIndex, finished: false, stopped: [] };
 
   const now = new Date();
-  const combined = combineChainOutcomes(step, submissions);
   const stopped: ReviewFileRow[] = [];
   for (const rf of active) {
     const c = combined[rf.id];
@@ -473,8 +525,8 @@ async function stepSubmissions(
   projectId: string,
   instance: InstanceRow,
   rfs: ReviewFileRow[],
-): Promise<ChainSubmission[]> {
-  if (!rfs.length) return [];
+): Promise<{ marks: (typeof reviewMarks.$inferSelect)[]; submissions: ChainSubmission[] }> {
+  if (!rfs.length) return { marks: [], submissions: [] };
   const marks = await tx
     .select()
     .from(reviewMarks)
@@ -498,7 +550,7 @@ async function stepSubmissions(
     byUser.set(who, cur);
   }
   const ids = [...byUser.keys()];
-  if (!ids.length) return [];
+  if (!ids.length) return { marks, submissions: [] };
   const userRows = await tx.select().from(users).where(inArray(users.id, ids));
   const memberRows = await withRoleIds(
     tx,
@@ -507,13 +559,14 @@ async function stepSubmissions(
       .from(projectMembers)
       .where(and(eq(projectMembers.projectId, projectId), inArray(projectMembers.userId, ids))),
   );
-  return [...byUser.entries()]
+  const submissions = [...byUser.entries()]
     .sort((x, y) => x[1].at - y[1].at)
     .map(([uid, v]) => {
       const user = userRows.find((r) => r.id === uid)!;
       const member = memberRows.find((r) => r.userId === uid);
       return { actor: actorFor(user, member, instance.startedBy), outcomes: v.outcomes, codes: v.codes };
     });
+  return { marks, submissions };
 }
 
 export async function notifyStepAssignees(db: Db, review: ReviewRow, instance: InstanceRow, actorId: string | null = null) {

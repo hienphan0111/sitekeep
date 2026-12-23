@@ -23,6 +23,7 @@ export const HELP_PAGES = [
   "works",
   "files",
   "sheets",
+  "bep",
   "delivery-plan",
   "reviews",
   "viewer",

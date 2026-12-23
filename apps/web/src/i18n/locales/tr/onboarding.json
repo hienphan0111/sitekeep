@@ -138,6 +138,14 @@
       "create": "Yeni pafta setini buradan ekleyin; antetler otomatik okunur.",
       "list": "Paftayı açmak için tıklayın; kart ve liste görünümü arasında geçebilirsiniz."
     },
+    "bep": {
+      "title": "BEP ve BIM Kuralları",
+      "body": "Projenin BIM uygulama planını ve bilgi yönetimi belgelerini inceleyin.",
+      "library": "Belge Seçimi",
+      "choose": "Belgeyi seçip geçerli sürümü kontrol edin. Düzenleme yetkisi olanlar şablondan başlayabilir.",
+      "review": "Taslak ve Onay",
+      "apply": "Bölümleri ve bunlara bağlı kuralları inceleyin. Yeni kurallar yalnızca onaydan sonra geçerli olur."
+    },
     "deliveryPlan": {
       "title": "Teslim Planı",
       "body": "Bilgi teslim planı (MIDP/TIDP): hangi dokümanın kim tarafından ne zaman teslim edileceği.",
@@ -408,6 +416,12 @@
         "tip1": "Yeni seti yüklediğinizde antetler otomatik okunur.",
         "tip2": "Bir paftayı eski revizyonlarıyla karşılaştırabilirsiniz.",
         "tip3": "Pafta listesini Excel olarak indirebilirsiniz."
+      },
+      "bep": {
+        "title": "BEP ve BIM Kuralları",
+        "body": "Projenin BIM uygulama planını ve bilgi yönetimi belgelerini inceleyin.",
+        "tip1": "Belgeyi seçip geçerli sürümü kontrol edin. Düzenleme yetkisi olanlar şablondan başlayabilir.",
+        "tip2": "Bölümleri ve bunlara bağlı kuralları inceleyin. Yeni kurallar yalnızca onaydan sonra geçerli olur."
       },
       "delivery-plan": {
         "title": "Teslim Planı",

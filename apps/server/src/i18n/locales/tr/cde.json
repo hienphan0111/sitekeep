@@ -1,4 +1,16 @@
 {
+  "bim": {
+    "stale": "Sürüm değişti veya bu işlem artık yapılamıyor. BIM belge listesini yenileyin.",
+    "editRequired": "BIM belgelerini düzenlemek için en az bir proje klasöründe düzenleme yetkisi gerekir.",
+    "invalidRules": "Bölüm kodlarını, kural bağlantılarını, aşamaları ve değerleri kontrol edin. Her kural bir aşamada yalnız bir kez kullanılabilir.",
+    "open": "Bu belge türünde bir taslak veya inceleme zaten açık. Yeni bir sürüm oluşturmadan önce onu tamamlayın.",
+    "authorOnly": "Taslağı yalnızca yazarı veya bir proje yöneticisi düzenleyebilir ya da incelemeye gönderebilir.",
+    "kind": "Taslağın belge türü değiştirilemez.",
+    "policyConflict": "Bir veya daha fazla aşamada onaylı belgelerle ortak dosya biçimi yok. Onaylamadan önce izin verilen uzantıları kontrol edin.",
+    "blank": "Belgeyi incelemeye göndermeden önce tüm bölümleri tamamlayın.",
+    "independent": "Onayı bu sürümü yazmamış, düzenlememiş ve incelemeye göndermemiş bir proje yöneticisi vermelidir.",
+    "reason": "Belgeyi geri gönderme nedeninizi yazın."
+  },
   "errors": {
     "archiveFolderUnknown": "Arşiv klasörü bu projenin klasörü değil.",
     "namingStandardUnknown": "İsimlendirme standardı bu projenin değil.",

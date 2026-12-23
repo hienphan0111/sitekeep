@@ -88,6 +88,7 @@
     "ask": "Đặt câu hỏi…",
     "showAdvanced": "Hiện cài đặt nâng cao"
   },
+  "bimClause": "Xem điều khoản {{kind}} · Phiên bản {{version}} (mở thẻ mới)",
   "projectNav": {
     "groups": {
       "work": "Công việc",
@@ -100,6 +101,7 @@
       "works": "Công việc",
       "files": "Hồ sơ",
       "sheets": "Bản vẽ",
+      "bep": "BEP & quy định BIM",
       "deliveryPlan": "Kế hoạch chuyển giao",
       "reviews": "Xét duyệt",
       "forms": "Biểu mẫu",

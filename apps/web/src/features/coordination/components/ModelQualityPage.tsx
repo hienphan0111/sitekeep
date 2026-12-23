@@ -11,7 +11,7 @@ import { QualityTimeline } from "./QualityTimeline";
 import { FollowupTools, QualityActionDialog, FindingActions, type QualityAction } from "./QualityFollowup";
 import "./model-quality.css";
 
-type Policy = { rules: QualityRules; revision: number; canEdit: boolean };
+type Policy = { rules: QualityRules; revision: number; canEdit: boolean; effectiveMinimum?: number };
 const qualityPath = (id: string) => "/projects/" + id + "/model-quality";
 
 export function ModelQualityPage() {
@@ -39,7 +39,7 @@ function Workspace({ initial }: { initial: Policy }) {
   const [error,setError] = useState("");
   const dirty = JSON.stringify(draft)!==JSON.stringify(editRules(policy.rules));
   const rules = parseRules(draft);
-  const minimum = policy.rules.minimum;
+  const minimum = policy.effectiveMinimum ?? policy.rules.minimum;
   function field(key: Exclude<keyof QualityRules,"classification">, example="", multi=false) {
     const props = { name:key, value:draft[key], placeholder:example, spellCheck:false,
       onChange:(e: React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement>) => {
@@ -77,6 +77,8 @@ function Workspace({ initial }: { initial: Policy }) {
         <span className={"badge "+(minimum ? "info" : "")}>{minimum ? t("quality.gate",{n:minimum}) : t("quality.advisory")}</span>
       </div>
       <p className="muted">{t("quality.hint")}</p>
+      {!project.menu?.hidden.includes("bep") && <a className="strong-link" href={"/projects/" + project.id + "/bep?view=rules"}
+        target="_blank" rel="noopener noreferrer">{t("quality.higher")}</a>}
       <div className="quality-select">
         <label>{t("scan.model")}
           <select value={selected} disabled={busy} onChange={e=>{setSelected(e.target.value);setMessage("");setReport(undefined);setError("");}}>
@@ -118,18 +120,17 @@ function Workspace({ initial }: { initial: Policy }) {
       {busy && <LoadingIndicator />}
     </section>
     {message && <p role="status" className="qa-notice">{message}</p>}
-    {report && !dirty && <QualityDetails report={report} admin={policy.canEdit} reload={notice=>void run(selected,notice)} />}
+    {report && !dirty && <QualityDetails report={report} minimum={minimum} admin={policy.canEdit} reload={notice=>void run(selected,notice)} />}
     <QualityTimeline revision={policy.revision} tick={tick} refresh={refresh} disabled={dirty || busy}
       show={id=>{void run(id);document.querySelector(".quality-start")?.scrollIntoView({block:"start"});}}/>
   </div>;
 }
 
-function QualityDetails({ report:r,admin,reload }: { report:QualityRun; admin:boolean; reload(notice:string):void }) {
+function QualityDetails({ report:r,minimum,admin,reload }: { report:QualityRun; minimum:number; admin:boolean; reload(notice:string):void }) {
   const [action,setAction] = useState<QualityAction>();
   const { t } = useTranslation("coordination");
   const [limit,setLimit] = useState(40);
   const [filter,setFilter] = useState("");
-  const minimum = r.rules.minimum;
   const pass = r.score >= minimum;
   const verdict = minimum ? t(pass ? "quality.pass" : "quality.fail") : t("quality.advisory");
   const version = r.fileName+" · V"+r.version;

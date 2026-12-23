@@ -30,6 +30,7 @@ import {
 import { FolderTree, userNames } from "../core/security/access.js";
 import { cdeStateOf } from "../cde/state.js";
 import { versionedName } from "../modules/documents/zip.js";
+import { planBimArchive } from "./bim-archive.js";
 
 type FileRow = typeof files.$inferSelect;
 type VersionRow = typeof fileVersions.$inferSelect;
@@ -143,10 +144,11 @@ export async function planVersions(
 /** Files, versions and bytes the archive would hold, for each choice of options. */
 export async function estimate(db: Db, projectId: string): Promise<{ latest: CloseoutEstimate; all: CloseoutEstimate; sharedLatest: CloseoutEstimate; sharedAll: CloseoutEstimate }> {
   const tree = await FolderTree.load(db, projectId);
+  const { bytes } = await planBimArchive(db, projectId);
   const sum = (entries: PlannedEntry[]): CloseoutEstimate => ({
     files: new Set(entries.map((e) => e.file.id)).size,
     versions: entries.length,
-    bytes: entries.reduce((n, e) => n + e.version.size, 0),
+    bytes: entries.reduce((n, e) => n + e.version.size, bytes),
   });
   const [all, sharedAll] = await Promise.all([
     planEntries(db, projectId, { includeShared: false, versions: "all" }, tree),

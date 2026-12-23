@@ -23,6 +23,7 @@ import type { FolderTree } from "../core/security/access.js";
 import { msg, render } from "../i18n/index.js";
 import { codeErrorMsg, loadCodeSettings } from "./codes.js";
 import { cdeStateOf } from "./state.js";
+import { assertBimFile, bimFileProblems, loadBimPolicy } from "./bim-policy.js";
 import { findTransition, loadTransitionRules, workflowMsg } from "./transitions.js";
 
 const stateMsg = (s: CdeState | null) => msg(`cde:codes.states.${s ?? "none"}`);
@@ -72,15 +73,24 @@ export async function planReviewTransition(
     rows: readonly PlanRow[];
     targetFolderId: string | null;
     targetSuitability?: string | null;
+    preview?: boolean;
     lang: string;
   },
 ): Promise<{ plan: ReviewCdePlanDto | null; problems: string[] }> {
+  // Apply the submission rules even when this review creates no target copy.
+  const policy = await loadBimPolicy(db, input.projectId);
+  const problems: string[] = [];
+  for (const { files: file, file_versions: version } of input.rows) {
+    const source = { name: file.name, documentCode: file.documentCode, size: version.size,
+      revisionCode: version.revisionCode, suitabilityCode: version.suitabilityCode };
+    if (input.preview) problems.push(...bimFileProblems(policy, "review", source, input.lang).map(p => file.name + " · " + p));
+    else assertBimFile(policy, "review", source);
+  }
   const toState = input.targetFolderId ? cdeStateOf(input.tree, input.targetFolderId) : null;
-  if (!toState) return { plan: null, problems: [] };
+  if (!toState) return { plan: null, problems };
   const rules = await loadTransitionRules(db, input.projectId);
   const settings = await loadCodeSettings(db, input.projectId);
   const profile = codeProfile(settings);
-  const problems: string[] = [];
   const history = await containerRevisions(db, input.rows.map((r) => r.files.containerId));
   let required: string | null = null;
   const filesOut: ReviewCdePlanDto["files"] = [];

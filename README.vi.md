@@ -6,6 +6,10 @@ Bản tùy biến ngày 21/12/2026 từ [SiteKeep Community](https://github.com/
 
 ![Màn hình Hồ sơ của dự án thử nghiệm](docs/images/ho-so-vi.png)
 
+## BEP và quy định BIM
+
+Trong từng dự án, chọn **BEP & quy định BIM** để soạn BEP, EIR, tiêu chuẩn thông tin và quy chế phối hợp. Xem [hướng dẫn thiết lập quy tắc theo điều khoản, xét duyệt và bàn giao](docs/features/BEP.vi.md).
+
 ## Chạy trên Windows
 
 Dùng Node.js 22 trở lên và PowerShell. Nếu vừa tải mã nguồn về, chạy một lần tại thư mục gốc, sau đó chạy lại khi đổi mã nguồn hoặc bản dịch.

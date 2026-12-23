@@ -9,7 +9,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../../src/app/build-app.js";
 import { hashPassword } from "../../src/core/security/auth.js";
 import { openDb, type DbHandle } from "../../src/db/index.js";
-import { users } from "../../src/db/schema.js";
+import { costRecords, users } from "../../src/db/schema.js";
 import { JobQueue } from "../../src/jobs/queue.js";
 import { testStorage } from "../helpers/test-storage.js";
 import { parseIds } from "../../src/coordination/ids.js";
@@ -1357,6 +1357,58 @@ describe("model coordination", () => {
     expect((await admin.get(path)).body).toMatchObject({editors:[editor],prices:[price]});
     expect((await admin.put(path,{...input,revision:2})).status).toBe(200);
     expect((await semih.get(path)).status).toBe(403);
+  });
+
+  it("binds approved BEP clauses to Revit, upload, IFC review and 4D/5D writes in the same project",async()=>{
+    const {root,models,id,body:{to}} = await designProject("BEP01");
+    const pid = root.split("/").at(-1)!;
+    expect((await admin.put(root+"/folders/"+models+"/permissions", {mode:"replace",
+      entries:[{subjectType:"user",subjectId:id("Semih"),level:"edit"}]})).status).toBe(200);
+    const draft=await semih.post(root+"/bep",{
+      id:null,revision:0,kind:"BEP",title:"BEP",sections:[{id:"qa",title:"Validation",body:"Controls"}],
+      rules:[
+        {sectionId:"qa",stage:"upload",key:"allowedExtensions",value:"ifc,pdf"},
+        {sectionId:"qa",stage:"review",key:"ifcScore",value:"100"},
+        {sectionId:"qa",stage:"timeline",key:"linkedTasks",value:""},
+        {sectionId:"qa",stage:"cost",key:"pricedLines",value:""},
+      ],
+    });
+    expect(draft.status,JSON.stringify(draft.body)).toBe(200);
+    const action=root+"/bep/"+draft.body.id;
+    expect((await semih.post(action+"/submit",{revision:1,comment:""})).status).toBe(200);
+    const upload=(name:string)=>admin.upload(root+"/folders/"+models+"/files",[{name,data:"model"}]);
+    expect((await upload("a.rvt")).status).toBe(200);
+    expect((await admin.post(action+"/approve",{revision:2,comment:""})).status).toBe(200);
+    const bim={kind:"BEP",version:1,projectId:pid,sectionId:"qa"};
+    const blocked=await upload("a.rvt");
+    expect(blocked.status).toBe(400);
+    expect(blocked.body.results[0]).toMatchObject({ok:false,details:{bim}});
+    expect((await upload("b.pdf")).status).toBe(200);
+    const config=(await admin.get(root+"/model-quality")).body;
+    expect(config).toMatchObject({rules:{minimum:0},effectiveMinimum:100});
+    expect((await admin.put(root+"/model-quality",{revision:config.revision,rules:{...config.rules,
+      requirements:["IFCWALL:Pset_WallCommon.FireRating"]}})).body.effectiveMinimum).toBe(100);
+    const pre=await admin.post(root+"/naming/validate",{folderId:models,names:["two.rvt","valid.ifc"],
+      codes:{suitabilityCode:"S0",revisionCode:"P01.01"}});
+    expect(pre.body.preflight.quality.minimum).toBe(100);
+    expect(pre.body.results.map((r:{ok:boolean})=>r.ok)).toEqual([false,true]);
+    const template=await admin.post(root+"/workflow-templates",{name:"QA",
+      steps:[{name:"Check",assignees:[{type:"role",id:"project_admin"}],rule:"any",days:1,outcomes:["approved"]}]});
+    const preview=await admin.post(root+"/reviews/preview",{templateId:template.body.id,name:"QA",versionIds:[to]});
+    expect(preview.body.problems.join(" ")).toContain("BEP v1");
+    const task={code:"1",name:"Walls",start:"2027-01-01",finish:"2027-01-02",actualStart:null,actualFinish:null,progress:0};
+    const save=(guids:string[])=>admin.put(root+"/timeline/"+to,{revision:0,asOf:"2027-01-01",tasks:[{...task,guids}]});
+    expect((await save([])).body).toMatchObject({error:"bim_policy",details:{bim}});
+    expect((await save([WALL1])).body).toMatchObject({revision:1});
+    const group=crypto.randomUUID();
+    const [estimate]=await handle.db.insert(costRecords).values({
+      projectId:pid,number:1,bookRevision:1,revision:1,stage:"estimate",title:"Pricing",total:0,updatedBy:"Admin",
+      content:{lines:[{id:crypto.randomUUID(),group,code:"A",name:"Walls",unit:"m",quantity:1,rate:0}],
+        scopes:[{id:group,name:"Walls",overhead:0,other:0,profit:0,vat:0,temporary:0}],adjustment:0,note:"",party:"",date:"2027-01-01"},
+    }).returning();
+    const ledger=root+"/estimates/ledger/"+estimate!.id;
+    expect((await admin.post(ledger+"/finalize",{revision:1})).body).toMatchObject({error:"bim_policy",details:{bim}});
+    expect((await admin.get(ledger)).body.finalizedAt).toBeNull();
   });
 
   it("NNI timeline pins tasks to IFC versions, validates dates and rejects duplicate allocation",async()=>{

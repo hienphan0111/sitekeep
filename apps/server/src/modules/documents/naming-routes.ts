@@ -2,6 +2,9 @@ import { and, asc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { cdeStateOf } from "../../cde/state.js";
+import { bimMinimum, bimFileProblems, loadBimPolicy } from "../../cde/bim-policy.js";
+import { documentCodeOf } from "../../cde/document-code.js";
+import { qualityPolicy } from "../../coordination/quality.js";
 import { loadCodeSettings, codeErrorMsg } from "../../cde/codes.js";
 import { assertDirectWriteAllowed } from "../../workflow/service.js";
 import { codeProfile, validateCodes, NAMING_CHARSETS, checkStandard, validateName, type NamingStandard } from "@sitekeep/shared";
@@ -9,7 +12,7 @@ import type { AppDeps } from "../../app/deps.js";
 import { FolderTree, projectAccess, requireAction, requireProjectAdmin } from "../../core/security/access.js";
 import { audit } from "../../core/platform/audit.js";
 import type { Db } from "../../db/index.js";
-import { namingStandards, qualityPolicies } from "../../db/schema.js";
+import { namingStandards } from "../../db/schema.js";
 import { badRequest, notFound } from "../../core/platform/http.js";
 import { msg, render, requestLanguage } from "../../i18n/index.js";
 import { invalidateNameFields } from "./name-fields.js";
@@ -131,16 +134,19 @@ export async function namingRoutes(api: FastifyInstance, { db }: AppDeps) {
     const tree = await FolderTree.load(db, a.project.id);
     requireAction(tree, a, body.folderId, "upload");
     const standard = await standardForFolder(db, tree, body.folderId);
+    const bim = await loadBimPolicy(db,a.project.id);
+    const state = cdeStateOf(tree, body.folderId);
+    const lang = requestLanguage(req);
     let preflight;
     if (body.codes) {
       await assertDirectWriteAllowed(db, tree, body.folderId);
-      const state = cdeStateOf(tree, body.folderId);
       const profile = codeProfile(await loadCodeSettings(db, a.project.id));
       const checked = validateCodes(profile, state, body.codes);
-      const [policy] = body.names.some(name=>/\.(?:ifc|rvt)$/i.test(name))
-        ? await db.select().from(qualityPolicies).where(eq(qualityPolicies.projectId,a.project.id)) : [];
+      const policy = body.names.some(name=>/\.(?:ifc|rvt)$/i.test(name))
+        ? await qualityPolicy(db,a.project.id) : null;
+      const minimum = bimMinimum(bim, policy?.rules.minimum ?? 0);
       preflight = {
-        ...(policy ? { quality:policy.rules } : {}),
+        ...(policy && (policy.revision || minimum) ? { quality:{...policy.rules,minimum} } : {}),
         state, ...checked.codes,
         errors: checked.errors.map(error => render(requestLanguage(req), codeErrorMsg(profile, state, error))),
       };
@@ -148,9 +154,15 @@ export async function namingRoutes(api: FastifyInstance, { db }: AppDeps) {
     return {
       ...(preflight ? { preflight } : {}),
       standard: standard?.name ?? null,
-      results: body.names.map((name) =>
-        standard ? { name, ...validateName(standard, name, requestLanguage(req)) } : { name, ok: true, errors: [], fields: [] },
-      ),
+      results: body.names.map((name) => {
+        const validation = standard ? validateName(standard, name, lang) : { ok: true, errors: [], fields: [] };
+        // The ordinary web name checker has no codes yet. Revit sends both and gets a full preflight.
+        if (!body.codes || !bim.length) return { name, ...validation };
+        const file = { name, documentCode: documentCodeOf(standard,name), ...body.codes };
+        const errors = [...validation.errors, ...bimFileProblems(bim,"upload",file,lang)];
+        if (state && state !== "wip") errors.push(...bimFileProblems(bim,state,file,lang));
+        return { name, ...validation, errors, ok: !errors.length };
+      }),
     };
   });
 }

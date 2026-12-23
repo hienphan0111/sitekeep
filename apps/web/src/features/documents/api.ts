@@ -119,6 +119,7 @@ export interface UploadResult {
     errors: string[];
     fileId?: string;
     version?: number;
+    details?: { bim?: import("@sitekeep/shared").BimReference };
     conflict?: DocumentCodeConflict;
     warning?: DocumentCodeConflict;
     warnings?: CdeCodeWarningDto[];

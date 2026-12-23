@@ -1,4 +1,16 @@
 {
+  "bim": {
+    "stale": "This version has changed or no longer accepts that action. Reload the BIM document register.",
+    "editRequired": "Editing BIM documents requires edit permission on at least one project folder.",
+    "invalidRules": "Check the section identifiers, rule references, stages and values. Each rule may occur only once per stage.",
+    "open": "A draft or review is already open for this document type. Complete it before creating a new version.",
+    "authorOnly": "Only the author or a project administrator can edit or submit this draft.",
+    "kind": "You cannot change a draft's document type.",
+    "policyConflict": "There is no common file format with the approved documents at one or more stages. Check the allowed extensions before approval.",
+    "blank": "Complete all sections before submitting the document.",
+    "independent": "Approval requires a project administrator who did not author, edit or submit this version.",
+    "reason": "Give a reason for returning the document."
+  },
   "errors": {
     "archiveFolderUnknown": "The archive folder is not a folder of this project.",
     "namingStandardUnknown": "The naming standard is not one of this project's.",

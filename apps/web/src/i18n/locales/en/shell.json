@@ -88,6 +88,7 @@
     "ask": "Ask…",
     "showAdvanced": "Show Advanced Settings"
   },
+  "bimClause": "View {{kind}} clause · Revision {{version}} (new tab)",
   "projectNav": {
     "groups": {
       "work": "Work",
@@ -100,6 +101,7 @@
       "works": "Work",
       "files": "Documents",
       "sheets": "Sheets",
+      "bep": "BEP & BIM rules",
       "deliveryPlan": "Delivery Plan",
       "reviews": "Reviews",
       "forms": "Forms",

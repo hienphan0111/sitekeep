@@ -10,7 +10,8 @@ import { and, eq, inArray, isNull, lt, lte } from "drizzle-orm";
 import { ZipFile } from "yazl";
 import { CLOSEOUT_MANIFEST_SCHEMA, splitExtension, type AuditVerifyDto, type CloseoutManifestEntry, type CloseoutOptions } from "@sitekeep/shared";
 import type { Db } from "../db/index.js";
-import { auditLog, closeoutArchives, projects, users } from "../db/schema.js";
+import { auditLog, closeoutArchives, projects, users, workflowInstances } from "../db/schema.js";
+import { assertBimCondition, loadBimPolicy } from "../cde/bim-policy.js";
 import type { Storage } from "../core/platform/storage.js";
 import { audit } from "../core/platform/audit.js";
 import { FolderTree, projectAccess, type AuthUser } from "../core/security/access.js";
@@ -21,6 +22,7 @@ import { DEFAULT_LANGUAGE, msg, render, supportedLanguage, tFor } from "../i18n/
 import { packageVersion } from "../admin/status.js";
 import type { CloseoutLimits } from "./config.js";
 import { describeEntries, planEntries, type ManifestEntry, type PlannedEntry } from "./collect.js";
+import { planBimArchive } from "./bim-archive.js";
 
 export const CLOSEOUT_JOB = "closeout_archive";
 
@@ -37,6 +39,17 @@ export interface CloseoutJobDeps {
 }
 
 type ArchiveRow = typeof closeoutArchives.$inferSelect;
+
+/** Check both when requested and when executed: the job may wait in the queue. */
+export async function assertBimCloseout(db: Db, projectId: string) {
+  const policy = await loadBimPolicy(db, projectId);
+  if (!policy.some(doc => doc.rules.some(rule => rule.key === "noOpenReviews"))) return policy;
+  const [active] = await db.select({ id: workflowInstances.id }).from(workflowInstances)
+    .where(and(eq(workflowInstances.projectId, projectId), eq(workflowInstances.subjectType, "review"),
+      eq(workflowInstances.status, "running"))).limit(1);
+  assertBimCondition(policy, "noOpenReviews", !active);
+  return policy;
+}
 
 /** Free bytes on the disk that holds the storage; null for object storage (the bucket has no disk to fill). */
 export async function storageFreeBytes(storage: Storage): Promise<number | null> {
@@ -75,9 +88,19 @@ export async function runCloseoutJob(deps: CloseoutJobDeps, payload: Record<stri
     .where(eq(closeoutArchives.id, archiveId));
   let storedKey: string | null = null;
   try {
+    await assertBimCloseout(db, row.projectId);
     const result = await build(deps, row, lang);
     storedKey = result.key;
-    await finish(deps, row, result);
+    await db.transaction(async (tx) => {
+      // Streaming a large ZIP can outlast a policy change or a newly started review.
+      // Serialize this last check with review starts before committing the archive.
+      await tx.select({ id: projects.id }).from(projects).where(eq(projects.id, row.projectId)).for("no key update");
+      const active = await assertBimCloseout(tx, row.projectId);
+      if (active.length !== result.bimVersions.length ||
+          active.some(doc => !result.bimVersions.includes(doc.kind + "/" + doc.version)))
+        throw new Error(render(lang, msg("closeout:errors.bimChanged")));
+      await finish({ ...deps, db: tx }, row, result);
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     if (storedKey) await storage.remove(storedKey).catch(() => undefined);
@@ -91,6 +114,7 @@ export async function runCloseoutJob(deps: CloseoutJobDeps, payload: Record<stri
 
 interface BuildResult {
   key: string;
+  bimVersions: string[];
   size: number;
   sha256: string;
   files: number;
@@ -108,7 +132,8 @@ async function build(deps: CloseoutJobDeps, row: ArchiveRow, lang: string): Prom
   const [requester] = row.requestedBy ? await db.select().from(users).where(eq(users.id, row.requestedBy)) : [];
 
   const { tree, entries } = await planEntries(db, project.id, options);
-  const bytesTotal = entries.reduce((n, e) => n + e.version.size, 0);
+  const bim = await planBimArchive(db, project.id);
+  const bytesTotal = entries.reduce((n, e) => n + e.version.size, bim.bytes);
   await db.update(closeoutArchives).set({ filesTotal: entries.length, bytesTotal }).where(eq(closeoutArchives.id, row.id));
   const refusal = await checkRoom(storage, deps.limits, bytesTotal);
   if (refusal) throw new Error(render(lang, refusal));
@@ -200,6 +225,7 @@ async function build(deps: CloseoutJobDeps, row: ArchiveRow, lang: string): Prom
         counts: { files: new Set(manifest.map((m) => m.fileId)).size, versions: manifest.length, bytes: bytesTotal, problems: problems.length },
         auditChain: chain,
         entries: manifest,
+        ...(bim.manifest.length ? {bimDocuments:bim.manifest} : {}),
       },
       null,
       2,
@@ -224,11 +250,17 @@ async function build(deps: CloseoutJobDeps, row: ArchiveRow, lang: string): Prom
       files: new Set(manifest.map((m) => m.fileId)).size,
       versions: manifest.length,
       bytes: bytesTotal,
+      hasBim: bim.manifest.length > 0,
       chain,
       problems,
     }),
   );
 
+  for (const {path, data, sha256} of bim.parts) {
+    zip.addBuffer(data, path, { mtime: new Date(generatedAt) });
+    sums.push([sha256, path]);
+  }
+  bytesDone += bim.bytes;
   for (const [name, buf] of extra) {
     zip.addBuffer(buf, name, { mtime: new Date(generatedAt) });
     sums.push([createHash("sha256").update(buf).digest("hex"), name]);
@@ -239,7 +271,8 @@ async function build(deps: CloseoutJobDeps, row: ArchiveRow, lang: string): Prom
   const result = await stored;
   progress(true);
   await progressChain;
-  return { key: result.key, size: result.size, sha256: result.sha256, files: manifest.length, bytes: bytesTotal, problems: problems.length, chain };
+  const bimVersions = bim.manifest.map(doc => doc.kind + "/" + doc.version);
+  return { key: result.key, size: result.size, sha256: result.sha256, files: manifest.length, bytes: bytesTotal, problems: problems.length, chain, bimVersions };
 }
 
 /** The requester's view of the audit log: rows about another task team's WIP keep no names (ISO-5). */
@@ -333,6 +366,7 @@ function readme(
     files: number;
     versions: number;
     bytes: number;
+    hasBim: boolean;
     chain: BuildResult["chain"];
     problems: CloseoutManifestEntry[];
   },
@@ -351,6 +385,7 @@ function readme(
     t("closeout:readme.purpose"),
     "",
     t("closeout:readme.contents"),
+    ...(d.hasBim ? ["  BIM/                     " + t("closeout:readme.bimDocuments")] : []),
     `  files/                   ${t("closeout:readme.files")}`,
     `  manifest.json            ${t("closeout:readme.manifestJson", { schema: CLOSEOUT_MANIFEST_SCHEMA })}`,
     `  manifest.csv             ${t("closeout:readme.manifestCsv")}`,
@@ -412,14 +447,15 @@ async function finish(deps: CloseoutJobDeps, row: ArchiveRow, r: BuildResult): P
 
 /** Marks the project closed (read-only) and records `project.closed`; false when it already was. */
 export async function closeProject(db: Db, projectId: string, userId: string | null, archiveId: string): Promise<boolean> {
-  const done = await db
-    .update(projects)
-    .set({ closedAt: new Date(), closedBy: userId })
-    .where(and(eq(projects.id, projectId), isNull(projects.closedAt)))
-    .returning({ id: projects.id });
-  if (!done.length) return false;
-  await audit(db, { projectId, userId, action: "project.closed", targetType: "project", targetId: projectId, details: { archiveId } });
-  return true;
+  return db.transaction(async (tx) => {
+    const [project] = await tx.select({ id: projects.id }).from(projects)
+      .where(and(eq(projects.id, projectId), isNull(projects.closedAt))).for("no key update");
+    if (!project) return false;
+    await assertBimCloseout(tx, projectId);
+    await tx.update(projects).set({ closedAt: new Date(), closedBy: userId }).where(eq(projects.id, projectId));
+    await audit(tx, { projectId, userId, action: "project.closed", targetType: "project", targetId: projectId, details: { archiveId } });
+    return true;
+  });
 }
 
 /** Deletes the files of archives past their download period; the rows stay ("expired"). */

@@ -138,6 +138,14 @@
       "create": "Thêm một bản vẽ mới được đặt ở đây; các khung tên được đọc tự động.",
       "list": "Nhấp vào một bản vẽ để mở nó; chuyển đổi giữa các thẻ và danh sách."
     },
+    "bep": {
+      "title": "BEP & quy định BIM",
+      "body": "Tra cứu kế hoạch thực hiện BIM và các tài liệu quản lý thông tin của dự án.",
+      "library": "Chọn tài liệu",
+      "choose": "Chọn loại tài liệu và xem phiên bản đang áp dụng. Người có quyền soạn thảo có thể bắt đầu từ mẫu.",
+      "review": "Từ bản nháp đến phê duyệt",
+      "apply": "Đọc điều khoản và các quy tắc gắn với điều khoản đó. Quy tắc mới chỉ có hiệu lực sau khi được phê duyệt."
+    },
     "deliveryPlan": {
       "title": "Kế hoạch chuyển giao thông tin",
       "body": "Kế hoạch phân phối thông tin (MIDP/TIDP): tài liệu nào được phân phối bởi ai và khi nào.",
@@ -408,6 +416,12 @@
         "tip1": "Khung tên được đọc tự động khi bạn tải lên một bộ.",
         "tip2": "Bạn có thể so sánh một bản vẽ với các phiên bản cũ hơn.",
         "tip3": "Tải xuống danh sách bản vẽ dưới dạng Excel."
+      },
+      "bep": {
+        "title": "BEP & quy định BIM",
+        "body": "Tra cứu kế hoạch thực hiện BIM và các tài liệu quản lý thông tin của dự án.",
+        "tip1": "Chọn loại tài liệu và xem phiên bản đang áp dụng. Người có quyền soạn thảo có thể bắt đầu từ mẫu.",
+        "tip2": "Đọc điều khoản và các quy tắc gắn với điều khoản đó. Quy tắc mới chỉ có hiệu lực sau khi được phê duyệt."
       },
       "delivery-plan": {
         "title": "Kế hoạch chuyển giao thông tin",

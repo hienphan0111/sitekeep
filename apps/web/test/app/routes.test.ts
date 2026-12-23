@@ -10,6 +10,7 @@ import { matchPath } from "react-router-dom";
 import { HUB_VIEW_KEYS } from "@sitekeep/shared";
 import { HUB_VIEWS, MODEL_TABS, NAV_ITEMS, NAV_SETTINGS, SETTINGS_TABS } from "../../src/app/navigation/nav";
 import { LEGACY_URLS, hubListPath, hubViewPath, legacyRedirect, placeOf } from "../../src/app/navigation/routes-table";
+import { projectNavItems, navEntryVisible } from "../../src/app/navigation";
 import { webModules } from "../../src/app/modules";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -42,6 +43,15 @@ describe("route table (old addresses keep working)", () => {
     expect(ROUTES).toEqual(expect.arrayContaining(["", "works", "works/:wid", "issues/:iid", "reviews/:rid", "viewer", "locations", "spec/:rid"]));
     if (installed.has("planning")) expect(ROUTES).toContain("schedule");
     if (installed.has("field")) expect(ROUTES).toContain("forms/:fid");
+  });
+
+  it("opens the BIM handbook alongside Files and respects the project's menu visibility", () => {
+    const item = projectNavItems().find(entry => entry.to === "bep");
+    expect(item).toBeDefined();
+    expect(routed("bep")).toBe("bep");
+    expect(placeOf("bep")).toEqual({ nav: "dokumanlar" });
+    expect(navEntryVisible(item!, { isProjectAdmin: false, isSystemAdmin: false, hidden: [] })).toBe(true);
+    expect(navEntryVisible(item!, { isProjectAdmin: false, isSystemAdmin: false, hidden: ["bep"] })).toBe(false);
   });
 
   it("keeps /p only as a compatibility redirect", () => {

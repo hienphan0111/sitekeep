@@ -21,6 +21,7 @@ import type { Db } from "../../db/index.js";
 import { companies, fileVersions, files, folderGrants, folders, namingStandards, projectRoles } from "../../db/schema.js";
 import { HttpError, badRequest, notFound } from "../../core/platform/http.js";
 import { subjectInTeam } from "../../cde/teams.js";
+import { assertBimFolderTransition } from "../../cde/bim-transitions.js";
 import { currentLanguage, msg } from "../../i18n/index.js";
 import { requireProjectCompanies } from "../../projects/companies.js";
 import { toFileDto } from "./mapper.js";
@@ -121,6 +122,7 @@ export async function updateFolder(db: Db, a: ProjectAccess, folderId: string, b
   }
   const { stateLabel, description, namingMode, namingStandardId, securityClass: _requested, ...rest } = body;
   const naming = namingUpdate(folder, namingMode, namingStandardId);
+  if (body.parentId !== undefined || body.state !== undefined) await assertBimFolderTransition(db, tree, folderId, body);
   await db
     .update(folders)
     .set({

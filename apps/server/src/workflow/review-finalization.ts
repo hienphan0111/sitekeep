@@ -12,6 +12,7 @@ import { ensureFolderPath, folderPath, StandardCache } from "./chain-service.js"
 import type { CopyReport, ReviewCtx, ReviewRow } from "./review-types.js";
 import type { Db } from "../db/index.js";
 import { checkCodes, checkDocumentCode, checkUpload } from "../cde/guards.js";
+import { assertBimFile, loadBimPolicy } from "../cde/bim-policy.js";
 import { recordTransition } from "../cde/events.js";
 import { cdeStateOf } from "../cde/state.js";
 import { codeProfile } from "@sitekeep/shared";
@@ -19,7 +20,7 @@ import { isModelFile } from "../files/model-formats.js";
 import { loadCodeSettings } from "../cde/codes.js";
 import { loadTransitionRules } from "../cde/transitions.js";
 import { containerRevisions, copyCodesFor, reviewSuitability } from "../cde/review-transition.js";
-import { archiveCurrentPublications, recordArchive, type ArchivedCopy } from "../cde/archive.js";
+import { archiveCurrentPublications, recordArchive } from "../cde/archive.js";
 
 /**
  * Copies approved versions into the review's target folder as new files / versions. With a
@@ -116,30 +117,11 @@ export async function copyApprovedFiles(ctx: ReviewCtx, review: ReviewRow, actor
       }
     }
 
-    // Archive copies made for this file, recorded (and linked, ISO-12) once the new version exists.
-    let archivedCopies: ArchivedCopy[] = [];
     try {
       const src = row.file_versions;
       // CDE guards: the copy is the same document (container) arriving in the target state.
       const fromState = cdeStateOf(tree, row.files.folderId);
       const toState = cdeStateOf(tree, targetId);
-      // D-10: a new publication first archives the current one (same bytes, no copy of the object).
-      if (rules.enforce && toState === "published" && rules.archiveFolderId) {
-        const archived = await archiveCurrentPublications(db, {
-          projectId: review.projectId,
-          tree,
-          archiveFolderId: rules.archiveFolderId,
-          containerId: row.files.containerId,
-          newStorageKey: src.storageKey,
-          targetFolderId: targetId,
-          targetName: name,
-          review,
-          actorId,
-        });
-        tree = archived.tree;
-        archivedCopies = archived.archived;
-        standards.setTree(tree);
-      }
       const guard = { projectId: review.projectId, access: null, tree, source: "review_copy", lang: DEFAULT_LANGUAGE } as const;
       await checkUpload(db, { ...guard, folderId: targetId, name, existingFileId: null });
       // ISO-1: the codes the copy gets in the target state (enforced projects); else the source's.
@@ -180,12 +162,31 @@ export async function copyApprovedFiles(ctx: ReviewCtx, review: ReviewRow, actor
           fileId: existing?.id ?? null,
           containerId: existing?.containerId ?? row.files.containerId,
         });
+        const [current] = existing ? await tx
+          .select()
+          .from(fileVersions)
+          .where(and(eq(fileVersions.fileId, existing.id), eq(fileVersions.version, existing.currentVersion))) : [];
+        const reuse = current && current.storageKey === src.storageKey;
+        const policy = toState && toState !== "wip" ? await loadBimPolicy(txDb, review.projectId) : [];
+        if (toState && toState !== "wip") {
+          // An idempotent retry returns the existing version without rewriting its codes.
+          const actual = reuse ? current : codes;
+          assertBimFile(policy, toState, {
+            name, size: reuse ? current.size : src.size, viaReview: true,
+            documentCode: reuse ? existing?.documentCode : documentCode ?? existing?.documentCode,
+            revisionCode: actual.revisionCode, suitabilityCode: actual.suitabilityCode,
+          });
+        }
+        // Archive and replacement commit together. A failed policy or quota check
+        // must never leave a previously current publication marked superseded.
+        const archive = rules.enforce && toState === "published" && rules.archiveFolderId
+          ? await archiveCurrentPublications(txDb, {
+            projectId: review.projectId, tree, archiveFolderId: rules.archiveFolderId,
+            containerId: row.files.containerId, newStorageKey: src.storageKey,
+            targetFolderId: targetId, targetName: name, review, actorId, policy,
+          }) : null;
         if (existing) {
-          const [current] = await tx
-            .select()
-            .from(fileVersions)
-            .where(and(eq(fileVersions.fileId, existing.id), eq(fileVersions.version, existing.currentVersion)));
-          if (current && current.storageKey === src.storageKey) return { file: existing, version: current, created: false };
+          if (reuse) return { file: existing, version: current, created: false, archive };
           const [version] = await tx
             .insert(fileVersions)
             .values({
@@ -213,7 +214,7 @@ export async function copyApprovedFiles(ctx: ReviewCtx, review: ReviewRow, actor
             })
             .where(eq(files.id, existing.id))
             .returning();
-          return { file: file!, version: version!, created: true };
+          return { file: file!, version: version!, created: true, archive };
         }
         const [file] = await tx
           .insert(files)
@@ -245,12 +246,14 @@ export async function copyApprovedFiles(ctx: ReviewCtx, review: ReviewRow, actor
             ...codeColumns,
           })
           .returning();
-        return { file: file!, version: version!, created: true };
+        return { file: file!, version: version!, created: true, archive };
       });
       // ISO-12: the archive copies are linked to the version that replaced them.
-      const pending = archivedCopies;
-      archivedCopies = [];
-      const supersedes = await recordArchive(db, { projectId: review.projectId, tree, review, actorId }, pending, {
+      if (out.archive) {
+        tree = out.archive.tree;
+        standards.setTree(tree);
+      }
+      const supersedes = await recordArchive(db, { projectId: review.projectId, tree, review, actorId }, out.archive?.archived ?? [], {
         fileId: out.file.id,
         versionId: out.version.id,
         name: out.file.name,
@@ -316,9 +319,6 @@ export async function copyApprovedFiles(ctx: ReviewCtx, review: ReviewRow, actor
       });
     } catch (err) {
       err = storageLimitError(err) ?? err;
-      // Copies archived before the failure are still recorded (unlinked: nothing replaced them).
-      if (archivedCopies.length)
-        await recordArchive(db, { projectId: review.projectId, tree, review, actorId }, archivedCopies, null).catch(() => undefined);
       await fail(
         err instanceof Error && "status" in err
           ? "msg" in err && isMsg(err.msg)

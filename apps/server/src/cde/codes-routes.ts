@@ -29,6 +29,7 @@ import { toVersionDto } from "../modules/documents/mapper.js";
 import { codeError, codeErrorMsg, loadCodeSettings, warningDtos } from "./codes.js";
 import { applyLegacyCodes, unmappedLegacyCodes } from "./codes-migration.js";
 import { cdeStateOf } from "./state.js";
+import { assertBimFile, loadBimPolicy } from "./bim-policy.js";
 
 const patchBody = z
   .object({
@@ -88,6 +89,19 @@ export async function cdeCodesRoutes(api: FastifyInstance, deps: AppDeps) {
       return toVersionDto(version, names);
     }
 
+    // Do not undo a required code after admission. Other missing data on legacy
+    // versions must not prevent the administrator repairing one field at a time.
+    const clearRevision = before.revisionCode && !after.revisionCode;
+    const clearSuitability = before.suitabilityCode && !after.suitabilityCode;
+    if (clearRevision || clearSuitability) {
+      const policy = (await loadBimPolicy(db, a.project.id)).map(doc => ({
+        ...doc, rules: doc.rules.filter(rule =>
+          (clearRevision && rule.key === "revision") || (clearSuitability && rule.key === "suitability")),
+      }));
+      const input = { name: file.name, ...after, size: version.size };
+      assertBimFile(policy, "upload", input);
+      if (locked) assertBimFile(policy, state, input);
+    }
     const [updated] = await db
       .update(fileVersions)
       .set({ ...after, codesSetBy: a.user.id, codesSetAt: new Date() })

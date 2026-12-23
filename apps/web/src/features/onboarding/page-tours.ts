@@ -52,6 +52,11 @@ export const PAGE_TOURS: Readonly<Record<string, PageTourStep[]>> = {
   issues: steps("issues"),
   reviews: steps("reviews"),
   sheets: steps("sheets"),
+  bep: [
+    { targets: TITLE, titleKey: "pageTour.bep.title", bodyKey: "pageTour.bep.body" },
+    { targets: [".bep-catalog"], titleKey: "pageTour.bep.library", bodyKey: "pageTour.bep.choose" },
+    { targets: [".bep-workspace"], titleKey: "pageTour.bep.review", bodyKey: "pageTour.bep.apply" },
+  ],
   "delivery-plan": steps("deliveryPlan"),
   forms: steps("forms"),
   photos: steps("photos", { action: true, list: [".project-outlet .photo-grid"] }),
