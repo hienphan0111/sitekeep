@@ -75,11 +75,40 @@ describe("web build serving", () => {
     expect(index.body).toContain('<div id="root">');
   });
 
-  it("does not expose the compressed copies as their own URLs", async () => {
-    const res = await app.inject({ method: "GET", url: "/assets/index-abc.js.br" });
-    // The single-page fallback answers unknown paths with index.html.
-    expect(res.headers["content-encoding"]).toBeUndefined();
-    expect(res.body).toContain('<div id="root">');
+  // Never answer a stale dynamic import with cacheable index.html. Compressed copies are only
+  // served through content negotiation, so direct requests for their filenames are also misses.
+  it.each([
+    "/assets/Login-old.js?retry=1",
+    "/assets/styles/old.css",
+    "/assets/index-abc.js.br",
+    "/assets/index-abc.js.gz",
+  ])("returns an uncacheable 404 for a missing build asset %s", async (url) => {
+    for (const method of ["GET", "HEAD"] as const) {
+      const res = await app.inject({ method, url, headers: { "accept-encoding": "br, gzip" } });
+      expect(res.statusCode).toBe(404);
+      expect(res.headers["cache-control"]).toBe("no-store");
+      expect(res.headers["content-encoding"]).toBeUndefined();
+      expect(String(res.headers["content-type"])).not.toContain("text/html");
+      expect(res.body).not.toContain('<div id="root">');
+    }
+  });
+
+  it("keeps asset-like page routes and the API outside the missing-build rule", async () => {
+    for (const url of ["/login?next=/assets/old.js", "/projects/foo/assets", "/projects/foo/assets/abc"]) {
+      const page = await app.inject({ method: "GET", url });
+      expect(page.statusCode).toBe(200);
+      expect(page.headers["cache-control"]).toBe("no-cache");
+      expect(page.body).toContain('<div id="root">');
+    }
+    const asset = await app.inject({ method: "GET", url: "/assets/index-abc.js?retry=1" });
+    expect(asset.statusCode).toBe(200);
+    expect(asset.body).toBe(JS);
+    expect(asset.headers["cache-control"]).toBe(IMMUTABLE);
+    const modules = await app.inject({ method: "GET", url: "/api/v1/modules" });
+    expect(modules.statusCode).toBe(401);
+    const unknown = await app.inject({ method: "GET", url: "/api/v1/missing/assets/old.js" });
+    expect(unknown.statusCode).toBe(404);
+    expect(unknown.json().error).toBe("not_found");
   });
 
   it("classifies paths", () => {

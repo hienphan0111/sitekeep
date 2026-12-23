@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./app/App";
+import { PageLoadFailure } from "./app/PageRecovery";
 import { AuthProvider, startSessionCheck } from "./app/context/auth";
 import { QueryProvider } from "./app/providers/QueryProvider";
 import { AskProvider } from "./shared/ui/Ask";
@@ -17,11 +18,7 @@ import { startTheme } from "./shared/lib/theme";
 // 4D / 5D panels (Planning, Cost modules) style with these classes.
 import "./sim.css";
 
-// The session check starts now, beside the module list and the texts (#206 "Load time"): they used to
-// run one after the other before the first paint.
-startSessionCheck();
-startTheme();
-preloadRememberedLanguage();
+const root = ReactDOM.createRoot(document.getElementById("root")!);
 // `?embed=1`: a page shown inside another one (the model viewer's 2D/3D split view) without the menus.
 if (new URLSearchParams(window.location.search).get("embed") === "1") document.documentElement.classList.add("embed");
 
@@ -33,9 +30,13 @@ if (new URLSearchParams(window.location.search).get("embed") === "1") document.d
  * to finish evaluating, which would wait for the import: the page would never start.
  */
 async function start() {
+  // Check the session in parallel with the module list and translations (#206).
+  startSessionCheck();
+  startTheme();
+  preloadRememberedLanguage();
   await loadEnabledModules();
   await initI18n();
-  ReactDOM.createRoot(document.getElementById("root")!).render(
+  root.render(
     <React.StrictMode>
       <QueryProvider>
         <BrowserRouter>
@@ -51,4 +52,4 @@ async function start() {
   );
 }
 
-void start();
+void start().catch((error) => root.render(<PageLoadFailure error={error} />));

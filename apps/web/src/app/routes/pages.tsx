@@ -6,6 +6,7 @@
  */
 import { lazy, Suspense, type ComponentType } from "react";
 import { PageSkeleton } from "../../shared/ui/Skeleton";
+import { PageBoundary } from "../PageRecovery";
 
 type Loader = () => Promise<Record<string, unknown>>;
 
@@ -53,9 +54,11 @@ function page<P extends object = Record<string, never>>(key: keyof typeof loader
   const Lazy = lazy(() => (loaders[key] as Loader)().then((m) => ({ default: (m[name] ?? m.default) as ComponentType<object> })));
   function Page(props: P) {
     return (
-      <Suspense fallback={<PageSkeleton />}>
-        <Lazy {...(props as object)} />
-      </Suspense>
+      <PageBoundary>
+        <Suspense fallback={<PageSkeleton />}>
+          <Lazy {...(props as object)} />
+        </Suspense>
+      </PageBoundary>
     );
   }
   Page.displayName = `Page(${name})`;

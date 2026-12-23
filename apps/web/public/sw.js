@@ -28,16 +28,37 @@ const MAX_ASSETS = 400;
 
 const STATIC_PATHS = /^\/(icons|brand)\/|^\/manifest\.webmanifest$/;
 
+const mime = (res) => (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+const canKeep = (res) => res.status === 200 && !res.redirected && !/\b(no-store|private)\b/i.test(res.headers.get("cache-control") || "");
+
+// A stale import could get index.html with status 200. Check even existing cache entries,
+// so healthy offline files survive the worker upgrade but bad entries repair themselves.
+function validAsset(path, res) {
+  if (!canKeep(res)) return false;
+  const type = mime(res);
+  if (/\.m?js$/i.test(path)) return /^(?:application|text)\/(?:javascript|ecmascript)$/.test(type);
+  if (/\.css$/i.test(path)) return type === "text/css";
+  if (path === "/manifest.webmanifest") return type === "application/manifest+json" || type === "application/json";
+  return /^(image|font)\//.test(type) || type === "application/wasm";
+}
+
+async function cachedAsset(cache, request, path) {
+  const hit = await cache.match(request);
+  if (hit && validAsset(path, hit)) return hit;
+  if (hit) await cache.delete(request);
+}
+
 /** The shell and the scripts and styles it names. */
 async function cacheShell() {
   const res = await fetch("/", { credentials: "same-origin", cache: "no-store" });
-  if (!res.ok) return;
+  if (!canKeep(res) || mime(res) !== "text/html") return;
   const html = await res.clone().text();
+  const urls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => new URL(m[1], self.location.origin));
+  if (!urls.length || urls.some((url) => !url.pathname.startsWith("/assets/"))) return;
+  const ready = await Promise.all(urls.map(async (url) => validAsset(url.pathname, await asset(new Request(url)))));
+  if (!ready.every(Boolean)) return;
   const shell = await caches.open(SHELL);
   await shell.put("/", res);
-  const assets = await caches.open(ASSETS);
-  const urls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
-  await Promise.all(urls.map((u) => assets.add(u).catch(() => undefined)));
 }
 
 self.addEventListener("install", (event) => {
@@ -138,42 +159,43 @@ async function navigation(request) {
   try {
     const res = await fetch(request);
     // A fresh shell for the next offline start (same HTML for every app path).
-    if (res.ok && (res.headers.get("content-type") || "").includes("text/html")) {
+    if (canKeep(res) && mime(res) === "text/html") {
       const copy = res.clone();
       caches.open(SHELL).then((c) => c.put("/", copy)).catch(() => undefined);
     }
     return res;
   } catch (err) {
     const cached = await caches.match("/", { cacheName: SHELL });
-    if (cached) return cached;
+    if (cached && canKeep(cached) && mime(cached) === "text/html") return cached;
     throw err;
   }
 }
 
-async function asset(request) {
-  const cached = await caches.match(request, { cacheName: ASSETS });
+async function asset(request, event) {
+  const path = new URL(request.url).pathname;
+  const cache = await caches.open(ASSETS);
+  const cached = await cachedAsset(cache, request, path);
   if (cached) return cached;
-  const res = await fetch(request);
-  if (res.ok && res.type === "basic") {
-    const copy = res.clone();
-    caches
-      .open(ASSETS)
-      .then((c) => c.put(request, copy))
-      .then(trimAssets)
-      .catch(() => undefined);
+  // An invalid response may still be fresh in the browser's separate HTTP cache.
+  const res = await fetch(request, { cache: "reload" });
+  if (validAsset(path, res)) {
+    const write = cache.put(request, res.clone()).then(trimAssets);
+    if (event) event.waitUntil(write.catch(() => undefined));
+    else await write; // installation must complete its preloads before publishing the shell
   }
   return res;
 }
 
-async function staticFile(request) {
+async function staticFile(request, event) {
+  const path = new URL(request.url).pathname;
   const cache = await caches.open(SHELL);
-  const cached = await cache.match(request);
-  const fresh = fetch(request)
+  const cached = await cachedAsset(cache, request, path);
+  const fresh = fetch(request, { cache: "no-cache" })
     .then((res) => {
-      if (res.ok) cache.put(request, res.clone()).catch(() => undefined);
+      if (validAsset(path, res)) event.waitUntil(cache.put(request, res.clone()).catch(() => undefined));
       return res;
-    })
-    .catch(() => cached);
+    });
+  if (cached) event.waitUntil(fresh.catch(() => undefined));
   return cached || fresh;
 }
 
@@ -184,13 +206,13 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
     // Only the single-page app's own paths; server pages (OAuth, OpenCDE, shared links) go to the network.
-    if (/^\/(api|mcp|wopi|oauth2|foundation|documents|s)\//.test(url.pathname)) return;
+    if (/^\/(api|mcp|wopi|oauth2|foundation|documents|s|assets)\//.test(url.pathname) || STATIC_PATHS.test(url.pathname)) return;
     event.respondWith(navigation(request));
   } else if (url.pathname.startsWith("/api/v1/")) {
     if (!API_SKIP.test(url.pathname) && !request.headers.has("range")) event.respondWith(api(request));
   } else if (url.pathname.startsWith("/assets/")) {
-    event.respondWith(asset(request));
+    if (!request.headers.has("range")) event.respondWith(asset(request, event));
   } else if (STATIC_PATHS.test(url.pathname)) {
-    event.respondWith(staticFile(request));
+    event.respondWith(staticFile(request, event));
   }
 });

@@ -350,8 +350,10 @@ export async function buildApp(input: AppDeps): Promise<FastifyInstance> {
       app.get("/", (_req, reply) => sendIndex(reply));
       app.get("/index.html", (_req, reply) => sendIndex(reply));
     }
-    // Single-page app: unknown non-API paths serve index.html.
     app.setNotFoundHandler((req, reply) => {
+      // A stale dynamic import must fail, or the offline worker can cache HTML as a script.
+      // Only the build's root namespace is reserved. Project paths can also contain /assets/.
+      if (req.url.startsWith("/assets/")) return reply.status(404).header("cache-control", "no-store").send();
       if (req.url.startsWith("/api/")) {
         return reply.status(404).send({ error: "not_found", message: render(requestLanguage(req), msg("errors:routeNotFound")) });
       }

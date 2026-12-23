@@ -1,0 +1,17 @@
+{
+  "vi": {
+    "heading": "Không thể tải trang",
+    "hint": "Kiểm tra kết nối mạng rồi tải lại để mở phiên bản mới nhất.",
+    "retry": "Tải lại trang"
+  },
+  "en": {
+    "heading": "Could not load this page",
+    "hint": "Check your connection and reload to open the latest version.",
+    "retry": "Reload page"
+  },
+  "tr": {
+    "heading": "Sayfa yüklenemedi",
+    "hint": "Bağlantınızı kontrol edip en güncel sürümü açmak için sayfayı yenileyin.",
+    "retry": "Sayfayı yenile"
+  }
+}
