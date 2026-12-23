@@ -1,5 +1,11 @@
 {
   "bim": {
+    "importInvalid": "Chọn tài liệu DOCX hoặc PDF hợp lệ, không đặt mật khẩu.",
+    "importLimit": "Hãy chia nhỏ tài liệu. Giới hạn là 15 MiB, 120 trang PDF, 240.000 ký tự và 8 MiB XML nội dung Word.",
+    "importEmpty": "Không đọc được văn bản. Kiểm tra OCR hoặc chuyển bản quét thành PDF có thể tìm kiếm.",
+    "aiDisabled": "Cấu hình AI hoặc quyền riêng tư chưa cho phép công cụ này. Kiểm tra cài đặt của hệ thống và dự án, hoặc dùng nhận diện tại chỗ.",
+    "aiFailed": "Không nhận được đề xuất hợp lệ. Kiểm tra công cụ AI hoặc thử với ít điều khoản hơn.",
+    "busy": "Hệ thống đang xử lý tài liệu khác. Hãy thử lại sau ít phút.",
     "stale": "Phiên bản đã thay đổi hoặc không còn cho phép thao tác này. Hãy tải lại danh sách tài liệu BIM.",
     "editRequired": "Bạn cần quyền chỉnh sửa ít nhất một thư mục của dự án để soạn tài liệu BIM.",
     "invalidRules": "Hãy kiểm tra mã mục, liên kết đến điều khoản, giai đoạn và giá trị của quy tắc. Mỗi quy tắc chỉ được xuất hiện một lần trong mỗi giai đoạn.",

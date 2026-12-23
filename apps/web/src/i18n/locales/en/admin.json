@@ -666,6 +666,15 @@
       "noExternal": "No project allows external AI.",
       "permissionsInvalid": "The permissions do not apply right now: the system mode does not allow external providers."
     },
+    "modeControl": {
+      "title": "System-wide AI mode",
+      "scope": "This applies to all AI features that use this setting. Each project grants its own permission to send data externally.",
+      "review": "Review change",
+      "confirm": "Change the system-wide AI mode from “{{previous}}” to “{{mode}}”? Each project keeps its existing permissions.",
+      "external": "Projects that have granted permission may send data to external AI providers when AI features are used.",
+      "blocked": "The system is blocking external connections. Permission to use external AI will take effect only after connections reopen.",
+      "apply": "Confirm AI mode change"
+    },
     "aiModes": {
       "off": "Off",
       "localOnly": "Fully Local",

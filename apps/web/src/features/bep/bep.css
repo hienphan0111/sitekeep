@@ -64,6 +64,25 @@
 .bep-rule-fields label { min-width: 0; margin: 0; }
 .bep-rule-fields label:first-child, .bep-rule-fields > .error { grid-column: 1 / -1; }
 .bep-rule-fields button { justify-self: start; }
+.bep-settings { margin: 6px 8px; font-size: 13px; line-height: 1.55; }
+.bep-settings summary, .bep-excerpt summary { cursor: pointer; font-weight: 600; }
+.bep-settings button { border-color: var(--border); }
+.bep-tools { margin: 0 0 16px; }
+.bep-editor .bep-tools button, .bep-page .dialog-actions button { height: auto; max-width: 100%; white-space: normal; }
+.bep-options { display: flex; flex-wrap: wrap; gap: 12px; }
+.bep-options label { flex: 1 1 210px; min-width: 0; }
+.bep-excerpt, .bep-choice, .bep-evidence { padding: 14px; margin: 10px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.bep-excerpt p, .bep-evidence p, .bep-choice blockquote { white-space: pre-wrap; line-height: 1.6; }
+.bep-choice.selected { background: var(--primary-soft); border-color: var(--primary); }
+.bep-choice label { display: flex; align-items: baseline; gap: 10px; width: fit-content; cursor: pointer; font-weight: 600; }
+.bep-choice input[type=checkbox] { margin: 0; width: auto; }
+.bep-choice blockquote { margin: 4px 0 10px; padding-left: 12px; border-left: 3px solid var(--border); }
+.bep-evidence { max-height: 36vh; overflow: auto; }
+.bep-suggestions ol { padding-left: 24px; line-height: 1.75; }
+.bep-suggestions ol code { overflow-wrap: anywhere; }
+.bep-page .dialog-actions { flex-wrap: wrap; }
+.bep-import, .bep-suggestions { overflow-wrap: anywhere; }
+.bep-page .bep-editor input[type=file] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 920px) {
   .bep-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .bep-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,5 +1,11 @@
 {
   "bim": {
+    "importInvalid": "Geçerli, şifresiz bir DOCX veya PDF seçin.",
+    "importLimit": "Belgeyi bölün. Sınırlar 15 MiB, 120 PDF sayfası, 240.000 karakter ve 8 MiB Word XML içeriğidir.",
+    "importEmpty": "Metin bulunamadı. OCR ayarını kontrol edin veya taramayı aranabilir PDF'ye dönüştürün.",
+    "aiDisabled": "Yapay zekâ veya gizlilik ayarları bu seçeneği engelliyor. Sistem ve proje ayarlarını kontrol edin ya da yerel eşleştirmeyi kullanın.",
+    "aiFailed": "Geçerli yanıt yok. Yapay zekâ sağlayıcısını kontrol edin veya daha az madde seçin.",
+    "busy": "Başka bir belge işleniyor. Biraz sonra tekrar deneyin.",
     "stale": "Sürüm değişti veya bu işlem artık yapılamıyor. BIM belge listesini yenileyin.",
     "editRequired": "BIM belgelerini düzenlemek için en az bir proje klasöründe düzenleme yetkisi gerekir.",
     "invalidRules": "Bölüm kodlarını, kural bağlantılarını, aşamaları ve değerleri kontrol edin. Her kural bir aşamada yalnız bir kez kullanılabilir.",

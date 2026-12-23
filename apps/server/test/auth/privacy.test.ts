@@ -273,6 +273,50 @@ describe("outbound registry", () => {
   });
 });
 
+describe("system AI mode in the Privacy Centre, including Community installations", () => {
+  const route = "/admin/privacy/ai-mode";
+  const change = { expectedMode: "local_only", mode: "allow_external", confirmed: true };
+
+  it("requires a system administrator's browser session and explicit confirmation", async () => {
+    const email = "auditor-privacy@7d.test";
+    await handle.db.insert(users).values({ email, name: "Auditor", passwordHash: await hashPassword(PW), isAuditor: true });
+    const login = await app.inject({ method: "POST", url: "/api/v1/auth/login", payload: { email, password: PW } });
+    const auditor = "cde_session=" + login.cookies.find(c => c.name === "cde_session")!.value;
+    const token = await call("POST", "/auth/tokens", { name: "Privacy test", scope: "read" });
+    expect(token.status).toBe(200);
+    for (const headers of [{ cookie: auditor }, { authorization: "Bearer " + token.body.token }]) {
+      const result = await app.inject({ method: "PUT", url: "/api/v1" + route, headers, payload: change });
+      expect(result.statusCode).toBe(403);
+    }
+    for (const body of [{ ...change, confirmed: false }, { ...change, mode: "unknown" }, { ...change, killSwitch: false }]) {
+      expect((await call("PUT", route, body)).status).toBe(400);
+    }
+    expect((await call("GET", "/admin/privacy")).body.ai.storedMode).toBe("local_only");
+  });
+
+  it("audits changes, rejects stale writes and leaves the kill switch and other settings in force", async () => {
+    const guarded = await call("PUT", "/admin/privacy/kill-switch", { on: true });
+    try {
+      const saved = await call("PUT", route, change);
+      expect(saved.status).toBe(200);
+      expect(saved.body.ai).toEqual({ ...guarded.body.ai, mode: "local_only", storedMode: "allow_external" });
+      expect(saved.body.settings).toEqual(guarded.body.settings);
+      expect(saved.body.killSwitch).toEqual(guarded.body.killSwitch);
+      expect((await call("PUT", route, { ...change, mode: "off" })).status).toBe(409);
+      const log = await call("GET", "/admin/security-log?type=settings");
+      const rows = log.body.entries.filter((entry: { action: string }) => entry.action === "settings.ai_mode_updated");
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ userId: expect.any(String), details: { previous: "local_only", mode: "allow_external" } });
+      const disabled = await call("PUT", route, { ...change, expectedMode: "allow_external", mode: "off" });
+      expect(disabled.body.ai).toMatchObject({ storedMode: "off", mode: "off" });
+      const restored = await call("PUT", route, { ...change, expectedMode: "off", mode: "local_only" });
+      expect(restored.body.ai).toEqual(guarded.body.ai);
+    } finally {
+      await call("PUT", "/admin/privacy/kill-switch", { on: false });
+    }
+  });
+});
+
 describe.skipIf(!hasAi)("AI data minimisation and Gizlilik Merkezi", () => {
   let cloudId: string;
   let localId: string;

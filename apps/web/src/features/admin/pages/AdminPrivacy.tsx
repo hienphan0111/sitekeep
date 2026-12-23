@@ -115,7 +115,7 @@ export function AdminPrivacySection({ readOnly = false }: { readOnly?: boolean }
         <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }} data-testid="privacy-sections">
           {section === "summary" ? (
             <>
-              <PrivacySummary data={data} onSaved={setData} />
+              <PrivacySummary data={data} onSaved={setData} readOnly={readOnly} />
               {!readOnly && <AdminSheetsOcrCard />}
               {!readOnly && <AdminOfflineCard />}
             </>
@@ -144,7 +144,70 @@ export function AdminPrivacySection({ readOnly = false }: { readOnly?: boolean }
   );
 }
 
-function PrivacySummary({ data, onSaved }: { data: PrivacySummaryDto; onSaved(d: PrivacySummaryDto): void }) {
+export function PrivacyAiModeControl({ storedMode, killSwitch, onSaved }: {
+  storedMode: PrivacyAiMode;
+  killSwitch: boolean;
+  onSaved(d: PrivacySummaryDto): void;
+}) {
+  const { t } = useTranslation("admin");
+  const [selected, setSelected] = useState<PrivacyAiMode | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const mode = selected ?? storedMode;
+
+  async function save() {
+    if (busy || !confirm || mode === storedMode) return;
+    setBusy(true);
+    try {
+      onSaved(await privacyApi.setAiMode(storedMode, mode));
+      setSelected(null);
+      setResult({ ok: true, text: t("messages.saved") });
+    } catch (e) {
+      setResult({ ok: false, text: (e as Error).message });
+    } finally {
+      setConfirm(false);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card stack">
+      <h2 style={{ margin: 0 }}><label htmlFor="privacy-ai-mode">{t("privacy.modeControl.title")}</label></h2>
+      <p id="privacy-ai-scope" className="muted small" style={{ margin: 0 }}>{t("privacy.modeControl.scope")}</p>
+      <div className="row wrap">
+        <select id="privacy-ai-mode" aria-describedby="privacy-ai-scope" value={mode} disabled={busy}
+          onChange={e => { setSelected(e.target.value as PrivacyAiMode); setResult(null); }}>
+          {(["off", "local_only", "allow_external"] as const).map(value => (
+            <option key={value} value={value}>{t(AI_MODE_KEY[value])}</option>
+          ))}
+        </select>
+        <button type="button" className="primary" disabled={busy || mode === storedMode} onClick={() => setConfirm(true)}>
+          {t("privacy.modeControl.review")}
+        </button>
+      </div>
+      {killSwitch && <p className="notice" style={{ margin: 0 }}>{t("privacy.modeControl.blocked")}</p>}
+      {result && <span role={result.ok ? "status" : "alert"} className={result.ok ? "muted" : "error"}>{result.text}</span>}
+      {confirm && (
+        <ConfirmDialog
+          title={t("privacy.modeControl.title")}
+          message={[
+            t("privacy.modeControl.confirm", { previous: t(AI_MODE_KEY[storedMode]), mode: t(AI_MODE_KEY[mode]) }),
+            mode === "allow_external" && t("privacy.modeControl.external"),
+            killSwitch && t("privacy.modeControl.blocked"),
+          ].filter(Boolean).join(" ")}
+          confirmLabel={t("privacy.modeControl.apply")}
+          danger={mode === "allow_external"}
+          busy={busy}
+          onClose={() => setConfirm(false)}
+          onConfirm={() => void save()}
+        />
+      )}
+    </div>
+  );
+}
+
+function PrivacySummary({ data, onSaved, readOnly }: { data: PrivacySummaryDto; onSaved(d: PrivacySummaryDto): void; readOnly: boolean }) {
   const { t, i18n } = useTranslation(["admin", "common"]);
   const [days, setDays] = useState(String(data.settings.logRetentionDays));
   const [auditMonths, setAuditMonths] = useState(String(data.settings.auditPersonalRetentionMonths));
@@ -227,6 +290,8 @@ function PrivacySummary({ data, onSaved }: { data: PrivacySummaryDto; onSaved(d:
           </tbody>
         </table>
       </div>
+
+      {!readOnly && <PrivacyAiModeControl storedMode={ai.storedMode} killSwitch={data.killSwitch.on} onSaved={onSaved} />}
 
       <div className="card stack">
         <h2 style={{ margin: 0 }}>{t("privacy.settings.title")}</h2>

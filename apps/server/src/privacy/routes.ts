@@ -3,6 +3,7 @@
  * (read-only, docs/features/SECURITY_LOG.md#auditor):
  *   GET  /admin/privacy                     summary (statement, AI mode, data location, settings)
  *   GET  /admin/privacy/status              { killSwitch } for the admin banner
+ *   PUT  /admin/privacy/ai-mode             stored AI mode only, confirmed by a system administrator
  *   PUT  /admin/privacy/settings            retention (outbound log, audit personal data, recycle bin, audit log),
  *                                           "iç ağ" list, redaction switches
  *   GET  /admin/privacy/disposals.csv       disposal record of the retention job (privacy/retention.ts)
@@ -24,6 +25,7 @@ import { setWebdavEnabled, setWebdavWriteEnabled, webdavEnabled, webdavWriteForc
 import { audit } from "../core/platform/audit.js";
 import { isExternalProvider, isExternalUrl, lanEntryProblem } from "../ai/hosts.js";
 import {
+  AI_MODES,
   getAiMode,
   getDefaultProviderId,
   getMcpSettings,
@@ -36,7 +38,7 @@ import { oauthClients, outboundLog, projectAiSettings, projects, shareLinks, tok
 import { configuredClis } from "../modules/documents/cli.js";
 import { getSharingSettings } from "../modules/documents/share-settings.js";
 import { toCsv } from "../docintel/export.js";
-import { badRequest, forbidden } from "../core/platform/http.js";
+import { badRequest, conflict, forbidden } from "../core/platform/http.js";
 import { requireSecurityReader } from "../core/security/system-roles.js";
 import { officeConverterLabel, officeEditorLabel } from "@sitekeep/shared";
 import { LocalStorage } from "../core/platform/storage.js";
@@ -117,6 +119,26 @@ export async function privacyRoutes(api: FastifyInstance, deps: ResolvedDeps) {
   api.get("/admin/privacy/status", async (req) => {
     requireSecurityReader(req);
     return { killSwitch: killSwitchOn() };
+  });
+
+  // Core features also use this mode on installations without the optional AI module.
+  api.put("/admin/privacy/ai-mode", async (req) => {
+    requireAdmin(req);
+    if (req.user?.token?.kind !== "session") throw forbidden(msg("errors:tokenScope.sessionRequired"));
+    const userId = req.user.id;
+    const { expectedMode, mode } = z.strictObject({
+      expectedMode: z.enum(AI_MODES), mode: z.enum(AI_MODES), confirmed: z.literal(true),
+    }).parse(req.body);
+    await db.transaction(async tx => {
+      // There may be no row yet on a fresh installation. Serialize first writes too.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('nni.ai.mode'))`);
+      const previous = await getStoredAiMode(tx);
+      if (previous !== expectedMode) throw conflict(msg("privacy:errors.aiModeStale"));
+      if (previous === mode) return;
+      await putSetting(tx, "ai.mode", mode, userId);
+      await audit(tx, { userId, action: "settings.ai_mode_updated", details: { previous, mode } });
+    });
+    return summary(requestLanguage(req), true);
   });
 
   api.put("/admin/privacy/settings", async (req) => {

@@ -1,6 +1,7 @@
 {
   "errors": {
     "adminOnly": "Bu işlem sistem yöneticisi yetkisi gerektirir.",
+    "aiModeStale": "Sistem genelindeki yapay zekâ modu değişti. Kaydetmeden önce sayfayı yenileyip yeni modu kontrol edin.",
     "invalidDate": "Tarih YYYY-AA-GG biçiminde olmalı.",
     "oauthManagedElsewhere": "OAuth uygulamaları Yönetim → OAuth Uygulamaları sayfasından açılıp kapatılır.",
     "unknownConnection": "Bilinmeyen bağlantı.",

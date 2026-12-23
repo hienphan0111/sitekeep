@@ -43,7 +43,8 @@ export interface BimDocumentDto extends BimDraftInput {
   canApprove: boolean;
   canReject: boolean;
 }
-export interface BimRegisterDto { documents: BimDocumentDto[]; canCreate: boolean }
+export interface BimAiPolicy { enabled: boolean; allowExternal: boolean; systemAllows: boolean; installed: boolean }
+export interface BimRegisterDto { documents: BimDocumentDto[]; canCreate: boolean; canInspect?: boolean; ai?: BimAiPolicy }
 
 export interface BimReference { kind: BimKind; version: number; projectId: string; sectionId: string }
 

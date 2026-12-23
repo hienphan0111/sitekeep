@@ -1,6 +1,7 @@
 {
   "errors": {
     "adminOnly": "Thao tác này yêu cầu quyền quản trị hệ thống.",
+    "aiModeStale": "Chế độ AI toàn hệ thống đã thay đổi. Hãy tải lại trang để kiểm tra trước khi lưu.",
     "invalidDate": "Ngày tháng phải ở định dạng YYYYYY-MM-DD.",
     "oauthManagedElsewhere": "Các ứng dụng OAuth được bật và tắt trên trang Quản trị → Ứng dụng OAuth.",
     "unknownConnection": "Không rõ kết nối.",

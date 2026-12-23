@@ -8,7 +8,7 @@ Bản tùy biến ngày 21/12/2026 từ [SiteKeep Community](https://github.com/
 
 ## BEP và quy định BIM
 
-Trong từng dự án, chọn **BEP & quy định BIM** để soạn BEP, EIR, tiêu chuẩn thông tin và quy chế phối hợp. Xem [hướng dẫn thiết lập quy tắc theo điều khoản, xét duyệt và bàn giao](docs/features/BEP.vi.md).
+Trong từng dự án, chọn **BEP & quy định BIM** để soạn BEP, EIR, tiêu chuẩn thông tin và quy chế phối hợp từ mẫu hoặc tệp Word/PDF. Đối chiếu gợi ý với điều khoản gốc, trình duyệt và theo dõi mức độ tuân thủ trên dữ liệu dự án. Xem [hướng dẫn nhập văn bản, dùng Codex CLI hoặc Claude Code và theo dõi tuân thủ](docs/features/BEP.vi.md).
 
 ## Chạy trên Windows
 

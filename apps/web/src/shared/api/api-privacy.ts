@@ -3,6 +3,7 @@ import type {
   AnonymiseResultDto,
   OutboundLogPageDto,
   PersonalDataExportDto,
+  PrivacyAiMode,
   PrivacyConnectionDto,
   PrivacyNoticeAdminDto,
   PrivacyNoticePublicDto,
@@ -38,6 +39,8 @@ export const PRIVACY_CHANGED_EVENT = "cde:privacy-changed";
 export const privacyApi = {
   summary: () => request<PrivacySummaryDto>("GET", "/admin/privacy"),
   status: () => request<{ killSwitch: boolean }>("GET", "/admin/privacy/status"),
+  setAiMode: (expectedMode: PrivacyAiMode, mode: PrivacyAiMode) =>
+    request<PrivacySummaryDto>("PUT", "/admin/privacy/ai-mode", { expectedMode, mode, confirmed: true }),
   saveSettings: (s: Partial<PrivacySettingsDto>) => request<PrivacySummaryDto>("PUT", "/admin/privacy/settings", s),
   setKillSwitch: (on: boolean) => request<PrivacySummaryDto>("PUT", "/admin/privacy/kill-switch", { on }),
   connections: () => request<PrivacyConnectionDto[]>("GET", "/admin/privacy/connections"),

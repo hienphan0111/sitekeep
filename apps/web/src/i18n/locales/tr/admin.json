@@ -666,6 +666,15 @@
       "noExternal": "Hiçbir proje dış yapay zekâya izin vermiyor.",
       "permissionsInvalid": "İzinler şu an geçersiz: sistem modu dış sağlayıcılara kapalı."
     },
+    "modeControl": {
+      "title": "Sistem genelinde yapay zekâ modu",
+      "scope": "Bu ayar, kendisini kullanan tüm yapay zekâ özellikleri için geçerlidir. Her proje dışarıya veri gönderme iznini ayrı olarak verir.",
+      "review": "Değişikliği gözden geçir",
+      "confirm": "Tüm sistem için yapay zekâ modu “{{previous}}” yerine “{{mode}}” olarak değiştirilsin mi? Her projenin mevcut izinleri korunur.",
+      "external": "İzin veren projeler, yapay zekâ özelliklerini kullanırken dış yapay zekâ sağlayıcılarına veri gönderebilir.",
+      "blocked": "Sistem dış bağlantıları engelliyor. Dış sağlayıcıları kullanma izni ancak bağlantılar yeniden açıldığında geçerli olur.",
+      "apply": "Mod değişikliğini onayla"
+    },
     "aiModes": {
       "off": "Kapalı",
       "localOnly": "Tam Yerel",

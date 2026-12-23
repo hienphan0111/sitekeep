@@ -1,5 +1,11 @@
 {
   "bim": {
+    "importInvalid": "Choose a valid, unencrypted DOCX or PDF.",
+    "importLimit": "Split the document into smaller files. Limits are 15 MiB, 120 PDF pages, 240,000 characters and 8 MiB of Word XML.",
+    "importEmpty": "No text found. Check OCR or convert scans to a searchable PDF.",
+    "aiDisabled": "AI or privacy settings block this option. Check system and project settings or use local matching.",
+    "aiFailed": "No valid response. Check the AI provider or try fewer clauses.",
+    "busy": "Another document is being processed. Try again shortly.",
     "stale": "This version has changed or no longer accepts that action. Reload the BIM document register.",
     "editRequired": "Editing BIM documents requires edit permission on at least one project folder.",
     "invalidRules": "Check the section identifiers, rule references, stages and values. Each rule may occur only once per stage.",

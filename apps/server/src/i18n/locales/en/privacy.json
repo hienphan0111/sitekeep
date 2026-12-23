@@ -1,6 +1,7 @@
 {
   "errors": {
     "adminOnly": "This action requires system administrator permission.",
+    "aiModeStale": "The system-wide AI mode has changed. Reload the page to review it before saving.",
     "invalidDate": "The date must be in YYYY-MM-DD format.",
     "oauthManagedElsewhere": "OAuth applications are enabled and disabled on the Administration → OAuth Applications page.",
     "unknownConnection": "Unknown connection.",

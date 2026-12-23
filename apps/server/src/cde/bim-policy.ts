@@ -30,7 +30,7 @@ function violation(doc: BimPolicy[number], rule: BimRule): HttpError {
   return new HttpError(400, "bim_policy", msg("coordination:bimRule.reference", { kind, version, section, reason }), { bim });
 }
 
-function violates(rule: BimRule, file: BimFile): boolean {
+export function violatesBimFile(rule: BimRule, file: BimFile): boolean {
   switch (rule.key) {
     case "documentCode": return !file.documentCode?.trim();
     case "revision": return !file.revisionCode?.trim();
@@ -47,7 +47,7 @@ function violates(rule: BimRule, file: BimFile): boolean {
 
 function* fileViolations(policy: BimPolicy, stage: FileStage, file: BimFile) {
   for (const doc of policy) for (const rule of doc.rules) {
-    if (rule.stage === stage && violates(rule, file)) yield violation(doc, rule);
+    if (rule.stage === stage && violatesBimFile(rule, file)) yield violation(doc, rule);
   }
 }
 

@@ -8,10 +8,19 @@ import {
 import type { AppDeps } from "../app/deps.js";
 import { projectArchivedError, projectClosedError } from "../closeout/closed.js";
 import { audit } from "../core/platform/audit.js";
-import { badRequest, conflict, forbidden, notFound } from "../core/platform/http.js";
+import { HttpError, badRequest, conflict, forbidden, notFound } from "../core/platform/http.js";
+import { viaOutsideConnection } from "../core/security/security-classes.js";
+import { loadSheetSettings } from "../sheets/service.js";
+import { searchOcrEnabled } from "../previews/search-ocr.js";
+import { extractBimSections, BIM_IMPORT_MAX_BYTES } from "./bim-extract.js";
+import { analyzeBim } from "./bim-assist.js";
+import { loadBimCompliance } from "./bim-compliance.js";
+import { aiInstalled } from "../ai/provider.js";
+import { getAiMode, getProjectAiPolicy } from "../ai/settings.js";
+import { loadPrivacyState } from "../privacy/settings.js";
 import { FolderTree, isUuid, projectAccess, requireProjectAdmin, type AuthUser, type ProjectAccess } from "../core/security/access.js";
 import type { Db } from "../db/index.js";
-import { bimDocuments as docs, projects } from "../db/schema.js";
+import { bimDocuments as docs, projectAiSettings, projects } from "../db/schema.js";
 import { msg } from "../i18n/index.js";
 
 type Row = typeof docs.$inferSelect;
@@ -135,7 +144,8 @@ async function approve(tx: Db, row: Row, userId: string, now: Date) {
   await record(tx,replaced,userId,"superseded");
 }
 
-export async function bimDocumentRoutes(api: FastifyInstance, {db}: AppDeps) {
+export async function bimDocumentRoutes(api: FastifyInstance, deps: AppDeps) {
+  const {db} = deps;
   const path = "/projects/:pid/bep";
   type Project = { Params:{pid:string} };
   type Item = { Params:{pid:string;id:string;action:string} };
@@ -145,7 +155,70 @@ export async function bimDocumentRoutes(api: FastifyInstance, {db}: AppDeps) {
     const actor = await scope(db,access);
     const rows = await db.select().from(docs).where(eq(docs.projectId,access.project.id))
       .orderBy(asc(docs.kind),desc(docs.version));
-    return {canCreate:actor.canCreate,documents:rows.map(row=>dto(row,actor))};
+    const { enabled, allowExternal } = await getProjectAiPolicy(db,access.project.id);
+    const mode = await getAiMode(db);
+    return {canCreate:actor.canCreate,canInspect:access.isProjectAdmin && !viaOutsideConnection(access),
+      ai:{enabled:enabled && mode !== "off",allowExternal,systemAllows:mode==="allow_external",installed:aiInstalled()},
+      documents:rows.map(row=>dto(row,actor))};
+  });
+  api.get<Project>(path+"/compliance",async (req,reply) => {
+    reply.header("Cache-Control","private, no-store");
+    const access = await projectAccess(db,req.params.pid,req.user!);
+    requireProjectAdmin(access);
+    if (viaOutsideConnection(access)) throw forbidden();
+    return loadBimCompliance(db,access);
+  });
+  async function author(pid:string,user:AuthUser) {
+    const access = await projectAccess(db,pid,user);
+    if (viaOutsideConnection(access) || !(await scope(db,access)).canCreate) throw forbidden(msg("cde:bim.editRequired"));
+    return access;
+  }
+  api.put<Project>(path+"/ai-settings",async req => {
+    const {project,user,isProjectAdmin} = await author(req.params.pid,req.user!);
+    if (!isProjectAdmin || user.token?.kind!=="session" || aiInstalled()) throw forbidden();
+    const { allowExternal } = z.strictObject({allowExternal:z.boolean()}).parse(req.body);
+    await loadPrivacyState(db);
+    await db.transaction(async tx => {
+      const projectId = project.id;
+      if (allowExternal && (await getAiMode(tx)!=="allow_external" || !(await getProjectAiPolicy(tx,projectId)).enabled)) {
+        throw forbidden(msg("cde:bim.aiDisabled"));
+      }
+      const update = {allowExternal,updatedAt:new Date(),updatedBy:user.id};
+      await tx.insert(projectAiSettings).values({projectId,...update})
+        .onConflictDoUpdate({target:projectAiSettings.projectId,set:update});
+      await audit(tx,{projectId,userId:user.id,action:"bim.project_ai_policy",targetType:"project",targetId:projectId,
+        details:{allowExternal}});
+    });
+    return {allowExternal};
+  });
+  let extracting = false;
+  api.post<Project>(path+"/import",async (req,reply) => {
+    reply.header("Cache-Control","private, no-store");
+    const { project } = await author(req.params.pid,req.user!);
+    const invalid = () => badRequest(msg("cde:bim.importInvalid"));
+    if (!req.isMultipart()) throw invalid();
+    const limit = Math.min(deps.maxUploadBytes ?? BIM_IMPORT_MAX_BYTES,BIM_IMPORT_MAX_BYTES);
+    let file: { name:string; bytes:Buffer } | undefined;
+    for await (const part of req.parts({limits:{files:1,fields:0,fileSize:limit}})) {
+      if (part.type!=="file") throw invalid();
+      if (file || part.fieldname!=="file" || !/\.(pdf|docx)$/i.test(part.filename)) {
+        part.file.resume();
+        throw invalid();
+      }
+      file = {name:part.filename,bytes:await part.toBuffer()};
+      if (part.file.truncated) throw new HttpError(413,"bim_import_limit",msg("cde:bim.importLimit"));
+    }
+    if (!file) throw invalid();
+    if (extracting) throw new HttpError(429,"busy",msg("cde:bim.busy"));
+    extracting = true;
+    try {
+      const ocr = /\.pdf$/i.test(file.name) && await searchOcrEnabled(db) && (await loadSheetSettings(db,project.id)).ocr;
+      return await extractBimSections(file.bytes,file.name,{ocr});
+    } finally { extracting = false; }
+  });
+  api.post<Project>(path+"/suggest", {bodyLimit:256*1024}, async (req,reply) => {
+    reply.header("Cache-Control","private, no-store");
+    return analyzeBim(deps,await author(req.params.pid,req.user!),req);
   });
   api.post<Project>(path, req => write(db,req.params.pid,req.user!, (tx,actor) =>
     saveDraft(tx,actor,draftSchema.parse(req.body))));

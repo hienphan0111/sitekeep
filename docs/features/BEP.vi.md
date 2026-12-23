@@ -2,6 +2,42 @@
 
 Mở dự án, chọn **BEP & quy định BIM** ở menu bên trái. Mỗi dự án có bộ văn bản và quy tắc riêng. Việc cập nhật phần mềm không tự bật quy tắc cho các dự án hiện hữu.
 
+## Nhập từ Word hoặc PDF
+
+1. Chọn loại tài liệu. Khi chưa có bản nháp hoặc bản chờ duyệt, chọn **Nhập Word / PDF** → **Đọc và xem trước**. Muốn bổ sung một phụ lục vào bản nháp, mở **Sửa bản nháp** → **Thêm từ Word / PDF**.
+2. Mở từng mục để đối chiếu với bản gốc, đặc biệt là số liệu, dấu thập phân và bảng. Chọn **Đưa vào bản nháp**. Sửa tên tài liệu, tiêu đề và nội dung. Thao tác nối thêm giữ nguyên các điều khoản và quy tắc đã có. Một bản nhập mới bắt đầu với danh sách quy tắc trống. Rà lại các yêu cầu cần giữ từ phiên bản cũ trước khi trình duyệt.
+3. Chọn **Đề xuất quy tắc** hoặc tự thêm quy tắc tại từng điều khoản. Chọn **Lưu bản nháp** để ghi lại trong dự án. Nếu cần lưu cả tệp gốc, tải tệp đó vào thư mục hồ sơ thích hợp của dự án.
+
+Tệp nhập được xử lý trên máy chủ để lấy nội dung. Chức năng nhập không tự lưu tệp gốc, thay thế tài liệu đã duyệt hay gửi tệp cho AI. Mỗi tệp tối đa 15 MiB, 240.000 ký tự, 120 trang PDF hoặc 8 MiB XML nội dung Word, tùy giới hạn nào đến trước. Cấu hình tải lên của máy chủ có thể giới hạn thấp hơn.
+
+- **Word** đọc phần thân DOCX, gồm tiêu đề, đoạn văn và chữ trong ô bảng. Số thứ tự do Word sinh, đầu trang, chân trang, chú thích, hình vẽ và bố cục có thể không chuyển sang được. Hãy chuyển tệp DOC cũ sang DOCX trước.
+- **PDF** giữ số trang gốc. Khi máy chủ và dự án cho phép, OCR tiếng Việt và tiếng Anh chạy tại máy chủ trên tối đa 4 trang quét, trong giới hạn 30 giây và giới hạn OCR của hệ thống. Nếu thiếu trang hoặc tệp chỉ có ảnh, hãy đối chiếu và bổ sung phần thiếu hoặc nhập lại PDF đã nhận dạng chữ.
+- Tài liệu dài có thể được gộp mục hoặc chia đoạn để mỗi bản nháp có tối đa 40 điều khoản, mỗi điều khoản tối đa 20.000 ký tự.
+
+## Từ câu văn đến quy tắc
+
+**Nhận diện tại chỗ** tìm các yêu cầu rõ ràng bằng mẫu câu tiếng Việt và tiếng Anh trên trình duyệt. Có thể dùng khi AI bị tắt. Thử với câu “Điểm chất lượng IFC tối thiểu 90%.” hoặc “Khi phát hành, chỉ chấp nhận định dạng IFC và PDF.”. Với mỗi đề xuất, đối chiếu nguyên văn, điều khoản, bước áp dụng, đơn vị và giá trị. Chỉ đánh dấu các đề xuất đúng rồi chọn **Thêm vào bản nháp**. Có thể sửa hoặc gỡ trước khi lưu. Điều kiện đã có ở cùng bước không bị ghi đè.
+
+**Codex CLI** và **Claude Code CLI** sử dụng thuê bao đã đăng nhập trên máy người dùng. Quản trị viên chỉ cấp quyền nếu được phép gửi dữ liệu dự án tới dịch vụ đã chọn.
+
+1. Kiểm tra **Quản trị → Trung tâm quyền riêng tư → Tổng hợp → Chế độ AI toàn hệ thống**. Trên bản Community, quản trị viên hệ thống có thể chọn **Cho phép nhà cung cấp bên ngoài**, xem lại và xác nhận phạm vi tác động. Cài đặt này áp dụng cho toàn hệ thống. Công tắc chặn kết nối và chính sách của từng dự án vẫn có hiệu lực.
+2. Quản trị viên dự án kiểm tra **BEP & quy định BIM → Quyền dùng AI của dự án**. Quyền gửi ra ngoài áp dụng cho cả dự án. Bản cài có mô-đun AI riêng quản lý quyền trong phần cài đặt AI. Có thể thu hồi quyền khi không cần nữa.
+3. Trong bản nháp, mở **Đề xuất quy tắc**, chọn công cụ và nhóm điều khoản. Mỗi nhóm có tối đa 24.000 ký tự. Chọn **Xem trước nội dung gửi**. Bộ lọc có thể che một số dữ liệu cá nhân. Hãy đọc lại toàn bộ phần sẽ gửi, kể cả tên riêng, mã dự án và thông tin hợp đồng. Đóng hộp thoại nếu còn dữ liệu không được phép chia sẻ.
+4. Khi truy cập bản VPS, chọn **Tải gói cho CLI**. Giữ hộp thoại này mở. Trong vòng 30 phút, kéo tệp JSON vừa tải vào [BEP-AI.cmd](../../tools/nni/BEP-AI.cmd) trong thư mục mã nguồn trên Windows. Công cụ cần Node.js 22 trở lên, các gói phụ thuộc và bản dựng shared, server trên máy. Kiểm tra nội dung và nhà cung cấp trong cửa sổ công cụ. Gõ `GUI CODEX` hoặc `GUI CLAUDE` đúng như hướng dẫn để gửi hoặc nhấn Enter để hủy.
+5. Chọn tệp `.result.json` nằm cạnh tệp vừa tải. Giao diện đối chiếu mã gói, công cụ, câu trích dẫn và dữ liệu quy tắc. Đoạn trích đã bị che thông tin và không còn khớp với bản gốc có thể bị loại. Xem lại từng đề xuất và bổ sung thủ công nếu cần. Sau khi thêm vào bản nháp, mở lại **Đề xuất quy tắc** để xử lý nhóm tiếp theo. Hai tệp JSON có thể chứa dữ liệu dự án. Bảo quản và dọn chúng theo quy định nội bộ. Thu hồi quyền trên máy chủ không thu hồi các gói đã tải.
+
+Khi chạy NNI-CDE ngay trên máy cá nhân với tùy chọn `-Cli`, tài khoản quản trị viên và kết nối đáp ứng [điều kiện sử dụng CLI](NNI_ASSISTANT.vi.md) có thể gửi trực tiếp sau khi xem trước. Máy chủ VPS không cần nhận khóa thuê bao hay mật khẩu của máy cá nhân. Nếu bản cài có mô-đun AI riêng, có thể chọn **AI của dự án** để sử dụng mô hình đã cấu hình.
+
+Mọi gợi ý đều cần người có trách nhiệm đối chiếu. Hệ thống chỉ nhận các loại quy tắc được hỗ trợ và có trích dẫn trong điều khoản. Những yêu cầu không nhận diện được, có ngoại lệ hoặc mâu thuẫn cần xem xét thủ công. Không dùng kết quả AI để kết luận dự án đáp ứng tiêu chuẩn.
+
+## Theo dõi tuân thủ
+
+Quản trị viên dự án mở **BEP & quy định BIM → Theo dõi tuân thủ**. Dùng **Làm mới** sau khi thay đổi hồ sơ. Lọc theo bước và kết quả, mở ví dụ để tìm hồ sơ cần xử lý, nhấn tên văn bản để xem đúng phiên bản và điều khoản. Các ô tổng hợp đếm quy tắc, từng dòng đếm đối tượng được kiểm tra. Có tối đa 5 ví dụ trên mỗi dòng.
+
+- **Chưa đạt** có ít nhất một vi phạm. **Đạt** có dữ liệu, đủ bằng chứng và không phát hiện vi phạm.
+- **Thiếu bằng chứng** có thể do chưa chạy kiểm tra IFC theo phiên bản và cấu hình hiện tại, thiếu nhật ký chuyển trạng thái hoặc mô-đun liên quan đang tắt. **Chưa có dữ liệu** nghĩa là chưa có đối tượng phù hợp. **Khi thao tác** dành cho việc kiểm tra tính độc lập tại thời điểm quyết định phê duyệt.
+- Báo cáo đánh giá dữ liệu hiện tại theo các quy tắc đã duyệt, trong phạm vi người xem được phép truy cập. Bước tải lên xét bản hiện tại, bước trình duyệt xét đúng phiên bản trong đợt đang mở. Bảng 4D xét công việc trên mô hình hiện tại, bảng 5D xét cả dòng dự toán trong bản nháp, bước bàn giao xét các đợt duyệt. Hồ sơ cũ có thể chưa đạt quy định mới. Báo cáo không tự sửa hoặc thu hồi hồ sơ.
+
 ## Soạn và phê duyệt
 
 1. Chọn **Kế hoạch thực hiện BIM** (BEP), **Yêu cầu trao đổi thông tin** (EIR), **Tiêu chuẩn thông tin dự án** hoặc **Quy chế phối hợp BIM**. Chọn **Soạn từ mẫu**. Đặt tên tài liệu theo dự án, thay các lời gợi ý bằng nội dung thống nhất với các bên, thêm hoặc sắp xếp điều khoản.

@@ -1,0 +1,26 @@
+.bep-compliance { container-type: inline-size; }
+.bep-compliance p { margin: 8px 0; line-height: 1.55; }
+.bep-compliance summary { width: fit-content; color: var(--primary); cursor: pointer; line-height: 1.55; }
+.bep-compliance ul { padding-inline-start: 20px; margin: 6px 0; line-height: 1.65; }
+.bep-outcomes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-block: 18px; }
+.bep-outcomes button {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
+  gap: 4px; min-width: 0; height: auto; padding: 10px; text-align: start; line-height: 1.35;
+  font-size: 12px; white-space: normal; overflow-wrap: anywhere; box-shadow: none;
+}
+.bep-outcomes strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.bep-outcomes [data-outcome="fail"] strong { color: var(--danger); }
+.bep-outcomes [data-outcome="unknown"] strong { color: var(--warn); }
+.bep-outcomes [data-outcome="pass"] strong { color: var(--ok); }
+.bep-outcomes button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.bep-check { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 12px; }
+.bep-check .bep-rule { flex: 1 1 270px; min-width: 0; }
+.bep-check .badge { white-space: normal; }
+.bep-compliance .bep-meta, .bep-compliance article details, .bep-compliance article .link-button { margin-top: 6px; }
+.bep-compliance .bep-meta { font-variant-numeric: tabular-nums; }
+@container (max-width: 700px) {
+  .bep-outcomes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 350px) {
+  .bep-outcomes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

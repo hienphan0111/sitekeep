@@ -11,6 +11,9 @@ import { LocalStorage } from "../../src/core/platform/storage.js";
 import { openDb, type DbHandle } from "../../src/db/index.js";
 import { auditLog, folderGrants, memberRoles, projectMembers, projectRoles, projects, users } from "../../src/db/schema.js";
 import { JobQueue } from "../../src/jobs/queue.js";
+import { putSetting } from "../../src/ai/settings.js";
+import { projectAiSettings } from "../../src/db/schema.js";
+import JSZip from "jszip";
 
 type Actor = { id: string; cookie: string };
 let app: FastifyInstance, handle: DbHandle, dir: string;
@@ -66,6 +69,84 @@ async function project(code: string): Promise<string> {
   })));
   return id;
 }
+
+it("extracts a Word preview only for editors, without writing or approving a draft", async () => {
+  const pid = await project("IMPORT");
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  zip.file("word/document.xml", '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Điểm chất lượng IFC tối thiểu 90%.</w:t></w:r></w:p></w:body></w:document>');
+  const bytes = await zip.generateAsync({type:"nodebuffer"});
+  const send = (who: Actor, name: string) => app.inject({ method: "POST", url: "/api/v1/projects/"+pid+"/bep/import",
+    headers: {cookie:who.cookie,"content-type":"multipart/form-data; boundary=bimX"},
+    payload: Buffer.concat([Buffer.from('--bimX\r\nContent-Disposition: form-data; name="file"; filename="'+name+'"\r\nContent-Type: application/octet-stream\r\n\r\n'),bytes,Buffer.from('\r\n--bimX--\r\n')]) });
+  expect((await send(viewer,"a.docx")).statusCode).toBe(403);
+  expect((await send(outsider,"a.docx")).statusCode).toBe(404);
+  expect((await send(editor,"a.pdf")).statusCode).toBe(400);
+  const preview = await send(editor,"a.docx");
+  expect(preview.statusCode,preview.body).toBe(200);
+  expect(preview.json().sections[0].body).toContain("tối thiểu 90%");
+  expect(preview.headers["cache-control"]).toContain("no-store");
+  expect((await api(editor,pid)).json().documents).toHaveLength(0);
+});
+
+it("reports live checks to project admins only, separately from editing rights", async () => {
+  const pid = await project("INSPECT");
+  expect((await api(editor,pid)).json().canInspect).toBe(false);
+  expect((await api(reviewer,pid)).json().canInspect).toBe(true);
+  expect((await api(editor,pid,undefined,"/compliance")).statusCode).toBe(403);
+  const before = await api(reviewer,pid,undefined,"/compliance");
+  expect(before.headers["cache-control"]).toContain("no-store");
+  expect(before.json()).toMatchObject({projectId:pid,rows:[]});
+  const doc = (await api(editor,pid,draft())).json<BimDocumentDto>();
+  const submitted = (await action(editor,doc,"submit")).json<BimDocumentDto>();
+  expect((await action(reviewer,submitted,"approve")).statusCode).toBe(200);
+  expect((await api(reviewer,pid,undefined,"/compliance")).json().rows).toMatchObject([{key:"documentCode",status:"empty",sectionNumber:1}]);
+});
+
+it("requires separate project consent and never changes the installation policy", async () => {
+  const pid = await project("AICONSENT");
+  const toggle = (who: Actor,allowExternal:boolean) => app.inject({method:"PUT",
+    url:"/api/v1/projects/"+pid+"/bep/ai-settings",headers:{cookie:who.cookie},payload:{allowExternal}});
+  expect((await toggle(editor,true)).statusCode).toBe(403);
+  expect((await toggle(reviewer,true)).statusCode).toBe(403);
+  await putSetting(handle.db,"ai.mode","allow_external",admin.id);
+  try {
+    expect((await toggle(reviewer,true)).statusCode).toBe(200);
+    expect((await api(editor,pid)).json().ai).toMatchObject({enabled:true,allowExternal:true,systemAllows:true});
+    await putSetting(handle.db,"ai.mode","local_only",admin.id);
+    expect((await api(editor,pid)).json().ai.systemAllows).toBe(false);
+    expect((await toggle(reviewer,false)).statusCode).toBe(200);
+    expect((await api(editor,pid)).json().ai.allowExternal).toBe(false);
+  } finally { await putSetting(handle.db,"ai.mode",null,admin.id); }
+});
+
+it("binds the desktop AI export to the redacted preview, current session, project and privacy settings", async () => {
+  const pid = await project("SUGGEST");
+  const request = {provider:"codex",sections:[{id:"p1",title:"IFC",body:"Điểm chất lượng IFC tối thiểu 90%. hello@private.example"}]};
+  const suggest = (body: object, who = editor) => api(who,pid,body,"/suggest");
+  expect((await suggest(request)).statusCode).toBe(403);
+  await putSetting(handle.db,"ai.mode","allow_external",admin.id);
+  try {
+    expect((await suggest(request)).statusCode).toBe(403);
+    await handle.db.insert(projectAiSettings).values({projectId:pid,enabled:true,allowExternal:true});
+    expect((await suggest(request,viewer)).statusCode).toBe(403);
+    expect((await suggest({...request,sections:[...request.sections,...request.sections]})).statusCode).toBe(400);
+    const res = await suggest(request);
+    expect(res.statusCode,res.body).toBe(200);
+    expect(res.json()).toMatchObject({state:"preview",external:true,desktop:true});
+    expect(res.body).not.toContain("hello@");
+    const confirmed = {...request,confirmation:res.json().confirmation};
+    expect((await suggest(confirmed,reviewer)).json().state).toBe("preview");
+    expect((await suggest({...confirmed,provider:"claude"})).json().state).toBe("preview");
+    expect((await suggest({...confirmed,sections:draft().sections})).json().state).toBe("preview");
+    const ready = await suggest(confirmed);
+    expect(ready.json()).toMatchObject({state:"job",job:{provider:"codex",sections:res.json().sections}});
+    expect(ready.body).not.toContain("hello@");
+    await putSetting(handle.db,"ai.mode","off",admin.id);
+    expect((await suggest(confirmed)).statusCode).toBe(403);
+    expect((await api(admin,pid)).json().documents).toHaveLength(0);
+  } finally { await putSetting(handle.db,"ai.mode",null,admin.id); }
+});
 
 it("checks project, folder and menu access for every write and action flag", async () => {
   const pid = await project("ACCESS"), second = await project("ISOLATED");

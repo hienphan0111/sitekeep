@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BIM_RULE_KEYS, validateBimRules, type BimDocumentDto, type BimDraftInput, type BimRule, type BimRuleKey, type BimStage,
+  BIM_RULE_KEYS, validateBimRules, type BimAiPolicy, type BimDocumentDto, type BimDraftInput, type BimRule, type BimRuleKey, type BimStage,
 } from "@sitekeep/shared";
 import { Dialog } from "../../shared/ui/Dialog";
 import { Icon } from "../../shared/ui/Icon";
@@ -9,14 +9,19 @@ import { ApiError } from "../../shared/api/client";
 import { bepApi } from "./api";
 import { conflictsWithActive, hasTemplateText, issuesOf, nextRule, permittedStages, removeSection, reorderSection } from "./documents";
 import { DocumentText } from "./BepReader";
+import { BepImport } from "./BepImport";
+import { BepSuggestions } from "./BepSuggestions";
 
-export function BepEditor({ projectId, documents, initial, onClose, onSaved }: {
+export function BepEditor({ projectId, documents, initial, onClose, onSaved, importing, ai }: {
+  importing?: boolean; ai?: BimAiPolicy;
   projectId: string; documents: BimDocumentDto[]; initial: BimDraftInput; onClose(): void; onSaved(d: BimDocumentDto): void;
 }) {
   const { t } = useTranslation(["bep", "common"]);
   const [draft, setDraft] = useState(initial);
   const [current, setCurrent] = useState(initial.sections[0].id);
   const [preview, setPreview] = useState(false);
+  const [tool, setTool] = useState<"new"|"append"|"suggest"|null>(importing?"new":null);
+  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const dirty = initial !== draft;
@@ -61,6 +66,21 @@ export function BepEditor({ projectId, documents, initial, onClose, onSaved }: {
     }
   }
 
+  function apply(next:BimDraftInput, id:string, message:string) {
+    setError("");
+    setMessage(message);
+    setDraft(next);
+    setCurrent(id);
+    setTool(null);
+  }
+  if (tool === "new" || tool === "append") {
+    return <BepImport projectId={projectId} draft={draft} mode={tool} onApply={apply}
+      replacing={documents.some(d=>d.status==="approved" && d.kind===draft.kind)}
+      onClose={() => tool==="new" ? onClose() : setTool(null)} />;
+  }
+  if (tool === "suggest") return <BepSuggestions projectId={projectId} draft={draft} current={current}
+    ai={ai} onApply={apply} onClose={()=>setTool(null)} />;
+
   return (
     <Dialog wide title={t(preview ? "draftPreview" : initial.id ? "edit" : "add")} onClose={close}>
       <div className="bep-editor">
@@ -75,6 +95,15 @@ export function BepEditor({ projectId, documents, initial, onClose, onSaved }: {
               <input value={draft.title} maxLength={200} aria-invalid={!draft.title.trim()}
                 onChange={e => setDraft({ ...draft, title: e.target.value })} />
             </label>
+            <div className="row wrap bep-tools">
+              <button type="button" disabled={draft.sections.length>=40} onClick={()=>setTool("append")}>{t("appendFile")}</button>
+              <button type="button" disabled={!!issue || !draft.sections.some(s=>s.body.trim())} onClick={()=>setTool("suggest")}>
+                {t("suggest")}
+              </button>
+              <span className="spacer"/>
+              <span className="badge info">{t("ruleCount",{count:draft.rules.length})}</span>
+            </div>
+            {message && <p className="small" role="status">{message}</p>}
             {hasTemplateText(draft) && <p className="muted small">{t("templateHint")}</p>}
             <div className="bep-compose">
               <nav aria-label={t("sections")}>

@@ -9,6 +9,8 @@ import { Icon } from "../../shared/ui/Icon";
 import { bepApi } from "./api";
 import { conflictsWithActive, draftOf, hasTemplateText, issuesOf, registerFor, reviewAllowed, type Decision } from "./documents";
 import { BepEditor } from "./BepEditor";
+import { BepCompliance } from "./BepCompliance";
+import { BepAiSettings } from "./BepAiSettings";
 import { ActiveRules, DocumentText, History, Metadata, RuleLine, Status } from "./BepReader";
 import "./bep.css";
 
@@ -22,6 +24,8 @@ function Workspace() {
   const { t } = useTranslation(["bep", "common"]);
   const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState<BimDraftInput | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   const [history, setHistory] = useState(false);
   const [decision, setDecision] = useState<{ action: Decision; doc: BimDocumentDto } | null>(null);
   const [notice, setNotice] = useState("");
@@ -30,6 +34,7 @@ function Workspace() {
   const version = params.get("version");
   const section = params.get("section");
   const rulesView = params.get("view") === "rules";
+  const compliance = params.get("view") === "compliance";
   const documents = data?.documents ?? [];
   const { selected: doc, versions, active, open } = registerFor(documents, kind, version);
   const editable = !error && !!data?.canCreate && !project.closedAt && !project.menu?.readOnly.includes("bep");
@@ -47,6 +52,7 @@ function Workspace() {
   }
   function updated(revision: BimDocumentDto, action?: Decision) {
     setEditing(null);
+    setImporting(false);
     setDecision(null);
     setData(current => current && { ...current, documents: [
       revision,
@@ -62,7 +68,7 @@ function Workspace() {
     <div className="page bep-page" data-testid="bep">
       <header className="page-header">
         <div><h1>{t("title")}</h1><p>{t("intro")}</p></div>
-        <button onClick={() => { setNotice(""); reload(); }}><Icon name="refresh" />{t("common:actions.refresh")}</button>
+        <button onClick={() => { setNotice(""); setRefresh(n=>n+1); reload(); }}><Icon name="refresh" />{t("common:actions.refresh")}</button>
       </header>
       {error && <p className="error" role="alert">{error}</p>}
       {!error && !data && <LoadingIndicator />}
@@ -73,7 +79,7 @@ function Workspace() {
           {BIM_KINDS.map(k => {
             const entry = registerFor(documents, k, null);
             return (
-              <button key={k} aria-pressed={!rulesView && kind === k} onClick={() => go({ kind: k })}>
+              <button key={k} aria-pressed={!rulesView && !compliance && kind === k} onClick={() => go({ kind: k })}>
                 <span>{t(`kind.${k}`)}</span>
                 <span className="row wrap">
                   {entry.active && <Status doc={entry.active} />}
@@ -87,10 +93,19 @@ function Workspace() {
             <span><Icon name="check" /> {t("activeRules")}</span>
             <span className="small muted">{t("ruleCount", { count })}</span>
           </button>
+          {data.canInspect && <button aria-pressed={compliance} onClick={() => go({view:"compliance"})}>
+            <span><Icon name="refresh" /> {t("compliance.title")}</span>
+          </button>}
           {!editable && <p className="small muted">{t("readOnly")}</p>}
+          {editable && data.canInspect && data.ai && !data.ai.installed &&
+            <BepAiSettings projectId={project.id} ai={data.ai} saved={reload} />}
         </nav>
         <div className="bep-workspace">
-          {rulesView ? <ActiveRules documents={documents} open={show} /> :
+          {compliance ? (data.canInspect && !error ?
+            <BepCompliance key={refresh} projectId={project.id}
+              open={row=>go({kind:row.kind,version:String(row.version),section:row.sectionId})} /> :
+            <div className="card">{t("inspectAdmin")}</div>) :
+          rulesView ? <ActiveRules documents={documents} open={show} /> :
             missing ? <div className="card"><p role="alert">{t("missing")}</p>
               <button onClick={() => go({ kind })}>{t("browse")}</button>
             </div> :
@@ -105,6 +120,9 @@ function Workspace() {
                 </button>}
                 {!open && versions[0]?.status === "rejected" && versions[0] !== doc && <button onClick={() => show(versions[0])}>
                   {t("openWork", { status: t("status.rejected"), version: versions[0].version })}
+                </button>}
+                {editable && !open && <button onClick={() => { setImporting(true); setEditing(draftOf(template,true)); }}>
+                  {t("importFile")}
                 </button>}
                 {editable && !open && <button className="primary" onClick={() => setEditing(draftOf(doc ?? template, true))}>
                   <Icon name="plus" />{t(doc ? "newVersion" : "useTemplate")}
@@ -144,8 +162,8 @@ function Workspace() {
         </div>
       </div>}
       {history && <History versions={versions} close={() => setHistory(false)} select={show} />}
-      {editing && <BepEditor initial={editing} projectId={project.id} documents={documents}
-        onClose={() => setEditing(null)} onSaved={updated} />}
+      {editing && <BepEditor initial={editing} projectId={project.id} documents={documents} importing={importing} ai={data?.ai}
+        onClose={() => { setEditing(null); setImporting(false); }} onSaved={updated} />}
       {decision && <DecisionDialog {...decision} onClose={() => setDecision(null)} onSaved={updated} />}
     </div>
   );

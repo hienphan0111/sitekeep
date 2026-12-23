@@ -662,13 +662,22 @@
         "database": "Cơ sở dữ liệu",
         "files": "Tệp"
       },
-      "selectedMode": "Chế độ đã chọn: {{mode}}; chạy hoàn toàn cục bộ vì các kết nối bên ngoài bị tắt.",
+      "selectedMode": "Đã lưu “{{mode}}”. Hiện hệ thống chỉ dùng AI nội bộ vì kết nối bên ngoài bị chặn.",
       "noExternal": "Không có dự án cho phép AI bên ngoài.",
-      "permissionsInvalid": "Các quyền không áp dụng ngay bây giờ: chế độ hệ thống không cho phép các nhà cung cấp bên ngoài."
+      "permissionsInvalid": "Các quyền này đang tạm ngưng theo chế độ AI của hệ thống."
+    },
+    "modeControl": {
+      "title": "Chế độ AI toàn hệ thống",
+      "scope": "Áp dụng cho mọi tính năng AI dùng chung cấu hình này. Quyền gửi dữ liệu ra ngoài được cấp riêng cho từng dự án.",
+      "review": "Xem lại thay đổi",
+      "confirm": "Đổi chế độ AI của toàn hệ thống từ “{{previous}}” sang “{{mode}}”? Quyền riêng của từng dự án được giữ nguyên.",
+      "external": "Các dự án đã cấp quyền có thể gửi dữ liệu đến nhà cung cấp AI bên ngoài khi sử dụng tính năng AI.",
+      "blocked": "Hệ thống đang chặn kết nối bên ngoài. Nếu cho phép AI bên ngoài, lựa chọn này chỉ có hiệu lực sau khi mở lại kết nối.",
+      "apply": "Xác nhận đổi chế độ AI"
     },
     "aiModes": {
       "off": "Tắt",
-      "localOnly": "Đầy đủ địa phương",
+      "localOnly": "Chỉ dùng AI nội bộ",
       "allowExternal": "Cho phép nhà cung cấp bên ngoài"
     },
     "settings": {

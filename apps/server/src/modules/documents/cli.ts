@@ -126,21 +126,27 @@ async function checkStatus(cli: Cli): Promise<CliStatus> {
 
 let inUse = false;
 export async function cliAnswer(cli: Cli, question: string, evidence: Evidence[], context?: Context) {
+  if (!evidence.length) throw new Error("cli_unavailable");
+  const schema = context ? pointSchema : {type:"object",properties:{ref:{type:"integer"}},required:["ref"],additionalProperties:false};
+  const prompt = context ? compose(context.task,question,evidence,context.previous) : buildPrompt(question,evidence);
+  const text = await cliStructured(cli, prompt, schema);
+  const answer = context ? synthesis(text,evidence,context.task) : parseAnswer(text,evidence);
+  if (answer === undefined) throw new Error("cli_response");
+  return answer;
+}
+
+/** Only server-defined prompts and schemas may call the isolated subscription client. */
+export async function cliStructured(cli: Cli, prompt: string, schema: object) {
   const bin = executable(cli);
-  if (!bin || !evidence.length || inUse) throw new Error("cli_unavailable");
+  if (!bin || inUse) throw new Error("cli_unavailable");
   inUse = true;
   try {
     return await isolated(async cwd => {
       if (!(await authenticated(cli, bin, cwd))) throw new Error("cli_login");
       if (cli === "codex") {
-        const schema = context ? pointSchema : {type:"object",properties:{ref:{type:"integer"}},required:["ref"],additionalProperties:false};
         await writeFile(join(cwd, "answer.json"), JSON.stringify(schema));
       }
-      const prompt = context ? compose(context.task,question,evidence,context.previous) : buildPrompt(question,evidence);
-      const text = await run(bin, cwd, cliArgs(cli), prompt);
-      const answer = context ? synthesis(text,evidence,context.task) : parseAnswer(text,evidence);
-      if (answer === undefined) throw new Error("cli_response");
-      return answer;
+      return run(bin, cwd, cliArgs(cli), prompt);
     });
   } finally { inUse = false; }
 }
