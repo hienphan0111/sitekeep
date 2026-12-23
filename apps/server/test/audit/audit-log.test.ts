@@ -352,7 +352,10 @@ describe("ISO19650-2 5.1.7(d) audit: API, CSV and permissions", () => {
     expect(new Set((await only("action=file.*")).map((e) => e.action.split(".")[0]))).toEqual(new Set(["file"]));
     expect((await only(`targetType=file&targetId=${fileId}`)).every((e) => e.targetId === fileId)).toBe(true);
     expect(await only(`userId=${memberId}`)).toEqual([]);
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    // The view-deduplication fixture advances its clock by 15 minutes, which
+    // can cross midnight UTC. Check the day after the last recorded event.
+    const latest = Math.max(Date.now(), ...body.entries.map(e => Date.parse(e.at)));
+    const tomorrow = new Date(latest + 86_400_000).toISOString().slice(0, 10);
     expect(await only(`from=${tomorrow}`)).toEqual([]);
     expect((await only(`to=${tomorrow}`)).length).toBe(ids.length);
     expect((await admin.get(`/projects/${pid}/audit?from=yesterday`)).status).toBe(400);

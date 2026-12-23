@@ -1,6 +1,6 @@
 // A throwaway loopback-only PostgreSQL deployment. No connection to the operator's database.
 import { spawn, execFileSync } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createServer } from "node:net";
@@ -56,12 +56,42 @@ async function login(credentials){
   if(!res.ok)throw Error("Login "+res.status);
   const cookie=res.headers.getSetCookie().find(v=>v.startsWith("cde_session="))?.split(";")[0];
   assert(cookie);
-  return async (path,body)=>{
+  return async (path,body,method=body?"POST":"GET")=>{
     const raw=body instanceof FormData;
-    const r=await fetch(url+"/api/v1"+path,{method:body?"POST":"GET",headers:{cookie,...(body&&!raw?{"content-type":"application/json"}:{})},
+    const r=await fetch(url+"/api/v1"+path,{method,headers:{cookie,...(body&&!raw?{"content-type":"application/json"}:{})},
       body:raw?body:JSON.stringify(body),signal:AbortSignal.timeout(60000)});
     if(!r.ok)throw Error(path+" "+r.status+" "+(await r.text()).slice(0,190));
-    return path.endsWith("/download")?Buffer.from(await r.arrayBuffer()):r.json();
+    return path.endsWith("/download")||path.includes("/site-quality/photos/")?Buffer.from(await r.arrayBuffer()):r.json();
+  };
+}
+
+// Exercise the same project over HTTP, with a public demo screenshot as the
+// attachment. No user files or real project records are read by this drill.
+async function capture(api,P,versionId){
+  const base=P+"/site-quality";
+  const date="2026-01-01",note="Internal restore test";
+  const who=await api(base);
+  const image=readFileSync("docs/images/issues-bcf.jpg");
+  const id=randomUUID(),dataUrl="data:image/jpeg;base64,"+image.toString("base64");
+  const evidence={link:{versionId,revision:0,guid:"1"+"0".repeat(21),task:""},photos:[id]};
+  const draft=await api(base,{action:"save",revision:who.revision,attachments:[{id,dataUrl}],
+    payload:{kind:"ncr",inspectionId:null,location:"Lab",priority:"high",date,code:"NCR-01",note,
+      due:"2026-01-03",title:"QA recovery",assigneeId:who.userId,evidence}});
+  const record=await api(base,{action:"submit",revision:draft.revision,id:draft.entries[0].id});
+  assert.equal(record.entries[0].status,"open");
+  const input={id:randomUUID(),code:"M",name:"Test",unit:"m",kind:"material",price:100,freight:0,
+    supplier:"",source:"manual",versionId:null,date:"",note:"",sheet:"",row:0};
+  const cost=P+"/estimates";
+  await api(cost,{revision:0,editors:[],prices:[input],groups:[],works:[]},"PUT");
+  const expected=await api(cost);
+  return async restored=>{
+    const checked=await restored(base);
+    assert.deepEqual(checked.entries,record.entries);
+    assert.equal(checked.revision,record.revision);
+    assert.equal(digest(await restored(base+"/photos/"+id)),digest(image));
+    assert.deepEqual((await restored(cost)).prices,expected.prices);
+    stats.recoveredSite={ncr:checked.entries.length,history:checked.entries[0].history.length,
+      photoBytes:image.length,prices:expected.prices.length};
   };
 }
 
@@ -138,6 +168,7 @@ async function run(){
     versions.push({id:v.id,sha256:v.sha256});
     stats["v"+v.version]={bytes:data.length,elements:v.ifcSummary.elementCount,elapsedMs:Date.now()-start};
   }
+  const verifyRecords=await capture(api,P,versions.at(-1).id);
   await stop();
   const id=exec("sh","/ops/backup.sh","once");
   assert.match(id,/^\d{8}T\d{6}Z$/);
@@ -153,6 +184,7 @@ async function run(){
   await launch("recovered","restore");
   const restored=await login(auth);
   for(const v of versions)assert.equal(digest(await restored(P+"/versions/"+v.id+"/download")),v.sha256);
+  await verifyRecords(restored);
   stats.recoveredVersions=versions.length;
   console.log(JSON.stringify(stats));
 }

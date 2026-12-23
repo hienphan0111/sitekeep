@@ -14,7 +14,7 @@ node tools/nni/drill.mjs
 node tools/nni/verify-stack.mjs
 ```
 
-- `drill.mjs` chạy máy chủ Node trên loopback với PostgreSQL tạm. Chương trình đo 100 lượt đọc với 5 tài khoản, nộp 2 phiên bản IFC sinh từ mẫu, dừng dịch vụ, sao lưu, thử từ chối bản hỏng và đích đã dùng, rồi khôi phục và đối chiếu SHA-256 của cả hai bản tải lại.
+- `drill.mjs` chạy máy chủ Node trên loopback với PostgreSQL tạm. Chương trình đo 100 lượt đọc với 5 tài khoản, nộp 2 phiên bản IFC sinh từ mẫu, dừng dịch vụ, sao lưu, thử từ chối bản hỏng và đích đã dùng, rồi khôi phục và đối chiếu SHA-256 của cả hai bản tải lại. Chương trình còn kiểm tra lại trạng thái và lịch sử NCR, ảnh hiện trường cùng giá đầu vào 5D sau khi phục hồi. Ảnh thử lấy từ tài liệu mẫu đi kèm kho mã.
 - `verify-stack.mjs` dùng ảnh đã dựng. Có thể đặt `$env:NNI_IMAGE` nếu ảnh mang tên khác. Chương trình kiểm tra chứng chỉ HTTPS với CA tạm của Caddy, kiểm tra lần sao lưu tự động đầu tiên và khởi động ứng dụng đã phục hồi ở một dự án Compose khác. Không cài CA vào Windows.
 
 ## Môi trường lưu lâu hơn
