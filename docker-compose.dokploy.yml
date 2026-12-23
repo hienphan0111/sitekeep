@@ -88,6 +88,9 @@ services:
       CDE_S3_ACCESS_KEY_ID: ${NNI_FILES_ACCESS_KEY:?set app key}
       CDE_S3_SECRET_ACCESS_KEY: ${NNI_FILES_SECRET_KEY:?set app secret}
       DATA_DIR: /data
+      NNI_BACKUP_CONTROL: /control
+      SITEKEEP_BACKUP_STATUS_FILE: /control/schedule.json
+      NNI_BACKUP_PULL_HASH: ${NNI_BACKUP_PULL_HASH:-}
     command: ["sh", "-ec", "node /app/nni-storage.mjs && exec node apps/server/dist/index.js"]
     expose: ["8080"]
     healthcheck:
@@ -97,6 +100,7 @@ services:
       retries: 18
     volumes:
       - files:/data
+      - backup-control:/control
       - ./tools/nni/switch-storage.mjs:/app/nni-storage.mjs:ro
 
   backup:
@@ -110,6 +114,7 @@ services:
         condition: service_healthy
     environment:
       PGHOST: nni-db
+      NNI_AGE_RECIPIENT: ${NNI_AGE_RECIPIENT:-}
       PGDATABASE: cde
       PGUSER: cde
       PGPASSWORD: ${POSTGRES_PASSWORD:?provide a random hex password}
@@ -122,7 +127,7 @@ services:
       CDE_S3_ACCESS_KEY_ID: ${NNI_BACKUP_ACCESS_KEY:?set backup key}
       CDE_S3_SECRET_ACCESS_KEY: ${NNI_BACKUP_SECRET_KEY:?set backup secret}
     entrypoint: ["sh", "/ops/backup.sh"]
-    command: ["daily"]
+    command: ["managed"]
     healthcheck:
       test: ["CMD", "sh", "/ops/backup.sh", "health"]
       interval: 5m
@@ -131,6 +136,9 @@ services:
       retries: 3
     volumes:
       - ./tools/nni/backup.sh:/ops/backup.sh:ro
+      - ./tools/nni/backup-managed.sh:/ops/backup-managed.sh:ro
+      - ./tools/nni/backup-export.sh:/ops/backup-export.sh:ro
+      - backup-control:/control
       - backups:/backups
 
 networks:
@@ -141,4 +149,5 @@ volumes:
   pg:
   files:
   backups:
+  backup-control:
   objects:

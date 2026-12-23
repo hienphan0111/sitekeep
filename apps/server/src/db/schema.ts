@@ -127,6 +127,12 @@ export const projects = pgTable(
   (t) => [uniqueIndex("projects_code_active").on(t.code).where(sql`archived = false`)],
 );
 
+/** Instance-admin policies. A project without a row has no storage limit. */
+export const projectStorageLimits = pgTable("nni_project_storage_limits", {
+  projectId: uuid("project_id").primaryKey().references(() => projects.id, { onDelete: "cascade" }),
+  limitBytes: bigint("limit_bytes", { mode: "number" }).notNull(),
+});
+
 export const projectMembers = pgTable(
   "project_members",
   {
@@ -262,6 +268,7 @@ export const files = pgTable(
   },
   (t) => [
     index("files_folder_idx").on(t.folderId),
+    index("files_project_retained_idx").on(t.projectId),
     index("files_container_idx").on(t.containerId),
     index("files_name_fields_idx").using("gin", t.nameFields.op("jsonb_path_ops")),
     index("files_name_fields_pending_idx").on(t.projectId).where(sql`name_fields IS NULL`),

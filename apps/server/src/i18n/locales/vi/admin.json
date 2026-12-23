@@ -1,5 +1,9 @@
 {
   "errors": {
+    "backupMissing": "Bản sao không còn khả dụng. Hãy tải lại danh sách.",
+    "backupBusy": "Đang có tác vụ sao lưu hoặc phục hồi. Hãy chờ tác vụ hoàn tất.",
+    "backupRecovery": "Đã có bản phục hồi riêng trên máy chủ. Hãy chuyển bản đó đến nơi lưu khác trước khi phục hồi tiếp.",
+    "backupUnavailable": "Chưa nhận được trạng thái mới từ dịch vụ sao lưu.",
     "adminOnly": "Thao tác này yêu cầu quyền Quản trị viên Hệ thống.",
     "invalidDomain": "Nhập miền hợp lệ: {{domain}}",
     "codeInUse": "Mã “{{code}}” được sử dụng bởi công ty “{{company}}”.",

@@ -1,5 +1,9 @@
 {
   "errors": {
+    "backupMissing": "The snapshot is no longer available. Refresh the list.",
+    "backupBusy": "A backup operation is already in progress. Wait for it to finish.",
+    "backupRecovery": "A restored copy already exists. Move it before starting another recovery.",
+    "backupUnavailable": "A recent report from the backup service is unavailable.",
     "adminOnly": "This action requires System Administrator rights.",
     "invalidDomain": "Enter a valid domain: {{domain}}",
     "codeInUse": "The code \"{{code}}\" is used by the company \"{{company}}\".",

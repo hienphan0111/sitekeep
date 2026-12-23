@@ -2,6 +2,7 @@
   "notFound": "{{what}} not found.",
   "forbidden": "You do not have permission to do this.",
   "validation": "Invalid request.",
+  "projectStorageLimit": "This version would exceed the project's storage limit. Ask a system administrator to increase it.",
   "generic": "Error",
   "duplicate": "A record with the same name already exists.",
   "internal": "Server error.",

@@ -5,6 +5,7 @@ import { audit } from "../core/platform/audit.js";
 import { FolderTree } from "../core/security/access.js";
 import { fileVersions, files, reviewFiles } from "../db/schema.js";
 import { DEFAULT_LANGUAGE, isMsg, msg, render, tFor } from "../i18n/index.js";
+import { storageLimitError } from "../core/platform/http.js";
 import { versionComment } from "../modules/documents/mapper.js";
 import { fileFieldValues } from "./chain.js";
 import { ensureFolderPath, folderPath, StandardCache } from "./chain-service.js";
@@ -314,6 +315,7 @@ export async function copyApprovedFiles(ctx: ReviewCtx, review: ReviewRow, actor
         },
       });
     } catch (err) {
+      err = storageLimitError(err) ?? err;
       // Copies archived before the failure are still recorded (unlinked: nothing replaced them).
       if (archivedCopies.length)
         await recordArchive(db, { projectId: review.projectId, tree, review, actorId }, archivedCopies, null).catch(() => undefined);

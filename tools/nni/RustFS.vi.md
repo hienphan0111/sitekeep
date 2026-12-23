@@ -25,6 +25,8 @@ Mỗi mã truy cập gồm 20 ký tự hex viết hoa, mỗi bí mật gồm 48 
 
 ## Sao lưu và phục hồi
 
+Mở **Quản trị → Lưu trữ** để xem hạn mức, tạo bản sao, kiểm tra và phục hồi tách biệt. [Thiết lập máy nhận bản sao mã hóa](Backup.vi.md) để lưu trên máy cá nhân, ổ rời hoặc NAS.
+
 Mỗi 24 giờ, tác vụ lấy bản dump và danh sách mã băm phiên bản từ cùng một ảnh chụp PostgreSQL, tải các tệp RustFS về nơi tạm và kiểm tra từng phiên bản trước khi đóng gói `storage.tar`. Khi có ghi đồng thời, tệp phát sinh ngoài danh sách có thể được đưa vào bản sao. Nếu thiếu phiên bản hoặc sai mã băm, tác vụ dừng và giữ bản sao đã hoàn thành trước đó.
 
 Volume `backups` nằm trên cùng VPS. [Chép bản sao ra máy khác](README.vi.md#bản-sao-ngoài-vps) và theo dõi dung lượng vì chưa tự xóa bản cũ. Dùng một cửa sổ bảo trì khi cần bản sao nhất quán để chuyển máy.

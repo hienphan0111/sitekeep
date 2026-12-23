@@ -148,6 +148,8 @@ const secretKey = loadSecretKey(dataDir);
 // Mail settings: the environment, else Administration → E-mail; replaced on save, no restart (mail/mailer.ts).
 const mailerHolder = new MailerHolder({ db, secretKey, log: (m, e) => console.error(m, e) });
 const app = await buildApp({
+  backupControl: process.env.NNI_BACKUP_CONTROL,
+  backupPullHash: process.env.NNI_BACKUP_PULL_HASH,
   db,
   signInSecurity,
   converters,

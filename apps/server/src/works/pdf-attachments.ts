@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { TRANSMITTAL_PURPOSE_LABELS_TR, letterheadLogoBytes, normalizeLetterhead, type ProjectSettings, type WorkEventKind } from "@sitekeep/shared";
 import { FolderTree } from "../core/security/access.js";
 import { audit } from "../core/platform/audit.js";
-import { badRequest } from "../core/platform/http.js";
+import { badRequest, storageLimitError } from "../core/platform/http.js";
 import { DEFAULT_LANGUAGE, labelFor, msg, type Msg } from "../i18n/index.js";
 import { versionComment } from "../modules/documents/mapper.js";
 import type { StoredObject } from "../core/platform/storage.js";
@@ -149,6 +149,11 @@ async function storeWorkPdf(
       createdBy: actorId,
     });
     return { fileId: file!.id, versionId: version!.id, version: version!.version };
+  }).catch(async (err: unknown) => {
+    // Quota rejection rolled the transaction back. This generated PDF has no owner.
+    const limit = storageLimitError(err);
+    if (limit) await storage.remove(obj.key).catch(() => undefined);
+    throw limit ?? err;
   });
   await addEvent(db, work.id, o.event, actorId, `${name} V${out.version}`, { fileId: out.fileId, versionId: out.versionId });
   await audit(db, {

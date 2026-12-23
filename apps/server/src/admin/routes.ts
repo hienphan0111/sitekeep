@@ -18,6 +18,8 @@ import { offlineSettingsRoutes } from "../offline/settings.js";
 import { adminStatus } from "./status.js";
 import { clearFailedJobs, failedJobGroups, failedJobPage, retryFailedJobs } from "./failed-jobs.js";
 import { capacityRoutes } from "./capacity/routes.js";
+import { storageProjectRoutes } from "./storage-projects.js";
+import { storageBackupRoutes } from "./storage-backups.js";
 import { DEFAULT_LANGUAGE, msg, render } from "../i18n/index.js";
 import { refreshSeats } from "../license/state.js";
 
@@ -36,6 +38,12 @@ export async function adminRoutes(api: FastifyInstance, deps: AppDeps) {
   });
 
   capacityRoutes(api, deps, requireAdmin);
+  const requireStorageAdmin = (req: FastifyRequest) => {
+    requireAdmin(req);
+    if (req.user?.token?.kind !== "session") throw forbidden(msg("errors:tokenScope.sessionRequired"));
+  };
+  storageProjectRoutes(api, deps, requireStorageAdmin);
+  storageBackupRoutes(api, deps, requireStorageAdmin);
 
   // Failed background jobs (Administration -> System Status): grouped list, paged list, retry, clear.
   const selector = z.union([

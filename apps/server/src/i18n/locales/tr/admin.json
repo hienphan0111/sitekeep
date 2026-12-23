@@ -1,5 +1,9 @@
 {
   "errors": {
+    "backupMissing": "Yedek artık mevcut değil. Listeyi yenileyin.",
+    "backupBusy": "Bir yedekleme işlemi devam ediyor. Tamamlanmasını bekleyin.",
+    "backupRecovery": "Geri yüklenmiş bir kopya zaten var. Yeni bir geri yükleme başlatmadan önce onu taşıyın.",
+    "backupUnavailable": "Yedekleme hizmetinden güncel bilgi alınamadı.",
     "adminOnly": "Bu işlem sistem yöneticisi yetkisi gerektirir.",
     "invalidDomain": "Geçerli bir alan adı girin: {{domain}}",
     "codeInUse": "\"{{code}}\" kodu \"{{company}}\" firmasında kullanılıyor.",

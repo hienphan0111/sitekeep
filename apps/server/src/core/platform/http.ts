@@ -38,8 +38,16 @@ export const forbidden = (message: Msg | string = msg("errors:forbidden")) => ne
 export const badRequest = (message: Msg | string, details?: unknown) => new HttpError(400, "bad_request", message, details);
 export const conflict = (message: Msg | string, details?: unknown) => new HttpError(409, "conflict", message, details);
 
+/** PostgreSQL and PGlite can return a SQLSTATE directly or under a Drizzle query error. */
+export function storageLimitError(err: unknown): HttpError | undefined {
+  const e = err as { code?: string; cause?: { code?: string } } | null;
+  if (e?.code === "NQ001" || e?.cause?.code === "NQ001")
+    return new HttpError(409, "project_storage_limit", msg("errors:projectStorageLimit"));
+}
+
 export function errorHandler(err: unknown, req: FastifyRequest, reply: FastifyReply) {
   const lang = requestLanguage(req);
+  err = storageLimitError(err) ?? err;
   if (err instanceof HttpError) {
     if (err.headers) reply.headers(err.headers);
     return reply.status(err.status).send({ error: err.code, message: err.messageIn(lang), details: err.details });

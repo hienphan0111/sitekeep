@@ -4,6 +4,15 @@ set -eu
 umask 077
 : "${PGDATABASE:?}" "${PGUSER:?}"
 root=/backups
+managed=0
+check_versions() {
+  if test -s versions.sha256; then
+    if grep -Evq '^[0-9a-f]{64}  storage/([a-zA-Z0-9_-][a-zA-Z0-9_.-]*/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$' versions.sha256 ||
+       ! sha256sum -cs versions.sha256; then
+      echo "Missing or invalid S3 file version." >&2; exit 2
+    fi
+  fi
+}
 latest() {
   newest=
   for dir in "$root"/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z; do
@@ -27,6 +36,14 @@ copy_s3() (
   remote="nni:$CDE_S3_BUCKET/$CDE_S3_PREFIX"
   marker=$(rclone cat "$remote/.nni-storage-id" 2>/dev/null) || { echo "Cannot read S3 storage identity." >&2; exit 2; }
   test "$marker" = "$CDE_S3_STORAGE_ID" || { echo "Wrong S3 storage identity." >&2; exit 2; }
+  if test "$managed" = 1; then
+    # Include the staging copy and archive, plus file-system and tar overhead.
+    summary=$(rclone size --json "$remote" 2>/dev/null)
+    bytes=$(echo "$summary" | sed -nE 's/^.*"bytes":([0-9]+).*$/\1/p')
+    count=$(echo "$summary" | sed -nE 's/^.*"count":([0-9]+).*$/\1/p')
+    test -n "$bytes" && test -n "$count" || exit 2
+    require_space "$((2 * bytes + 8192 * count + db_size))"
+  fi
 
   # The digest list and database dump must cover exactly the same committed versions.
   psql -XqAt -v ON_ERROR_STOP=1 <<'SQL'
@@ -43,11 +60,9 @@ SQL
   mkdir storage
   rclone copy "$remote" storage --exclude '/.nni-storage-id' --transfers 2 --retries 2 >/dev/null 2>&1 ||
     { echo "S3 download failed." >&2; exit 2; }
-  if test -s versions.sha256; then
-    if grep -Evq '^[0-9a-f]{64}  storage/([a-zA-Z0-9_-][a-zA-Z0-9_.-]*/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$' versions.sha256 ||
-       ! sha256sum -cs versions.sha256; then
-      echo "Missing or invalid S3 file version." >&2; exit 2
-    fi
+  check_versions
+  if test "$managed" = 1; then
+    require_space "$((bytes + 1024 * count))"
   fi
   # Restoring this tar to a local volume must work for the application user (node).
   chown -R 1000:1000 storage
@@ -60,9 +75,17 @@ snapshot() (
   test ! -e "$root/$id"
   mkdir "$tmp"
   trap 'rm -rf "$tmp"' EXIT
+  if test "$managed" = 1; then
+    db_size=$(psql -XqAt -v ON_ERROR_STOP=1 -c 'SELECT pg_database_size(current_database())')
+    require_space "$db_size"
+  fi
   case "${CDE_STORAGE:-local}" in
     local)
       test -d /data/storage || { echo "Storage is not mounted." >&2; exit 2; }
+      if test "$managed" = 1; then
+        kb=$(du -sk /data/storage | cut -f1)
+        require_space "$((kb * 1024 + db_size))"
+      fi
       pg_dump --no-owner --no-acl -Fc -f "$tmp/db.dump"
       tar -cf "$tmp/storage.tar" -C /data storage ;;
     s3) copy_s3 ;;
@@ -78,6 +101,7 @@ case "${1:-once}" in
   health) latest; basename "$newest" ;;
   verify) latest; cd "$newest"; sha256sum -c SHA256SUMS; pg_restore --list db.dump >/dev/null; basename "$newest" ;;
   once) snapshot ;;
+  managed) . /ops/backup-managed.sh; supervise ;;
   daily)
     if test "${CDE_STORAGE:-local}" = local; then
       until test -d /data/storage; do sleep 15; done

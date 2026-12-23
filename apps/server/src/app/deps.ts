@@ -12,6 +12,9 @@ import type { SignInSecurity } from "../auth/sign-in-security.js";
 import type { CloseoutLimits } from "../closeout/config.js";
 
 export interface AppDeps {
+  /** Optional isolated mailbox shared with the local snapshot worker. */
+  backupControl?: string;
+  backupPullHash?: string;
   db: Db;
   storage: Storage;
   jobs: JobQueue;

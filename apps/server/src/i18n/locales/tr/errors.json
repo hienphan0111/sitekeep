@@ -2,6 +2,7 @@
   "notFound": "{{what}} bulunamadı.",
   "forbidden": "Bu işlem için yetkiniz yok.",
   "validation": "Geçersiz istek.",
+  "projectStorageLimit": "Bu sürüm projenin depolama sınırını aşacak. Sınırın artırılması için sistem yöneticisine başvurun.",
   "generic": "Hata",
   "duplicate": "Aynı adla bir kayıt zaten var.",
   "internal": "Sunucu hatası.",

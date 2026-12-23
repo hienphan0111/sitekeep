@@ -31,6 +31,7 @@ import { AdminOAuthSection } from "./AdminOAuth";
 import { AdminPrivacySection } from "./AdminPrivacy";
 import { AdminFeedbackSection } from "./AdminFeedback";
 import { AdminStatusSection } from "./AdminStatus";
+import { AdminStorageSection } from "./AdminStorage";
 import { AdminLicenseSection } from "./AdminLicense";
 import { AdminSecuritySection } from "./AdminSecurity";
 import { AdminSecurityLogSection, SecurityAlertCards } from "./AdminSecurityLog";
@@ -39,8 +40,8 @@ import { invitationsApi } from "../../../shared/api/api-invitations";
 import { shareApi } from "../../../shared/api/api-share";
 import { PersonalDataDialog, isAnonymisedUser } from "./AdminDataSubject";
 
-type AdminTab = "users" | "projects" | "security" | "securityLog" | "ai" | "office" | "smtp" | "oauth" | "privacy" | "feedback" | "status" | "license" | "forma";
-const ALL_ADMIN_TABS: AdminTab[] = ["users", "projects", "security", "securityLog", "ai", "office", "smtp", "oauth", "privacy", "feedback", "status", "license", "forma"];
+type AdminTab = "users" | "projects" | "storage" | "security" | "securityLog" | "ai" | "office" | "smtp" | "oauth" | "privacy" | "feedback" | "status" | "license" | "forma";
+const ALL_ADMIN_TABS: AdminTab[] = ["users", "projects", "storage", "security", "securityLog", "ai", "office", "smtp", "oauth", "privacy", "feedback", "status", "license", "forma"];
 /** What a read-only auditor sees (docs/features/SECURITY_LOG.md#auditor). */
 const AUDITOR_TABS: AdminTab[] = ["securityLog", "privacy"];
 
@@ -92,6 +93,8 @@ export function AdminPage() {
         <UsersAndCompanies />
       ) : tab === "projects" ? (
         <AdminProjectsSection />
+      ) : tab === "storage" && isAdmin ? (
+        <AdminStorageSection />
       ) : tab === "security" ? (
         <AdminSecuritySection />
       ) : tab === "securityLog" ? (

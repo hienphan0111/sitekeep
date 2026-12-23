@@ -1,6 +1,6 @@
 // Exercise the VPS stack under a random project name, without opening host ports.
 import { execFileSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +11,7 @@ const hex = n => randomBytes(n).toString("hex");
 const name = "nni-dokploy-test-" + hex(6);
 const temp = mkdtempSync(join(tmpdir(), name));
 const override = join(temp, "test.yml");
+const receiver = hex(32);
 const env = {
   ...process.env, POSTGRES_PASSWORD: hex(24), ADMIN_EMAIL: "qa@example.invalid",
   ADMIN_PASSWORD: "Qa3!" + hex(22), CDE_SECRET_KEY: hex(32),
@@ -19,6 +20,9 @@ const env = {
   NNI_RUSTFS_ROOT_KEY: hex(10).toUpperCase(), NNI_RUSTFS_ROOT_SECRET: hex(24),
   NNI_FILES_ACCESS_KEY: hex(10).toUpperCase(), NNI_FILES_SECRET_KEY: hex(24),
   NNI_BACKUP_ACCESS_KEY: hex(10).toUpperCase(), NNI_BACKUP_SECRET_KEY: hex(24),
+  NNI_TEST_RECEIVER: receiver, NNI_BACKUP_PULL_HASH: createHash("sha256").update(receiver).digest("hex"),
+  // Public test recipient only. The corresponding throwaway private key was discarded.
+  NNI_AGE_RECIPIENT: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIUnb5oAVJxZPccY7tlDUyPoWQUwASydvxL/SX4t7qKr",
   NNI_BACKUP_IMAGE: process.env.NNI_BACKUP_IMAGE || "nni-cde:backup-rustfs-acceptance",
   NNI_IMAGE: process.env.NNI_IMAGE || "nni-cde:community",
 };
@@ -28,11 +32,92 @@ const compose = (...args) => execFileSync("docker", [
 ], { encoding: "utf8", env, timeout: 180000, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] }).trim();
 const backup = (...args) => compose("exec", "-T", "backup", "sh", "/ops/backup.sh", ...args);
 const editFixture = script => compose("exec", "-T", "backup", "sh", "-ec", script);
+
+// Runs entirely in the disposable app container. No host port or credential in argv.
+async function exerciseStorage(id) {
+  const { default: assert } = await import("node:assert/strict");
+  const { randomBytes, createHash } = await import("node:crypto");
+  const { setTimeout: sleep } = await import("node:timers/promises");
+  const base = "http://127.0.0.1:8080/api/v1";
+  const projects = "/admin/storage/projects";
+  const backups = "/admin/storage/backups";
+  const transfer = "/backup-transfer";
+  const receiver = { authorization: "Backup " + process.env.NNI_TEST_RECEIVER };
+  const session = {};
+  async function request(path, status, body, headers = session, method = body ? "POST" : "GET") {
+    const form = body instanceof FormData;
+    const response = await fetch(base + path, {
+      method, redirect: "error", headers: { ...headers, ...(body && !form ? { "content-type": "application/json" } : {}) },
+      body: form ? body : JSON.stringify(body),
+    });
+    assert.equal(response.status, status, method + " " + path + " returned HTTP " + response.status);
+    return response;
+  }
+  const get = async path => (await request(path, 200)).json();
+  for (const path of [projects, backups, transfer]) await request(path, 401);
+  await request(backups, 401, undefined, receiver);
+  const password = process.env.ADMIN_PASSWORD;
+  const login = await request("/auth/login", 200, { email: process.env.ADMIN_EMAIL, password });
+  session.cookie = login.headers.getSetCookie().find(c => c.startsWith("cde_session="))?.split(";")[0];
+  assert(session.cookie);
+  assert((await login.json()).mustChangePassword);
+  await request(backups, 403);
+  await request("/auth/password", 200, { currentPassword: password, newPassword: "Test4!" + randomBytes(24).toString("hex") });
+  await request(transfer, 401);
+  const project = await (await request("/projects", 200, { name: "Storage test", code: "STORE" })).json();
+  const root = "/projects/" + project.id + "/folders/";
+  const folder = (await get(root + project.rootFolderId + "/contents")).folders[0];
+  const upload = (text, status) => {
+    const body = new FormData();
+    body.set("file", new Blob([text]), "fixture.txt");
+    return request(root + folder.id + "/files", status, body);
+  };
+  await request(projects + "/" + project.id, 200, { limitBytes: 4 }, session, "PUT");
+  await upload("data", 200);
+  await upload("x", 400);
+  const usage = async () => (await get(projects)).projects.find(p => p.id === project.id);
+  assert.deepEqual(await usage(), { id: project.id, name: "Storage test", versions: 1, bytes: 4, limitBytes: 4 });
+
+  async function poll(done) {
+    for (let limit = 0; limit < 80; limit++) {
+      const state = await get(backups);
+      if (done(state)) return state;
+      await sleep(500);
+    }
+    throw Error("Timeout waiting for backup worker");
+  }
+  const initial = await poll(s => !s.stale && s.snapshots[0]?.id === id && s.portable?.id === id);
+  assert(initial.enabled && !initial.offsite && initial.driver === "s3" && initial.freeBytes > 0);
+  const manifest = await (await request(transfer, 200, undefined, receiver)).json();
+  assert.deepEqual(manifest, initial.portable);
+  const encrypted = await request(transfer + "/" + id, 200, undefined, receiver);
+  assert.equal(encrypted.headers.get("cache-control"), "no-store");
+  const bytes = Buffer.from(await encrypted.arrayBuffer());
+  assert.equal(bytes.length, manifest.bytes);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), manifest.sha256);
+  assert(bytes.toString("ascii", 0, 24).startsWith("age-encryption.org/v1\n"));
+  await request(transfer, 200, { id, sha256: manifest.sha256 }, receiver);
+  assert((await get(backups)).offsite);
+  await request(backups, 400, { action: "restore", snapshot: id });
+  for (const action of ["verify", "restore"]) {
+    const command = { action, snapshot: id, ...(action === "restore" ? { confirm: id } : {}) };
+    const job = await (await request(backups, 202, command)).json();
+    const state = await poll(s => s.job?.id === job.id && ["succeeded", "failed"].includes(s.job.state));
+    assert.equal(state.job.state, "succeeded", action + " failed: " + state.job.error);
+    assert.equal(state.job.snapshot, id);
+    assert(state.snapshots[0].verified);
+    assert.equal(state.snapshots[0].restored, action === "restore");
+  }
+  await request(backups, 409, { action: "restore", snapshot: id, confirm: id });
+  assert.equal((await usage()).versions, 1); // Project created after the snapshot is still live.
+}
+
 try {
   const config = JSON.parse(compose("config", "--format", "json"));
   for (const service of Object.values(config.services)) assert(!service.ports?.length);
   assert(config.networks.objects.internal);
   assert.deepEqual(Object.keys(config.services["nni-rustfs"].networks), ["objects"]);
+  assert(!config.services.app.volumes.some(v => v.target === "/backups"));
   for (const service of [config.services.app, config.services.backup]) {
     assert.equal(service.environment.CDE_STORAGE, "s3");
     assert(!Object.values(service.environment).includes(env.NNI_RUSTFS_ROOT_SECRET));
@@ -49,6 +134,12 @@ try {
   assert.match(id, /^\d{8}T\d{6}Z$/);
   assert(backup("verify").endsWith(id));
   assert.equal(editFixture("tar -xOf /backups/" + id + "/storage.tar storage/legacy"), "old-file");
+  compose("exec", "-T", "-e", "NNI_TEST_RECEIVER", "app", "node", "--input-type=module", "-e",
+    "await (" + exerciseStorage.toString() + ")(" + JSON.stringify(id) + ")");
+  const recovery = "/backups/.recovery/" + id;
+  assert.equal(editFixture("cat " + recovery + "/storage/legacy"), "old-file");
+  editFixture("test -s " + recovery + "/pgdata/PG_VERSION && test ! -f " + recovery + "/pgdata/postmaster.pid");
+  console.log("PASS admin access, live quota, encrypted transfer, verification and isolated PostgreSQL/RustFS recovery");
   const objectTest = (code) => compose("exec", "-T", "app", "node", "--input-type=module", "-e",
     "import {openStorage} from './apps/server/dist/core/platform/storage-config.js';" +
     "import {readAllStored} from './apps/server/dist/core/platform/object-storage.js';" +

@@ -19,7 +19,7 @@ import { isAssigneeDelegate, letterLanguageFor, localizedWorkType } from "@sitek
 
 /** Letter parts sent at the top level of POST /works instead of inside `letter`. */
 const MISPLACED_LETTER_KEYS = ["body", "body2", "content", "text", "language", "secondaryLanguage", "recipient", "signer", "translations"] as const;
-import { projectMembers, works } from "../../db/schema.js";
+import { projectMembers, projects, works } from "../../db/schema.js";
 import { requireWorkModule } from "../../projects/modules.js";
 import { notify } from "../../workflow/service.js";
 import { notifyDelegates, userNameMap, workAssigneeDelegates } from "../../workflow/delegation.js";
@@ -78,7 +78,7 @@ export async function peopleDataOf(
 }
 
 export function registerWorkItemRoutes(r: WorksRouteContext) {
-  const { api, db, storage, deps, worksCtx } = r;
+  const { api, db, storage, deps } = r;
 
   type ListQuery = {
     type?: string;
@@ -267,14 +267,21 @@ export function registerWorkItemRoutes(r: WorksRouteContext) {
     const staged = sourceUploadId ? readUpload(deps.secretKey, sourceUploadId, a.project.id, a.user.id) : null;
     if (staged && (await storage.size(staged.obj.key).catch(() => -1)) !== staged.obj.size)
       throw new HttpError(410, "upload_expired", msg("works:errors.uploadMissing"));
-    const work = await createWork(db, a, a.project, type, { userId: a.user.id, companyId: viewer.companyId }, {
+    const create = (conn: Db) => createWork(conn, a, a.project, type, { userId: a.user.id, companyId: viewer.companyId }, {
       ...rest,
       ...(peopleData ? { data: peopleData } : {}),
       // Without a language the letter is in the writer's language (never silently Turkish).
       letter: letter ? newLetter(letter, letterLanguageFor(requestLanguage(req))) : null,
       lang: requestLanguage(req),
     });
-    if (staged) await attachSourceFile(worksCtx, a.project, work, type, a.user.id, staged.obj, staged.name);
+    // A rejected attachment must not leave a numbered work item, audit event or notification.
+    const work = staged ? await db.transaction(async (tx) => {
+      // Acquire the project's quota lock before writing the audit chain, as in the admin route.
+      await tx.select({ id: projects.id }).from(projects).where(eq(projects.id, a.project.id)).for("no key update");
+      const item = await create(tx);
+      await attachSourceFile({ db: tx, storage }, a.project, item, type, a.user.id, staged.obj, staged.name);
+      return item;
+    }) : await create(db);
     // A new item changes the status of its package.
     if (work.parentWorkId) await rollupParent(db, work.parentWorkId, a.user.id);
     return r.detail(a, work.id, requestLanguage(req));

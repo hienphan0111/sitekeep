@@ -12,6 +12,8 @@ Chạy lệnh từ thư mục gốc của nhánh `vi-iso19650`. Dùng Docker Des
 
 ## Bản sao ngoài VPS
 
+Với Dokploy, xem [thiết lập bản sao Windows, chọn ổ đĩa hoặc NAS và phục hồi](Backup.vi.md). Giữ volume `backup-control` để duy trì trạng thái tác vụ và biên nhận sau khi cập nhật.
+
 Theo dõi dịch vụ `backup` trong Dokploy. Kiểm tra sức khỏe báo lỗi nếu bản hoàn thành mới nhất đã quá 30 giờ hoặc thiếu tệp. Lệnh `sh /ops/backup.sh verify` trong container sao lưu kiểm tra thêm SHA-256 và danh mục PostgreSQL. Cần diễn tập phục hồi riêng.
 
 Nếu có nơi lưu S3 ngoài VPS, dùng [Volume Backups của Dokploy](https://docs.dokploy.com/docs/core/volume-backups) cho volume `backups`, kiểm tra đúng nơi nhận và dung lượng trước khi bật lịch. Mỗi lần sao lưu cả volume có thể chép lại nhiều bản cũ.

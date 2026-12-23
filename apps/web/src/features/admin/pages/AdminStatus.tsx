@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import type { AdminStatusDto, StatusLevel } from "@sitekeep/shared";
 import { api, formatDate, formatNumber, formatPercent, formatSize } from "../../../shared/api/api";
 import { useAuth } from "../../../app/context/auth";
@@ -419,7 +420,7 @@ function StatusCards({
             <p className="muted small" style={{ margin: 0 }}>
               {data.backup.scheduled
                 ? [
-                    data.backup.schedule ? t("systemStatus.backup.nightlyAt", { time: data.backup.schedule }) : t("systemStatus.backup.nightly"),
+                    hostBackup ? t("storage.managed") : data.backup.schedule ? t("systemStatus.backup.nightlyAt", { time: data.backup.schedule }) : t("systemStatus.backup.nightly"),
                     data.backup.lastSuccessAt ? t("systemStatus.backup.lastSuccess", { time: ago(data.backup.lastSuccessAt) }) : null,
                     data.backup.nextAt ? t("systemStatus.backup.next", { time: ago(data.backup.nextAt) }) : null,
                     hostBackup
@@ -435,8 +436,8 @@ function StatusCards({
             {queuedNote && <p className="success">{t("systemStatus.backup.queued")}</p>}
             {data.backup.lastError && <p className="error">{data.backup.lastError}</p>}
             {hostBackup && data.backup.stale && !data.backup.lastError && <p className="error">{t("systemStatus.backup.stale")}</p>}
-            {hostBackup && <p className="muted small">{t("systemStatus.backup.hostNote")}</p>}
           </div>
+          {hostBackup && <Link className="strong-link" to="/administration?tab=storage">{t("storage.manage")}</Link>}
           {!hostBackup && (
           <div className="row wrap" style={{ gap: 8 }}>
             <button type="button" onClick={() => setPanel("backups")}>

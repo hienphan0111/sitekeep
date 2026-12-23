@@ -9,7 +9,7 @@ import type { FolderTree, ProjectAccess } from "../core/security/access.js";
 import { audit } from "../core/platform/audit.js";
 import type { Db } from "../db/index.js";
 import { fileVersions, files, users, wopiLocks } from "../db/schema.js";
-import { badRequest, conflict, forbidden } from "../core/platform/http.js";
+import { badRequest, conflict, forbidden, storageLimitError } from "../core/platform/http.js";
 import { DEFAULT_LANGUAGE, msg, render, type Msg } from "../i18n/index.js";
 import type { JobQueue } from "../jobs/queue.js";
 import { queuePreviewsFor } from "../previews/service.js";
@@ -173,6 +173,9 @@ export async function addVersion(
       })
       .returning();
     return { file, version: version!, codeWarnings };
+  }).catch((err: unknown) => {
+    // Multipart uploads report errors per file before the global HTTP handler.
+    throw storageLimitError(err) ?? err;
   });
 }
 

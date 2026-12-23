@@ -2,6 +2,7 @@
   "notFound": "Không tìm thấy {{what}}.",
   "forbidden": "Bạn không có quyền thực hiện thao tác này.",
   "validation": "Yêu cầu không hợp lệ.",
+  "projectStorageLimit": "Lưu phiên bản này sẽ vượt hạn mức dung lượng của dự án. Vui lòng liên hệ quản trị viên hệ thống để tăng hạn mức.",
   "generic": "Lỗi",
   "duplicate": "Đã có bản ghi cùng tên.",
   "internal": "Lỗi máy chủ.",
