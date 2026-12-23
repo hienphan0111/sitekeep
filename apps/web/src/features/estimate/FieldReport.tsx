@@ -4,11 +4,13 @@ import {Report} from "../nni/ReportActions";
 import {formatDay,formatDate,formatNumber} from "../../shared/lib/format";
 import {tr,costLabel} from "./labels";
 import {money} from "./calculate";
+import type {InspectionSource} from "./field-tools";
 
-export function FieldReport({view:v}:{view:ExecutionView}){
+export function FieldReport({view:v,site}:{view:ExecutionView;site:InspectionSource}){
   const {t}=useTranslation("coordination",{keyPrefix:"execution"});
   const c=v.contract;
   const {t:r}=useTranslation("coordination",{keyPrefix:"financeRegister"});
+  const {t:qa}=useTranslation("coordination",{keyPrefix:"siteField"});
   const f=fieldFinance(v);
   const refs=new Map(v.finance?.map(e=>[e.id,e.code]));
   const byId=new Map(v.lines.map(l=>[l.id,l]));
@@ -16,6 +18,16 @@ export function FieldReport({view:v}:{view:ExecutionView}){
   const groups=new Map(c.content.scopes.map(g=>[g.id,g.name]));
   const kind=(e:FieldEntry)=>t(e.kind==="payment"?"receipt":e.kind==="variation"?"variation":"acceptance");
   const approved=v.entries.filter(e=>e.status==="approved");
+  const inspections=()=>{
+    const byInspection=new Map(site.refs?.map(r=>[r.id,r]));
+    const rows=v.entries.flatMap(e=>e.kind!=="certificate"?[]:(e.inspectionIds??[]).map(id=>{
+      const ref=byInspection.get(id);
+      const name=e.code+" · "+t(e.status);
+      return ref?[name,ref.kind.toUpperCase(),ref.code,ref.title,formatDay(ref.date),qa(ref.accepted?"accepted":"held")]:
+        [name,"—","—","—","—",qa("unavailable")];
+    }));
+    return rows.length?[{title:qa("title"),headers:[t("acceptance"),tr("category"),tr("code"),costLabel("title"),tr("date"),costLabel("state")],rows}]:[];
+  };
   const detail=(mode:"variation"|"certificate")=>({
     title:t(mode==="variation"?"variationItems":"acceptedItems"),
     headers:[t("history"),tr("date"),tr("section"),tr("code"),tr("workName"),tr("unitShort"),tr("quantity"),tr("unitPrice")],
@@ -43,7 +55,7 @@ export function FieldReport({view:v}:{view:ExecutionView}){
         rows:v.entries.map(e=>[kind(e),e.code,e.title,formatDay(e.date),e.kind==="payment"?docs.get(e.certificateId)??"":
           e.kind==="certificate"?formatDay(e.start)+" – "+formatDay(e.end):"",t(e.status),e.value??"—",e.decidedBy??"",
           e.decidedAt?formatDate(e.decidedAt):"",[e.note,e.reason].filter(Boolean).join(" · ")])},
-      detail("variation"),detail("certificate"),
+      detail("variation"),detail("certificate"),...inspections(),
       {title:t("budgetTab"),headers:[tr("date"),tr("valueVnd"),costLabel("updatedBy"),t("evidence")],
         rows:v.budgets.map(b=>[formatDate(b.at),b.amount??t("unset"),b.by,b.note])},
       ...(v.finance?.length?[{title:t("finance"),headers:[tr("category"),tr("code"),costLabel("title"),tr("date"),

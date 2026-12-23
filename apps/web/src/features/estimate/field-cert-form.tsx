@@ -7,6 +7,7 @@ import {tr} from "./labels";
 import {Editor,Grid,Pager} from "./Controls";
 import {certificateDates,periodQuantities,type Certificate,type Payment} from "./field-cert";
 import type {FieldTools} from "./field-tools";
+import {certificateHeld,InspectionLinks,InspectionPicker,siteHeld} from "./field-inspections";
 
 const useLabels=()=>useTranslation("coordination",{keyPrefix:"fieldCert"});
 const today=()=>{
@@ -25,6 +26,8 @@ export function FieldForm({tools,entry,payments,close}:Props){
   const balances=useMemo(()=>financeBalances(view),[view]);
   const [ref,select]=useState(()=>entry?.kind==="payment"?entry.certificateId:balances.find(b=>b.due>0)?.certificate.id??"");
   const selected=balances.find(b=>b.certificate.id===ref);
+  const [inspectionIds,setInspections]=useState<string[]>(()=>entry?.kind==="certificate"?entry.inspectionIds??[]:[]);
+  const held=payments?siteHeld(tools.site,selected?.certificate.inspectionIds):certificateHeld(tools.site,inspectionIds);
   const [amount,setAmount]=useState(entry?.kind==="payment"?String(entry.amount):"");
   const [limits]=useState(()=>certificateDates(view.entries,view.contract.content.date,today()));
   const [start,setStart]=useState(entry?.kind==="certificate"?entry.start:limits.start);
@@ -40,7 +43,7 @@ export function FieldForm({tools,entry,payments,close}:Props){
   const quantities=useMemo(()=>periodQuantities(values,left),[values,left]);
   const meta={code:code.trim(),title:title.trim(),date,note:note.trim()};
   const payload:FieldPayload=payments?{...meta,kind:"payment",certificateId:ref,amount:Number(amount)}:
-    {...meta,kind:"certificate",start,end,quantities:quantities??[]};
+    {...meta,kind:"certificate",start,end,quantities:quantities??[],inspectionIds};
   const preview=previewField(view,payload,entry?.id);
   const blocked=revision!==view.revision?tools.issue("conflict"):
     (!payments&&!quantities)?t("qtyInvalid"):"error" in preview?tools.issue(preview.error):"";
@@ -50,7 +53,7 @@ export function FieldForm({tools,entry,payments,close}:Props){
     await tools.send({action:"save",id:entry?.id,payload});
   }
   return <Editor wide={!payments} title={t(entry?(payments?"payment":"certificate"):(payments?"payNew":"certNew"))}
-    close={close} onSave={save} disabled={!!blocked} action={t("save")}>
+    close={close} onSave={save} disabled={!!blocked||held} action={t("save")}>
     <div className="ce-tip">
       <b>#{view.contract.number} · {view.contract.title}</b> {view.contract.content.party}
       <div>{t(payments?"invoiceHint":"qtyHint")}</div>
@@ -82,6 +85,7 @@ export function FieldForm({tools,entry,payments,close}:Props){
         {selected.request&&<span>{t("offset")} · {selected.request.code} · {money(selected.certificate.value!-selected.paid-selected.due)}</span>}
       </div>}
       <small className="muted">{t("intHint")}</small>
+      <InspectionLinks site={tools.site} ids={selected?.certificate.inspectionIds}/>
     </div>:<>
       <div className="ce-grid">
         <label>{t("start")}<input type="date" required min={limits.start} data-testid="field-from" value={start}
@@ -89,6 +93,7 @@ export function FieldForm({tools,entry,payments,close}:Props){
         <label>{t("end")}<input type="date" required min={start} data-testid="field-to" value={end}
           onChange={e=>{setEnd(e.target.value);if(date<e.target.value)setDate(e.target.value);}}/></label>
       </div>
+      <InspectionPicker site={tools.site} ids={inspectionIds} change={setInspections}/>
       <Quantities view={view} values={values} change={change}/>
     </>}
     <label>{tr("note")}<textarea data-testid="field-note" rows={2} maxLength={1500} value={note}

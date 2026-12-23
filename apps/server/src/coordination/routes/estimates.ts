@@ -1,4 +1,5 @@
 import {machineAmount,sameSupplySpec} from "@sitekeep/shared";
+import {siteQualityRoutes} from "./site-quality.js";
 import {supplyRoutes} from "./supply.js";
 import {costControlRoutes,recordPriceChanges} from "./cost-control.js";
 import {eq} from "drizzle-orm";
@@ -74,6 +75,7 @@ export async function estimateRoutes(api:FastifyInstance,deps:AppDeps){
   const {db}=deps;
   const path="/projects/:pid/estimates";
   await costControlRoutes(api,deps,path,date);
+  await siteQualityRoutes(api,deps);
   await supplyRoutes(api,deps,path+"/supply");
   type Project={Params:{pid:string}};
   async function access(pid:string,user:AuthUser){

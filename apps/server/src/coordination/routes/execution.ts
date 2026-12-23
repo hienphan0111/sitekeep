@@ -2,10 +2,10 @@ import {randomUUID} from "node:crypto";
 import {and,eq,isNotNull} from "drizzle-orm";
 import {z} from "zod";
 import type {FastifyInstance} from "fastify";
-import {changeField,fieldView,fieldFinance,type FieldData,type PortfolioRow} from "@sitekeep/shared";
+import {siteAccepted,changeField,fieldView,fieldFinance,type FieldData,type ExecutionView,type PortfolioRow} from "@sitekeep/shared";
 import {audit} from "../../core/platform/audit.js";
 import {badRequest,forbidden,notFound} from "../../core/platform/http.js";
-import {costRecords,executionBooks,projects} from "../../db/schema.js";
+import {costRecords,executionBooks,projects,siteBooks} from "../../db/schema.js";
 import type {Db} from "../../db/index.js";
 import {msg} from "../../i18n/index.js";
 import {revision,staleBook} from "../boq.js";
@@ -22,7 +22,7 @@ const addition=z.object({id:uuid,group:uuid,code:label(100),name:label(1000),uni
 const meta={code:label(80),title:label(250),note:z.string().trim().max(1500),date:label(10)};
 const payload=z.discriminatedUnion("kind",[
   z.object({...meta,kind:z.literal("variation"),changes:quantities,additions:z.array(addition).max(5000)}).strict(),
-  z.object({...meta,kind:z.literal("certificate"),start:label(10),end:label(10),quantities}).strict(),
+  z.object({...meta,kind:z.literal("certificate"),inspectionIds:z.array(uuid).max(30).optional(),start:label(10),end:label(10),quantities}).strict(),
   z.object({...meta,kind:z.literal("payment"),certificateId:uuid,amount:money}).strict(),
 ]);
 const finance=z.discriminatedUnion("kind",[
@@ -60,6 +60,17 @@ function viewOf(record:typeof costRecords.$inferSelect,book:typeof executionBook
     book?.revision??0,book?.data??{entries:[],budgets:[]},admin);
 }
 
+async function presentExecution(db:Db,pid:string,userId:string,v:ExecutionView):Promise<ExecutionView>{
+  if(v.admin||!v.entries.some(e=>e.kind==="certificate"&&e.inspectionIds?.length))return v;
+  const [site]=await db.select({editors:siteBooks.editors}).from(siteBooks).where(eq(siteBooks.projectId,pid));
+  if(site?.editors.includes(userId))return v;
+  return {...v,entries:v.entries.map(e=>{
+    if(e.kind!=="certificate"||!e.inspectionIds?.length)return e;
+    const {inspectionIds:_,...entry}=e;
+    return {...entry,restrictedInspections:true};
+  })};
+}
+
 export async function executionRoutes(api:FastifyInstance,db:Db,root:string){
   api.get<{Params:{pid:string}}>(root+"/portfolio",async(req,reply)=>{
     reply.header("Cache-Control","private, no-store");
@@ -82,7 +93,7 @@ export async function executionRoutes(api:FastifyInstance,db:Db,root:string){
     reply.header("Cache-Control","private, no-store");
     const {pid,contractId}=req.params;
     const {admin}=await estimateAccess(db,await context(db,pid,req.user!));
-    return readExecution(db,pid,contractId,admin);
+    return presentExecution(db,pid,req.user!.id,await readExecution(db,pid,contractId,admin));
   });
   api.post<Params>(path,async(req,reply)=>{
     reply.header("Cache-Control","private, no-store");
@@ -97,15 +108,30 @@ export async function executionRoutes(api:FastifyInstance,db:Db,root:string){
       const by=req.user!.name,at=new Date().toISOString(),id=randomUUID();
       const next=changeField(view,input,{by,at,id});
       if("error" in next)throw invalid(next.error);
+      const entry=input.action==="budget"?undefined:input.action.startsWith("finance")?next.finance?.at(-1):next.entries.at(-1);
+      // Serialised with QA decisions, including reopening a previously closed NCR.
+      // Check the exact certificate again when money is released, even for older drafts.
+      if(entry&&entry.status!=="rejected"){
+        const request=entry.kind==="release"?next.finance?.find(r=>r.id===entry.requestId):null;
+        const certificateId=entry.kind==="payment"||entry.kind==="request"?entry.certificateId:
+          request?.kind==="request"?request.certificateId:null;
+        const cert=entry.kind==="certificate"?entry:certificateId?next.entries.find(c=>c.id===certificateId):null;
+        const ids=cert?.kind==="certificate"?cert.inspectionIds??[]:[];
+        const previous=entry.kind==="certificate"?view.entries.find(c=>c.id===entry.id):null;
+        if(ids.length||(previous?.kind==="certificate"&&previous.inspectionIds?.length)){
+          const [book]=await tx.select().from(siteBooks).where(eq(siteBooks.projectId,pid));
+          if(entry.kind==="certificate"&&!admin&&!book?.editors.includes(req.user!.id))throw forbidden();
+          if(new Set(ids).size!==ids.length||ids.some(id=>!siteAccepted(book?.entries??[],id)))throw invalid("siteHold");
+        }
+      }
       const data:FieldData={entries:next.entries,budgets:next.budgets,finance:next.finance??[]};
       const values={revision:next.revision,data};
       await tx.insert(executionBooks).values({contractId,...values})
         .onConflictDoUpdate({target:executionBooks.contractId,set:values});
-      const entry=input.action==="budget"?undefined:input.action.startsWith("finance")?next.finance?.at(-1):next.entries.at(-1);
       await audit(tx,{projectId:pid,userId:req.user!.id,action:"execution."+input.action,
         targetType:"project",targetId:pid,details:{contractId,revision:next.revision,
           ...(entry?{id:entry.id,kind:entry.kind,status:entry.status}:{})}});
-      return next;
+      return presentExecution(tx,pid,req.user!.id,next);
     });
   });
 }

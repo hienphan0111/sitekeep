@@ -106,3 +106,17 @@
   .tl-form .tl-grid { grid-template-columns:minmax(0,1fr); }
   .tl-form .dialog-actions { position:static; }
 }
+
+.tl-quality { font-size:13px; }
+.tl-quality summary { cursor:pointer; }
+.tl-quality summary span { display:inline-block; margin-inline-start:14px; }
+.tl-quality > .row { margin-block:10px; }
+.tl-quality ul { list-style:none; margin:0; padding:0; overflow:auto; max-height:min(42vh,400px); }
+.tl-quality li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,3fr); gap:10px; padding-block:9px; border-top:1px solid var(--border); }
+.tl-quality li .row + .row { margin-top:6px; }
+.tl-quality .row > * { min-width:0; }
+@container timeline (max-width:650px) {
+  .tl-quality li { grid-template-columns:minmax(0,1fr); }
+  .tl-quality summary span { margin:5px 8px 0 0; }
+  .tl-quality li .row { gap:4px 9px; }
+}

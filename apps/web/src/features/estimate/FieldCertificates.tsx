@@ -8,6 +8,7 @@ import {costLabel,tr} from "./labels";
 import {type Certificate,type Payment} from "./field-cert";
 import type {FieldTools} from "./field-tools";
 import {FieldForm} from "./field-cert-form";
+import {certificateHeld,InspectionLinks,siteHeld} from "./field-inspections";
 import "./field-cert.css";
 
 type RecordItem=Certificate|Payment;
@@ -70,7 +71,7 @@ function Register({tools,mode}:Props){
             <td><div className="row wrap fc-actions">
               <button className="small" data-testid="field-details" onClick={()=>open({mode:"details",entry:e})}>{tr("details")}</button>
               {e.status==="draft"&&<>
-                <button className="small" data-testid="field-edit" onClick={()=>open({mode:"edit",entry:e})}>{t("edit")}</button>
+                <button className="small" data-testid="field-edit" disabled={e.restrictedInspections} onClick={()=>open({mode:"edit",entry:e})}>{t("edit")}</button>
                 {view.admin&&<>
                   <button className="small primary" data-testid="field-approve" onClick={()=>open({mode:"approve",entry:e})}>{t("approve")}</button>
                   <button className="small" data-testid="field-reject" onClick={()=>open({mode:"reject",entry:e})}>{t("reject")}</button>
@@ -112,12 +113,14 @@ function Balances({balances,open}:{balances:ReturnType<typeof financeBalances>;o
 function Review({tools,panel,close}:{tools:FieldTools;panel:Exclude<Panel,{mode:"edit"}>;close:()=>void}){
   const {t}=useLabels();
   const {view}=tools;
+  const {t:qa}=useTranslation("coordination",{keyPrefix:"siteField"});
   const {entry:e,mode}=panel;
   const [confirmed,check]=useState(false);
   const [reason,explain]=useState("");
   const preview=mode==="approve"?previewField(view,e,e.id):undefined;
   const error=preview&&"error" in preview?tools.issue(preview.error):"";
-  const certificate=e.kind==="payment"?view.entries.find(x=>x.id===e.certificateId):undefined;
+  const certificate=e.kind==="payment"?view.entries.find((x):x is Certificate=>x.kind==="certificate"&&x.id===e.certificateId):e;
+  const held=e.kind==="certificate"?certificateHeld(tools.site,e.inspectionIds):siteHeld(tools.site,certificate?.inspectionIds);
   const shown=preview&&"value" in preview?money(preview.value):amount(e);
   const info=<>
     <h3>{e.code} · {e.title}</h3>
@@ -127,6 +130,8 @@ function Review({tools,panel,close}:{tools:FieldTools;panel:Exclude<Panel,{mode:
     {e.decidedAt&&<p>{t(e.status)} · {e.decidedBy} · {formatDate(e.decidedAt)}</p>}
     {e.reason&&<p className="ce-warning">{t("reason")} · {e.reason}</p>}
     <div className="ce-tip">{view.contract.content.party||view.contract.title} · {t(e.kind==="certificate"?"certified":"amount")} · <b>{shown}</b></div>
+    {certificate?.restrictedInspections&&<p className="ce-warning">{qa("access")}</p>}
+    <InspectionLinks site={tools.site} ids={certificate?.inspectionIds}/>
     {e.kind==="certificate"?<DetailLines view={view} entry={e}/>:<p>{t("invoiceHint")}</p>}
   </>;
   if(mode==="details")return <Modal wide={e.kind==="certificate"} title={t(e.kind)} close={close}>
@@ -134,11 +139,11 @@ function Review({tools,panel,close}:{tools:FieldTools;panel:Exclude<Panel,{mode:
   </Modal>;
   const approve=mode==="approve";
   return <Editor wide={e.kind==="certificate"} close={close} title={t(approve?"review":"reject")} action={t(mode)}
-    disabled={!view.admin||(approve?!!error||!confirmed:!reason.trim())}
+    disabled={!view.admin||(approve?!!error||held||!confirmed:!reason.trim())}
     onSave={()=>tools.send(approve?{action:"approve",id:e.id}:{action:"reject",id:e.id,reason:reason.trim()})}>
     {info}
     {approve?error?<p className="ce-warning" role="alert">{error}</p>:
-      <label className="ce-check"><input type="checkbox" data-testid="field-confirm" checked={confirmed}
+      <label className="ce-check"><input type="checkbox" data-testid="field-confirm" disabled={held} checked={confirmed}
         onChange={ev=>check(ev.target.checked)}/>{t("confirm")}</label>:
       <>
         <p className="ce-warning">{t("rejectHint")}</p>

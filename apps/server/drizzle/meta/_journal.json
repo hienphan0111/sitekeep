@@ -687,6 +687,13 @@
       "when": 1797900000011,
       "tag": "0098_supply",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1797900000012,
+      "tag": "0099_site_quality",
+      "breakpoints": true
     }
   ]
 }

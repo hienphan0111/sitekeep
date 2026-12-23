@@ -18,6 +18,7 @@ import {
   BridgesPage,
   AfterLoginPage,
   CoordinationPage,
+  SiteQualityPage,
   EstimatePage,
   TimelinePage,
   DeletedPage,
@@ -128,6 +129,7 @@ export function AppRoutes({ user }: { user: UserDto | null }) {
           {/* The old "Autodesk Görüntüleyici" page: Model Görüntüleyici's Autodesk tab, the opened file kept. */}
           <Route path="autodesk-viewer" element={<AutodeskViewerRedirect />} />
           <Route path="bim4d" element={<TimelinePage />} />
+          <Route path="qa-qc" element={<SiteQualityPage />} />
           <Route path="bim5d/:section?" element={<EstimatePage />} />
           <Route path="coordination" element={<Navigate to="sets" replace />} />
           <Route path="coordination/:section" element={<CoordinationPage />} />

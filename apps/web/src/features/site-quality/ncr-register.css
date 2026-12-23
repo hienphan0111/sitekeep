@@ -1,0 +1,13 @@
+.ncr-register .ce-scroll .ncr-selected { background:var(--primary-soft); }
+.ncr-register .ce-scroll td { white-space:normal; overflow-wrap:anywhere; }
+.ncr-register .ce-scroll td > button { margin-top:4px; white-space:normal; }
+.ncr-register .fc-actions { align-items:flex-start; }
+.ncr-note { white-space:pre-wrap; overflow-wrap:anywhere; }
+.ncr-history { display:grid; gap:12px; padding-left:1.5em; }
+.ncr-history li { padding-left:6px; min-width:0; }
+.ncr-history li::marker { color:var(--text-2); }
+.ncr-history .ncr-note { margin-block:4px; }
+@media print {
+  @page ncrSheet { size:A4 portrait; margin:15mm; }
+  .nni-paper.ncr-paper { page:ncrSheet; }
+}

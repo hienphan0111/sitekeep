@@ -32,6 +32,7 @@ const CORE_NAV: { titleKey: ShellKey; items: CoreNavItem[] }[] = [
     titleKey: "projectNav.groups.planning",
     items: [
       { to: "bim4d", labelKey: "projectNav.items.bim4d", icon: "calendar" },
+      { to: "qa-qc", labelKey: "projectNav.items.siteQuality", icon: "check" },
       { to: "bim5d", labelKey: "projectNav.items.bim5d", icon: "chart" },
       { to: "locations", labelKey: "projectNav.items.locations", icon: "pin" },
       { to: "assets", labelKey: "projectNav.items.assets", icon: "layers" },

@@ -6,6 +6,7 @@ import {Editor,Modal} from "./Controls";
 import {money} from "./calculate";
 import {costLabel} from "./labels";
 import type {FieldTools} from "./field-tools";
+import {InspectionLinks,siteHeld} from "./field-inspections";
 import {adjustments,financeChoices,financeDraft,financeFloor,financePayload,validAmount,
   type FinanceDraft,type FinanceKind} from "./finance-register-form";
 
@@ -37,6 +38,7 @@ export function FinanceEditor({tools,balances,entry,kind,outstanding,close}:Edit
     return initial;
   });
   const selected=options.find(b=>request?b.certificate.id===draft.certificateId:b.request?.id===draft.requestId);
+  const inspectionIds=request||kind==="release"?selected?.certificate.inspectionIds:undefined;
   const noteRequired=request&&adjustments.some(name=>Number(draft[name])>0);
   const payload=financePayload(kind,draft);
   const ready=!!draft.code.trim()&&!!draft.title.trim()&&!!draft.date&&
@@ -63,7 +65,7 @@ export function FinanceEditor({tools,balances,entry,kind,outstanding,close}:Edit
     if(!issue&&payload&&preview&&"value" in preview)await tools.send({action:"financeSave",id:entry?.id,payload});
   }
   return <Editor title={t(kind)} wide={request} close={close} onSave={save}
-    disabled={!!issue||!preview||!("value" in preview)} action={c("save")}>
+    disabled={!!issue||!preview||!("value" in preview)||siteHeld(tools.site,inspectionIds)} action={c("save")}>
     <div className="ce-tip">
       <b>#{view.contract.number} · {view.contract.title}</b> {view.contract.content.party}
       <div>{t(`${kind}Hint`)} {t("required")}</div>
@@ -109,6 +111,7 @@ export function FinanceEditor({tools,balances,entry,kind,outstanding,close}:Edit
         </option>)}
       </select>
     </label>}
+    <InspectionLinks site={tools.site} ids={inspectionIds}/>
     {!request&&<div className="fin-pair">
       {amount("amount")}
       <div className="ce-tip">
@@ -138,6 +141,7 @@ export function FinanceReview({tools,balances,entry:e,mode,close}:ReviewProps){
   const approve=mode==="approve";
   const balance=balances.find(b=>e.kind==="request"?b.certificate.id===e.certificateId:
     e.kind==="release"&&b.request?.id===e.requestId);
+  const held=siteHeld(tools.site,balance?.certificate.inspectionIds);
   const preview=e.status==="draft"&&mode!=="reject"?previewFinance(view,e,e.id):undefined;
   const error=revision!==view.revision?field("stale"):
     preview&&"error" in preview?tools.issue(preview.error):"";
@@ -166,6 +170,7 @@ export function FinanceReview({tools,balances,entry:e,mode,close}:ReviewProps){
       {e.attachments&&<p className="fin-text">{t("attachments")} · {e.attachments}</p>}
     </>}
     {e.kind==="release"&&<p>{t("request")} · {balance?.request?.code} · {balance?.certificate.code}</p>}
+    <InspectionLinks site={tools.site} ids={balance?.certificate.inspectionIds}/>
     {e.note&&<p className="fin-text">{e.note}</p>}
     <div className="ce-tip">
       <b>#{view.contract.number} · {view.contract.title}</b> {view.contract.content.party}
@@ -185,11 +190,11 @@ export function FinanceReview({tools,balances,entry:e,mode,close}:ReviewProps){
     <div className="ce-body">{info}</div>
   </Modal>;
   return <Editor title={c(approve?"review":"reject")} close={close} action={c(mode)} wide={e.kind==="request"}
-    disabled={!view.admin||!!error||(approve?!confirmed:!reason.trim())}
+    disabled={!view.admin||!!error||(approve?held||!confirmed:!reason.trim())}
     onSave={()=>tools.send(approve?{action:"financeApprove",id:e.id}:{action:"financeReject",id:e.id,reason:reason.trim()})}>
     {info}
     {approve?!error&&<label className="ce-check">
-      <input type="checkbox" data-testid="fin-confirm" checked={confirmed} onChange={ev=>confirm(ev.target.checked)}/>{c("confirm")}
+      <input type="checkbox" data-testid="fin-confirm" disabled={held} checked={confirmed} onChange={ev=>confirm(ev.target.checked)}/>{c("confirm")}
     </label>:<>
       <p className="ce-warning">{c("rejectHint")}</p>
       <label>{c("reason")}<textarea rows={3} data-testid="fin-reason" required maxLength={1000}

@@ -2,7 +2,7 @@
 import { sql } from "drizzle-orm";
 import { bigint, primaryKey, boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type {
-  CostStage, CostContent, PriceEvent, FieldData, SupplyEntry, EstimateData, TimelineTask, BoqRate, BoqRule, BoqOverride, BoqLink,
+  CostStage, CostContent, PriceEvent, FieldData, SupplyEntry, SiteEntry, EstimateData, TimelineTask, BoqRate, BoqRule, BoqOverride, BoqLink,
   DesignProposal, DesignEvent, DesignVerification, DesignStatus,
   IfcRoute, IfcScanModel, IfcScanPair, QualityRules, QualityFinding, QualityComparison, QualityAssignment,
   ClashGroupBy,
@@ -271,4 +271,17 @@ export const supplyBooks=pgTable("nni_supply",{
   projectId:uuid("project_id").primaryKey().references(()=>projects.id,{onDelete:"cascade"}),
   revision:integer("revision").notNull(),
   entries:jsonb("entries").$type<SupplyEntry[]>().notNull(),
+});
+
+export const siteBooks=pgTable("nni_site_quality",{
+  projectId:uuid("project_id").primaryKey().references(()=>projects.id,{onDelete:"cascade"}),
+  revision:integer("revision").notNull(),
+  editors:jsonb("editors").$type<string[]>().notNull(),
+  entries:jsonb("entries").$type<SiteEntry[]>().notNull(),
+});
+
+export const sitePhotos=pgTable("nni_site_photos",{
+  id:uuid("id").primaryKey(),
+  projectId:uuid("project_id").notNull().references(()=>projects.id,{onDelete:"cascade"}),
+  data:text("data").notNull(),
 });

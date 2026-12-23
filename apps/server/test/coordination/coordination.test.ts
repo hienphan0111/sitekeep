@@ -986,6 +986,110 @@ describe("model coordination", () => {
     return {dc,from,to,fileId,walls,slab,config,base,settings,report,compare};
   }
 
+  it("NNI site QA separates roles and links inspections, schedules, evidence and pending payments",async()=>{
+    const {dc,to}=await boqProject("NNIQA");
+    const url=dc.root+"/site-quality",cost=dc.root+"/estimates",timeline=dc.root+"/timeline/"+to;
+    const editorId=dc.id("Semih");
+    expect((await semih.get(url)).status).toBe(403);
+    expect((await admin.get(url)).body).toMatchObject({revision:0,admin:true,entries:[]});
+    expect((await admin.put(url+"/editors",{revision:0,editors:[editorId]})).status).toBe(200);
+    expect((await semih.get(url)).body).toMatchObject({editor:true,costAccess:false,revision:1});
+    expect((await semih.get(cost)).status).toBe(403);
+    expect((await semih.get(url+"/receipts")).status).toBe(403);
+    const date="2026-01-01",base={date,title:"Test",note:"Inspection"};
+    const task={code:"A",name:"Wall",guids:[WALL1],progress:0,start:date,finish:"2026-01-10",actualStart:null,actualFinish:null};
+    expect((await admin.put(timeline,{revision:0,asOf:date,tasks:[task]})).status).toBe(200);
+    const save=(revision:number,payload:unknown)=>semih.post(url,{revision,action:"save",payload});
+    const submit=(revision:number,id:string)=>semih.post(url,{revision,action:"submit",id});
+    const approve=(revision:number,id:string)=>({revision,action:"approve",id,note:"OK"});
+    const plan={...base,kind:"itp",code:"ITP01",activity:"Wall",standard:"Drawing",criteria:["Plumb"],point:"hold"};
+    const itp=await save(1,plan);
+    expect(itp.status,JSON.stringify(itp.body)).toBe(200);
+    const planId=itp.body.entries[0].id;
+    expect((await submit(2,planId)).status).toBe(200);
+    expect((await semih.post(url,approve(3,planId))).status).toBe(403);
+    const race=await Promise.all([admin.post(url,approve(3,planId)),admin.post(url,approve(3,planId))]);
+    expect(race.map(r=>r.status).sort()).toEqual([200,409]);
+    const link={versionId:to,guid:WALL1,task:"A",revision:1};
+    const ir={...base,kind:"ir",code:"IR01",planId,location:"A",checks:[{label:"Plumb",result:"pass",note:""}],
+      evidence:{link,photos:[]}};
+    expect((await save(4,{...ir,status:"approved"})).status).toBe(400);
+    expect((await save(4,{...ir,evidence:{link:{...link,guid:WALL2},photos:[]}})).status).toBe(400);
+    expect((await save(4,{...ir,evidence:{link:{...link,revision:0},photos:[]}})).status).toBe(400);
+    const unknown=crypto.randomUUID();
+    expect((await save(4,{...ir,evidence:{link,photos:[unknown]}})).status).toBe(400);
+    const invalidPhoto={action:"save",revision:4,payload:{...ir,evidence:{link,photos:[unknown]}},attachments:[{id:unknown,dataUrl:"data:image/jpeg;base64,dGVzdA=="}]};
+    expect((await semih.post(url,invalidPhoto)).status).toBe(400);
+    const saved=await save(4,ir);
+    expect(saved.status,JSON.stringify(saved.body)).toBe(200);
+    const inspectionId=saved.body.entries.at(-1).id;
+    await dc.grant(dc.models,[editorId],"none");
+    expect((await semih.get(url)).body.entries.at(-1).evidence.link).toBeNull();
+    expect((await semih.post(url,{action:"save",revision:5,id:inspectionId,
+      payload:{...ir,evidence:{photos:[],link:null}}})).status).toBe(403);
+    await dc.grant(dc.models,dc.approverIds);
+    expect((await submit(5,inspectionId)).status).toBe(200);
+    expect((await admin.post(url,approve(6,inspectionId))).status).toBe(200);
+    const price={id:crypto.randomUUID(),code:"A",name:"Block",unit:"pcs",kind:"material",price:100,freight:0,
+      supplier:"",source:"manual",versionId:null,date:"",note:"",sheet:"",row:0};
+    const group={id:crypto.randomUUID(),name:"Main",overhead:0,other:0,profit:0,vat:0,temporary:0,reference:null,versionId:null};
+    const work={id:crypto.randomUUID(),code:"L",name:"Wall",group:group.id,unit:"m",quantity:100,row:0,
+      parts:[{input:price.id,usage:1,factor:1}],extra:{material:0,equipment:0,labor:0,machine:0}};
+    expect((await admin.put(cost,{revision:0,editors:[dc.id("Murat")],prices:[price],groups:[group],works:[work]})).status).toBe(200);
+    let parentId:string|undefined;
+    for(let i=0;i<3;i++){
+      const row=await admin.post(cost+"/ledger",{...base,party:"Team",...(parentId?{parentId}:{bookRevision:1})});
+      parentId=row.body.id;
+      expect((await admin.post(cost+"/ledger/"+parentId+"/finalize",{revision:1})).status).toBe(200);
+    }
+    const endpoint=cost+"/execution/"+parentId;
+    const cert={...base,kind:"certificate",start:date,end:date,code:"C01",quantities:[{id:work.id,quantity:10}]};
+    const draft={action:"save",revision:0};
+    expect((await admin.post(endpoint,{...draft,payload:{...cert,inspectionIds:[planId]}})).status).toBe(400);
+    const result=await admin.post(endpoint,{...draft,payload:{...cert,inspectionIds:[inspectionId]}});
+    expect(result.status).toBe(200);
+    const certificateId=result.body.entries[0].id;
+    const limited=await murat.get(endpoint);
+    expect(limited.body.entries[0]).toMatchObject({restrictedInspections:true});
+    expect(JSON.stringify(limited.body)).not.toContain(inspectionId);
+    expect((await murat.get(cost+"/site-inspections")).body).toEqual([]);
+    expect((await murat.post(endpoint,{...draft,id:certificateId,revision:1,payload:cert})).status).toBe(403);
+    expect((await admin.get(cost+"/site-inspections")).body[0]).toMatchObject({id:inspectionId,accepted:true});
+    expect((await admin.post(endpoint,{action:"approve",revision:1,id:certificateId})).status).toBe(200);
+    const payment={action:"save",revision:2,payload:{...base,kind:"payment",certificateId,code:"P",amount:500}};
+    const paymentId=(await admin.post(endpoint,payment)).body.entries.at(-1).id;
+    const ncr={...base,kind:"ncr",code:"NCR01",location:"A",inspectionId,assigneeId:editorId,priority:"high",
+      due:date,evidence:{link:null,photos:[]}};
+    const ncrId=(await save(7,ncr)).body.entries.at(-1).id;
+    expect((await submit(8,ncrId)).status).toBe(200);
+    expect((await admin.get(cost+"/site-inspections")).body[0]).toMatchObject({id:inspectionId,accepted:false});
+    const pay={revision:3,action:"approve",id:paymentId};
+    expect((await admin.post(endpoint,pay)).body.details).toMatchObject({issue:"siteHold"});
+    expect((await semih.post(url,{revision:9,action:"remedy",note:"Corrected",photos:[],id:ncrId})).status).toBe(200);
+    expect((await admin.post(endpoint,pay)).status).toBe(400);
+    expect((await admin.post(url,{revision:10,action:"close",note:"Checked",id:ncrId})).status).toBe(200);
+    expect((await admin.post(endpoint,pay)).body.paid).toBe(500);
+    expect((await admin.post(url,{revision:11,action:"reopen",note:"Check again",id:ncrId})).status).toBe(200);
+    expect((await admin.post(endpoint,{...payment,revision:4,payload:{...payment.payload,code:"P2"}})).status).toBe(400);
+    expect((await admin.get(endpoint)).body.paid).toBe(500);
+    const request={action:"financeSave",revision:4,payload:{...base,kind:"request",code:"R",certificateId,
+      owner:"Owner",contractNo:"C",packageName:"Package",invoice:"",attachments:"",recovery:0,retention:100,deduction:0,tax:0,vat:null}};
+    expect((await admin.post(endpoint,request)).body.details).toMatchObject({issue:"siteHold"});
+    expect((await semih.post(url,{action:"remedy",id:ncrId,revision:12,note:"Fixed",photos:[]})).status).toBe(200);
+    expect((await admin.post(url,{action:"close",id:ncrId,revision:13,note:"OK"})).status).toBe(200);
+    const requested=await admin.post(endpoint,request);
+    expect(requested.status,JSON.stringify(requested.body)).toBe(200);
+    const requestId=requested.body.finance.at(-1).id;
+    expect((await admin.post(endpoint,{action:"financeApprove",id:requestId,revision:5})).status).toBe(200);
+    const release=await admin.post(endpoint,{action:"financeSave",revision:6,payload:{...base,kind:"release",code:"H",requestId,amount:10}});
+    expect(release.status).toBe(200);
+    expect((await admin.post(url,{action:"reopen",id:ncrId,revision:14,note:"Recheck"})).status).toBe(200);
+    expect((await admin.post(endpoint,{action:"financeApprove",id:release.body.finance.at(-1).id,revision:7})).body.details)
+      .toMatchObject({issue:"siteHold"});
+    expect((await admin.put(url+"/editors",{revision:15,editors:[]})).status).toBe(200);
+    expect((await semih.get(url)).status).toBe(403);
+  });
+
   it("NNI supply checks estimate and IFC revisions, purchase and stock authority and per-project balances",async()=>{
     const {dc,settings,config,report,to,walls}=await boqProject("NNISUPPLY");
     const path=dc.root+"/estimates",url=path+"/supply";

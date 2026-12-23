@@ -5,10 +5,12 @@ import type {CostRecord,CostLine} from "./estimates.js";
 export type FieldQuantity={id:string;quantity:number};
 export type FieldPayload=(
   | {kind:"variation";changes:FieldQuantity[];additions:CostLine[]}
-  | {kind:"certificate";start:string;end:string;quantities:FieldQuantity[]}
+  | {kind:"certificate";inspectionIds?:string[];start:string;end:string;quantities:FieldQuantity[]}
   | {kind:"payment";certificateId:string;amount:number}
 ) & {code:string;date:string;title:string;note:string};
 export type FieldEntry=FieldPayload & {
+  /** Read-only marker for a linked certificate visible without QA access. */
+  restrictedInspections?:boolean;
   id:string;status:"draft"|"approved"|"rejected";value:number|null;
   author:string;updatedAt:string;decidedAt:string|null;decidedBy:string|null;reason:string;
 };
@@ -24,7 +26,7 @@ export type FieldCommand=FinanceCommand
   | {action:"approve";id:string}
   | {action:"reject";id:string;reason:string}
   | {action:"budget";amount:number|null;note:string};
-export type FieldIssue=FinanceIssue|"duplicate"|"invalid"|"quantity"|"budget"|"period"|"certificate"|"overpay"|"date"|"empty"|"limit"|"closed"|"notFound"|"permission"|"negative"|"conflict";
+export type FieldIssue=FinanceIssue|"siteHold"|"duplicate"|"invalid"|"quantity"|"budget"|"period"|"certificate"|"overpay"|"date"|"empty"|"limit"|"closed"|"notFound"|"permission"|"negative"|"conflict";
 export type FieldPreview={value:number;revised:number;certified:number;paid:number}|{error:FieldIssue};
 
 import {ledgerTotals,roundDong} from "./costing.js";

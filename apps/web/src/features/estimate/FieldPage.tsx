@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {Link,useNavigate,useSearchParams} from "react-router-dom";
 import {useTranslation} from "react-i18next";
-import type {CostRecord,CostSummary,ExecutionView,FieldCommand,FieldIssue} from "@sitekeep/shared";
+import type {CostRecord,CostSummary,ExecutionView,FieldCommand,FieldIssue,SiteRef} from "@sitekeep/shared";
 import {ApiError,get,post} from "../../shared/api/client";
 import {useLoad} from "../../app/context/project";
 import {formatDay} from "../../shared/lib/format";
@@ -72,6 +72,9 @@ function Register({id,area,contract}:Props){
   const {t}=useLabels();
   const endpoint=root(id)+"/execution/"+contract.id;
   const {data:view,setData,error,reload}=useLoad(()=>get<ExecutionView>(endpoint),[endpoint]);
+  const inspections=useLoad(()=>get<SiteRef[]>(root(id)+"/site-inspections"),[id]);
+  const site={projectId:id,refs:inspections.error?null:inspections.data,failed:!!inspections.error,
+    refresh:()=>{inspections.setData(null);inspections.reload();}};
   const [settling,settle]=useState(false);
   const [notice,say]=useState("");
   if(error)return <p className="ce-warning" role="alert">{error} <button onClick={reload}>{tr("retry")}</button></p>;
@@ -85,20 +88,21 @@ function Register({id,area,contract}:Props){
       say(t("saved")+" "+next.revision);
     }catch(e){
       if(e instanceof ApiError){
-        if(e.status===409)throw Error(t("stale"));
         const code=(e.body as {details?:{issue?:FieldIssue}})?.details?.issue;
+        if(code==="siteHold"){site.refresh();throw Error(issue(code));}
+        if(e.status===409)throw Error(t("stale"));
         if(code)throw Error(issue(code));
       }
       throw e;
     }
   }
-  const tools={view,send,issue};
+  const tools={view,send,issue,site};
   const totals=fieldFinance(view);
   const hasCertificate=view.entries.some(e=>e.status==="approved"&&e.kind==="certificate");
   return <>
     <div className="row wrap ce-tools">
       <span className="muted small spacer" role="status">{notice||t("revision")+" "+revision}</span>
-      <FieldReport view={view}/>
+      <FieldReport view={view} site={site}/>
       {hasCertificate&&<button className="small" data-testid="field-settle" onClick={()=>settle(true)}>{t("create")}</button>}
     </div>
     {area!=="summary"&&<div className="ce-stats">

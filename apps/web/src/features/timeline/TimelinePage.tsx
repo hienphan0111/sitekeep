@@ -11,6 +11,7 @@ import {statusAt,validDate,validate,type Plan,type Task} from "./timeline";
 import {TaskDialog,ImportDialog} from "./TimelineDialogs";
 import {Gantt} from "./Gantt";
 import {Cashflow} from "./Cashflow";
+import {TimelineQuality} from "./TimelineQuality";
 import "./timeline.css";
 
 const Playback=lazy(()=>import("./Playback"));
@@ -94,9 +95,10 @@ function Load(props:Props){
   return <Workspace {...props} plan={data} path={path}/>;
 }
 
-function Workspace({path,version,plan,dirty,setDirty,busy,setBusy,refresh}:Props & {path:string;plan:Plan}){
+function Workspace({id,path,version,plan,dirty,setDirty,busy,setBusy,refresh}:Props & {path:string;plan:Plan}){
   const {t}=useTranslation("schedule",{keyPrefix:"timeline"});
-  const [revision,setRevision]=useState(plan.revision);
+  const [savedPlan,setSavedPlan]=useState({revision:plan.revision,tasks:plan.tasks});
+  const {revision}=savedPlan;
   const [date,setDate]=useState(plan.asOf ?? todayIso());
   const asOf=validDate(date) ? date : plan.asOf ?? todayIso();
   const [tasks,setTasks]=useState(plan.tasks);
@@ -122,7 +124,7 @@ function Workspace({path,version,plan,dirty,setDirty,busy,setBusy,refresh}:Props
     setBusy(true);setError("");
     try {
       const res=await put<{revision:number}>(path,{revision,asOf,tasks});
-      setRevision(res.revision);setDirty(false);setSaved(true);
+      setSavedPlan({revision:res.revision,tasks});setDirty(false);setSaved(true);
     } catch(e) {
       setError(e instanceof ApiError && e.status===409 ? t("stale") : (e as Error).message);
     } finally {setBusy(false);}
@@ -147,6 +149,7 @@ function Workspace({path,version,plan,dirty,setDirty,busy,setBusy,refresh}:Props
     </div>
     {report && <p role="alert" className="error">{report.code} {t(report.issue)}</p>}
     {error && <p role="alert" className="error">{error}</p>}
+    <TimelineQuality id={id} version={version} plan={savedPlan}/>
     {!tasks.length ? <section className="card">
       <h2>{t("emptyPlan")}</h2>
       {plan.admin && <p className="muted">{t("getStarted")}</p>}
