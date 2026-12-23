@@ -1,0 +1,70 @@
+# Dokploy Docker Compose (Git source). Route the domain to app:8080 over HTTPS.
+# Keep the same Compose project name to reuse the database, files and backups.
+services:
+  nni-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cde
+      POSTGRES_USER: cde
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?provide a random hex password}
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "cde", "-d", "cde"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      args:
+        EDITION: community
+    restart: unless-stopped
+    depends_on:
+      nni-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://cde:${POSTGRES_PASSWORD:?provide a random hex password}@nni-db:5432/cde
+      CDE_SECRET_KEY: ${CDE_SECRET_KEY:?provide 64 hex characters}
+      CDE_DEFAULT_LANGUAGE: vi
+      SECURE_COOKIES: "1"
+      CDE_TRUST_PROXY: ${CDE_TRUST_PROXY:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?provide the initial admin email}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?provide a strong initial admin password}
+      ADMIN_MUST_CHANGE_PASSWORD: "1"
+      CDE_STORAGE: local
+      DATA_DIR: /data
+    command: ["sh", "-ec", "mkdir -p /data/storage && exec node apps/server/dist/index.js"]
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+    volumes:
+      - files:/data
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      PGHOST: nni-db
+      PGDATABASE: cde
+      PGUSER: cde
+      PGPASSWORD: ${POSTGRES_PASSWORD:?provide a random hex password}
+    entrypoint: ["sh", "/ops/backup.sh"]
+    command: ["daily"]
+    volumes:
+      - ./tools/nni/backup.sh:/ops/backup.sh:ro
+      - files:/data:ro
+      - backups:/backups
+
+volumes:
+  pg:
+  files:
+  backups:
