@@ -6,7 +6,7 @@ namespace NniCde;
 
 internal sealed class Session : IDisposable {
     private static Session? active;
-    private static string server="http://127.0.0.1:8787";
+    private static string server=Transfer.OnlineServer;
     private readonly HttpClient http=Transfer.Client();
     private readonly string key;
     public readonly Uri Origin;
@@ -66,6 +66,15 @@ internal sealed class Session : IDisposable {
         using var form=new ConnectionDialog(server,active?.Destination);
         var host=form.Host;
         var token=form.Token;
+        form.Account.Click+=(_,_)=>{
+            try {
+                var url=Transfer.Account(host.Text);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url.AbsoluteUri){UseShellExecute=true});
+            } catch(ArgumentException ex) { Dialog.Error(ex.Message); }
+            catch(Exception ex) when(ex is System.ComponentModel.Win32Exception or InvalidOperationException) {
+                Dialog.Error("Không mở được trình duyệt. Vào mục Tài khoản trên web NNI-CDE để tạo khóa API.");
+            }
+        };
         form.Probe.Click+=(_,_)=>{
             try {
                 var address=Transfer.Server(host.Text);

@@ -4,6 +4,17 @@ using System.Reflection.PortableExecutable;
 using System.Net;
 using System.Text;
 
+// Explicit opt-in only. Use the same anonymous server probe as Publisher.
+if(args.Length==1 && args[0]=="--probe-nni") {
+    var origin=Transfer.Server(Transfer.OnlineServer);
+    Check(origin.AbsoluteUri=="https://cde.nnibim.com/");
+    using var http=Transfer.Client();
+    using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(12));
+    Check(await Transfer.CheckServer(http,origin,timeout.Token));
+    Console.WriteLine($"Publisher recognized NNI-CDE at {origin.Authority} via HTTPS without credentials.");
+    return;
+}
+
 // Read-only test for a disposable project. The token is never logged or passed on the command line.
 if (args.Length==5 && args[0]=="--compare-check") {
     var origin=Transfer.Server(args[1]);
@@ -268,8 +279,12 @@ Console.WriteLine("Review filters, deadlines, outcomes and project links passed.
 var target = Transfer.Endpoint("https://cde.example" + path);
 Check(target.AbsolutePath.StartsWith("/api/v1/projects/") && target.AbsolutePath.EndsWith("/files"));
 Check(Transfer.Server("http://127.0.0.1:8787").Port == 8787);
+Check(Transfer.Account(Transfer.OnlineServer).AbsoluteUri=="https://cde.nnibim.com/account");
+Check(Transfer.Account(Transfer.LocalServer).AbsoluteUri=="http://127.0.0.1:8787/account");
+Check(Transfer.Account("https://cde.example:9443/").AbsoluteUri=="https://cde.example:9443/account");
 foreach (var bad in new[] { "https://me:pw@host", "http://example.com", "https://host/api?key=x", "https://host/path", "file:///x" }) {
     try { Transfer.Server(bad); throw new Exception("Unsafe origin accepted"); } catch (ArgumentException) {}
+    try { Transfer.Account(bad); throw new Exception("Unsafe account link"); } catch (ArgumentException) {}
 }
 Check(Plan.Name("DA01-TK-ZZ-01-M3-A-0002","ifc") == "DA01-TK-ZZ-01-M3-A-0002.ifc");
 foreach (var bad in new[] { "../model", "CON", "a\\b", "nul", "", "a.pdf" }) {

@@ -22,6 +22,34 @@ internal static class Program {
         var versions=files.Select(f=>f.name+" · V"+f.currentVersion).ToArray();
         var path=Destination+" / "+new string('M',130);
         var address="http://127.0.0.1:18787";
+        using(var connection=new ConnectionDialog(address,Destination){Opacity=0}) {
+            connection.Show();
+            var shortcuts=connection.Host.Parent!.Controls.OfType<Button>().ToArray();
+            var online=shortcuts.Single(b=>b.Text=="NNI trực tuyến");
+            var local=shortcuts.Single(b=>b.Text=="Máy cục bộ");
+            var change=shortcuts.Single(b=>b.Text=="Đổi thư mục");
+            if(connection.Next.Enabled || !change.Enabled || !connection.Token.UseSystemPasswordChar)
+                throw new Exception("Unexpected initial connection actions");
+            connection.Token.Text="sample-key";
+            if(!connection.Next.Enabled)throw new Exception("Missing connect action");
+            online.PerformClick();
+            if(connection.Host.Text!="https://cde.nnibim.com" || connection.Token.TextLength!=0 ||
+                connection.Next.Enabled || connection.Token.CanUndo || change.Enabled)
+                throw new Exception("Local credentials or destination carried to NNI");
+            connection.Token.Text="sample-online-key";
+            local.PerformClick();
+            if(connection.Host.Text!="http://127.0.0.1:8787" || connection.Token.TextLength!=0 || change.Enabled)
+                throw new Exception("Online credentials or destination carried to local");
+            connection.Token.Text="sample-key";
+            connection.Host.Text=address;
+            if(!change.Enabled || connection.Token.TextLength!=0 || connection.Next.Enabled)
+                throw new Exception("Manual server change must clear the key");
+            connection.Host.Text="http://cde.nnibim.com";
+            connection.Token.Text="sample-key";
+            if(connection.Probe.Enabled || connection.Next.Enabled || change.Enabled)
+                throw new Exception("Remote plain HTTP allowed");
+            Console.WriteLine("Server presets, token clearing and active folder isolation passed.");
+        }
         var pending=new ReviewStatus {id=Guid.NewGuid().ToString(),number=18,name="Kiểm tra hệ thống thông gió",code="DA01-RFI-018",
             status="running",stepName="Kiểm tra nhóm",stepIndex=0,stepCount=2,myTurn=true,overdue=true,
             fileCount=2,stepDueAt="2026-12-21T10:00:00Z"};

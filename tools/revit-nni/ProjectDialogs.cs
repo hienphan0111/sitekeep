@@ -4,20 +4,44 @@ namespace NniCde;
 
 internal sealed class ConnectionDialog : Dialog {
     public readonly F.TextBox Host, Token;
-    public readonly F.Button Probe;
+    public readonly F.Button Probe, Account;
     public readonly F.Button? Logout;
     public ConnectionDialog(string server,string? current)
-        :base("Kết nối dự án","Dùng khóa API cá nhân của NNI-CDE. Khóa chỉ dùng trong phiên Revit này. Cần quyền ghi để tải lên hoặc tạo phiếu.",
+        :base("Kết nối dự án","Tạo khóa API trong Tài khoản trên đúng máy chủ. Chọn quyền đọc và viết để gửi hồ sơ. Khóa chỉ dùng trong phiên Revit này.",
               current==null ? "Chọn dự án" : "Kết nối mới") {
-        Host=Field("Máy chủ NNI-CDE · nhập đúng giao thức và cổng",server);
-        Probe=Actions("Kiểm tra máy chủ")[0];
-        Token=Field("Khóa API cá nhân","");
+        var presets=Actions("NNI trực tuyến","Máy cục bộ");
+        Host=Field("Địa chỉ gốc · dùng HTTPS hoặc HTTP trên máy cục bộ",server);
+        presets[0].Click+=(_,_)=>Host.Text=Transfer.OnlineServer;
+        presets[1].Click+=(_,_)=>Host.Text=Transfer.LocalServer;
+        var tools=Actions("Kiểm tra máy chủ","Mở tài khoản");
+        Probe=tools[0];
+        Account=tools[1];
+        Token=Field("Khóa API cá nhân · đổi địa chỉ sẽ xóa khóa vừa nhập","");
         Token.UseSystemPasswordChar=true;
-        if(current==null) return;
-        Label("Đang kết nối · "+current);
-        var actions=Actions("Ngắt kết nối","Đổi thư mục");
-        Logout=actions[0];
-        actions[1].DialogResult=F.DialogResult.Retry;
+        F.Button? changeFolder=null;
+        if(current!=null) {
+            Label("Đang kết nối · "+current);
+            var actions=Actions("Ngắt kết nối","Đổi thư mục");
+            Logout=actions[0];
+            changeFolder=actions[1];
+            changeFolder.DialogResult=F.DialogResult.Retry;
+        }
+        var previous=Transfer.Server(server);
+        void RefreshServer() {
+            Uri? origin;
+            try { origin=Transfer.Server(Host.Text); }
+            catch(ArgumentException) { origin=null; }
+            Probe.Enabled=Account.Enabled=origin!=null;
+            if(changeFolder!=null) changeFolder.Enabled=origin==previous;
+            Next.Enabled=origin!=null && !string.IsNullOrWhiteSpace(Token.Text);
+        }
+        Host.TextChanged+=(_,_)=>{
+            Token.Clear();
+            Token.ClearUndo();
+            RefreshServer();
+        };
+        Token.TextChanged+=(_,_)=>Next.Enabled=Probe.Enabled && !string.IsNullOrWhiteSpace(Token.Text);
+        RefreshServer();
     }
 }
 

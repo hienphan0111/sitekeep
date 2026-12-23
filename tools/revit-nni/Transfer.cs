@@ -6,12 +6,15 @@ using System.Text;
 namespace NniCde;
 
 internal static class Transfer {
+    public const string OnlineServer="https://cde.nnibim.com";
+    public const string LocalServer="http://127.0.0.1:8787";
     internal sealed class IndexPreparing : Exception {}
     public static Uri Server(string value) {
         var url = SafeUri(value);
         if (url.AbsolutePath != "/") throw new ArgumentException("Nhập địa chỉ gốc của máy chủ, không kèm đường dẫn.");
         return url;
     }
+    public static Uri Account(string server) => new(Server(server),"/account");
     private static Uri SafeUri(string value) {
         if (!Uri.TryCreate(value.Trim(),UriKind.Absolute,out var url)
             || !(url.Scheme=="https" || url.Scheme=="http" && url.IsLoopback)
