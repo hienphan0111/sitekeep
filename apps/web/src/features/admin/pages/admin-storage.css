@@ -25,6 +25,20 @@
 .admin-storage .pc-actions { text-align: end; }
 .admin-storage .pc-actions > .row { justify-content: flex-end; }
 .admin-storage .search-input { max-width: min(100%, 260px); }
+.admin-storage .dialog:has(.storage-settings) {
+  min-width: 0;
+  max-height: min(88dvh, calc(100dvh - 24px));
+  overflow-y: auto;
+}
+.admin-storage .storage-settings { overflow-wrap: anywhere; }
+.admin-storage .storage-settings h3 { margin: 0; font-size: 15px; }
+.admin-storage .storage-settings > h3 { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.admin-storage .storage-settings p { margin: 8px 0; line-height: 1.5; }
+.admin-storage .storage-retention { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.admin-storage .storage-retention :is(label, p) { margin: 0; }
+.admin-storage .storage-retention input[type="checkbox"] { flex-shrink: 0; }
+.admin-storage .storage-retention-fields { gap: 8px 16px; }
+.admin-storage .storage-retention-fields input[inputmode="numeric"] { width: 6rem; min-width: 0; }
 @media (max-width: 700px) {
   .admin-storage .pc-actions > .row { justify-content: flex-start; }
   .admin-storage .storage-alerts .badge { white-space: normal; }

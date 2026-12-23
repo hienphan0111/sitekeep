@@ -1,4 +1,4 @@
-import type { BackupRequest } from "../../shared/api/api-storage";
+import type { BackupRequest, RetentionUpdate, Snapshot } from "../../shared/api/api-storage";
 import { formatNumber } from "../../shared/lib/format";
 
 const GiB = 2 ** 30;
@@ -52,6 +52,30 @@ export function backupRequest(action: BackupRequest["action"], snapshot: string 
   if (!snapshot || !Number.isFinite(snapshotTime(snapshot))) return null;
   if (action === "verify") return { action, snapshot };
   return confirm === snapshot ? { action, snapshot, confirm } : null;
+}
+
+export function retentionDays(text: string): number | undefined {
+  const raw = text.trim();
+  if (!/^\d+$/.test(raw)) return undefined;
+  const n = Number(raw);
+  return n >= 1 && n <= 3650 ? n : undefined;
+}
+
+export function retentionRequest(days: number | null | undefined, previousDays: number | null, confirm: boolean): RetentionUpdate | null {
+  if (days === undefined || days === previousDays) return null;
+  if (days !== null) {
+    if (!Number.isInteger(days) || days < 1 || days > 3650) return null;
+    if ((previousDays === null || days < previousDays) && !confirm) return null;
+  }
+  return { days, previousDays, confirm };
+}
+
+/** Estimate only visible copies, using the worker's UTC clock rather than the browser's. */
+export function retentionPreview(snapshots: Snapshot[], days: number, updatedAt: number) {
+  const cutoff = updatedAt - days * 86_400;
+  const eligible = [...snapshots].sort((a, b) => b.id.localeCompare(a.id)).slice(3)
+    .filter(s => !s.restored && snapshotTime(s.id) < cutoff * 1000).length;
+  return { cutoff, eligible };
 }
 
 /** Pipe large archives directly to disk. A short body aborts the pending file instead of committing it. */

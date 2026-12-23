@@ -1,5 +1,6 @@
 {
   "errors": {
+    "retentionChanged": "Saklama süresi değişti. Kaydetmeden önce sayfayı yenileyip yeniden kontrol edin.",
     "backupMissing": "Yedek artık mevcut değil. Listeyi yenileyin.",
     "backupBusy": "Bir yedekleme işlemi devam ediyor. Tamamlanmasını bekleyin.",
     "backupRecovery": "Geri yüklenmiş bir kopya zaten var. Yeni bir geri yükleme başlatmadan önce onu taşıyın.",

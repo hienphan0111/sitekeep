@@ -29,7 +29,8 @@ try {
   assert.deepEqual(meta,{id,bytes:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex")});
   const {receive}=await import("./receive.mjs");
   let receipts=0;
-  const opts={folder:root,token,identity:key.toString(),age:join(age,"age.exe"), origin:"https://nni.invalid",
+  writeFileSync(join(root,"settings.json"),JSON.stringify({folder:root,retentionDays:90}));
+  const opts={folder:root,controlDir:root,token,identity:key.toString(),age:join(age,"age.exe"), origin:"https://nni.invalid",
     request:async(url,init)=>{
       assert.equal(init.headers.Authorization,"Backup "+token);
       assert.equal(init.redirect,"error");
@@ -43,7 +44,9 @@ try {
     }};
   await assert.rejects(receive({...opts,identity:run(keygen,["-pq=false"]).toString()}));
   assert.equal(receipts,0);
-  assert.equal((await receive(opts)).id,id);
+  const received=await receive(opts);
+  assert.equal(received.id,id);
+  assert.deepEqual(received.retention,{removed:0,failed:false});
   const file=join(root,"nni-"+id+".tar.age");
   assert.deepEqual(readFileSync(file),bytes);
   assert.equal((await receive(opts)).id,id);

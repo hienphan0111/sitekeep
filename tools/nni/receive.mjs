@@ -6,6 +6,7 @@ import {copyFile,link,lstat,rm,statfs} from "node:fs/promises";
 import {isAbsolute,join} from "node:path";
 import {pipeline} from "node:stream/promises";
 import {pathToFileURL} from "node:url";
+import {maintainCopies} from "./retention.mjs";
 
 async function check(path, meta, opts) {
   const st = await lstat(path);
@@ -71,7 +72,8 @@ export async function receive(opts) {
   }
   const ack=await (await api("",{id,sha256})).json();
   if(ack.ok!==true) throw Error("ack");
-  return {id,bytes,sha256};
+  const retention=opts.controlDir ? await maintainCopies(opts,{id,bytes,sha256}) : undefined;
+  return {id,bytes,sha256,retention};
 }
 
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {

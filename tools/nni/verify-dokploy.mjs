@@ -24,6 +24,7 @@ const env = {
   // Public test recipient only. The corresponding throwaway private key was discarded.
   NNI_AGE_RECIPIENT: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIUnb5oAVJxZPccY7tlDUyPoWQUwASydvxL/SX4t7qKr",
   NNI_BACKUP_IMAGE: process.env.NNI_BACKUP_IMAGE || "nni-cde:backup-rustfs-acceptance",
+  NNI_RETENTION_DAYS: "30",
   NNI_IMAGE: process.env.NNI_IMAGE || "nni-cde:community",
 };
 writeFileSync(override, 'services:\n  app:\n    image: ${NNI_IMAGE}\n  backup:\n    image: ${NNI_BACKUP_IMAGE}\n    healthcheck:\n      interval: 2s\n');
@@ -87,6 +88,13 @@ async function exerciseStorage(id) {
     throw Error("Timeout waiting for backup worker");
   }
   const initial = await poll(s => !s.stale && s.snapshots[0]?.id === id && s.portable?.id === id);
+  assert.equal(initial.retention.days,30);
+  const retention = "/admin/storage/retention";
+  await request(retention,400,{days:10,previousDays:30,confirm:false},session,"PUT");
+  await request(retention,200,{days:45,previousDays:30,confirm:false},session,"PUT");
+  assert.equal((await get(backups)).retention.days,45);
+  await request(retention,200,{days:null,previousDays:45,confirm:false},session,"PUT");
+  assert.equal((await get(backups)).retention.days,null);
   assert(initial.enabled && !initial.offsite && initial.driver === "s3" && initial.freeBytes > 0);
   const manifest = await (await request(transfer, 200, undefined, receiver)).json();
   assert.deepEqual(manifest, initial.portable);

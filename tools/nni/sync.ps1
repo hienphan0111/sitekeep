@@ -8,7 +8,7 @@ try {
     $settings = [IO.File]::ReadAllText("$PSScriptRoot\settings.json") | ConvertFrom-Json
     $pair = $utf.GetString([Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes("$PSScriptRoot\receiver.dpapi"),$null,'CurrentUser')) | ConvertFrom-Json
     $node = [IO.File]::ReadAllText("$PSScriptRoot\node.txt")
-    $payload = @{folder=$settings.folder;origin=$pair.origin;token=$pair.token;identity=$pair.identity;age="$PSScriptRoot\age.exe"} | ConvertTo-Json -Compress
+    $payload = @{folder=$settings.folder;origin=$pair.origin;token=$pair.token;identity=$pair.identity;age="$PSScriptRoot\age.exe";controlDir=$PSScriptRoot} | ConvertTo-Json -Compress
     $OutputEncoding = $utf
     $raw = $payload | & $node "$PSScriptRoot\receive.mjs"
     $result = $raw | ConvertFrom-Json

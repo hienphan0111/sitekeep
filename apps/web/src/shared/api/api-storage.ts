@@ -7,7 +7,11 @@ export type BackupRequest =
   | { action: "verify"; snapshot: string }
   | { action: "restore"; snapshot: string; confirm: string };
 
+export interface BackupRetention { days: number | null; lastRun: number | null; removed: number; failed: boolean }
+export interface RetentionUpdate { days: number | null; previousDays: number | null; confirm: boolean }
+
 export interface BackupStatus {
+  retention: BackupRetention | null;
   driver: "s3" | "local" | "gcs";
   enabled: boolean;
   updatedAt: number;
@@ -32,6 +36,8 @@ export const storageApi = {
   setQuota: (id: string, limitBytes: number | null) =>
     put<{ ok: true }>("/admin/storage/projects/" + encodeURIComponent(id), { limitBytes }),
   backups: (signal: AbortSignal) => get<BackupStatus>("/admin/storage/backups", { signal }),
+  setRetention: (body: RetentionUpdate) =>
+    put<{ ok: true; days: number | null }>("/admin/storage/retention", body),
   run: (body: BackupRequest) => post<{ ok: true; id: string }>("/admin/storage/backups", body),
 };
 export const backupKey = ["admin", "storage", "backups"] as const;

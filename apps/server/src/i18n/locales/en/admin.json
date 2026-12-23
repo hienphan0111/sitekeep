@@ -1,5 +1,6 @@
 {
   "errors": {
+    "retentionChanged": "Retention has changed. Refresh and review the current policy before saving.",
     "backupMissing": "The snapshot is no longer available. Refresh the list.",
     "backupBusy": "A backup operation is already in progress. Wait for it to finish.",
     "backupRecovery": "A restored copy already exists. Move it before starting another recovery.",

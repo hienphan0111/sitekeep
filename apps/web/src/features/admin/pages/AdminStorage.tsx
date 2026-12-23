@@ -57,7 +57,7 @@ export function AdminStorageSection() {
       </section>
       {list && <ProjectQuotas projects={list} onRefresh={() => void projects.refetch()} />}
       {data?.enabled && <BackupList data={data} failed={backups.isError} />}
-      {settings && data?.enabled && <BackupSettings data={data} onClose={() => setSettings(false)} />}
+      {settings && data?.enabled && <BackupSettings data={data} unavailable={backups.isError} onClose={() => setSettings(false)} />}
     </div>
   );
 }

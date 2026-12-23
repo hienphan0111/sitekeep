@@ -26,6 +26,8 @@ describe("managed backup control", () => {
   const get = (cookie = admin) => app.inject({ method: "GET", url, headers: { cookie } });
   const post = (payload: object, cookie = admin) => app.inject({ method: "POST", url, headers: { cookie }, payload });
   const restore = { action: "restore", snapshot, confirm: snapshot };
+  const putDays = (days:unknown, previousDays:number|null, confirm:boolean, cookie=admin) =>
+    app.inject({method:"PUT",url:"/api/v1/admin/storage/retention",headers:{cookie},payload:{days,previousDays,confirm}});
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), "nni-backups-"));
     await mkdir(join(dir, "inbox"));
@@ -60,6 +62,33 @@ describe("managed backup control", () => {
       const r = await app.inject({method:"GET",url:"/api/v1/admin/storage/"+path,headers:{authorization:"Bearer "+key.json().token}});
       expect(r.statusCode).toBe(403);
     }
+  });
+  it("restricts changes to signed-in admins, rejects stale updates and audits retention", async () => {
+    const retention = { days:30, removed:0, lastRun:null, failed:false };
+    const file = join(dir,"inbox","retention");
+    await report(state());
+    expect((await get()).json().retention).toBeNull();
+    expect((await putDays(5,null,true)).statusCode).toBe(503);
+    await report({...state(),retention});
+    expect((await get()).json().retention).toEqual(retention);
+    expect((await putDays(5,30,true,member)).statusCode).toBe(403);
+    expect((await putDays(5,30,true,"")).statusCode).toBe(401);
+    for (const bad of [0, -1, 1.5, 3651, "30", "off\n1"]) expect((await putDays(bad,30,true)).statusCode).toBe(400);
+    expect((await putDays(5,30,false)).statusCode).toBe(400);
+    expect((await putDays(5,15,true)).statusCode).toBe(409);
+    expect((await putDays(60,30,false)).statusCode).toBe(200);
+    expect(await readFile(file,"utf8")).toBe("60\n");
+    expect((await get()).json().retention.days).toBe(60);
+    expect((await putDays(null,60,false)).statusCode).toBe(200);
+    expect(await readFile(file,"utf8")).toBe("off\n");
+    expect((await putDays(90,null,false)).statusCode).toBe(400);
+    const updates = await Promise.all([putDays(90,null,true),putDays(20,null,true)]);
+    expect(updates.map(x=>x.statusCode).sort()).toEqual([200,409]);
+    const logs = await handle.db.select().from(auditLog).where(eq(auditLog.action,"storage.retention_requested"));
+    expect(logs).toHaveLength(3);
+    await report({...state(),retention,updatedAt:1});
+    expect((await putDays(5,30,true)).statusCode).toBe(503);
+    await rm(file);
   });
   it("pairs a read-only receiver with the current encrypted artifact only", async () => {
     await report(state());

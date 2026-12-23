@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { backupKey, storageApi, type BackupStatus, type BackupRequest } from "../../../shared/api/api-storage";
 import { formatDate } from "../../../shared/lib/format";
+import { RetentionSettings } from "./AdminStorageRetention";
 import { Dialog } from "../../../shared/ui/Dialog";
 import { backupRequest, snapshotTime, storageSize, writePortable } from "../storage";
 
@@ -121,9 +122,10 @@ interface SaveWindow {
   showSaveFilePicker?(options: { suggestedName: string }): Promise<FileSystemFileHandle>;
 }
 
-export function BackupSettings({ data, onClose }: { data: BackupStatus; onClose(): void }) {
+export function BackupSettings({ data, unavailable = false, onClose }: { data: BackupStatus; unavailable?: boolean; onClose(): void }) {
   const { t } = useTranslation(["admin", "common"]);
   const [busy, setBusy] = useState(false);
+  const [savingPolicy, setSavingPolicy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState("");
   const active = useRef<AbortController | null>(null);
@@ -159,26 +161,33 @@ export function BackupSettings({ data, onClose }: { data: BackupStatus; onClose(
   }
 
   return (
-    <Dialog title={t("storage.settings")} onClose={() => !busy && onClose()}>
-      <h3>{t("storage.automatic")}</h3>
-      <p>{t("storage.automaticHint")}</p>
-      {!!data.offsiteAt && <p className="small muted">{t("storage.receipt", { time: formatDate(new Date(data.offsiteAt * 1000).toISOString()) })}</p>}
-      <h3>{t("storage.manual")}</h3>
-      {portable && href && name ? (
-        <>
-          <p>{t("storage.manualHint")}</p>
-          {data.snapshots[0] && data.snapshots[0].id > portable.id && <p className="notice">{t("storage.older")}</p>}
-          <p><code>{name}</code> · {storageSize(portable.bytes)}</p>
-          <p className="storage-hash small">SHA-256 <code>{portable.sha256}</code></p>
-          {!picker && <p className="muted small">{t("storage.downloadHint")}</p>}
-        </>
-      ) : <p className="muted">{t("storage.unavailable")}</p>}
-      {failed && <p role="alert" className="error">{t("storage.failedCopy")}</p>}
-      {saved && <p role="status" className="success">{t("storage.savedCopy", { id: saved })}</p>}
+    <Dialog title={t("storage.settings")} onClose={() => !busy && !savingPolicy && onClose()}>
+      <div className="storage-settings">
+        {data.retention
+          ? <RetentionSettings data={data} policy={data.retention} unavailable={unavailable}
+              saving={savingPolicy} setSaving={setSavingPolicy} />
+          : <p className="muted">{t("storage.keep.unavailable")}</p>}
+        <h3>{t("storage.automatic")}</h3>
+        <p>{t("storage.automaticHint")}</p>
+        <p>{t("storage.keep.windows")}</p>
+        {!!data.offsiteAt && <p className="small muted">{t("storage.receipt", { time: formatDate(new Date(data.offsiteAt * 1000).toISOString()) })}</p>}
+        <h3>{t("storage.manual")}</h3>
+        {portable && href && name ? (
+          <>
+            <p>{t("storage.manualHint")}</p>
+            {data.snapshots[0] && data.snapshots[0].id > portable.id && <p className="notice">{t("storage.older")}</p>}
+            <p><code>{name}</code> · {storageSize(portable.bytes)}</p>
+            <p className="storage-hash small">SHA-256 <code>{portable.sha256}</code></p>
+            {!picker && <p className="muted small">{t("storage.downloadHint")}</p>}
+          </>
+        ) : <p className="muted">{t("storage.unavailable")}</p>}
+        {failed && <p role="alert" className="error">{t("storage.failedCopy")}</p>}
+        {saved && <p role="status" className="success">{t("storage.savedCopy", { id: saved })}</p>}
+      </div>
       <div className="dialog-actions">
-        <button onClick={() => busy ? active.current?.abort() : onClose()}>{t(busy ? "common:actions.cancel" : "common:actions.close")}</button>
+        <button disabled={savingPolicy} onClick={() => busy ? active.current?.abort() : onClose()}>{t(busy ? "common:actions.cancel" : "common:actions.close")}</button>
         {href && name && (picker
-          ? <button className="primary" disabled={busy} onClick={() => void save()}>{t(busy ? "storage.writing" : "storage.saveAs")}</button>
+          ? <button className="primary" disabled={busy || savingPolicy} onClick={() => void save()}>{t(busy ? "storage.writing" : "storage.saveAs")}</button>
           : <a className="strong-link" href={href} download={name}>{t("storage.download")}</a>)}
       </div>
     </Dialog>

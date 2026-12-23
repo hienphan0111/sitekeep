@@ -25,6 +25,7 @@ try {
     }
     Expand-Archive -LiteralPath $zip -DestinationPath $stage
     Copy-Item -LiteralPath "$stage\age\age.exe" -Destination "$homeDir\age.exe" -Force
+    Copy-Item -LiteralPath "$stage\age\age-plugin-batchpass.exe" -Destination "$homeDir\age-plugin-batchpass.exe" -Force
     if (![IO.File]::Exists($store)) {
         $gen = [Diagnostics.ProcessStartInfo]::new("$stage\age\age-keygen.exe",'-pq=false')
         $gen.CreateNoWindow = $true
@@ -59,7 +60,7 @@ try {
         Remove-Item -LiteralPath $stage -Recurse -Force
     }
 }
-foreach ($file in 'backup-settings.ps1','sync.ps1','receive.mjs','recover-backup.ps1') {
+foreach ($file in 'retention.mjs','receive.mjs','sync.ps1','recover-backup.ps1','key-action.mjs','key-backup.ps1','backup-settings.ps1') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $homeDir $file) -Force
 }
 [IO.File]::WriteAllText("$homeDir\node.txt",$node,$utf)

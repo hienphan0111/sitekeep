@@ -7,7 +7,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 const image = process.env.NNI_BACKUP_IMAGE || "nni-cde:backup-rustfs-acceptance";
 const net = "test-managed-" + randomBytes(6).toString("hex");
 const password = randomBytes(24).toString("hex");
-const env = { ...process.env, POSTGRES_PASSWORD: password, PGPASSWORD: password };
+const env = { ...process.env, POSTGRES_PASSWORD: password, PGPASSWORD: password,
+  NNI_RETENTION_DAYS: process.env.NNI_RETENTION_DAYS || "30" };
 const docker = (args, input) => execFileSync("docker", args, {
   input, encoding: "utf8", windowsHide: true, env, stdio: "pipe", timeout: 30000,
 }).trim();
@@ -30,7 +31,7 @@ try {
   start("--network-alias", "db", "-e", "POSTGRES_DB=cde", "-e", "POSTGRES_USER=cde",
     "-e", "POSTGRES_PASSWORD", "postgres:17-alpine");
   const client = ["-e", "PGHOST=db", "-e", "PGDATABASE=cde", "-e", "PGUSER=cde", "-e", "PGPASSWORD", "-v", "/control"];
-  const id = start(...client, "-e", "NNI_AGE_RECIPIENT=stub", "-v", "/backups", image, "sleep", "500");
+  const id = start(...client, "-e", "NNI_AGE_RECIPIENT=stub", "-e", "NNI_RETENTION_DAYS", "-v", "/backups", image, "sleep", "500");
   const run = (script, input, user = "0") => docker(["exec", "-u", user, "-i", id, "sh", "-ec", script], input);
   const asApp = (cmd, input) => run(cmd, input, "1000:1000");
   const sql = query => run("psql -XAt -v ON_ERROR_STOP=1", query);
@@ -66,6 +67,7 @@ try {
     await until(() => run("test -s /control/status.json && echo yes || echo no") === "yes" && status().snapshots.length === 1);
     const first = status();
     assert.equal(first.job, null);
+    assert.equal(first.retention.days, env.NNI_RETENTION_DAYS === "off" ? null : Number(env.NNI_RETENTION_DAYS));
     const schedule = () => JSON.parse(asApp("cat /control/schedule.json"));
     assert.equal(schedule().copies, 1);
     assert.equal(schedule().schedule, "24h");
@@ -131,6 +133,90 @@ try {
     await action("restore", now.job.snapshot, "recovery_exists");
     assert.equal(run("cat " + dst + "/storage/" + file), data);
     console.log("PASS isolated PostgreSQL 17 with no TCP, verified files and no overwrite of live or staged data");
+
+    run("cp -a " + src + " /backups/20010203T040506Z");
+    asApp("echo 1 >/control/inbox/retention");
+    const skipped = await action("snapshot");
+    assert.equal(skipped.retention.failed, true);
+    assert.equal(skipped.retention.removed, 0);
+    run("test -s /backups/20010203T040506Z/storage.tar");
+    console.log("PASS failed encrypted export preserves expired backups and reports skipped cleanup");
+
+    // Dedicated fixture with scoped disposable volumes. No credentials or VPS access.
+    const retention = start(...client, "-e", "NNI_RETENTION_DAYS=30", "-v", "/backups", image, "sleep", "400");
+    const shell = (cmd, input, user = "0") => docker(["exec", "-u", user, "-i", retention, "sh", "-ec", cmd], input);
+    const app = (cmd, input) => shell("cd /control/inbox; " + cmd, input, "1000:1000");
+    const report = () => JSON.parse(app("cat /control/status.json"));
+    const policy = text => app("cat >change; mv -fT change retention", text);
+    const snapshotJob = async () => {
+      const uuid = randomUUID();
+      app("cat >tmp; ln tmp request; rm tmp", uuid + " snapshot -\n");
+      await until(() => app("test -e request && echo yes || echo no") === "no");
+      const result = report();
+      assert.equal(result.job.id, uuid);
+      assert.equal(result.job.state, "succeeded");
+      return result.retention;
+    };
+    shell("mkdir -p /data/storage/projects/sample /ops; cat >/data/storage/" + file, data);
+    for (const name of ["backup.sh", "backup-managed.sh"]) docker(["cp", "tools/nni/" + name, retention + ":/ops/" + name]);
+    const ago = seconds => new Date(Date.now() - seconds * 1000).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const keep = ago(30 * 86400 - 600), floor = ago(31 * 86400), old = ago(32 * 86400);
+    const staged = "20000101T010101Z";
+    const untouched = [staged, "20991231T000000Z", "20240231T000000Z", "99999999T999999Z", "20010101T010101Z", "20010102T010101Z",
+      "20010103T010101Z", "20010104T010101Z", ".20010105T010101Z.pending", "20010106T010101Z", "20010107T010101Z"];
+    shell("cd /backups; mv $(sh /ops/backup.sh once) .seed; " +
+      "for copy in " + [...untouched, keep, floor, old].join(" ") + "; do cp -a .seed $copy; done; " +
+      "mkdir -p .recovery/" + staged + "; touch 20010101T010101Z/.hidden; echo damaged >>20010102T010101Z/db.dump; " +
+      "ln -sf /backups/.seed/storage.tar 20010103T010101Z/storage.tar; ln -s .seed 20010108T010101Z; " +
+      "ln -f .seed/db.dump 20010104T010101Z/db.dump; " +
+      "(cd 20010106T010101Z; echo invalid >db.dump; sha256sum db.dump storage.tar >SHA256SUMS); " +
+      "(cd 20010107T010101Z; echo invalid >storage.tar; sha256sum db.dump storage.tar >SHA256SUMS)");
+    const protectedCopies = () => shell("cd /backups; test -L 20010108T010101Z; " +
+      "for copy in " + untouched.join(" ") + "; do test -s $copy/db.dump && test -s $copy/storage.tar && test -s $copy/SHA256SUMS || exit 2; done");
+    docker(["exec", "-d", retention, "sh", "-ec", "PATH=/test-hooks:$PATH exec sh /ops/backup.sh managed >/worker.log 2>&1"]);
+    await until(() => shell("test -s /control/status.json && echo yes || echo no") === "yes");
+    const scheduled = report().retention;
+    assert.equal(scheduled.days, 30);
+    assert.equal(scheduled.failed, false);
+    assert.equal(scheduled.removed, 1);
+    assert(Math.abs(Date.now() / 1000 - scheduled.lastRun) < 60);
+    assert.match(shell("cat /worker.log"), /Retention: 30 days; removed 1; failed false/);
+    assert(!report().snapshots.some(s => ["20991231T000000Z", "20240231T000000Z", "99999999T999999Z"].includes(s.id)));
+    protectedCopies();
+    shell("cd /backups; test -s " + keep + "/db.dump; test -s " + floor + "/storage.tar; test ! -e " + old);
+    policy("off\n");
+    const disabled = await snapshotJob();
+    assert.equal(disabled.days, null);
+    assert.equal(disabled.lastRun, scheduled.lastRun);
+    for (const malformed of ["1\n\n", "3651\n", "1\u0000\n", null]) {
+      if (malformed) policy(malformed);
+      else app("echo 1 >target; ln -sfn target retention");
+      assert.equal((await snapshotJob()).failed, true);
+      shell("test -s /backups/" + floor + "/db.dump");
+    }
+    policy("1\n");
+    // Simulate the operator switching retention off while the worker hashes an old file.
+    shell("mkdir /test-hooks; cat >/test-hooks/sha256sum; chmod +x /test-hooks/sha256sum",
+      "#!/bin/sh\nif test \"$PWD\" = /backups/" + keep + "; then\n" +
+      "  gosu 1000:1000 sh -ec 'cd /control/inbox; echo off >change; mv -fT change retention'\n" +
+      "fi\nexec busybox sha256sum \"$@\"\n");
+    const changed = await snapshotJob();
+    assert.equal(changed.failed, true);
+    assert.equal(changed.days, null);
+    assert.equal(changed.removed, 0);
+    shell("test -s /backups/" + keep + "/db.dump; rm /test-hooks/sha256sum");
+    policy("1\n");
+    const recent = ago(86400 - 600), expired = ago(86400 + 600);
+    shell("cd /backups; cp -a .seed " + recent + "; cp -a .seed " + expired);
+    const pruned = await snapshotJob();
+    assert.equal(pruned.days, 1);
+    assert.equal(pruned.failed, false);
+    assert.equal(pruned.removed, 3);
+    shell("cd /backups; test ! -e " + floor + "; test ! -e " + keep + "; test ! -e " + expired + "; test -s " + recent + "/db.dump");
+    protectedCopies();
+    assert.equal((await snapshotJob()).removed, 0);
+    assert.match(shell("cat /worker.log"), /Retention: 1 day; removed 0; failed false/);
+    console.log("PASS scheduled and manual retention, 3-copy floor, UTC expiry, disabled and invalid policies, protected archives");
     const small = start(...client, "--tmpfs", "/backups:size=16m", image, "sleep", "300");
     const smallRun = cmd => docker(["exec", small, "sh", "-ec", cmd]);
     smallRun("mkdir -p /data/storage /ops");

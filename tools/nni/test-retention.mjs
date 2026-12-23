@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+import { mkdtemp, mkdir, writeFile, rm, link, readFile, readdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { maintainCopies } from "./retention.mjs";
+
+const root=await mkdtemp(join(tmpdir(),"nni-retention-"));
+const controlDir=join(root,"profile");
+const folder=join(root,"ổ lưu trữ");
+const options={origin:"https://test.invalid",folder,controlDir};
+const file=id=>join(folder,"nni-"+id+".tar.age");
+const settings=(retentionDays,path=folder)=>writeFile(join(controlDir,"settings.json"),JSON.stringify({folder:path,retentionDays}));
+const meta=id=>({id,bytes:id.length,sha256:createHash("sha256").update(id).digest("hex")});
+const days=["20250101","20250102","20250103","20250104","20250105","20250106","20250107","20250407","20250408"].map(day=>day+"T000000Z");
+const run=async i=>maintainCopies(options,meta(days[i]));
+try {
+  await mkdir(controlDir);
+  await mkdir(folder);
+  await settings(null);
+  for(const id of days) await writeFile(file(id),id);
+  for(let i=0;i<7;i++) assert.deepEqual(await run(i),{removed:0,failed:false});
+  await writeFile(file("20241231T000000Z"),"untracked");
+  await writeFile(join(folder,"nni-key.age"),"never expire a key");
+  await writeFile(file(days[0]),"changed");
+  await link(file(days[1]),join(folder,"linked"));
+  await settings(90);
+  assert.deepEqual(await run(7),{removed:3,failed:true});
+  const names=await readdir(folder);
+  for (let i=0;i<days.length;i++) assert.equal(names.includes("nni-"+days[i]+".tar.age"),![2,3,4].includes(i));
+  assert.equal(await readFile(file("20241231T000000Z"),"utf8"),"untracked");
+  assert.equal(await readFile(join(folder,"nni-key.age"),"utf8"),"never expire a key");
+  await settings(1,"other");
+  assert.equal((await run(8)).removed,0);
+  await settings(0);
+  assert.equal((await run(8)).removed,0);
+  await settings(90);
+  await writeFile(file(days[7]),"invalid");
+  assert.deepEqual(await run(8),{removed:0,failed:true});
+  await writeFile(file(days[7]),days[7]);
+  await run(8);
+  assert(!(await readdir(folder)).includes("nni-"+days[5]+".tar.age"));
+  for (const i of [6,7,8]) assert.equal(await readFile(file(days[i]),"utf8"),days[i]);
+  console.log("PASS retention: verified history, cutoff, newest three, foreign files, hard links, damage and target changes");
+} finally { await rm(root,{force:true,recursive:true}); }

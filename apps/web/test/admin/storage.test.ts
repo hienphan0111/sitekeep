@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { setLanguage } from "../../src/i18n";
 import { BackupSettings } from "../../src/features/admin/pages/AdminStorageBackups";
 import { AdminStorageSection } from "../../src/features/admin/pages/AdminStorage";
-import { formatLimit, writePortable, backupRequest, quotaBytes, snapshotTime, backupOverdue, capacityLevel } from "../../src/features/admin/storage";
+import { retentionDays, retentionPreview, retentionRequest, formatLimit, writePortable, backupRequest, quotaBytes, snapshotTime, backupOverdue, capacityLevel } from "../../src/features/admin/storage";
 import type { BackupStatus } from "../../src/shared/api/api-storage";
 
 const id = "20261223T033059Z";
@@ -53,7 +53,7 @@ const data: BackupStatus = {
   enabled: true, driver: "s3", updatedAt: Math.floor(Date.now() / 1000),
   totalBytes: 100 * GiB, freeBytes: 2 * GiB, stale: false, offsite: false, portable: null, offsiteAt: null,
   snapshots: [{ id, dbBytes: 10, fileBytes: GiB, verified: true, restored: false }],
-  job: null,
+  job: null, retention: null,
 };
 
 function render(overrides: Partial<BackupStatus>) {
@@ -140,4 +140,62 @@ it("shows the automatic destination instructions and warns when the available en
   } finally {
     await setLanguage("tr", { persist: false });
   }
+});
+
+describe("VPS backup retention", () => {
+  it("accepts only whole days from 1 through 3650 and never turns invalid input into unlimited retention", () => {
+    expect(retentionDays(" 1 ")).toBe(1);
+    expect(retentionDays("3650")).toBe(3650);
+    for (const value of ["", "0", "3651", "-1", "1.5", "12,5", "3e2", "0x10", "1 0"]) {
+      expect(retentionDays(value)).toBeUndefined();
+    }
+  });
+
+  it("requires confirmation for enabling or shortening and submits the expected previous policy", () => {
+    expect(retentionRequest(30, null, false)).toBeNull();
+    expect(retentionRequest(30, null, true)).toEqual({ days: 30, previousDays: null, confirm: true });
+    expect(retentionRequest(7, 30, false)).toBeNull();
+    expect(retentionRequest(7, 30, true)).toEqual({ days: 7, previousDays: 30, confirm: true });
+    expect(retentionRequest(60, 30, false)).toEqual({ days: 60, previousDays: 30, confirm: false });
+    expect(retentionRequest(null, 60, false)).toEqual({ days: null, previousDays: 60, confirm: false });
+    expect(retentionRequest(30, 30, true)).toBeNull();
+    expect(retentionRequest(undefined, 30, true)).toBeNull();
+    expect(retentionRequest(0, 30, true)).toBeNull();
+  });
+
+  it("previews visible candidates by UTC age, protecting the newest three and isolated restores", () => {
+    const copies = ["20", "19", "17", "23", "22", "18", "21"].map(day => ({
+      ...data.snapshots[0], id: "202612" + day + "T033059Z", restored: day === "18",
+    }));
+    const now = snapshotTime("20261225T033059Z") / 1000;
+    expect(retentionPreview(copies, 1, now)).toEqual({ eligible: 3, cutoff: now - 86400 });
+    expect(retentionPreview(copies, 5, now)).toEqual({ eligible: 2, cutoff: now - 5 * 86400 });
+    expect(retentionPreview(copies, 8, now).eligible).toBe(0);
+    expect(retentionPreview(copies.slice(0, 3), 1, now).eligible).toBe(0);
+    expect(retentionPreview([], 1, now).eligible).toBe(0);
+  });
+
+  it("shows the active policy and last run, Windows key instructions, and prevents edits for stale or unsupported workers", async () => {
+    await setLanguage("vi", { persist: false });
+    const retention = { days: 90, lastRun: 1800000000, removed: 4, failed: false };
+    try {
+      const settings = (overrides: Partial<BackupStatus>) => renderToStaticMarkup(createElement(
+        QueryClientProvider, { client: new QueryClient() },
+        createElement(BackupSettings, { data: { ...data, retention, ...overrides }, onClose() {} }),
+      ));
+      const html = settings({});
+      expect(html).toContain("90");
+      expect(html).toContain("ít nhất 3 bản");
+      expect(html).toContain("đã xóa 4");
+      expect(html).toContain("Xuất khóa dự phòng");
+      expect(html).toContain("Kiểm tra khóa");
+      expect(html).toContain("Không gửi khóa");
+      expect(settings({ stale: true })).toMatch(/<input[^>]+disabled=""[^>]*>/);
+      expect(settings({ retention: null })).toContain("chưa hỗ trợ");
+      expect(settings({ retention: { ...retention, failed: true } })).toContain("không thành công");
+      expect(settings({ retention: { ...retention, days: null } })).toContain("Giữ tất cả");
+    } finally {
+      await setLanguage("tr", { persist: false });
+    }
+  });
 });

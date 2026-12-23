@@ -3,6 +3,7 @@ import { link, lstat, open, readFile, rename, rm, writeFile } from "node:fs/prom
 import { join } from "node:path";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 import type { AppDeps } from "../app/deps.js";
 import { audit } from "../core/platform/audit.js";
 import { conflict, HttpError } from "../core/platform/http.js";
@@ -16,7 +17,12 @@ const job = z.object({
   state: z.enum(["running","succeeded","failed"]),
   error: z.enum(["snapshot_failed","verify_failed","restore_failed","low_space","recovery_exists","interrupted"]).optional(),
 });
+const days = z.number().int().min(1).max(3650).nullable();
+const policy = z.strictObject({days,previousDays:days,confirm:z.boolean()}).refine(input =>
+  input.days === null || (input.previousDays !== null && input.days >= input.previousDays) || input.confirm);
+const retentionStatus = z.object({days,lastRun:size.nullable(),removed:size,failed:z.boolean()});
 const status = z.object({
+  retention:retentionStatus.optional(),
   updatedAt: size, totalBytes: size, freeBytes: size,
   snapshots: z.array(z.object({
     id: snapshotId, dbBytes: size, fileBytes: size, verified: z.boolean(), restored: z.boolean(),
@@ -65,7 +71,7 @@ async function view(deps: AppDeps) {
   const offsiteAt = ack?.at ?? null;
   if (!root || !data) return {
     driver, enabled, updatedAt:0, totalBytes:0, freeBytes:0, snapshots:[], job:null, stale:true,
-    portable, offsite:false, offsiteAt,
+    portable, offsite:false, offsiteAt, retention:null,
   };
   const snapshots = data.snapshots.sort((a,b) => b.id.localeCompare(a.id));
   const offsite = !!ack && ack.id === portable?.id && ack.sha256 === portable.sha256 &&
@@ -77,7 +83,19 @@ async function view(deps: AppDeps) {
   const current = fields && fields[1] !== data.job?.id
     ? {id:fields[1],action:fields[2],snapshot:fields[3] === "-" ? null : fields[3],state:"queued"}
     : data.job;
-  return {...data, driver, enabled, snapshots, job:current, stale, portable, offsite, offsiteAt};
+  // A saved override takes precedence immediately, even between worker heartbeats.
+  let retention = data.retention ?? null;
+  if (retention) {
+    const file = join(root,"inbox","retention");
+    const st = await lstat(file).catch(e=>{ if(e.code !== "ENOENT") throw e; return null; });
+    if (st) {
+      const value = await smallFile(file,8);
+      const valid = /^[1-9][0-9]{0,3}\n$/.test(value) && Number(value) <= 3650;
+      retention = {...retention,days:valid ? Number(value) : null,
+        failed:retention.failed || (!valid && value !== "off\n")};
+    }
+  }
+  return {...data, driver, enabled, snapshots, job:current, stale, portable, offsite, offsiteAt, retention};
 }
 
 function requireReceiver(req: FastifyRequest, expected?: string) {
@@ -95,6 +113,29 @@ export function storageBackupRoutes(api:FastifyInstance, deps:AppDeps, requireAd
     requireAdmin(req);
     reply.header("Cache-Control","no-store");
     return view(deps);
+  });
+
+  api.put("/admin/storage/retention",async req=>{
+    requireAdmin(req);
+    const {days,previousDays} = policy.parse(req.body);
+    if (!root) throw unavailable();
+    await deps.db.transaction(async tx=>{
+      // Serialize the compare-and-set across admin sessions and application processes.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('nni.backup_retention'))`);
+      const state = await view(deps);
+      if (!state.retention || state.stale) throw unavailable();
+      if (state.retention.days !== previousDays) throw conflict(msg("admin:errors.retentionChanged"));
+      const temp = join(root,"inbox",randomUUID());
+      try {
+        await writeFile(temp,String(days ?? "off")+"\n",{flag:"wx",mode:0o600});
+        await audit(tx,{userId:req.user!.id,action:"storage.retention_requested",
+          targetType:"backup",details:{previousDays,days}});
+        await rename(temp,join(root,"inbox","retention"));
+      } finally {
+        await rm(temp,{force:true});
+      }
+    });
+    return {ok:true,days};
   });
 
   api.post(url,async(req, reply)=>{

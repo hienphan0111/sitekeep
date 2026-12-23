@@ -23,16 +23,28 @@ fingerprint() (
   sha256sum SHA256SUMS
 )
 
-verify_copy() (
-  cd "$root/$1"
+verify_files() (
+  cd "$root/$1" || exit 2
   for item in db.dump storage.tar SHA256SUMS; do
     test -f "$item" && test -s "$item" && test ! -L "$item" || exit 2
   done
   # Compare exactly two named hashes. Never interpret a path from the manifest.
-  sha256sum db.dump storage.tar | cmp -s - SHA256SUMS
+  sha256sum db.dump storage.tar | cmp -s - SHA256SUMS || exit 2
   pg_restore --list db.dump >/dev/null
+)
+
+verify_copy() (
+  verify_files "$1" || exit 2
   fingerprint "$1" >"$state/$1.verified"
 )
+
+check_archive() {
+  # Only regular files and directories rooted at storage/. Reject links and traversals.
+  tar -tvf "$1" | awk '/^[d-]/{next} {exit 1}' || return 1
+  tar -tf "$1" | awk '/^storage\/$/ {root=1}
+    !/^storage\/([A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*([A-Za-z0-9_-][A-Za-z0-9_.-]*)?$/ {exit 1}
+    END {if (!root) exit 1}'
+}
 
 recover_copy() (
   path=$root/$1
@@ -44,9 +56,7 @@ recover_copy() (
   sql_bytes=$(pg_restore -f - "$path/db.dump" | wc -c)
   tar_bytes=$(stat -c %s "$path/storage.tar")
   require_space "$((sql_bytes * 4 + tar_bytes * 2))"
-  # Only regular files and directories rooted at storage/. Reject links and traversals.
-  tar -tvf "$path/storage.tar" | awk '/^[d-]/{next} {exit 1}'
-  tar -tf "$path/storage.tar" | awk '!/^storage\/([A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*([A-Za-z0-9_-][A-Za-z0-9_.-]*)?$/ {exit 1}'
+  check_archive "$path/storage.tar"
   stage=$(mktemp -d "$recovery/.pending-XXXXXX")
   db=$stage/pgdata
   # Strip production credentials, host and port, even for PostgreSQL subprocesses.
@@ -90,13 +100,122 @@ publish() {
   mv -f "$state/$1.tmp" "$control/$1.json"
 }
 
-all_copies() {
+all_copies() (
+  until_time=$(date -u +%s)
   for dir in "$root"/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z; do
     if test -d "$dir" && test ! -L "$dir"; then
-      echo "${dir##*/}"
+      copy=${dir##*/}
+      # BusyBox normalizes invalid calendar dates. Require an exact UTC round trip.
+      stamp=$(date -u -d "$copy" -D '%Y%m%dT%H%M%SZ' '+%Y%m%dT%H%M%SZ %s' 2>/dev/null) || continue
+      test "${stamp% *}" = "$copy" || continue
+      epoch=${stamp#* }
+      test "$epoch" -ge 0 && test "$epoch" -le "$until_time" || continue
+      if test "${1:-}" = with_time; then echo "$stamp"; else echo "$copy"; fi
     fi
   done
+)
+
+# Read one bounded ASCII value, without following links or interpreting shell text.
+# A broken override must never fall through to a potentially shorter environment policy.
+retention_days() (
+  file=$control/inbox/retention
+  if test -e "$file" || test -L "$file"; then
+    pin=$state/retention.claim
+    rm -f "$pin" || exit 1
+    ln -T "$file" "$pin" 2>/dev/null || exit 1
+    trap 'rm -f "$pin"' EXIT
+    test ! -L "$pin" && test -f "$pin" && test "$(stat -c %u "$pin")" = 1000 || exit 1
+    test "$(stat -c %s "$pin")" -le 5 || exit 1
+    value=$(head -c 6 "$pin") || exit 1
+    printf '%s\n' "$value" | cmp -s - "$pin" || exit 1
+    test "$pin" -ef "$file" && test ! -L "$file" || exit 1
+  else
+    value=${NNI_RETENTION_DAYS-off}
+  fi
+  case "$value" in
+    off) ;;
+    ''|0*|*[!0-9]*|?????*) exit 1 ;;
+    *) test "$value" -le 3650 || exit 1 ;;
+  esac
+  echo "$value"
+)
+
+retention_status() (
+  last=null removed=0 failed=false
+  if test -s "$state/retention.result"; then read -r last removed failed <"$state/retention.result"; fi
+  days=$(retention_days) || { days=off; failed=true; }
+  if test "$days" = off; then days=null; fi
+  printf ',"retention":{"days":%s,"lastRun":%s,"removed":%s,"failed":%s}' "$days" "$last" "$removed" "$failed"
+)
+
+eligible_layout() (
+  printf '%s\n' "$1" | grep -Eq '^[0-9]{8}T[0-9]{6}Z$' || exit 1
+  test "$root" = /backups && test ! -L "$root" && test ! -L "$root/$1" || exit 1
+  test ! -L "$recovery" && test ! -e "$recovery/$1" && test ! -L "$recovery/$1" || exit 1
+  cd -P "$root/$1" && test "$PWD" = "/backups/$1" || exit 1
+  # Extra entries, including dotfiles, disqualify the entire directory.
+  test "$(ls -A1 . | wc -l)" -eq 3 || exit 1
+  for entry in db.dump storage.tar SHA256SUMS; do
+    test ! -L "$entry" && test -f "$entry" && test "$(stat -c %h "$entry")" = 1 || exit 1
+  done
+)
+
+save_retention_result() {
+  printf '%s %s %s\n' "$now" "$removed" "$failed" >"$state/retention.tmp"
+  mv -f "$state/retention.tmp" "$state/retention.result"
+  unit=days
+  if test "$days" = 1; then unit=day; fi
+  echo "Retention: $days $unit; removed $removed; failed $failed"
 }
+
+# Runs with errexit in a separate job after the new snapshot has been published.
+# No cleanup from a timer, configuration edit, verification, or restore.
+apply_retention() (
+  days=$(retention_days) || days=invalid
+  if test "$days" = off; then exit 0; fi
+  now=$(date -u +%s)
+  removed=0 failed=true
+  trap save_retention_result EXIT
+  test "$days" != invalid
+  fresh=$1
+  eligible_layout "$fresh"
+  verify_copy "$fresh"
+  check_archive "$root/$fresh/storage.tar"
+  if test -n "${NNI_AGE_RECIPIENT:-}"; then
+    test "$2" = true
+    test -s "$control/exports/$fresh.tar.age"
+    grep -qF "\"id\":\"$fresh\"" "$control/portable.json"
+  fi
+
+  cutoff=$((now - days * 86400))
+  protected=0
+  all_copies with_time | LC_ALL=C sort -r >"$state/retention.scan"
+  while read -r copy epoch; do
+    if test "$protected" -ge 3 && test "$epoch" -ge "$cutoff"; then continue; fi
+    eligible_layout "$copy" || continue
+    if test "$copy" != "$fresh"; then
+      before=$(fingerprint "$copy")
+      verify_files "$copy" 2>/dev/null && check_archive "$root/$copy/storage.tar" 2>/dev/null || continue
+      test "$before" = "$(fingerprint "$copy")"
+    fi
+    if test "$protected" -lt 3; then protected=$((protected + 1)); continue; fi
+    test "$copy" != "$fresh" && test "$epoch" -lt "$cutoff" || continue
+    # Re-check the policy and identities after any slow I/O. The inbox can be
+    # updated concurrently, whereas /backups is private to this single worker.
+    (
+      cd -P "$root/$copy"
+      eligible_layout "$copy"
+      test . -ef "$root/$copy"
+      test "$before" = "$(fingerprint "$copy")"
+      test "$days" = "$(retention_days)"
+      rm ./db.dump ./storage.tar ./SHA256SUMS
+      rmdir "$root/$copy"
+    )
+    removed=$((removed + 1))
+    rm -f "$state/$copy.verified"
+  done <"$state/retention.scan"
+  failed=false
+)
 
 report_schedule() (
   all_copies >"$state/copies"
@@ -123,6 +242,7 @@ report_status() (
     else
       printf null
     fi
+    retention_status
     printf ',"snapshots":['
     sep=
     all_copies | tail -365 | while read -r id; do
@@ -156,9 +276,12 @@ execute_job() (
     snapshot >"$state/new-id"
     id=$(cat "$state/new-id")
     echo "$id"
+    exported=false
     if test -n "${NNI_AGE_RECIPIENT:-}"; then
-      if ! sh /ops/backup-export.sh "$id"; then echo 'Offsite encryption failed' >&2; fi
+      if sh /ops/backup-export.sh "$id"; then exported=true; else echo 'Offsite encryption failed' >&2; fi
     fi
+    apply_retention "$id" "$exported" &
+    wait "$!" || echo 'Retention stopped. Check policy, snapshot and export status.' >&2
   else
     rm -f "$state/$target.verified"
     verify_copy "$target" &

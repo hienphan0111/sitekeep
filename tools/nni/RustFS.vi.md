@@ -29,7 +29,7 @@ Mở **Quản trị → Lưu trữ** để xem hạn mức, tạo bản sao, ki�
 
 Mỗi 24 giờ, tác vụ lấy bản dump và danh sách mã băm phiên bản từ cùng một ảnh chụp PostgreSQL, tải các tệp RustFS về nơi tạm và kiểm tra từng phiên bản trước khi đóng gói `storage.tar`. Khi có ghi đồng thời, tệp phát sinh ngoài danh sách có thể được đưa vào bản sao. Nếu thiếu phiên bản hoặc sai mã băm, tác vụ dừng và giữ bản sao đã hoàn thành trước đó.
 
-Volume `backups` nằm trên cùng VPS. [Chép bản sao ra máy khác](README.vi.md#bản-sao-ngoài-vps) và theo dõi dung lượng vì chưa tự xóa bản cũ. Dùng một cửa sổ bảo trì khi cần bản sao nhất quán để chuyển máy.
+Volume `backups` nằm trên cùng VPS. [Chép bản sao ra máy khác](README.vi.md#bản-sao-ngoài-vps) và [chọn thời hạn lưu](Backup.vi.md#thời-hạn-lưu-tự-động). Dùng một cửa sổ bảo trì khi cần bản sao nhất quán để chuyển máy.
 
 Nếu ứng dụng chưa nhận thêm dữ liệu kể từ lúc chuyển, có thể trở về bản dùng ổ đĩa cũ sau khi dừng ghi và đối chiếu. Khi RustFS đã nhận tệp mới, **không chuyển thẳng về volume cũ**. Dừng ghi, tạo bản sao đầy đủ mới rồi [khôi phục sang môi trường trống](README.vi.md#sao-lưu-và-phục-hồi), dùng đúng `CDE_SECRET_KEY`. Kiểm tra nội dung và phiên bản trước khi chuyển lưu lượng. Muốn khôi phục sang RustFS mới, dùng chính volume dữ liệu vừa phục hồi làm nguồn chuyển, với bucket trống và định danh mới. Giữ nguyên môi trường gốc cho tới khi xác nhận xong.
 

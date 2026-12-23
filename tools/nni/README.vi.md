@@ -8,7 +8,7 @@ Chạy lệnh từ thư mục gốc của nhánh `vi-iso19650`. Dùng Docker Des
 2. Đặt `CDE_PUBLIC_URL` là địa chỉ HTTPS gốc của hệ thống, ví dụ `https://cde.nnibim.com`. Compose dùng cùng địa chỉ cho `CDE_WEB_URL` trong [thông báo email](SMTP.vi.md). Với bản cài mới, đặt thêm `POSTGRES_PASSWORD` (hex), `CDE_SECRET_KEY` (64 ký tự hex), `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong Environment của dịch vụ Compose. Lưu bản bảo mật riêng của khóa. Khi chuyển dữ liệu cũ, giữ khóa gốc và phục hồi vào đích trống trước khi khởi động ứng dụng. Không ghi bí mật vào Git.
 3. Dùng [Domains của Dokploy](https://docs.dokploy.com/docs/core/docker-compose/domains) để chuyển tiếp HTTPS tới `app` cổng nội bộ `8080`. Kiểm tra Preview Compose và mạng riêng của dự án. Không mở trực tiếp cổng ứng dụng hoặc PostgreSQL trên VPS. Kiểm tra IP của proxy trước khi đặt `CDE_TRUST_PROXY` theo [hướng dẫn reverse proxy](../../docs/onprem/reverse-proxy.md).
 4. Trước khi triển khai, đặt các biến [RustFS riêng của NNI-CDE](RustFS.vi.md). Khi cập nhật, giữ nguyên tên dự án và các volume `pg`, `files`, `objects`, `backups`. Sau khi triển khai, [kiểm thử NNI-CDE](online.vi.md), kiểm tra `/api/v1/health`, đăng nhập, đổi mật khẩu khởi tạo rồi thử tải lên và tải lại một tệp.
-5. Dịch vụ `backup` tạo một bản đầy đủ khi khởi động và sau mỗi 24 giờ. Volume `backups` nằm trên cùng VPS và chưa tự xóa bản cũ. Thiết lập thời hạn lưu, giám sát dung lượng, chuyển bản sao ra ngoài VPS và thử khôi phục trước khi đưa hồ sơ thật vào sử dụng.
+5. Dịch vụ `backup` tạo một bản đầy đủ khi khởi động và sau mỗi 24 giờ. Volume `backups` nằm trên cùng VPS. [Thiết lập thời hạn lưu, xuất khóa dự phòng](Backup.vi.md) và thử khôi phục trước khi đưa hồ sơ thật vào sử dụng.
 
 ## Bản sao ngoài VPS
 

@@ -115,6 +115,7 @@ services:
     environment:
       PGHOST: nni-db
       NNI_AGE_RECIPIENT: ${NNI_AGE_RECIPIENT:-}
+      NNI_RETENTION_DAYS: ${NNI_RETENTION_DAYS:-off}
       PGDATABASE: cde
       PGUSER: cde
       PGPASSWORD: ${POSTGRES_PASSWORD:?provide a random hex password}
