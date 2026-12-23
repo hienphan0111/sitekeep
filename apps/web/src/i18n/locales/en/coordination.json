@@ -1,4 +1,17 @@
 {
+  "siteHome": {
+    "title": "Site quality and costs",
+    "refresh": "Refresh",
+    "error": "Could not load the site overview.",
+    "contracts": "Finalized contracts",
+    "contract": "Contract",
+    "drafts": "Draft contract records",
+    "purchase": "Procurement and stock drafts",
+    "actions": "QA/QC records for your attention",
+    "blocked": "Certificates on hold",
+    "resolve": "Review linked inspections in each contract. Close NCRs before payment or final settlement.",
+    "more": "Show more"
+  },
   "siteQuality": {
     "title": "QA/QC · Construction quality",
     "dashboard": "Overview",

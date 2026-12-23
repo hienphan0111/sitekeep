@@ -16,6 +16,7 @@ import {FieldDashboard} from "./FieldDashboard";
 import {FieldCertificates} from "./FieldCertificates";
 import {FieldVariations} from "./FieldVariations";
 import type {FieldTools} from "./field-tools";
+import {InspectionLinks,siteHeld} from "./field-inspections";
 import {FieldReport} from "./FieldReport";
 import "./field.css";
 
@@ -116,7 +117,7 @@ function Register({id,area,contract}:Props){
       area==="forecast"?<FinanceForecast id={id} view={view}/>:area==="certificates"||area==="payments"?
       <FieldCertificates key={area} tools={tools} mode={area}/>:
       <FieldVariations key={area} tools={tools} mode={area==="budgetTab"?"budget":"variations"}/>}
-    {settling&&<Settle id={id} view={view} close={()=>settle(false)}/>}
+    {settling&&<Settle id={id} view={view} site={site} close={()=>settle(false)}/>}
   </>;
 }
 
@@ -125,7 +126,8 @@ function Finances({tools}:{tools:FieldTools}){
   return request?<PaymentDossier view={tools.view} id={request} close={()=>show("")}/>:<FinanceRegister tools={tools} dossier={show}/>;
 }
 
-function Settle({id,view,close}:{id:string;view:ExecutionView;close:()=>void}){
+function Settle({id,view,site,close}:{id:string;view:ExecutionView;site:FieldTools["site"];close:()=>void}){
+  const ids=[...new Set(view.entries.flatMap(e=>e.kind==="certificate"&&e.status==="approved"?e.inspectionIds??[]:[]))];
   const {t}=useLabels();
   const navigate=useNavigate();
   const [title,rename]=useState(view.contract.title);
@@ -139,11 +141,15 @@ function Settle({id,view,close}:{id:string;view:ExecutionView;close:()=>void}){
         parentId:view.contract.id,executionRevision:view.revision});
       navigate(ledger(id)+"?record="+next.id);
     }catch(e){
+      if(e instanceof ApiError&&(e.body as {details?:{issue?:string}})?.details?.issue==="siteHold"){
+        site.refresh();throw Error(t("siteHold"));
+      }
       if(e instanceof ApiError&&e.status===409)throw Error(t("stale"));
       throw e;
     }
   }
-  return <Editor title={t("create")} onSave={submit} close={close}>
+  return <Editor title={t("create")} onSave={submit} close={close} disabled={siteHeld(site,ids)}>
+    <InspectionLinks site={site} ids={ids}/>
     <p className="ce-tip">{t("snapshot")}</p>
     <h3>#{view.contract.number} · {view.contract.title} · {money(view.certified)} đ</h3>
     <label>{costLabel("title")}<input value={title} maxLength={250} required onChange={e=>rename(e.target.value)}/></label>

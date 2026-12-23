@@ -125,6 +125,7 @@ function LineTable({content,set}:{content:CostContent;set?:(d:CostContent)=>void
 }
 
 function RecordEditor({url,panel,revision,close,saved}:{url:string;panel:Panel;revision:number;close:()=>void;saved:(r:CostRecord)=>void}){
+  const {t:ft}=useTranslation("coordination",{keyPrefix:"execution"});
   const creating=panel.mode==="new";
   const source=creating?panel.from:panel.record;
   const stage=creating?(source?next(source)!:"estimate"):panel.record.stage;
@@ -151,6 +152,7 @@ function RecordEditor({url,panel,revision,close,saved}:{url:string;panel:Panel;r
         }
       }
     }catch(e){
+      if(e instanceof ApiError&&(e.body as {details?:{issue?:string}})?.details?.issue==="siteHold")throw Error(ft("siteHold"));
       if(e instanceof ApiError&&e.status===409)throw new Error(t("outdated"));
       throw e;
     }

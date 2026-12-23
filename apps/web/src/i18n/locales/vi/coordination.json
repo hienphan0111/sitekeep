@@ -1,4 +1,17 @@
 {
+  "siteHome": {
+    "title": "Chất lượng và chi phí thi công",
+    "refresh": "Làm mới",
+    "error": "Chưa tải được tình hình thi công.",
+    "contracts": "Hợp đồng đã chốt",
+    "contract": "Hợp đồng",
+    "drafts": "Phiếu thi công nháp",
+    "purchase": "Phiếu mua sắm và kho nháp",
+    "actions": "Hồ sơ QA/QC cần bạn xử lý",
+    "blocked": "Kỳ nghiệm thu bị tạm dừng",
+    "resolve": "Mở hợp đồng để xem phiếu liên quan. Cần đóng NCR trước khi thanh toán hoặc chốt quyết toán.",
+    "more": "Xem thêm"
+  },
   "siteQuality": {
     "title": "QA/QC · Chất lượng thi công",
     "dashboard": "Tổng quan",

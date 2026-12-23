@@ -1058,16 +1058,37 @@ describe("model coordination", () => {
     expect((await admin.post(endpoint,{action:"approve",revision:1,id:certificateId})).status).toBe(200);
     const payment={action:"save",revision:2,payload:{...base,kind:"payment",certificateId,code:"P",amount:500}};
     const paymentId=(await admin.post(endpoint,payment)).body.entries.at(-1).id;
+    const settlement={...base,parentId,party:"Team",executionRevision:3};
+    const beforeNcr=await admin.post(cost+"/ledger",settlement);
+    expect(beforeNcr.status).toBe(200);
+    const finalize=cost+"/ledger/"+beforeNcr.body.id+"/finalize";
     const ncr={...base,kind:"ncr",code:"NCR01",location:"A",inspectionId,assigneeId:editorId,priority:"high",
       due:date,evidence:{link:null,photos:[]}};
     const ncrId=(await save(7,ncr)).body.entries.at(-1).id;
     expect((await submit(8,ncrId)).status).toBe(200);
     expect((await admin.get(cost+"/site-inspections")).body[0]).toMatchObject({id:inspectionId,accepted:false});
+    expect((await admin.post(cost+"/ledger",settlement)).body.details).toMatchObject({issue:"siteHold"});
+    expect((await admin.post(cost+"/ledger",{...base,parentId,party:"Team"})).body.details).toMatchObject({issue:"siteHold"});
+    expect((await admin.post(finalize,{revision:1})).body.details).toMatchObject({issue:"siteHold"});
+    const overview=url+"/overview";
+    const board=await admin.get(overview);
+    expect(board.status).toBe(200);
+    expect(board.body.cost.blocked).toEqual([{id:parentId,number:3,count:1}]);
+    expect(board.body.quality.open).toBe(1);
+    const assigned=await semih.get(overview);
+    expect(assigned.body.cost).toBeNull();
+    expect(assigned.body.quality.actions[0]).toMatchObject({id:ncrId,kind:"ncr",status:"open"});
+    const budgetOnly=await murat.get(overview);
+    expect(budgetOnly.body.quality).toBeNull();
+    expect(JSON.stringify(budgetOnly.body)).not.toContain(inspectionId);
+    expect(budgetOnly.body.cost.blocked).toBeNull();
     const pay={revision:3,action:"approve",id:paymentId};
     expect((await admin.post(endpoint,pay)).body.details).toMatchObject({issue:"siteHold"});
     expect((await semih.post(url,{revision:9,action:"remedy",note:"Corrected",photos:[],id:ncrId})).status).toBe(200);
     expect((await admin.post(endpoint,pay)).status).toBe(400);
     expect((await admin.post(url,{revision:10,action:"close",note:"Checked",id:ncrId})).status).toBe(200);
+    expect((await admin.post(finalize,{revision:1})).status).toBe(200);
+    expect((await admin.get(overview)).body.cost.blocked).toEqual([]);
     expect((await admin.post(endpoint,pay)).body.paid).toBe(500);
     expect((await admin.post(url,{revision:11,action:"reopen",note:"Check again",id:ncrId})).status).toBe(200);
     expect((await admin.post(endpoint,{...payment,revision:4,payload:{...payment.payload,code:"P2"}})).status).toBe(400);
@@ -1087,6 +1108,7 @@ describe("model coordination", () => {
     expect((await admin.post(endpoint,{action:"financeApprove",id:release.body.finance.at(-1).id,revision:7})).body.details)
       .toMatchObject({issue:"siteHold"});
     expect((await admin.put(url+"/editors",{revision:15,editors:[]})).status).toBe(200);
+    expect((await semih.get(overview)).body).toEqual({quality:null,cost:null});
     expect((await semih.get(url)).status).toBe(403);
   });
 

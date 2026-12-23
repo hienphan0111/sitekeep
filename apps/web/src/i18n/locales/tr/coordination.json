@@ -1,4 +1,17 @@
 {
+  "siteHome": {
+    "title": "Saha kalitesi ve maliyetler",
+    "refresh": "Yenile",
+    "error": "Saha özeti yüklenemedi.",
+    "contracts": "Kesinleşmiş sözleşmeler",
+    "contract": "Sözleşme",
+    "drafts": "Taslak sözleşme kayıtları",
+    "purchase": "Satın alma ve stok taslakları",
+    "actions": "İşlem bekleyen QA/QC kayıtlarınız",
+    "blocked": "Bekletilen hakedişler",
+    "resolve": "İlgili kayıtlar için sözleşmeyi açın. Ödeme ve kesin hesap öncesinde NCR kayıtlarını kapatın.",
+    "more": "Daha fazla göster"
+  },
   "siteQuality": {
     "title": "QA/QC · Yapım kalitesi",
     "dashboard": "Genel bakış",

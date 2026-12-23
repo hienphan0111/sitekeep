@@ -17,11 +17,15 @@ Mở **QA/QC** ở menu trái của dự án. Tại **Tổng quan**, số phiế
 - **Đối chiếu nghiệm thu với BIM 4D** hiển thị tiến độ của kế hoạch đã lưu và trạng thái của từng phiếu liên kết. Trong **BIM 4D**, mở bảng QA/QC để theo dõi theo công việc. Khi kế hoạch thay đổi, hãy kiểm tra lại liên kết trên phiếu. Nếu phiếu đang chờ duyệt, có thể trả về để cập nhật. Phiếu đã duyệt giữ mốc liên kết ban đầu. Hệ thống không ghi đè phần trăm hoàn thành.
 - Lệnh xuất Excel và in PDF trên thanh công cụ tổng hợp toàn dự án. Trên từng dòng có báo cáo riêng. Đối chiếu ảnh tại **Chi tiết** trong ứng dụng.
 
+## Theo dõi trong trang Hôm nay
+
+Mục **Chất lượng và chi phí thi công** hiển thị số hồ sơ dựa trên quyền hiện tại. Người xử lý thấy NCR được giao và hồ sơ bị trả lại do mình lập. Quản trị dự án còn thấy các yêu cầu chờ duyệt và xác minh. Người có cả quyền dự toán và QA/QC có thể mở trực tiếp hợp đồng đang có kỳ nghiệm thu bị tạm dừng. Các số đếm phiếu nháp bao gồm cả chứng từ chưa trình.
+
 ## Khi nào bị tạm dừng thanh toán
 
 Nếu một IR/MIR liên kết có NCR đã phát hành nhưng chưa đóng, máy chủ kiểm tra lại khi lưu và duyệt kỳ nghiệm thu, khoản chi trực tiếp, đề nghị thanh toán và giải ngân bảo hành của kỳ đó. Gửi ảnh khắc phục chưa đủ để tiếp tục chi trả. Quản trị viên phải xác minh và đóng tất cả NCR liên quan. Nếu mở lại NCR, khoản chi tiếp theo lại bị chặn.
 
-Các khoản đã duyệt được giữ nguyên. Liên kết QA/QC là tùy chọn. Các kỳ chưa liên kết, tạm ứng và chứng từ chi cho nhà cung cấp không chịu điều kiện này. Phần mềm ghi nhận nghiệp vụ nội bộ. Việc duyệt không chuyển tiền, ký số hay tự động xác nhận tuân thủ tiêu chuẩn.
+Khi tạo hoặc chốt hồ sơ quyết toán, máy chủ kiểm tra lại các kỳ đã duyệt của hợp đồng, kể cả hồ sơ lập nháp trước khi NCR phát sinh. Các khoản đã duyệt được giữ nguyên. Liên kết QA/QC là tùy chọn. Các kỳ chưa liên kết, tạm ứng và chứng từ chi cho nhà cung cấp không chịu điều kiện này. Phần mềm ghi nhận nghiệp vụ nội bộ. Việc duyệt không chuyển tiền, ký số hay tự động xác nhận tuân thủ tiêu chuẩn.
 
 ## Cập nhật máy chủ
 

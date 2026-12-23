@@ -2,6 +2,7 @@ import {isDeepStrictEqual} from "node:util";
 import {and,desc,eq,gt,lte,or,sql} from "drizzle-orm";
 import {z} from "zod";
 import type {FastifyInstance} from "fastify";
+import {requireAcceptedContract} from "../site-overview.js";
 import {executionRoutes,readExecution} from "./execution.js";
 import {certifiedContent,freezeEstimate,ledgerTotals,type CostContent,type CostStage,type InputPrice} from "@sitekeep/shared";
 import type {AppDeps} from "../../app/deps.js";
@@ -106,6 +107,7 @@ export async function costControlRoutes(api:FastifyInstance,{db}:AppDeps,root:st
       const next=stages[previous.stage];
       if(!next||!previous.finalizedAt)throw invalid();
       stage=next;
+      if(stage==="settlement")await requireAcceptedContract(tx,projectId,previous.id);
       if(info.executionRevision!==undefined){
         const view=await readExecution(tx,projectId,previous.id,false);
         if(view.revision!==info.executionRevision)throw staleBook();
@@ -160,6 +162,7 @@ export async function costControlRoutes(api:FastifyInstance,{db}:AppDeps,root:st
     const prev=await find(tx,pid,key);
     if(prev.finalizedAt || prev.revision!==input.revision)throw staleBook();
     if(ledgerTotals(prev.content)?.total!==prev.total)throw invalid();
+    if(prev.stage==="settlement"&&prev.parentId)await requireAcceptedContract(tx,pid,prev.parentId);
     const now=new Date();
     const [saved]=await tx.update(records).set({revision:prev.revision+1,updatedAt:now,updatedBy:req.user!.name,
       finalizedAt:now,finalizedBy:req.user!.name}).where(item(pid,key)).returning();

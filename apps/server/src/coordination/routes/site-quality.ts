@@ -14,6 +14,7 @@ import {requireModule} from "../../projects/modules.js";
 import {msg} from "../../i18n/index.js";
 import {ifcVersion,versionModelIndex} from "../../model/service.js";
 import {revision,staleBook} from "../boq.js";
+import {siteOverview} from "../site-overview.js";
 import {roster} from "../design-changes.js";
 import {estimateAccess} from "../quotation-access.js";
 import {context,fileVisible,type Ctx} from "./coordination.js";
@@ -149,6 +150,10 @@ export async function siteQualityRoutes(api:FastifyInstance,deps:AppDeps){
     reply.header("Cache-Control","private, no-store");
     const ctx=await context(db,req.params.pid,req.user!);
     return present(db,ctx,await readSite(db,ctx));
+  });
+  api.get<Project>(path+"/overview",async(req,reply)=>{
+    reply.header("Cache-Control","private, no-store");
+    return siteOverview(db,await context(db,req.params.pid,req.user!));
   });
   api.get<Project>(path+"/receipts",async(req,reply)=>{
     reply.header("Cache-Control","private, no-store");

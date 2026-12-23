@@ -35,3 +35,9 @@ export type SiteView=SiteData & {
 export type SiteIssue="permission"|"notFound"|"invalid"|"date"|"duplicate"|"closed"|"plan"|"checklist"|"incomplete"|"failed"|"ncrActive"|"reason"|"assignee"|"model"|"photo"|"receipt"|"stale"|"limit";
 export type SiteReceipt={id:string;code:string;material:string;supplier:string;date:string;quantity:number;unit:string;warehouse:string};
 export type SiteRef={id:string;kind:"ir"|"mir";code:string;title:string;date:string;accepted:boolean};
+
+export type SiteAction=Pick<SiteEntry,"id"|"kind"|"code"|"title"|"status">&{due:string|null};
+export type SiteOverview={
+  quality:{open:number;waiting:number;accepted:number;actions:SiteAction[]}|null;
+  cost:{drafts:number;contracts:number;procurement:number;blocked:{id:string;number:number;count:number}[]|null}|null;
+};
