@@ -20,6 +20,7 @@ internal static class Workflows {
         if(!string.Equals(Path.GetFileName(picker.FileName),name,StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Tệp trên máy phải có cùng tên với hồ sơ đã chọn.");
         var hash=Dialog.Wait("So sánh nội dung",ct=>Task.Run(()=>SavedFile.Digest(picker.FileName),ct));
+        if(ext.Equals(".rvt",StringComparison.OrdinalIgnoreCase))Publish.RequireLocalRvt(picker.FileName);
         if(string.Equals(hash,selected.latest!.sha256,StringComparison.OrdinalIgnoreCase)) {
             Dialog.Tell($"Nội dung trùng V{selected.currentVersion}. Không tạo phiên bản mới.");
             return;
@@ -27,7 +28,8 @@ internal static class Workflows {
         using var change=new RevisionDialog(selected.currentVersion,picker.FileName,
             selected.latest.suitabilityCode??s.Status,selected.latest.revisionCode??s.Revision);
         change.Ask();
-        Publish.Run(s,null,[new Output(name,local:picker.FileName)],new Codes(change.Status.Text,change.Revision.Text),false,selected);
+        Publish.Run(s,null,[new Output(name,local:picker.FileName,comparedDigest:hash)],
+            new Codes(change.Status.Text,change.Revision.Text),false,selected);
     }
 
     public static void Submit(Session s) =>

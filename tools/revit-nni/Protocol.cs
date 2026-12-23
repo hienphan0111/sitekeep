@@ -23,7 +23,7 @@ internal static class SavedFile {
         return Hash(file);
     }
 
-    public static void CopyVerified(string path, string destination) {
+    public static void CopyVerified(string path, string destination, string? compared = null) {
         using var source = Open(path);
         var modified = File.GetLastWriteTimeUtc(path);
         var length = source.Length;
@@ -31,7 +31,10 @@ internal static class SavedFile {
         source.CopyTo(copy);
         copy.Position = 0;
         source.Position = 0;
-        if (length == 0 || copy.Length != length || Hash(copy) != Hash(source) ||
+        var digest = Hash(copy);
+        if (compared != null && digest != compared)
+            throw new InvalidDataException("Tệp trên máy đã thay đổi sau khi so sánh. Hãy chọn lại tệp và xác nhận phiên bản mới.");
+        if (length == 0 || copy.Length != length || digest != Hash(source) ||
             source.Length != length || File.GetLastWriteTimeUtc(path) != modified)
             throw new InvalidDataException("Tệp trống hoặc đã thay đổi khi tạo bản sao. Hãy lưu xong rồi thử lại.");
     }

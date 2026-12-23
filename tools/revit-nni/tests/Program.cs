@@ -308,13 +308,22 @@ try {
     using var writer = new FileStream(modelPath, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
     writer.Write(Encoding.UTF8.GetBytes("saved model"));
     writer.Flush();
-    SavedFile.CopyVerified(modelPath, savedCopy);
+    var compared = SavedFile.Digest(modelPath);
+    SavedFile.CopyVerified(modelPath, savedCopy, compared);
     Check(File.ReadAllText(savedCopy) == "saved model");
     Check(SavedFile.Digest(modelPath) == SavedFile.Digest(savedCopy));
+    // A second writer can replace bytes while the user confirms a Sync operation.
+    writer.Position = 0;
     writer.WriteByte(42);
     writer.Flush();
     Check(SavedFile.Digest(modelPath) != SavedFile.Digest(savedCopy));
-    Console.WriteLine("Snapshot of a model held open for writing passed.");
+    var changed = Path.Combine(tempDir.FullName, "changed.rvt");
+    try {
+        SavedFile.CopyVerified(modelPath, changed, compared);
+        throw new Exception("Sent content changed since the local comparison.");
+    } catch (InvalidDataException) {}
+    SavedFile.CopyVerified(modelPath, Path.Combine(tempDir.FullName, "current.rvt"));
+    Console.WriteLine("Open model snapshot and same-length changes after Sync comparison passed.");
 } finally { tempDir.Delete(true); }
 
 foreach (var product in new[]{"NNI-CDE","unknown"}) {

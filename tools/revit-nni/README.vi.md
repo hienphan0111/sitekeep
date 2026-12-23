@@ -107,7 +107,7 @@ Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ
 | Xuất mô hình | Chọn IFC4, RVT hoặc cả hai. IFC xuất từ mô hình đang mở. RVT là bản đã lưu trên đĩa. Hãy lưu trước khi gửi. Publisher đọc được tệp đang mở, tạo bản sao riêng và đối chiếu SHA-256 với tệp nguồn. Nếu nội dung thay đổi trong lúc sao chép, hãy chờ lưu xong rồi thử lại. Với mô hình chia sẻ công việc, chỉ dùng bản local. Không hỗ trợ RVT trên đám mây, Revit Server hay tệp trung tâm trực tiếp. |
 | Xuất bản vẽ | Chọn các tờ in được và PDF, DWG hoặc cả hai. Sửa mã từng tờ trong bảng. Mỗi định dạng tạo một tệp cho mỗi tờ. DWG gộp view và dừng nếu cần gửi thêm tệp phụ, chẳng hạn ảnh liên kết. |
 | ISO 19650 | Kiểm tra tên theo quy tắc đã cấu hình, trạng thái thư mục, Suitability và Revision. Nếu chưa cấu hình tiêu chuẩn đặt tên, phần tên chỉ được kiểm tra ký tự cơ bản. Máy chủ còn kiểm tra mã trùng, khóa tệp và thuộc tính bắt buộc khi nhận tệp. |
-| Đồng bộ | Chọn phiên bản hiện tại và một tệp cùng tên trên máy. So sánh SHA-256. Nếu khác, xác nhận để tạo phiên bản mới từ máy lên CDE. Lệnh không tải xuống, ghi đè RVT trên máy hoặc đồng bộ với Revit Central. |
+| Đồng bộ | Chọn phiên bản hiện tại và một tệp cùng tên trên máy. Nếu SHA-256 khác, xác nhận để tạo phiên bản mới trên CDE. Publisher dừng nếu tệp thay đổi sau khi so sánh. Với RVT chia sẻ công việc, chỉ chọn bản cục bộ. Lệnh không ghi đè tệp trên máy hay đồng bộ với Revit Central. |
 | Gửi xét duyệt | Chọn quy trình, nhập tên phiếu, chọn các phiên bản. Nếu luồng yêu cầu, chọn thư mục đích và mã mục đích sử dụng. Xem trước rồi xác nhận. Ví dụ từ WIP chọn quy trình kiểm tra nhóm, đích Shared và S2 nếu dự án cho phép. |
 | Theo dõi phiếu | Lọc phiếu theo trạng thái, xem bước hiện tại, hạn xử lý và kết quả từng phiên bản. Mở đúng phiếu trên web để xử lý. |
 | Tạo vấn đề | Chọn cấu kiện trong mô hình 3D, kiểm tra ảnh, gán người xử lý và thời hạn rồi xác nhận gửi. |
@@ -117,9 +117,37 @@ Các hộp thoại do Publisher tạo dùng chung cách hiển thị. Cửa sổ
 
 **Khi gửi nhiều tệp**, add-in chuẩn bị cả lô trước rồi gửi từng tệp. Nếu có sự cố, các phiên bản đã được máy chủ xác nhận vẫn còn. Kiểm tra **Hồ sơ** trước khi thử lại. Nếu CDE đã có phiên bản khác với lúc xem trước, tải lại danh sách trước khi gửi. Việc tải tệp lên WIP không tự chuyển sang trạng thái Published.
 
+## Kiểm thử Publisher nội bộ
+
+Trên Windows, mở PowerShell trong thư mục gốc của mã nguồn và chạy
+
+```powershell
+.\tools\revit-nni\Test-Publisher.ps1
+```
+
+Bộ kiểm thử cần SDK .NET 10, runtime .NET 8 và Windows Desktop .NET 10, bộ tham chiếu .NET Framework 4.8 và các gói phụ thuộc đã lưu trên máy. Bộ kiểm thử chỉ dùng mã nguồn sao chép vào thư mục tạm, tắt các nguồn gói NuGet, dùng dữ liệu mẫu và phản hồi HTTP giả lập. Không cần mở Revit, kết nối CDE hay nhập khóa. Lệnh không đăng ký add-in.
+
+- Chế độ mặc định dựng riêng từng bản 2022, 2024, 2025, 2026, 2027. Cần API của từng bản trên máy. Riêng bản 2025 có thể dùng hai gói tham chiếu Nice3point 2025.4.60 từ bộ nhớ đệm NuGet. Kết quả xác nhận phiên bản API và 11 lớp lệnh trong mỗi DLL.
+- Dùng `-HarnessOnly` trên máy thiếu API Revit. Chế độ này chỉ kiểm tra giao thức, dữ liệu mẫu và bố cục WinForms. Dùng `-KeepArtifacts` để giữ thư mục tạm phục vụ chẩn đoán.
+- Kết quả đạt khi không có lỗi, đủ 630 lượt bố cục, kiểm tra hủy tác vụ và dòng cuối báo `Offline Publisher checks passed`. Khi có lỗi, xem bước đầu tiên thất bại trước khi thử lại.
+
+### Nghiệm thu trong Revit
+
+Chỉ thực hiện các bước dưới đây trong dự án thử, dùng bản sao mô hình và thư mục WIP dành riêng cho thử nghiệm. Ghi lại phiên bản Revit, phiên bản API, DPI và kết quả từng bước. Kết quả kiểm thử ngoại tuyến chỉ xác nhận khả năng biên dịch và hành vi với dữ liệu mẫu.
+
+1. Xác nhận tab **NNI-CDE** có đủ 11 lệnh. Mở lại hộp thoại **Xuất mô hình** tại độ phóng đại thực tế. Đường dẫn, mã hồ sơ và nút xác nhận phải đọc được đầy đủ.
+2. Xuất IFC4, RVT cục bộ và một tờ PDF/DWG. Đối chiếu tên tệp, số phiên bản và dung lượng trên CDE. Kiểm tra mô hình gốc không bị thay đổi sau khi xuất IFC.
+3. Trong **Đồng bộ**, kiểm tra từ chối RVT trung tâm của mô hình mẫu. Đổi nội dung tệp thử sau bước so sánh và trước khi xác nhận. CDE phải giữ nguyên phiên bản cũ.
+4. Sau khi gửi lô thử, chọn **Trình duyệt ngay**. Đối chiếu danh sách phiên bản trên phiếu với biên nhận. Nếu CDE từ chối bản cũ, kiểm tra Publisher không tự chọn bản mới hơn.
+5. Đối chiếu một GlobalId đã biết trong **So sánh IFC** và **Vấn đề BCF**, gồm cấu kiện chính và liên kết. Kiểm tra ảnh, tọa độ và kết quả định vị. Ghi nhận riêng giới hạn tô chọn liên kết trong Revit 2022.
+
 ## Cài trên máy khác
 
-Đóng Revit và giải nén gói vào một thư mục riêng. Kiểm tra nguồn tải trước khi chạy. Từ PowerShell tại thư mục đã giải nén, chạy
+Giải nén gói vào thư mục riêng và kiểm tra nguồn tải trước khi chạy. Mở PowerShell tại thư mục chứa `Install.ps1`.
+
+**Gói mã nguồn** gồm `NniCde.csproj` và các tệp C#. Cần SDK .NET 10 và API của Revit đích. Chạy `.\Test-Publisher.ps1 -HarnessOnly` để kiểm tra giao thức và giao diện. Muốn dựng thử cho riêng Revit 2026, chạy `.\Install.ps1 -Years 2026 -PrepareOnly`. Khi đã sẵn sàng cài, đóng Revit và chạy `.\Install.ps1 -Years 2026`. Thay năm theo phiên bản đã cài trên máy.
+
+**Gói dựng sẵn** có thư mục `bin\Release` chứa DLL đã biên dịch. Đóng Revit rồi chạy
 
 ```powershell
 .\Install.ps1 -FromPackage

@@ -7,13 +7,21 @@ namespace NniCde;
 internal sealed class Output {
     public readonly string Name;
     public readonly ElementId? Sheet;
-    public readonly string? Local;
+    public readonly string? Local, ComparedDigest;
     public string Expected="new";
     public string? Prepared;
-    public Output(string name,ElementId? sheet=null,string? local=null) { Name=name;Sheet=sheet;Local=local; }
+    public Output(string name,ElementId? sheet=null,string? local=null,string? comparedDigest=null) {
+        Name=name; Sheet=sheet; Local=local; ComparedDigest=comparedDigest;
+    }
 }
 
 internal static class Publish {
+    internal static void RequireLocalRvt(string path) {
+        using var info=BasicFileInfo.Extract(path);
+        if(info.IsWorkshared && (info.IsCentral || !info.IsLocal))
+            throw new ArgumentException("Chỉ gửi bản RVT cục bộ. Không gửi trực tiếp mô hình trung tâm.");
+    }
+
     public static void Model(Session s,Document doc,bool checkOnly) {
         using var form=new ModelDialog(s.Destination,Path.GetFileNameWithoutExtension(doc.Title),s.Status,s.Revision,checkOnly);
         form.Ask();
@@ -27,8 +35,7 @@ internal static class Publish {
                 if(doc.IsModified || doc.IsModelInCloud || !File.Exists(doc.PathName) ||
                     !string.Equals(Path.GetExtension(doc.PathName),".rvt",StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException("Hãy lưu mô hình thành tệp RVT cục bộ trước khi xuất.");
-                if(doc.IsWorkshared && !BasicFileInfo.Extract(doc.PathName).IsLocal)
-                    throw new ArgumentException("Chỉ gửi bản RVT cục bộ. Không gửi trực tiếp mô hình trung tâm.");
+                if(doc.IsWorkshared)RequireLocalRvt(doc.PathName);
             }
             outputs.Add(new Output(Plan.Name(code.Text,"rvt"),local:doc.PathName));
         }
@@ -63,7 +70,7 @@ internal static class Publish {
     private static string Prepare(Document? doc,Output item,string dir) {
         var path=Path.Combine(dir,item.Name);
         if(item.Local!=null) {
-            SavedFile.CopyVerified(item.Local,path);
+            SavedFile.CopyVerified(item.Local,path,item.ComparedDigest);
             return path;
         }
         var stem=Path.GetFileNameWithoutExtension(item.Name);
